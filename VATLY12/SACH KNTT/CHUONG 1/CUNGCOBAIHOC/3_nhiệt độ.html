@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>nhiệt độ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true
+      },
+      options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre'] }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --accent-soft: #eff6ff;
+      --ok: #047857;
+      --ok-bg: #ecfdf5;
+      --ok-border: #6ee7b7;
+      --bad: #dc2626;
+      --bad-bg: #fef2f2;
+      --bad-border: #fca5a5;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace; font-variant-numeric: tabular-nums; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .exam-title { font-size: 16px; font-weight: 700; margin: 0; color: var(--text); }
+    .exam-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .topbar-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .timer-box {
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: #f1f5f9;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .timer-box.urgent {
+      background: var(--bad-bg);
+      color: var(--bad);
+      border: 1px solid var(--bad-border);
+    }
+    .btn {
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-secondary { background: #fff; border-color: #cbd5e1; color: #334155; }
+    .btn-secondary:hover { background: #f8fafc; }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 280px;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      .container { grid-template-columns: 1fr; }
+    }
+    .main-col { display: flex; flex-direction: column; gap: 18px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .result-card {
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-border);
+      border-radius: 12px;
+      padding: 20px;
+      display: none;
+    }
+    .result-card.visible { display: block; }
+    .result-score { font-size: 26px; font-weight: 700; color: var(--ok); margin: 4px 0; }
+    .result-sub { font-size: 13px; color: #065f46; }
+    .confirm-bar {
+      display: none;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 4px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: #92400e;
+    }
+    .confirm-bar.visible { display: flex; }
+    .context-group {
+      background: var(--surface);
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .context-header {
+      background: #f1f5f9;
+      border-bottom: 1px solid var(--border);
+      padding: 16px 20px;
+    }
+    .context-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    .context-body { font-size: 14px; color: #1e293b; }
+    .context-questions {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      background: #f8fafc;
+    }
+    .q-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      scroll-margin-top: 84px;
+    }
+    .q-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .q-num { font-size: 14px; font-weight: 700; color: var(--text); }
+    .q-status { font-weight: 600; }
+    .q-status.ok { color: var(--ok); }
+    .q-status.bad { color: var(--bad); }
+    .q-text { font-size: 15px; font-weight: 500; color: var(--text); margin-bottom: 14px; }
+    .q-figure {
+      margin: 12px 0;
+      text-align: center;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+    }
+    .q-figure img { max-width: 100%; max-height: 360px; height: auto; border-radius: 4px; }
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 640px) {
+      .options-grid { grid-template-columns: 1fr; }
+    }
+    .opt-btn {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      text-align: left;
+      padding: 11px 13px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      font-family: inherit;
+      font-size: 14px;
+      color: #1e293b;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: #94a3b8; background: #f8fafc; }
+    .opt-btn.selected { border-color: var(--accent); background: var(--accent-soft); color: #1e3a8a; font-weight: 500; }
+    .opt-btn.correct { border-color: var(--ok-border); background: var(--ok-bg); color: #064e3b; font-weight: 600; }
+    .opt-btn.wrong { border-color: var(--bad-border); background: var(--bad-bg); color: #7f1d1d; }
+    .opt-letter {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .opt-btn.selected .opt-letter { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .tf-list { display: flex; flex-direction: column; gap: 10px; }
+    .tf-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+    }
+    .tf-row.ok { border-color: var(--ok-border); background: var(--ok-bg); }
+    .tf-row.bad { border-color: var(--bad-border); background: var(--bad-bg); }
+    .tf-text { font-size: 14px; flex: 1; }
+    .tf-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .tf-choice {
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tf-choice.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .tf-choice.right-ans { border-color: var(--ok); color: var(--ok); }
+    .short-box { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .short-input {
+      width: 240px;
+      max-width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+    }
+    .short-input:focus { outline: 2px solid var(--accent); border-color: var(--accent); }
+    .short-feedback { font-size: 13px; font-weight: 600; }
+    .solution-box {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      font-size: 13px;
+      color: #334155;
+    }
+    .solution-box.visible { display: block; }
+    .sidebar {
+      position: sticky;
+      top: 76px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .palette-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+      margin: 12px 0 16px;
+    }
+    .p-btn {
+      height: 34px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      cursor: pointer;
+    }
+    .p-btn.done { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .p-btn.ok { background: var(--ok); color: #fff; border-color: var(--ok); }
+    .p-btn.bad { background: var(--bad); color: #fff; border-color: var(--bad); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <h1 class="exam-title">nhiệt độ</h1>
+        <div class="exam-meta">Vật Lý · Khối 12 · Chương 1: vật lý nhiệt · 20 câu · Thang 10 điểm</div>
+      </div>
+      <div class="topbar-actions">
+        <span id="progressLabel" class="exam-meta mono">0/20</span>
+        <div id="timerBox" class="timer-box mono">00:00</div>
+        <button id="topSubmitBtn" type="button" class="btn btn-primary">Nộp bài</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <main class="main-col">
+      <div id="confirmBar" class="confirm-bar">
+        <span id="confirmMsg">Bạn vẫn còn câu chưa trả lời. Xác nhận nộp bài ngay?</span>
+        <div style="display:flex;gap:8px;">
+          <button id="confirmCancelBtn" type="button" class="btn btn-secondary">Làm tiếp</button>
+          <button id="confirmYesBtn" type="button" class="btn btn-primary">Xác nhận nộp</button>
+        </div>
+      </div>
+
+      <section id="resultScreen" class="result-card">
+        <div style="font-size:12px;font-weight:700;color:#047857;">KẾT QUẢ BÀI LÀM</div>
+        <div id="scoreText" class="result-score mono">0 / 10</div>
+        <div id="correctText" class="result-sub mono">0 / 20</div>
+        <div id="explanationsSection" class="result-sub" style="margin-top:6px;">
+          Xem lại từng câu và lời giải chi tiết ở bên dưới.
+        </div>
+      </section>
+
+      <div id="questionsRoot" class="main-col"></div>
+    </main>
+
+    <aside class="sidebar">
+      <div style="font-size:14px;font-weight:700;">Bảng câu hỏi</div>
+      <div id="sidebarCount" class="exam-meta mono">Đã làm 0/20</div>
+      <div id="paletteRoot" class="palette-grid"></div>
+      <button id="sideSubmitBtn" type="button" class="btn btn-primary" style="width:100%;">Nộp bài &amp; Chấm điểm</button>
+    </aside>
+  </div>
+
+  <script type="application/json" id="edusync-exam-json">{
+  "id": "a308a0db-ba51-4294-a015-d2e4d9a4c16a",
+  "title": "nhiệt độ",
+  "subject": "Vật Lý",
+  "grade": "12",
+  "type": "test",
+  "category": "Chương 1: vật lý nhiệt",
+  "durationMinutes": 45,
+  "shuffleQuestions": false,
+  "shuffleOptions": false,
+  "questionCount": 20,
+  "questions": [
+    {
+      "id": "e406ec32-7c2c-4413-9fca-cbbf3f9fa074",
+      "index": 1,
+      "type": "mcq",
+      "level": "B",
+      "text": "Hai vật tiếp xúc nhau ở trạng thái cân bằng nhiệt khi đại lượng nào sau đây của hai vật bằng nhau?",
+      "options": [
+        "Nhiệt độ của hai vật bằng nhau.",
+        "Nội năng của hai vật bằng nhau.",
+        "Khối lượng của hai vật bằng nhau.",
+        "Thể tích của hai vật bằng nhau."
+      ],
+      "correctAnswer": "Nhiệt độ của hai vật bằng nhau.",
+      "solution": "Theo kết luận bài học SGK: Khi hai vật có nhiệt độ bằng nhau tiếp xúc nhau thì không có sự truyền nhiệt năng giữa chúng. Hai vật ở trạng thái cân bằng nhiệt.",
+      "points": 0.5,
+      "chapterName": "Chương 1: vật lý nhiệt"
+    },
+    {
+      "id": "ecff4260-81e2-43c8-af48-f0997550984a",
+      "index": 2,
+      "type": "mcq",
+      "level": "B",
+      "text": "Khi hai vật có nhiệt độ chênh lệch tiếp xúc nhau, chiều truyền nhiệt năng diễn ra như thế nào?",
+      "options": [
+        "Truyền từ vật có nội năng lớn hơn sang vật có nội năng nhỏ hơn.",
+        "Truyền từ vật có nhiệt độ cao hơn sang vật có nhiệt độ thấp hơn.",
+        "Truyền từ vật có khối lượng lớn hơn sang vật có khối lượng nhỏ hơn.",
+        "Truyền từ vật ở thể lỏng sang vật ở thể rắn."
+      ],
+      "correctAnswer": "Truyền từ vật có nhiệt độ cao hơn sang vật có nhiệt độ thấp hơn.",
+      "solution": "SGK khẳng định: Khi hai vật có nhiệt độ chênh lệch tiếp xúc nhau thì nhiệt năng truyền từ vật có nhiệt độ cao hơn sang vật có nhiệt độ thấp hơn.",
+      "points": 0.5,
+      "chapterName": "Chương 1: vật lý nhiệt"
+    },
+    {
+      "id": "fea5c5a2-76e5-483a-bf20-4dfe465f67e4",
+      "index": 3,
+      "type": "mcq",
+      "level": "B",
+      "text": "Trong thang nhiệt độ Celsius, hai nhiệt độ dùng làm mốc chuẩn ở áp suất tiêu chuẩn là:",
+      "options": [
+        "Nhiệt độ đóng băng $0^{\\circ}\\text{C}$ và nhiệt độ sôi $100^{\\circ}\\text{C}$ của nước tinh khiết.",
+        "Độ không tuyệt đối $-273,15^{\\circ}\\text{C}$ và điểm ba của nước.",
+        "Nhiệt độ cơ thể người $37^{\\circ}\\text{C}$ và nhiệt độ nước sôi $100^{\\circ}\\text{C}$.",
+        "Nhiệt độ đá tan $32^{\\circ}\\text{F}$ và nước sôi $212^{\\circ}\\text{F}$."
+      ],
+      "correctAnswer": "Nhiệt độ đóng băng $0^{\\circ}\\text{C}$ và nhiệt độ sôi $100^{\\circ}\\text{C}$ của nước tinh khiết.",
+      "solution": "Hai nhiệt độ dùng làm mốc của thang Celsius là nhiệt độ đóng băng ($0^{\\circ}\\text{C}$) và nhiệt độ sôi ($100^{\\circ}\\text{C}$) của nước tinh khiết ở áp suất tiêu chuẩn.",
+      "points": 0.5,
+      "chapterName": "Chương 1: vật lý nhiệt"
+    },
+    {
+      "id": "dd000e40-7e01-400a-ba3d-361eca87eb6d",
+      "index": 4,
+      "type": "mcq",
+      "level": "B",
+      "text": "Nhiệt độ \"Độ không tuyệt đối\" có giá trị xác định bằng bao nhiêu trong thang nhiệt độ Celsius?",
+      "options": [
+        "$0^{\\circ}\\text{C}$",
+        "$-273,15^{\\circ}\\text{C}$",
+        "$273,15^{\\circ}\\text{C}$",
+        "$-100^{\\circ}\\text{C}$"
+      ],
+      "correctAnswer": "$-273,15^{\\circ}\\text{C}$",
+      "solution": "Người ta xác định được giá trị của độ không tuyệt đối ($0\\,\\text{K}$) trong thang Celsius là $-273,15^{\\circ}\\text{C}$.",
+      "points": 0.5,
+      "chapterName": "Chương 1: vật lý nhiệt"
+    },
+    {
+      "id": "fef9570f-f895-4eb6-bde2-da1e7786b2ca",
+      "index": 5,
+      "type": "mcq",
+      "level": "B",
+      "text": "Khái niệm \"Điểm ba của nước\" là nhiệt độ mà nước tinh khiết có thể tồn tại đồng thời ở những thể nào trong trạng thái cân bằng nhiệt?",
+      "options": [
+        "Chỉ ở hai thể rắn và lỏng.",
+        "Chỉ ở hai thể lỏng và hơi.",
+        "Đồng thời ở cả ba thể: rắn, lỏng và hơi.",
+        "Chỉ ở hai thể rắn và hơi."
+      ],
+      "correctAnswer": "Đồng thời ở cả ba thể: rắn, lỏng và hơi.",
+      "solution": "Điểm ba của nước là nhiệt độ mà nước tinh khiết có thể tồn tại đồng thời ở cả ba thể rắn, lỏng và hơi, trong trạng thái cân bằng nhiệt ở áp suất tiêu chuẩn (có độ lớn $0,01^{\\circ}\\text{C}$).",
+      "points": 0.5,
+      "chapterName": "Chương 1: vật lý nhiệt"
+    },
+    {
+      "id": "41b3f6c6-c62e-477f-b9ac-a318913d36c4",
+      "index": 6,
+      "type": "mcq",
+      "level": "B",
+      "text": "Tính chất vật lí được sử dụng phổ biến nhất trong việc chế tạo các nhiệt kế thông thường (như nhiệt kế rượu, nhiệt kế thủy ngân) là:",
+      "options": [
+        "Sự thay đổi màu sắc của chất lỏng khi nhiệt độ tăng.",
+        "Sự nở vì nhiệt của cột chất lỏng trong ống thủy tinh.",
+        "Sự thay đổi điện trở của linh kiện điện tử.",
+        "Sự phát xạ bước sóng sóng điện từ."
+      ],
+      "correctAnswer": "Sự nở vì nhiệt của cột chất lỏng trong ống thủy tinh.",
+      "solution": "SGK nêu rõ: Tính chất vật lí được sử dụng nhiều trong việc chế tạo nhiệt kế thông thường là sự nở vì nhiệt của cột chất lỏng trong ống thủy tinh.",
+      "points": 0.5,
+      "chapterName": "Chương 1: vật lý nhiệt"
+    },
+    {
+      "id": "451bbe8d-15dc-4e12-89c9-1a7cb2ea965b",
+      "index": 7,
+      "type": "mcq",
+      "level": "B",
+      "text": "Công thức làm tròn dùng để chuyển đổi nhiệt độ từ thang Celsius $t(^{\\circ}\\text{C})$ sang thang Kelvin $T(\\text{K})$ là:",
+      "options": [
+        "$T(\\text{K}) = t(^{\\circ}\\text{C}) - 273$",
+        "$T(\\text{K}) = t(^{\\circ}\\text{C}) + 273$",
+        "$T(\\text{K}) = 273 - t(^{\\circ}\\text{C})$",
+        "$T(\\text{K}) = 1,8 \\cdot t(^{\\circ}\\text{C}) + 32$"
+      ],
+      "correctAnswer": "$T(\\text{K}) = t(^{\\circ}\\text{C}) + 273$",
+      "solution": "Công thức chuyển nhiệt độ làm tròn từ thang Celsius sang thang Kelvin ghi trong SGK là: $T(\\text{K}) = t(^{\\circ}\\text{C}) + 273$.",
+      "points": 0.5,
+      "chapterName": "Chương 1: vật lý nhiệt"
+    },
+    {
+      "id": "4fe6fa89-2ac7-4fdf-ad3f-9e2e6ca1d0ff",
+      "index": 8,
+      "type": "mcq",
+      "level": "B",
+      "text": "Trong nhiệt động lực học, nhiệt độ là đại lượng đặc trưng cho yếu tố nào của các phân tử cấu tạo nên vật?",
+      "options": [
+        "Thế năng tương tác trung bình của các phân tử.",
+        "Động năng trung bình của chuyển động nhiệt của phân tử.",
+        "Tốc độ chuyển động cực đại của các phân tử.",
+        "Khoảng cách trung bình giữa các phân tử."
+      ],
+      "correctAnswer": "Động năng trung bình của chuyển động nhiệt của phân tử.",
+      "solution": "Trong nhiệt động lực học, người ta coi nhiệt độ là đại lượng đặc trưng cho động năng trung bình của chuyển động nhiệt của phân tử. Động năng trung bình càng lớn thì nhiệt độ càng cao.",
+      "points": 0.5,
+      "chapterName": "Chương 1: vật lý nhiệt"
+    },
+    {
+      "id": "87f0eb8d-cf16-46c3-aabc-8b4dcff4ddab",
+      "index": 9,
+      "type": "mcq",
+      "level": "H",
+      "text": "Trong thí nghiệm Hình 3.1 SGK, khi đặt cốc nhôm đựng khoảng $200\\text{mL}$ nước ở $30^{\\circ}\\text{C}$ vào bình cách nhiệt đựng $500\\text{mL}$ nước ở $60^{\\circ}\\text{C}$, quá trình truyền nhiệt năng kết thúc khi nào?",
+      "options": [
+        "Khi toàn bộ nước trong bình cách nhiệt hạ xuống $0^{\\circ}\\text{C}$.",
+        "Khi nước trong cốc nhôm sôi lên $100^{\\circ}\\text{C}$.",
+        "Khi nhiệt độ của nước trong bình và trong cốc bằng nhau.",
+        "Khi thể tích nước trong bình bằng thể tích nước trong cốc."
+      ],
+      "correctAnswer": "Khi nhiệt độ của nước trong bình và trong cốc bằng nhau.",
+      "solution": "Quá trình truyền nhiệt năng giữa nước trong bình và nước trong cốc diễn ra cho tới khi hai nhiệt độ này bằng nhau (đạt trạng thái cân bằng nhiệt).",
+      "points": 0.5,
+      "chapterName": "Chương 1: vật lý nhiệt"
+    },
+    {
+      "id": "f7c798c5-4a95-4a6b-9bed-3efa220aea5c",
+      "index": 10,
+      "type": "mcq",
+      "level": "H",
+      "text": "Xét hai vật A và B tiếp xúc với nhau. Kết luận nào sau đây là **ĐÚNG** về chiều truyền nhiệt năng?",
+      "options": [
+        "Nhiệt năng luôn tự truyền từ vật có nội năng lớn hơn sang vật có nội năng nhỏ hơn.",
+        "Nhiệt năng luôn tự truyền từ vật có khối lượng lớn hơn sang vật có khối lượng nhỏ hơn.",
+        "Nhiệt năng luôn tự truyền từ vật có nhiệt độ cao hơn sang vật có nhiệt độ thấp hơn.",
+        "Nhiệt năng truyền từ vật có thế năng lớn hơn sang vật có thế năng nhỏ hơn."
+      ],
+      "correctAnswer": "Nhiệt năng luôn tự truyền từ vật có nhiệt độ cao hơn sang vật có nhiệt độ thấp hơn.",
+      "solution": "Sự truyền nhiệt năng giữa hai vật chỉ phụ thuộc vào nhiệt độ của chúng (truyền từ nhiệt độ cao hơn sang nhiệt độ thấp hơn), không phụ thuộc vào độ lớn nội năng.",
+      "points": 0.5,
+      "chapterName": "Chương 1: vật lý nhiệt"
+    },
+    {
+      "id": "07385988-1cf4-412f-bccf-734bebddd1bd",
+      "index": 11,
+      "type": "mcq",
+      "level": "H",
+      "text": "Một vật được làm lạnh từ $100^{\\circ}\\text{C}$ xuống $0{\\circ}\\text{C}$. Hỏi nhiệt độ của vật theo thang Kelvin giảm đi bao nhiêu độ (K)?",
+      "options": [
+        "$100\\text{K}$",
+        "$373\\text{K}$",
+        "$173\\text{K}$",
+        "$273\\text{K}$"
+      ],
+      "correctAnswer": "$100\\text{K}$",
+      "solution": "Vì mỗi độ chia ($1^{\\circ}\\text{C}$) trong thang Celsius có độ lớn đúng bằng 1 độ chia ($1\\text{K}$) trong thang Kelvin, nên khi giảm $100^{\\circ}\\text{C}$ thì theo thang Kelvin nhiệt độ cũng giảm đi đúng $100\\,\\text{K}$.",
+      "points": 0.5,
+      "chapterName": "Chương 1: vật lý nhiệt"
+    },
+    {
+      "id": "10d1ad69-6812-42d6-ba62-5d1ce58f2d9e",
+      "index": 12,
+      "type": "mcq",
+      "level": "H",
+      "text": "Nhiệt kế hồng ngoại dùng trong y tế hoặc đo nhiệt độ thiên văn dựa trên tính chất vật lí nào?",
+      "options": [
+        "Sự giãn nở vì nhiệt của cột chất lỏng thuỷ ngân.",
+        "Sự phụ thuộc của điện trở platin theo nhiệt độ.",
+        "Sự phụ thuộc vào nhiệt độ của bước sóng của sóng điện từ theo hệ thức Wien $\\lambda_{\\text{max}} \\cdot T = 2900\\,\\mu\\text{m}\\cdot\\text{K}$.",
+        "Hiệu điện thế cặp nhiệt điện $U = k \\cdot t$."
+      ],
+      "correctAnswer": "Sự phụ thuộc vào nhiệt độ của bước sóng của sóng điện từ theo hệ thức Wien $\\lambda_{\\text{max}} \\cdot T = 2900\\,\\mu\\text{m}\\cdot\\text{K}$.",
+      "solution": "SGK mục Em có biết (trang 19) ghi rõ: Sự phụ thuộc vào nhiệt độ của bước sóng của sóng điện từ theo hệ thức Wien được dùng để chế tạo nhiệt kế hồng ngoại cũng như nhiệt kế thiên văn.",
+      "points": 0.5,
+      "chapterName": "Chương 1: vật lý nhiệt"
+    },
+    {
+      "id": "02493dc2-9666-4191-a319-8da505137eae",
+      "index": 13,
+      "type": "mcq",
+      "level": "H",
+      "text": "Nhiệt độ sôi của rượu etylic là $79^{\\circ}\\text{C}$. Giá trị nhiệt độ này theo thang Kelvin (làm tròn) bằng bao nhiêu?",
+      "options": [
+        "$352\\text{K}$",
+        "$194\\text{K}$",
+        "$300\\text{K}$",
+        "$373\\text{K}$"
+      ],
+      "correctAnswer": "$352\\text{K}$",
+      "solution": "Áp dụng công thức chuyển đổi từ Celsius sang Kelvin: $T = t + 273 = 79 + 273 = 352\\text{K}$.",
+      "points": 0.5,
+      "chapterName": "Chương 1: vật lý nhiệt"
+    },
+    {
+      "id": "701e4e10-abed-4d89-b577-d08a45cadd42",
+      "index": 14,
+      "type": "mcq",
+      "level": "H",
+      "text": "Điểm nóng chảy của thiếc là $505\\text{K}$ (theo Hình 3.3 SGK). Giá trị này tương ứng với bao nhiêu độ Celsius?",
+      "options": [
+        "$778^{\\circ}\\text{C}$",
+        "$232^{\\circ}\\text{C}$",
+        "$273^{\\circ}\\text{C}$",
+        "$505^{\\circ}\\text{C}$"
+      ],
+      "correctAnswer": "$232^{\\circ}\\text{C}$",
+      "solution": "Áp dụng công thức đổi từ Kelvin sang Celsius: $t = T - 273 = 505 - 273 = 232^{\\circ}\\text{C}$.",
+      "points": 0.5,
+      "chapterName": "Chương 1: vật lý nhiệt"
+    },
+    {
+      "id": "b3e2f1f4-1742-485f-98d3-ddd353514c31",
+      "index": 15,
+      "type": "mcq",
+      "level": "H",
+      "text": "Ưu điểm quan trọng của thang nhiệt độ Kelvin so với thang nhiệt độ Celsius trong các nghiên cứu khoa học vật lí là gì?",
+      "options": [
+        "Mọi nhiệt độ đều có giá trị dương và mốc $0\\,\\text{K}$ tương ứng với trạng thái động năng phân tử bằng 0.",
+        "Khoảng cách giữa nước đá tan và nước sôi được chia thành 212 phần.",
+        "Dễ sử dụng hơn trong đời sống hằng ngày của người dân.",
+        "Không phụ thuộc vào sự giãn nở của các chất lỏng."
+      ],
+      "correctAnswer": "Mọi nhiệt độ đều có giá trị dương và mốc $0\\,\\text{K}$ tương ứng với trạng thái động năng phân tử bằng 0.",
+      "solution": "Thang Kelvin là thang nhiệt độ tuyệt đối, mọi nhiệt độ đều dương ($T \\ge 0\\text{K}$). Tại độ không tuyệt đối ($0\\text{K}$), tất cả các chất đều có động năng chuyển động nhiệt bằng 0.",
+      "points": 0.5,
+      "chapterName": "Chương 1: vật lý nhiệt"
+    },
+    {
+      "id": "6663ea83-a56a-4065-b2bb-4285b203125d",
+      "index": 16,
+      "type": "mcq",
+      "level": "B",
+      "text": "Thang Fahrenheit có công thức chuyển đổi sang Celsius là $t(^{\\circ}\\text{F}) = 32 + 1,8 \\cdot t(^{\\circ}\\text{C})$. Nhiệt độ của cơ thể người khỏe mạnh khoảng $37^{\\circ}\\text{C}$ sẽ tương ứng với bao nhiêu $^{\\circ}\\text{F}$?",
+      "options": [
+        "$98,6^{\\circ}\\text{F}$",
+        "$68,6^{\\circ}\\text{F}$",
+        "$100^{\\circ}\\text{F}$",
+        "$37^{\\circ}\\text{F}$"
+      ],
+      "correctAnswer": "$98,6^{\\circ}\\text{F}$",
+      "solution": "Thay $t = 37^{\\circ}\\text{C}$ vào công thức: $t(^{\\circ}\\text{F}) = 32 + 1,8 \\cdot 37 = 32 + 66,6 = 98,6^{\\circ}\\text{F}$.",
+      "points": 0.5,
+      "chapterName": "Chương 1: vật lý nhiệt"
+    },
+    {
+      "id": "a068cff3-c631-49e6-b97e-d23c2847155a",
+      "index": 17,
+      "type": "mcq",
+      "level": "VD",
+      "text": "Trong phạm vi từ $0^{\\circ}\\text{C}$ đến $600^{\\circ}\\text{C}$, điện trở dây platin phụ thuộc nhiệt độ theo hệ thức $R_t = R_0(1 + A \\cdot t + B \\cdot t^2)$. Cho $R_0 = 100\\Omega$, $A = 3,92 \\times 10^{-3}.^{\\circ}\\text{C}^{-1}$, $B = -5,8 \\times 10^{-7}.^{\\circ}\\text{C}^{-2}$. Điện trở của dây platin ở $100^{\\circ}\\text{C}$ xấp xỉ bằng:",
+      "options": [
+        "$138,62\\Omega$",
+        "$139,20\\Omega$",
+        "$100,39\\Omega$",
+        "$150,00\\Omega$"
+      ],
+      "correctAnswer": "$138,62\\Omega$",
+      "solution": "Thay $t = 100^{\\circ}\\text{C}$ vào hệ thức:\n$R_{100} = 100 \\cdot [1 + 3,92 \\cdot 10^{-3} \\cdot 100 + (-5,8 \\cdot 10^{-7}) \\cdot 100^2]$\n$= 100 \\cdot [1 + 0,392 - 0,0058] = 100 \\cdot 1,3862 = 138,62\\,\\Omega$.",
+      "points": 0.5,
+      "chapterName": "Chương 1: vật lý nhiệt"
+    },
+    {
+      "id": "7ae15fa6-d7a4-46ed-8df4-cc159bdfa9e4",
+      "index": 18,
+      "type": "mcq",
+      "level": "VD",
+      "text": "Bề mặt của Mặt Trời có nhiệt độ khoảng $5772\\text{K}$. Giá trị nhiệt độ này tính theo thang Celsius chính xác (chưa làm tròn) là bao nhiêu?",
+      "options": [
+        "$5498,85^{\\circ}\\text{C}$",
+        "$6045,15^{\\circ}\\text{C}$",
+        "$5500,00^{\\circ}\\text{C}$",
+        "$5772,00^{\\circ}\\text{C}$"
+      ],
+      "correctAnswer": "$5498,85^{\\circ}\\text{C}$",
+      "solution": "Áp dụng công thức chuyển đổi chính xác từ thang Kelvin sang Celsius: $t(^{\\circ}\\text{C}) = T(\\text{K}) - 273,15 = 5772 - 273,15 = 5498,85^{\\circ}\\text{C}$.",
+      "points": 0.5,
+      "chapterName": "Chương 1: vật lý nhiệt"
+    },
+    {
+      "id": "92270460-ce07-4870-80a3-d39427eec293",
+      "index": 19,
+      "type": "mcq",
+      "level": "VD",
+      "text": "Một thiên thể xa xôi phát ra bức xạ sóng điện từ với bước sóng ứng với năng lượng bức xạ cực đại là $\\lambda_{\\text{max}} = 0,5\\,\\mu\\text{m}$. Dựa vào hệ thức định luật Wien trong SGK: $\\lambda_{\\text{max}} \\cdot T = 2900\\,\\mu\\text{m}\\cdot\\text{K}$, nhiệt độ bề mặt của thiên thể này theo thang Celsius là:",
+      "options": [
+        "$5526,85^{\\circ}\\text{C}$",
+        "$5800,00^{\\circ}\\text{C}$",
+        "$6073,15^{\\circ}\\text{C}$",
+        "$1450,00^{\\circ}\\text{C}$"
+      ],
+      "correctAnswer": "$5526,85^{\\circ}\\text{C}$",
+      "solution": "1. Tính nhiệt độ tuyệt đối theo thang Kelvin:\n$T = \\frac{2900}{\\lambda_{\\text{max}}} = \\frac{2900}{0,5} = 5800\\text{K}$.\n2. Đổi sang nhiệt độ Celsius:\n$t(^{\\circ}\\text{C}) = T - 273,15 = 5800 - 273,15 = 5526,85^{\\circ}\\text{C}$.",
+      "points": 0.5,
+      "chapterName": "Chương 1: vật lý nhiệt"
+    },
+    {
+      "id": "dd4d192d-36ee-4897-b4dc-bdc2c1c048af",
+      "index": 20,
+      "type": "mcq",
+      "level": "VD",
+      "text": "Nhiệt kế cặp nhiệt điện có hiệu điện thế tuân theo tỉ lệ $U = k \\cdot t$ (trong đó $U$ tính bằng $\\text{mV}$, $t$ tính bằng $^{\\circ}\\text{C}$). Nhúng một đầu cặp nhiệt điện vào môi trường ở nhiệt độ điểm ba của nước ($0,01\\,^{\\circ}\\text{C}$) và đầu còn lại ở $0\\,^{\\circ}\\text{C}$ thì đo được hiệu điện thế $U_1 = 0,0004\\,\\text{mV}$. Nếu nhúng đầu đó vào môi trường có nhiệt độ tuyệt đối $T_2 = 373,15\\,\\text{K}$ thì hiệu điện thế $U_2$ đo được là bao nhiêu?",
+      "options": [
+        "$4,0\\text{mV}$",
+        "$14,926\\text{mV}$",
+        "$1,492\\text{mV}$",
+        "$0,04\\text{mV}$"
+      ],
+      "correctAnswer": "$4,0\\text{mV}$",
+      "solution": "1. Tính hệ số tỉ lệ $k$:\n$k = \\frac{U_1}{t_1} = \\frac{0,0004}{0,01} = 0,04\\,\\text{mV}/^{\\circ}\\text{C}$. <br>\n2. Chuyển đổi nhiệt độ tuyệt đối $T_2 = 373,15\\,\\text{K}$ sang Celsius:\n$t_2 = 373,15 - 273,15 = 100^{\\circ}\\text{C}$.<br>\n3. Hiệu điện thế đo được khi đó:\n$U_2 = k \\cdot t_2 = 0,04 \\cdot 100 = 4,0\\text{mV}$.",
+      "points": 0.5,
+      "chapterName": "Chương 1: vật lý nhiệt"
+    }
+  ]
+}</script>
+  <script id="edusync-runtime-data" type="application/json">{"examId":"a308a0db-ba51-4294-a015-d2e4d9a4c16a","title":"nhiệt độ","subject":"Vật Lý","grade":"12","category":"Chương 1: vật lý nhiệt","durationMinutes":45,"maxScore":10,"shuffleQuestions":false,"shuffleOptions":false,"blocks":[{"blockId":"single_e406ec32-7c2c-4413-9fca-cbbf3f9fa074_0","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"e406ec32-7c2c-4413-9fca-cbbf3f9fa074","type":"mcq","level":"B","chapterName":"Chương 1: vật lý nhiệt","points":0.5,"textHtml":"Hai vật tiếp xúc nhau ở trạng thái cân bằng nhiệt khi đại lượng nào sau đây của hai vật bằng nhau?","rawText":"Hai vật tiếp xúc nhau ở trạng thái cân bằng nhiệt khi đại lượng nào sau đây của hai vật bằng nhau?","ownImageUrl":"","optionsHtml":["Nhiệt độ của hai vật bằng nhau.","Nội năng của hai vật bằng nhau.","Khối lượng của hai vật bằng nhau.","Thể tích của hai vật bằng nhau."],"optionsRaw":["Nhiệt độ của hai vật bằng nhau.","Nội năng của hai vật bằng nhau.","Khối lượng của hai vật bằng nhau.","Thể tích của hai vật bằng nhau."],"correctIndex":0,"correctAnswer":"Nhiệt độ của hai vật bằng nhau.","subQuestions":[],"solutionHtml":"Theo kết luận bài học SGK: Khi hai vật có nhiệt độ bằng nhau tiếp xúc nhau thì không có sự truyền nhiệt năng giữa chúng. Hai vật ở trạng thái cân bằng nhiệt.","rawSolution":"Theo kết luận bài học SGK: Khi hai vật có nhiệt độ bằng nhau tiếp xúc nhau thì không có sự truyền nhiệt năng giữa chúng. Hai vật ở trạng thái cân bằng nhiệt."}]},{"blockId":"single_ecff4260-81e2-43c8-af48-f0997550984a_1","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"ecff4260-81e2-43c8-af48-f0997550984a","type":"mcq","level":"B","chapterName":"Chương 1: vật lý nhiệt","points":0.5,"textHtml":"Khi hai vật có nhiệt độ chênh lệch tiếp xúc nhau, chiều truyền nhiệt năng diễn ra như thế nào?","rawText":"Khi hai vật có nhiệt độ chênh lệch tiếp xúc nhau, chiều truyền nhiệt năng diễn ra như thế nào?","ownImageUrl":"","optionsHtml":["Truyền từ vật có nội năng lớn hơn sang vật có nội năng nhỏ hơn.","Truyền từ vật có nhiệt độ cao hơn sang vật có nhiệt độ thấp hơn.","Truyền từ vật có khối lượng lớn hơn sang vật có khối lượng nhỏ hơn.","Truyền từ vật ở thể lỏng sang vật ở thể rắn."],"optionsRaw":["Truyền từ vật có nội năng lớn hơn sang vật có nội năng nhỏ hơn.","Truyền từ vật có nhiệt độ cao hơn sang vật có nhiệt độ thấp hơn.","Truyền từ vật có khối lượng lớn hơn sang vật có khối lượng nhỏ hơn.","Truyền từ vật ở thể lỏng sang vật ở thể rắn."],"correctIndex":1,"correctAnswer":"Truyền từ vật có nhiệt độ cao hơn sang vật có nhiệt độ thấp hơn.","subQuestions":[],"solutionHtml":"SGK khẳng định: Khi hai vật có nhiệt độ chênh lệch tiếp xúc nhau thì nhiệt năng truyền từ vật có nhiệt độ cao hơn sang vật có nhiệt độ thấp hơn.","rawSolution":"SGK khẳng định: Khi hai vật có nhiệt độ chênh lệch tiếp xúc nhau thì nhiệt năng truyền từ vật có nhiệt độ cao hơn sang vật có nhiệt độ thấp hơn."}]},{"blockId":"single_fea5c5a2-76e5-483a-bf20-4dfe465f67e4_2","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"fea5c5a2-76e5-483a-bf20-4dfe465f67e4","type":"mcq","level":"B","chapterName":"Chương 1: vật lý nhiệt","points":0.5,"textHtml":"Trong thang nhiệt độ Celsius, hai nhiệt độ dùng làm mốc chuẩn ở áp suất tiêu chuẩn là:","rawText":"Trong thang nhiệt độ Celsius, hai nhiệt độ dùng làm mốc chuẩn ở áp suất tiêu chuẩn là:","ownImageUrl":"","optionsHtml":["Nhiệt độ đóng băng $0^{\\circ}\\text{C}$ và nhiệt độ sôi $100^{\\circ}\\text{C}$ của nước tinh khiết.","Độ không tuyệt đối $-273,15^{\\circ}\\text{C}$ và điểm ba của nước.","Nhiệt độ cơ thể người $37^{\\circ}\\text{C}$ và nhiệt độ nước sôi $100^{\\circ}\\text{C}$.","Nhiệt độ đá tan $32^{\\circ}\\text{F}$ và nước sôi $212^{\\circ}\\text{F}$."],"optionsRaw":["Nhiệt độ đóng băng $0^{\\circ}\\text{C}$ và nhiệt độ sôi $100^{\\circ}\\text{C}$ của nước tinh khiết.","Độ không tuyệt đối $-273,15^{\\circ}\\text{C}$ và điểm ba của nước.","Nhiệt độ cơ thể người $37^{\\circ}\\text{C}$ và nhiệt độ nước sôi $100^{\\circ}\\text{C}$.","Nhiệt độ đá tan $32^{\\circ}\\text{F}$ và nước sôi $212^{\\circ}\\text{F}$."],"correctIndex":0,"correctAnswer":"Nhiệt độ đóng băng $0^{\\circ}\\text{C}$ và nhiệt độ sôi $100^{\\circ}\\text{C}$ của nước tinh khiết.","subQuestions":[],"solutionHtml":"Hai nhiệt độ dùng làm mốc của thang Celsius là nhiệt độ đóng băng ($0^{\\circ}\\text{C}$) và nhiệt độ sôi ($100^{\\circ}\\text{C}$) của nước tinh khiết ở áp suất tiêu chuẩn.","rawSolution":"Hai nhiệt độ dùng làm mốc của thang Celsius là nhiệt độ đóng băng ($0^{\\circ}\\text{C}$) và nhiệt độ sôi ($100^{\\circ}\\text{C}$) của nước tinh khiết ở áp suất tiêu chuẩn."}]},{"blockId":"single_dd000e40-7e01-400a-ba3d-361eca87eb6d_3","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"dd000e40-7e01-400a-ba3d-361eca87eb6d","type":"mcq","level":"B","chapterName":"Chương 1: vật lý nhiệt","points":0.5,"textHtml":"Nhiệt độ &quot;Độ không tuyệt đối&quot; có giá trị xác định bằng bao nhiêu trong thang nhiệt độ Celsius?","rawText":"Nhiệt độ \"Độ không tuyệt đối\" có giá trị xác định bằng bao nhiêu trong thang nhiệt độ Celsius?","ownImageUrl":"","optionsHtml":["$0^{\\circ}\\text{C}$","$-273,15^{\\circ}\\text{C}$","$273,15^{\\circ}\\text{C}$","$-100^{\\circ}\\text{C}$"],"optionsRaw":["$0^{\\circ}\\text{C}$","$-273,15^{\\circ}\\text{C}$","$273,15^{\\circ}\\text{C}$","$-100^{\\circ}\\text{C}$"],"correctIndex":1,"correctAnswer":"$-273,15^{\\circ}\\text{C}$","subQuestions":[],"solutionHtml":"Người ta xác định được giá trị của độ không tuyệt đối ($0\\,\\text{K}$) trong thang Celsius là $-273,15^{\\circ}\\text{C}$.","rawSolution":"Người ta xác định được giá trị của độ không tuyệt đối ($0\\,\\text{K}$) trong thang Celsius là $-273,15^{\\circ}\\text{C}$."}]},{"blockId":"single_fef9570f-f895-4eb6-bde2-da1e7786b2ca_4","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"fef9570f-f895-4eb6-bde2-da1e7786b2ca","type":"mcq","level":"B","chapterName":"Chương 1: vật lý nhiệt","points":0.5,"textHtml":"Khái niệm &quot;Điểm ba của nước&quot; là nhiệt độ mà nước tinh khiết có thể tồn tại đồng thời ở những thể nào trong trạng thái cân bằng nhiệt?","rawText":"Khái niệm \"Điểm ba của nước\" là nhiệt độ mà nước tinh khiết có thể tồn tại đồng thời ở những thể nào trong trạng thái cân bằng nhiệt?","ownImageUrl":"","optionsHtml":["Chỉ ở hai thể rắn và lỏng.","Chỉ ở hai thể lỏng và hơi.","Đồng thời ở cả ba thể: rắn, lỏng và hơi.","Chỉ ở hai thể rắn và hơi."],"optionsRaw":["Chỉ ở hai thể rắn và lỏng.","Chỉ ở hai thể lỏng và hơi.","Đồng thời ở cả ba thể: rắn, lỏng và hơi.","Chỉ ở hai thể rắn và hơi."],"correctIndex":2,"correctAnswer":"Đồng thời ở cả ba thể: rắn, lỏng và hơi.","subQuestions":[],"solutionHtml":"Điểm ba của nước là nhiệt độ mà nước tinh khiết có thể tồn tại đồng thời ở cả ba thể rắn, lỏng và hơi, trong trạng thái cân bằng nhiệt ở áp suất tiêu chuẩn (có độ lớn $0,01^{\\circ}\\text{C}$).","rawSolution":"Điểm ba của nước là nhiệt độ mà nước tinh khiết có thể tồn tại đồng thời ở cả ba thể rắn, lỏng và hơi, trong trạng thái cân bằng nhiệt ở áp suất tiêu chuẩn (có độ lớn $0,01^{\\circ}\\text{C}$)."}]},{"blockId":"single_41b3f6c6-c62e-477f-b9ac-a318913d36c4_5","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"41b3f6c6-c62e-477f-b9ac-a318913d36c4","type":"mcq","level":"B","chapterName":"Chương 1: vật lý nhiệt","points":0.5,"textHtml":"Tính chất vật lí được sử dụng phổ biến nhất trong việc chế tạo các nhiệt kế thông thường (như nhiệt kế rượu, nhiệt kế thủy ngân) là:","rawText":"Tính chất vật lí được sử dụng phổ biến nhất trong việc chế tạo các nhiệt kế thông thường (như nhiệt kế rượu, nhiệt kế thủy ngân) là:","ownImageUrl":"","optionsHtml":["Sự thay đổi màu sắc của chất lỏng khi nhiệt độ tăng.","Sự nở vì nhiệt của cột chất lỏng trong ống thủy tinh.","Sự thay đổi điện trở của linh kiện điện tử.","Sự phát xạ bước sóng sóng điện từ."],"optionsRaw":["Sự thay đổi màu sắc của chất lỏng khi nhiệt độ tăng.","Sự nở vì nhiệt của cột chất lỏng trong ống thủy tinh.","Sự thay đổi điện trở của linh kiện điện tử.","Sự phát xạ bước sóng sóng điện từ."],"correctIndex":1,"correctAnswer":"Sự nở vì nhiệt của cột chất lỏng trong ống thủy tinh.","subQuestions":[],"solutionHtml":"SGK nêu rõ: Tính chất vật lí được sử dụng nhiều trong việc chế tạo nhiệt kế thông thường là sự nở vì nhiệt của cột chất lỏng trong ống thủy tinh.","rawSolution":"SGK nêu rõ: Tính chất vật lí được sử dụng nhiều trong việc chế tạo nhiệt kế thông thường là sự nở vì nhiệt của cột chất lỏng trong ống thủy tinh."}]},{"blockId":"single_451bbe8d-15dc-4e12-89c9-1a7cb2ea965b_6","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"451bbe8d-15dc-4e12-89c9-1a7cb2ea965b","type":"mcq","level":"B","chapterName":"Chương 1: vật lý nhiệt","points":0.5,"textHtml":"Công thức làm tròn dùng để chuyển đổi nhiệt độ từ thang Celsius $t(^{\\circ}\\text{C})$ sang thang Kelvin $T(\\text{K})$ là:","rawText":"Công thức làm tròn dùng để chuyển đổi nhiệt độ từ thang Celsius $t(^{\\circ}\\text{C})$ sang thang Kelvin $T(\\text{K})$ là:","ownImageUrl":"","optionsHtml":["$T(\\text{K}) = t(^{\\circ}\\text{C}) - 273$","$T(\\text{K}) = t(^{\\circ}\\text{C}) + 273$","$T(\\text{K}) = 273 - t(^{\\circ}\\text{C})$","$T(\\text{K}) = 1,8 \\cdot t(^{\\circ}\\text{C}) + 32$"],"optionsRaw":["$T(\\text{K}) = t(^{\\circ}\\text{C}) - 273$","$T(\\text{K}) = t(^{\\circ}\\text{C}) + 273$","$T(\\text{K}) = 273 - t(^{\\circ}\\text{C})$","$T(\\text{K}) = 1,8 \\cdot t(^{\\circ}\\text{C}) + 32$"],"correctIndex":1,"correctAnswer":"$T(\\text{K}) = t(^{\\circ}\\text{C}) + 273$","subQuestions":[],"solutionHtml":"Công thức chuyển nhiệt độ làm tròn từ thang Celsius sang thang Kelvin ghi trong SGK là: $T(\\text{K}) = t(^{\\circ}\\text{C}) + 273$.","rawSolution":"Công thức chuyển nhiệt độ làm tròn từ thang Celsius sang thang Kelvin ghi trong SGK là: $T(\\text{K}) = t(^{\\circ}\\text{C}) + 273$."}]},{"blockId":"single_4fe6fa89-2ac7-4fdf-ad3f-9e2e6ca1d0ff_7","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"4fe6fa89-2ac7-4fdf-ad3f-9e2e6ca1d0ff","type":"mcq","level":"B","chapterName":"Chương 1: vật lý nhiệt","points":0.5,"textHtml":"Trong nhiệt động lực học, nhiệt độ là đại lượng đặc trưng cho yếu tố nào của các phân tử cấu tạo nên vật?","rawText":"Trong nhiệt động lực học, nhiệt độ là đại lượng đặc trưng cho yếu tố nào của các phân tử cấu tạo nên vật?","ownImageUrl":"","optionsHtml":["Thế năng tương tác trung bình của các phân tử.","Động năng trung bình của chuyển động nhiệt của phân tử.","Tốc độ chuyển động cực đại của các phân tử.","Khoảng cách trung bình giữa các phân tử."],"optionsRaw":["Thế năng tương tác trung bình của các phân tử.","Động năng trung bình của chuyển động nhiệt của phân tử.","Tốc độ chuyển động cực đại của các phân tử.","Khoảng cách trung bình giữa các phân tử."],"correctIndex":1,"correctAnswer":"Động năng trung bình của chuyển động nhiệt của phân tử.","subQuestions":[],"solutionHtml":"Trong nhiệt động lực học, người ta coi nhiệt độ là đại lượng đặc trưng cho động năng trung bình của chuyển động nhiệt của phân tử. Động năng trung bình càng lớn thì nhiệt độ càng cao.","rawSolution":"Trong nhiệt động lực học, người ta coi nhiệt độ là đại lượng đặc trưng cho động năng trung bình của chuyển động nhiệt của phân tử. Động năng trung bình càng lớn thì nhiệt độ càng cao."}]},{"blockId":"single_87f0eb8d-cf16-46c3-aabc-8b4dcff4ddab_8","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"87f0eb8d-cf16-46c3-aabc-8b4dcff4ddab","type":"mcq","level":"H","chapterName":"Chương 1: vật lý nhiệt","points":0.5,"textHtml":"Trong thí nghiệm Hình 3.1 SGK, khi đặt cốc nhôm đựng khoảng $200\\text{mL}$ nước ở $30^{\\circ}\\text{C}$ vào bình cách nhiệt đựng $500\\text{mL}$ nước ở $60^{\\circ}\\text{C}$, quá trình truyền nhiệt năng kết thúc khi nào?","rawText":"Trong thí nghiệm Hình 3.1 SGK, khi đặt cốc nhôm đựng khoảng $200\\text{mL}$ nước ở $30^{\\circ}\\text{C}$ vào bình cách nhiệt đựng $500\\text{mL}$ nước ở $60^{\\circ}\\text{C}$, quá trình truyền nhiệt năng kết thúc khi nào?","ownImageUrl":"","optionsHtml":["Khi toàn bộ nước trong bình cách nhiệt hạ xuống $0^{\\circ}\\text{C}$.","Khi nước trong cốc nhôm sôi lên $100^{\\circ}\\text{C}$.","Khi nhiệt độ của nước trong bình và trong cốc bằng nhau.","Khi thể tích nước trong bình bằng thể tích nước trong cốc."],"optionsRaw":["Khi toàn bộ nước trong bình cách nhiệt hạ xuống $0^{\\circ}\\text{C}$.","Khi nước trong cốc nhôm sôi lên $100^{\\circ}\\text{C}$.","Khi nhiệt độ của nước trong bình và trong cốc bằng nhau.","Khi thể tích nước trong bình bằng thể tích nước trong cốc."],"correctIndex":2,"correctAnswer":"Khi nhiệt độ của nước trong bình và trong cốc bằng nhau.","subQuestions":[],"solutionHtml":"Quá trình truyền nhiệt năng giữa nước trong bình và nước trong cốc diễn ra cho tới khi hai nhiệt độ này bằng nhau (đạt trạng thái cân bằng nhiệt).","rawSolution":"Quá trình truyền nhiệt năng giữa nước trong bình và nước trong cốc diễn ra cho tới khi hai nhiệt độ này bằng nhau (đạt trạng thái cân bằng nhiệt)."}]},{"blockId":"single_f7c798c5-4a95-4a6b-9bed-3efa220aea5c_9","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"f7c798c5-4a95-4a6b-9bed-3efa220aea5c","type":"mcq","level":"H","chapterName":"Chương 1: vật lý nhiệt","points":0.5,"textHtml":"Xét hai vật A và B tiếp xúc với nhau. Kết luận nào sau đây là **ĐÚNG** về chiều truyền nhiệt năng?","rawText":"Xét hai vật A và B tiếp xúc với nhau. Kết luận nào sau đây là **ĐÚNG** về chiều truyền nhiệt năng?","ownImageUrl":"","optionsHtml":["Nhiệt năng luôn tự truyền từ vật có nội năng lớn hơn sang vật có nội năng nhỏ hơn.","Nhiệt năng luôn tự truyền từ vật có khối lượng lớn hơn sang vật có khối lượng nhỏ hơn.","Nhiệt năng luôn tự truyền từ vật có nhiệt độ cao hơn sang vật có nhiệt độ thấp hơn.","Nhiệt năng truyền từ vật có thế năng lớn hơn sang vật có thế năng nhỏ hơn."],"optionsRaw":["Nhiệt năng luôn tự truyền từ vật có nội năng lớn hơn sang vật có nội năng nhỏ hơn.","Nhiệt năng luôn tự truyền từ vật có khối lượng lớn hơn sang vật có khối lượng nhỏ hơn.","Nhiệt năng luôn tự truyền từ vật có nhiệt độ cao hơn sang vật có nhiệt độ thấp hơn.","Nhiệt năng truyền từ vật có thế năng lớn hơn sang vật có thế năng nhỏ hơn."],"correctIndex":2,"correctAnswer":"Nhiệt năng luôn tự truyền từ vật có nhiệt độ cao hơn sang vật có nhiệt độ thấp hơn.","subQuestions":[],"solutionHtml":"Sự truyền nhiệt năng giữa hai vật chỉ phụ thuộc vào nhiệt độ của chúng (truyền từ nhiệt độ cao hơn sang nhiệt độ thấp hơn), không phụ thuộc vào độ lớn nội năng.","rawSolution":"Sự truyền nhiệt năng giữa hai vật chỉ phụ thuộc vào nhiệt độ của chúng (truyền từ nhiệt độ cao hơn sang nhiệt độ thấp hơn), không phụ thuộc vào độ lớn nội năng."}]},{"blockId":"single_07385988-1cf4-412f-bccf-734bebddd1bd_10","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"07385988-1cf4-412f-bccf-734bebddd1bd","type":"mcq","level":"H","chapterName":"Chương 1: vật lý nhiệt","points":0.5,"textHtml":"Một vật được làm lạnh từ $100^{\\circ}\\text{C}$ xuống $0{\\circ}\\text{C}$. Hỏi nhiệt độ của vật theo thang Kelvin giảm đi bao nhiêu độ (K)?","rawText":"Một vật được làm lạnh từ $100^{\\circ}\\text{C}$ xuống $0{\\circ}\\text{C}$. Hỏi nhiệt độ của vật theo thang Kelvin giảm đi bao nhiêu độ (K)?","ownImageUrl":"","optionsHtml":["$100\\text{K}$","$373\\text{K}$","$173\\text{K}$","$273\\text{K}$"],"optionsRaw":["$100\\text{K}$","$373\\text{K}$","$173\\text{K}$","$273\\text{K}$"],"correctIndex":0,"correctAnswer":"$100\\text{K}$","subQuestions":[],"solutionHtml":"Vì mỗi độ chia ($1^{\\circ}\\text{C}$) trong thang Celsius có độ lớn đúng bằng 1 độ chia ($1\\text{K}$) trong thang Kelvin, nên khi giảm $100^{\\circ}\\text{C}$ thì theo thang Kelvin nhiệt độ cũng giảm đi đúng $100\\,\\text{K}$.","rawSolution":"Vì mỗi độ chia ($1^{\\circ}\\text{C}$) trong thang Celsius có độ lớn đúng bằng 1 độ chia ($1\\text{K}$) trong thang Kelvin, nên khi giảm $100^{\\circ}\\text{C}$ thì theo thang Kelvin nhiệt độ cũng giảm đi đúng $100\\,\\text{K}$."}]},{"blockId":"single_10d1ad69-6812-42d6-ba62-5d1ce58f2d9e_11","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"10d1ad69-6812-42d6-ba62-5d1ce58f2d9e","type":"mcq","level":"H","chapterName":"Chương 1: vật lý nhiệt","points":0.5,"textHtml":"Nhiệt kế hồng ngoại dùng trong y tế hoặc đo nhiệt độ thiên văn dựa trên tính chất vật lí nào?","rawText":"Nhiệt kế hồng ngoại dùng trong y tế hoặc đo nhiệt độ thiên văn dựa trên tính chất vật lí nào?","ownImageUrl":"","optionsHtml":["Sự giãn nở vì nhiệt của cột chất lỏng thuỷ ngân.","Sự phụ thuộc của điện trở platin theo nhiệt độ.","Sự phụ thuộc vào nhiệt độ của bước sóng của sóng điện từ theo hệ thức Wien $\\lambda_{\\text{max}} \\cdot T = 2900\\,\\mu\\text{m}\\cdot\\text{K}$.","Hiệu điện thế cặp nhiệt điện $U = k \\cdot t$."],"optionsRaw":["Sự giãn nở vì nhiệt của cột chất lỏng thuỷ ngân.","Sự phụ thuộc của điện trở platin theo nhiệt độ.","Sự phụ thuộc vào nhiệt độ của bước sóng của sóng điện từ theo hệ thức Wien $\\lambda_{\\text{max}} \\cdot T = 2900\\,\\mu\\text{m}\\cdot\\text{K}$.","Hiệu điện thế cặp nhiệt điện $U = k \\cdot t$."],"correctIndex":2,"correctAnswer":"Sự phụ thuộc vào nhiệt độ của bước sóng của sóng điện từ theo hệ thức Wien $\\lambda_{\\text{max}} \\cdot T = 2900\\,\\mu\\text{m}\\cdot\\text{K}$.","subQuestions":[],"solutionHtml":"SGK mục Em có biết (trang 19) ghi rõ: Sự phụ thuộc vào nhiệt độ của bước sóng của sóng điện từ theo hệ thức Wien được dùng để chế tạo nhiệt kế hồng ngoại cũng như nhiệt kế thiên văn.","rawSolution":"SGK mục Em có biết (trang 19) ghi rõ: Sự phụ thuộc vào nhiệt độ của bước sóng của sóng điện từ theo hệ thức Wien được dùng để chế tạo nhiệt kế hồng ngoại cũng như nhiệt kế thiên văn."}]},{"blockId":"single_02493dc2-9666-4191-a319-8da505137eae_12","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"02493dc2-9666-4191-a319-8da505137eae","type":"mcq","level":"H","chapterName":"Chương 1: vật lý nhiệt","points":0.5,"textHtml":"Nhiệt độ sôi của rượu etylic là $79^{\\circ}\\text{C}$. Giá trị nhiệt độ này theo thang Kelvin (làm tròn) bằng bao nhiêu?","rawText":"Nhiệt độ sôi của rượu etylic là $79^{\\circ}\\text{C}$. Giá trị nhiệt độ này theo thang Kelvin (làm tròn) bằng bao nhiêu?","ownImageUrl":"","optionsHtml":["$352\\text{K}$","$194\\text{K}$","$300\\text{K}$","$373\\text{K}$"],"optionsRaw":["$352\\text{K}$","$194\\text{K}$","$300\\text{K}$","$373\\text{K}$"],"correctIndex":0,"correctAnswer":"$352\\text{K}$","subQuestions":[],"solutionHtml":"Áp dụng công thức chuyển đổi từ Celsius sang Kelvin: $T = t + 273 = 79 + 273 = 352\\text{K}$.","rawSolution":"Áp dụng công thức chuyển đổi từ Celsius sang Kelvin: $T = t + 273 = 79 + 273 = 352\\text{K}$."}]},{"blockId":"single_701e4e10-abed-4d89-b577-d08a45cadd42_13","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"701e4e10-abed-4d89-b577-d08a45cadd42","type":"mcq","level":"H","chapterName":"Chương 1: vật lý nhiệt","points":0.5,"textHtml":"Điểm nóng chảy của thiếc là $505\\text{K}$ (theo Hình 3.3 SGK). Giá trị này tương ứng với bao nhiêu độ Celsius?","rawText":"Điểm nóng chảy của thiếc là $505\\text{K}$ (theo Hình 3.3 SGK). Giá trị này tương ứng với bao nhiêu độ Celsius?","ownImageUrl":"","optionsHtml":["$778^{\\circ}\\text{C}$","$232^{\\circ}\\text{C}$","$273^{\\circ}\\text{C}$","$505^{\\circ}\\text{C}$"],"optionsRaw":["$778^{\\circ}\\text{C}$","$232^{\\circ}\\text{C}$","$273^{\\circ}\\text{C}$","$505^{\\circ}\\text{C}$"],"correctIndex":1,"correctAnswer":"$232^{\\circ}\\text{C}$","subQuestions":[],"solutionHtml":"Áp dụng công thức đổi từ Kelvin sang Celsius: $t = T - 273 = 505 - 273 = 232^{\\circ}\\text{C}$.","rawSolution":"Áp dụng công thức đổi từ Kelvin sang Celsius: $t = T - 273 = 505 - 273 = 232^{\\circ}\\text{C}$."}]},{"blockId":"single_b3e2f1f4-1742-485f-98d3-ddd353514c31_14","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"b3e2f1f4-1742-485f-98d3-ddd353514c31","type":"mcq","level":"H","chapterName":"Chương 1: vật lý nhiệt","points":0.5,"textHtml":"Ưu điểm quan trọng của thang nhiệt độ Kelvin so với thang nhiệt độ Celsius trong các nghiên cứu khoa học vật lí là gì?","rawText":"Ưu điểm quan trọng của thang nhiệt độ Kelvin so với thang nhiệt độ Celsius trong các nghiên cứu khoa học vật lí là gì?","ownImageUrl":"","optionsHtml":["Mọi nhiệt độ đều có giá trị dương và mốc $0\\,\\text{K}$ tương ứng với trạng thái động năng phân tử bằng 0.","Khoảng cách giữa nước đá tan và nước sôi được chia thành 212 phần.","Dễ sử dụng hơn trong đời sống hằng ngày của người dân.","Không phụ thuộc vào sự giãn nở của các chất lỏng."],"optionsRaw":["Mọi nhiệt độ đều có giá trị dương và mốc $0\\,\\text{K}$ tương ứng với trạng thái động năng phân tử bằng 0.","Khoảng cách giữa nước đá tan và nước sôi được chia thành 212 phần.","Dễ sử dụng hơn trong đời sống hằng ngày của người dân.","Không phụ thuộc vào sự giãn nở của các chất lỏng."],"correctIndex":0,"correctAnswer":"Mọi nhiệt độ đều có giá trị dương và mốc $0\\,\\text{K}$ tương ứng với trạng thái động năng phân tử bằng 0.","subQuestions":[],"solutionHtml":"Thang Kelvin là thang nhiệt độ tuyệt đối, mọi nhiệt độ đều dương ($T \\ge 0\\text{K}$). Tại độ không tuyệt đối ($0\\text{K}$), tất cả các chất đều có động năng chuyển động nhiệt bằng 0.","rawSolution":"Thang Kelvin là thang nhiệt độ tuyệt đối, mọi nhiệt độ đều dương ($T \\ge 0\\text{K}$). Tại độ không tuyệt đối ($0\\text{K}$), tất cả các chất đều có động năng chuyển động nhiệt bằng 0."}]},{"blockId":"single_6663ea83-a56a-4065-b2bb-4285b203125d_15","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"6663ea83-a56a-4065-b2bb-4285b203125d","type":"mcq","level":"B","chapterName":"Chương 1: vật lý nhiệt","points":0.5,"textHtml":"Thang Fahrenheit có công thức chuyển đổi sang Celsius là $t(^{\\circ}\\text{F}) = 32 + 1,8 \\cdot t(^{\\circ}\\text{C})$. Nhiệt độ của cơ thể người khỏe mạnh khoảng $37^{\\circ}\\text{C}$ sẽ tương ứng với bao nhiêu $^{\\circ}\\text{F}$?","rawText":"Thang Fahrenheit có công thức chuyển đổi sang Celsius là $t(^{\\circ}\\text{F}) = 32 + 1,8 \\cdot t(^{\\circ}\\text{C})$. Nhiệt độ của cơ thể người khỏe mạnh khoảng $37^{\\circ}\\text{C}$ sẽ tương ứng với bao nhiêu $^{\\circ}\\text{F}$?","ownImageUrl":"","optionsHtml":["$98,6^{\\circ}\\text{F}$","$68,6^{\\circ}\\text{F}$","$100^{\\circ}\\text{F}$","$37^{\\circ}\\text{F}$"],"optionsRaw":["$98,6^{\\circ}\\text{F}$","$68,6^{\\circ}\\text{F}$","$100^{\\circ}\\text{F}$","$37^{\\circ}\\text{F}$"],"correctIndex":0,"correctAnswer":"$98,6^{\\circ}\\text{F}$","subQuestions":[],"solutionHtml":"Thay $t = 37^{\\circ}\\text{C}$ vào công thức: $t(^{\\circ}\\text{F}) = 32 + 1,8 \\cdot 37 = 32 + 66,6 = 98,6^{\\circ}\\text{F}$.","rawSolution":"Thay $t = 37^{\\circ}\\text{C}$ vào công thức: $t(^{\\circ}\\text{F}) = 32 + 1,8 \\cdot 37 = 32 + 66,6 = 98,6^{\\circ}\\text{F}$."}]},{"blockId":"single_a068cff3-c631-49e6-b97e-d23c2847155a_16","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"a068cff3-c631-49e6-b97e-d23c2847155a","type":"mcq","level":"VD","chapterName":"Chương 1: vật lý nhiệt","points":0.5,"textHtml":"Trong phạm vi từ $0^{\\circ}\\text{C}$ đến $600^{\\circ}\\text{C}$, điện trở dây platin phụ thuộc nhiệt độ theo hệ thức $R_t = R_0(1 + A \\cdot t + B \\cdot t^2)$. Cho $R_0 = 100\\Omega$, $A = 3,92 \\times 10^{-3}.^{\\circ}\\text{C}^{-1}$, $B = -5,8 \\times 10^{-7}.^{\\circ}\\text{C}^{-2}$. Điện trở của dây platin ở $100^{\\circ}\\text{C}$ xấp xỉ bằng:","rawText":"Trong phạm vi từ $0^{\\circ}\\text{C}$ đến $600^{\\circ}\\text{C}$, điện trở dây platin phụ thuộc nhiệt độ theo hệ thức $R_t = R_0(1 + A \\cdot t + B \\cdot t^2)$. Cho $R_0 = 100\\Omega$, $A = 3,92 \\times 10^{-3}.^{\\circ}\\text{C}^{-1}$, $B = -5,8 \\times 10^{-7}.^{\\circ}\\text{C}^{-2}$. Điện trở của dây platin ở $100^{\\circ}\\text{C}$ xấp xỉ bằng:","ownImageUrl":"","optionsHtml":["$138,62\\Omega$","$139,20\\Omega$","$100,39\\Omega$","$150,00\\Omega$"],"optionsRaw":["$138,62\\Omega$","$139,20\\Omega$","$100,39\\Omega$","$150,00\\Omega$"],"correctIndex":0,"correctAnswer":"$138,62\\Omega$","subQuestions":[],"solutionHtml":"Thay $t = 100^{\\circ}\\text{C}$ vào hệ thức:<br>$R_{100} = 100 \\cdot [1 + 3,92 \\cdot 10^{-3} \\cdot 100 + (-5,8 \\cdot 10^{-7}) \\cdot 100^2]$<br>$= 100 \\cdot [1 + 0,392 - 0,0058] = 100 \\cdot 1,3862 = 138,62\\,\\Omega$.","rawSolution":"Thay $t = 100^{\\circ}\\text{C}$ vào hệ thức:\n$R_{100} = 100 \\cdot [1 + 3,92 \\cdot 10^{-3} \\cdot 100 + (-5,8 \\cdot 10^{-7}) \\cdot 100^2]$\n$= 100 \\cdot [1 + 0,392 - 0,0058] = 100 \\cdot 1,3862 = 138,62\\,\\Omega$."}]},{"blockId":"single_7ae15fa6-d7a4-46ed-8df4-cc159bdfa9e4_17","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"7ae15fa6-d7a4-46ed-8df4-cc159bdfa9e4","type":"mcq","level":"VD","chapterName":"Chương 1: vật lý nhiệt","points":0.5,"textHtml":"Bề mặt của Mặt Trời có nhiệt độ khoảng $5772\\text{K}$. Giá trị nhiệt độ này tính theo thang Celsius chính xác (chưa làm tròn) là bao nhiêu?","rawText":"Bề mặt của Mặt Trời có nhiệt độ khoảng $5772\\text{K}$. Giá trị nhiệt độ này tính theo thang Celsius chính xác (chưa làm tròn) là bao nhiêu?","ownImageUrl":"","optionsHtml":["$5498,85^{\\circ}\\text{C}$","$6045,15^{\\circ}\\text{C}$","$5500,00^{\\circ}\\text{C}$","$5772,00^{\\circ}\\text{C}$"],"optionsRaw":["$5498,85^{\\circ}\\text{C}$","$6045,15^{\\circ}\\text{C}$","$5500,00^{\\circ}\\text{C}$","$5772,00^{\\circ}\\text{C}$"],"correctIndex":0,"correctAnswer":"$5498,85^{\\circ}\\text{C}$","subQuestions":[],"solutionHtml":"Áp dụng công thức chuyển đổi chính xác từ thang Kelvin sang Celsius: $t(^{\\circ}\\text{C}) = T(\\text{K}) - 273,15 = 5772 - 273,15 = 5498,85^{\\circ}\\text{C}$.","rawSolution":"Áp dụng công thức chuyển đổi chính xác từ thang Kelvin sang Celsius: $t(^{\\circ}\\text{C}) = T(\\text{K}) - 273,15 = 5772 - 273,15 = 5498,85^{\\circ}\\text{C}$."}]},{"blockId":"single_92270460-ce07-4870-80a3-d39427eec293_18","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"92270460-ce07-4870-80a3-d39427eec293","type":"mcq","level":"VD","chapterName":"Chương 1: vật lý nhiệt","points":0.5,"textHtml":"Một thiên thể xa xôi phát ra bức xạ sóng điện từ với bước sóng ứng với năng lượng bức xạ cực đại là $\\lambda_{\\text{max}} = 0,5\\,\\mu\\text{m}$. Dựa vào hệ thức định luật Wien trong SGK: $\\lambda_{\\text{max}} \\cdot T = 2900\\,\\mu\\text{m}\\cdot\\text{K}$, nhiệt độ bề mặt của thiên thể này theo thang Celsius là:","rawText":"Một thiên thể xa xôi phát ra bức xạ sóng điện từ với bước sóng ứng với năng lượng bức xạ cực đại là $\\lambda_{\\text{max}} = 0,5\\,\\mu\\text{m}$. Dựa vào hệ thức định luật Wien trong SGK: $\\lambda_{\\text{max}} \\cdot T = 2900\\,\\mu\\text{m}\\cdot\\text{K}$, nhiệt độ bề mặt của thiên thể này theo thang Celsius là:","ownImageUrl":"","optionsHtml":["$5526,85^{\\circ}\\text{C}$","$5800,00^{\\circ}\\text{C}$","$6073,15^{\\circ}\\text{C}$","$1450,00^{\\circ}\\text{C}$"],"optionsRaw":["$5526,85^{\\circ}\\text{C}$","$5800,00^{\\circ}\\text{C}$","$6073,15^{\\circ}\\text{C}$","$1450,00^{\\circ}\\text{C}$"],"correctIndex":0,"correctAnswer":"$5526,85^{\\circ}\\text{C}$","subQuestions":[],"solutionHtml":"1. Tính nhiệt độ tuyệt đối theo thang Kelvin:<br>$T = \\frac{2900}{\\lambda_{\\text{max}}} = \\frac{2900}{0,5} = 5800\\text{K}$.<br>2. Đổi sang nhiệt độ Celsius:<br>$t(^{\\circ}\\text{C}) = T - 273,15 = 5800 - 273,15 = 5526,85^{\\circ}\\text{C}$.","rawSolution":"1. Tính nhiệt độ tuyệt đối theo thang Kelvin:\n$T = \\frac{2900}{\\lambda_{\\text{max}}} = \\frac{2900}{0,5} = 5800\\text{K}$.\n2. Đổi sang nhiệt độ Celsius:\n$t(^{\\circ}\\text{C}) = T - 273,15 = 5800 - 273,15 = 5526,85^{\\circ}\\text{C}$."}]},{"blockId":"single_dd4d192d-36ee-4897-b4dc-bdc2c1c048af_19","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"dd4d192d-36ee-4897-b4dc-bdc2c1c048af","type":"mcq","level":"VD","chapterName":"Chương 1: vật lý nhiệt","points":0.5,"textHtml":"Nhiệt kế cặp nhiệt điện có hiệu điện thế tuân theo tỉ lệ $U = k \\cdot t$ (trong đó $U$ tính bằng $\\text{mV}$, $t$ tính bằng $^{\\circ}\\text{C}$). Nhúng một đầu cặp nhiệt điện vào môi trường ở nhiệt độ điểm ba của nước ($0,01\\,^{\\circ}\\text{C}$) và đầu còn lại ở $0\\,^{\\circ}\\text{C}$ thì đo được hiệu điện thế $U_1 = 0,0004\\,\\text{mV}$. Nếu nhúng đầu đó vào môi trường có nhiệt độ tuyệt đối $T_2 = 373,15\\,\\text{K}$ thì hiệu điện thế $U_2$ đo được là bao nhiêu?","rawText":"Nhiệt kế cặp nhiệt điện có hiệu điện thế tuân theo tỉ lệ $U = k \\cdot t$ (trong đó $U$ tính bằng $\\text{mV}$, $t$ tính bằng $^{\\circ}\\text{C}$). Nhúng một đầu cặp nhiệt điện vào môi trường ở nhiệt độ điểm ba của nước ($0,01\\,^{\\circ}\\text{C}$) và đầu còn lại ở $0\\,^{\\circ}\\text{C}$ thì đo được hiệu điện thế $U_1 = 0,0004\\,\\text{mV}$. Nếu nhúng đầu đó vào môi trường có nhiệt độ tuyệt đối $T_2 = 373,15\\,\\text{K}$ thì hiệu điện thế $U_2$ đo được là bao nhiêu?","ownImageUrl":"","optionsHtml":["$4,0\\text{mV}$","$14,926\\text{mV}$","$1,492\\text{mV}$","$0,04\\text{mV}$"],"optionsRaw":["$4,0\\text{mV}$","$14,926\\text{mV}$","$1,492\\text{mV}$","$0,04\\text{mV}$"],"correctIndex":0,"correctAnswer":"$4,0\\text{mV}$","subQuestions":[],"solutionHtml":"1. Tính hệ số tỉ lệ $k$:<br>$k = \\frac{U_1}{t_1} = \\frac{0,0004}{0,01} = 0,04\\,\\text{mV}/^{\\circ}\\text{C}$. <br><br>2. Chuyển đổi nhiệt độ tuyệt đối $T_2 = 373,15\\,\\text{K}$ sang Celsius:<br>$t_2 = 373,15 - 273,15 = 100^{\\circ}\\text{C}$.<br><br>3. Hiệu điện thế đo được khi đó:<br>$U_2 = k \\cdot t_2 = 0,04 \\cdot 100 = 4,0\\text{mV}$.","rawSolution":"1. Tính hệ số tỉ lệ $k$:\n$k = \\frac{U_1}{t_1} = \\frac{0,0004}{0,01} = 0,04\\,\\text{mV}/^{\\circ}\\text{C}$. <br>\n2. Chuyển đổi nhiệt độ tuyệt đối $T_2 = 373,15\\,\\text{K}$ sang Celsius:\n$t_2 = 373,15 - 273,15 = 100^{\\circ}\\text{C}$.<br>\n3. Hiệu điện thế đo được khi đó:\n$U_2 = k \\cdot t_2 = 0,04 \\cdot 100 = 4,0\\text{mV}$."}]}]}</script>
+  <script>
+    (function() {
+      var dataEl = document.getElementById('edusync-runtime-data');
+      var EXAM = JSON.parse(dataEl.textContent || '{}');
+      var LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+      var TF_LABELS = ['a', 'b', 'c', 'd', 'e', 'f'];
+
+      function shuffle(arr) {
+        var copy = arr.slice();
+        for (var i = copy.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var tmp = copy[i]; copy[i] = copy[j]; copy[j] = tmp;
+        }
+        return copy;
+      }
+
+      var blocks = EXAM.shuffleQuestions ? shuffle(EXAM.blocks || []) : (EXAM.blocks || []);
+      var flatQuestions = [];
+      blocks.forEach(function(block) {
+        block.questions.forEach(function(q) {
+          if (q.type === 'mcq' && EXAM.shuffleOptions && Array.isArray(q.optionsHtml)) {
+            var tagged = q.optionsHtml.map(function(html, idx) {
+              return { html: html, raw: q.optionsRaw[idx], isCorrect: idx === q.correctIndex };
+            });
+            var mixed = shuffle(tagged);
+            q.optionsHtml = mixed.map(function(m) { return m.html; });
+            q.optionsRaw = mixed.map(function(m) { return m.raw; });
+            q.correctIndex = Math.max(0, mixed.findIndex(function(m) { return m.isCorrect; }));
+          }
+          q.displayNumber = flatQuestions.length + 1;
+          flatQuestions.push(q);
+        });
+      });
+
+      var userAnswers = {};
+      var submitted = false;
+      var durationLimit = (EXAM.durationMinutes || 0) > 0 ? EXAM.durationMinutes * 60 : 0;
+      var startTime = Date.now();
+      var timerHandle = null;
+
+      function fmtTime(sec) {
+        var s = Math.max(0, Math.floor(sec));
+        var m = Math.floor(s / 60);
+        var r = s % 60;
+        return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
+      }
+
+      function isQuestionAnswered(q) {
+        var ans = userAnswers[q.id];
+        if (q.type === 'mcq') return typeof ans === 'number';
+        if (q.type === 'short') return typeof ans === 'string' && ans.trim().length > 0;
+        if (q.type === 'group-tf') {
+          if (!ans || typeof ans !== 'object') return false;
+          return q.subQuestions.some(function(sq) { return ans[sq.id] === 'True' || ans[sq.id] === 'False'; });
+        }
+        return false;
+      }
+
+      function updateProgress() {
+        var done = flatQuestions.filter(isQuestionAnswered).length;
+        document.getElementById('progressLabel').textContent = done + '/' + flatQuestions.length;
+        document.getElementById('sidebarCount').textContent = 'Đã làm ' + done + '/' + flatQuestions.length;
+        flatQuestions.forEach(function(q) {
+          var pBtn = document.getElementById('pbtn_' + q.displayNumber);
+          if (!pBtn || submitted) return;
+          pBtn.className = 'p-btn mono' + (isQuestionAnswered(q) ? ' done' : '');
+        });
+      }
+
+      function buildQuestionEl(q) {
+        var card = document.createElement('article');
+        card.className = 'q-card';
+        card.id = 'qcard_' + q.displayNumber;
+
+        var header = document.createElement('div');
+        header.className = 'q-header';
+        var leftMeta = '<span class="q-num">Câu ' + q.displayNumber + '</span>';
+        var tags = [q.level ? ('Mức ' + q.level) : '', q.points + ' đ', q.chapterName || ''].filter(Boolean).join(' · ');
+        header.innerHTML = leftMeta + '<span id="qstatus_' + q.displayNumber + '" class="q-status">' + tags + '</span>';
+        card.appendChild(header);
+
+        var qTextEl = document.createElement('div');
+        qTextEl.className = 'q-text';
+        qTextEl.innerHTML = q.textHtml;
+        card.appendChild(qTextEl);
+
+        if (q.ownImageUrl) {
+          var fig = document.createElement('div');
+          fig.className = 'q-figure';
+          var img = document.createElement('img');
+          img.src = q.ownImageUrl;
+          img.alt = 'Hình minh họa câu ' + q.displayNumber;
+          fig.appendChild(img);
+          card.appendChild(fig);
+        }
+
+        if (q.type === 'mcq') {
+          var grid = document.createElement('div');
+          grid.className = 'options-grid';
+          q.optionsHtml.forEach(function(optHtml, optIdx) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'opt-btn';
+            btn.id = 'opt_' + q.id + '_' + optIdx;
+            btn.innerHTML = '<span class="opt-letter mono">' + (LETTERS[optIdx] || optIdx + 1) + '</span><span style="flex:1;">' + optHtml + '</span>';
+            btn.addEventListener('click', function() {
+              if (submitted) return;
+              userAnswers[q.id] = optIdx;
+              q.optionsHtml.forEach(function(_, i2) {
+                var el = document.getElementById('opt_' + q.id + '_' + i2);
+                if (el) el.classList.toggle('selected', i2 === optIdx);
+              });
+              updateProgress();
+            });
+            grid.appendChild(btn);
+          });
+          card.appendChild(grid);
+        } else if (q.type === 'group-tf') {
+          var list = document.createElement('div');
+          list.className = 'tf-list';
+          q.subQuestions.forEach(function(sq, sIdx) {
+            var row = document.createElement('div');
+            row.className = 'tf-row';
+            row.id = 'tfrow_' + sq.id;
+
+            var txt = document.createElement('div');
+            txt.className = 'tf-text';
+            txt.innerHTML = '<strong>' + (TF_LABELS[sIdx] || (sIdx + 1)) + ')</strong> ' + sq.textHtml;
+            row.appendChild(txt);
+
+            var actions = document.createElement('div');
+            actions.className = 'tf-actions';
+            ['True', 'False'].forEach(function(val) {
+              var b = document.createElement('button');
+              b.type = 'button';
+              b.className = 'tf-choice';
+              b.id = 'tfbtn_' + sq.id + '_' + val;
+              b.textContent = val === 'True' ? 'Đúng' : 'Sai';
+              b.addEventListener('click', function() {
+                if (submitted) return;
+                if (!userAnswers[q.id] || typeof userAnswers[q.id] !== 'object') userAnswers[q.id] = {};
+                userAnswers[q.id][sq.id] = val;
+                var bt = document.getElementById('tfbtn_' + sq.id + '_True');
+                var bf = document.getElementById('tfbtn_' + sq.id + '_False');
+                if (bt) bt.classList.toggle('active', val === 'True');
+                if (bf) bf.classList.toggle('active', val === 'False');
+                updateProgress();
+              });
+              actions.appendChild(b);
+            });
+            row.appendChild(actions);
+            list.appendChild(row);
+          });
+          card.appendChild(list);
+        } else {
+          var sBox = document.createElement('div');
+          sBox.className = 'short-box';
+          var inp = document.createElement('input');
+          inp.type = 'text';
+          inp.className = 'short-input';
+          inp.id = 'short_' + q.id;
+          inp.placeholder = 'Nhập đáp số (vd: 2.6 hoặc 36)';
+          inp.addEventListener('input', function() {
+            if (submitted) return;
+            userAnswers[q.id] = inp.value;
+            updateProgress();
+          });
+          var fb = document.createElement('span');
+          fb.id = 'shortfb_' + q.id;
+          fb.className = 'short-feedback';
+          sBox.appendChild(inp);
+          sBox.appendChild(fb);
+          card.appendChild(sBox);
+        }
+
+        if (q.solutionHtml) {
+          var sol = document.createElement('div');
+          sol.className = 'solution-box';
+          sol.id = 'sol_' + q.id;
+          sol.innerHTML = '<strong>Lời giải chi tiết:</strong><div style="margin-top:4px;">' + q.solutionHtml + '</div>';
+          card.appendChild(sol);
+        }
+
+        return card;
+      }
+
+      function renderExam() {
+        var root = document.getElementById('questionsRoot');
+        var pal = document.getElementById('paletteRoot');
+        root.innerHTML = '';
+        pal.innerHTML = '';
+
+        blocks.forEach(function(block) {
+          if (block.contextHtml || block.sharedImageUrl) {
+            var groupEl = document.createElement('section');
+            groupEl.className = 'context-group';
+
+            var head = document.createElement('div');
+            head.className = 'context-header';
+            var firstNum = block.questions[0].displayNumber;
+            var lastNum = block.questions[block.questions.length - 1].displayNumber;
+            var labelText = block.questions.length > 1
+              ? 'Dữ liệu dùng chung cho Câu ' + firstNum + ' – Câu ' + lastNum
+              : 'Dữ liệu đề bài (Câu ' + firstNum + ')';
+            var html = '<div class="context-label">' + labelText + '</div>';
+            if (block.contextHtml) {
+              html += '<div class="context-body">' + block.contextHtml + '</div>';
+            }
+            head.innerHTML = html;
+            if (block.sharedImageUrl) {
+              var fig = document.createElement('div');
+              fig.className = 'q-figure';
+              var img = document.createElement('img');
+              img.src = block.sharedImageUrl;
+              img.alt = labelText;
+              fig.appendChild(img);
+              head.appendChild(fig);
+            }
+            groupEl.appendChild(head);
+
+            var inner = document.createElement('div');
+            inner.className = 'context-questions';
+            block.questions.forEach(function(q) {
+              inner.appendChild(buildQuestionEl(q));
+            });
+            groupEl.appendChild(inner);
+            root.appendChild(groupEl);
+          } else {
+            block.questions.forEach(function(q) {
+              root.appendChild(buildQuestionEl(q));
+            });
+          }
+        });
+
+        flatQuestions.forEach(function(q) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'p-btn mono';
+          b.id = 'pbtn_' + q.displayNumber;
+          b.textContent = String(q.displayNumber);
+          b.addEventListener('click', function() {
+            var target = document.getElementById('qcard_' + q.displayNumber);
+            if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+          pal.appendChild(b);
+        });
+
+        updateProgress();
+        if (window.MathJax && window.MathJax.typesetPromise) {
+          window.MathJax.typesetPromise().catch(function() {});
+        }
+      }
+
+      function normalizeShort(val) {
+        return String(val || '').trim().replace(/,/g, '.').replace(/\s+/g, '').toLowerCase();
+      }
+
+      function isShortMatch(userVal, expectedVal) {
+        var u = normalizeShort(userVal);
+        var e = normalizeShort(expectedVal);
+        if (!u) return false;
+        if (u === e) return true;
+        var nu = parseFloat(u);
+        var ne = parseFloat(e);
+        if (!isNaN(nu) && !isNaN(ne) && String(nu) === u || !isNaN(nu) && !isNaN(ne)) {
+          if (/^-?\d+(?:\.\d+)?$/.test(u) && /^-?\d+(?:\.\d+)?$/.test(e)) {
+            return Math.abs(nu - ne) < 1e-6;
+          }
+        }
+        return false;
+      }
+
+      function gradeAndSubmit(force) {
+        if (submitted) return;
+        var answered = flatQuestions.filter(isQuestionAnswered).length;
+        if (!force && answered < flatQuestions.length) {
+          document.getElementById('confirmMsg').textContent =
+            'Bạn mới làm ' + answered + '/' + flatQuestions.length + ' câu. Bạn có chắc muốn nộp bài ngay?';
+          document.getElementById('confirmBar').classList.add('visible');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
+        document.getElementById('confirmBar').classList.remove('visible');
+        submitted = true;
+        if (timerHandle) clearInterval(timerHandle);
+
+        var totalScore = 0;
+        var maxScore = EXAM.maxScore || 10;
+        var correctQuestions = 0;
+        var answerDetails = [];
+
+        flatQuestions.forEach(function(q) {
+          var qCorrect = false;
+          var pBtn = document.getElementById('pbtn_' + q.displayNumber);
+          var stEl = document.getElementById('qstatus_' + q.displayNumber);
+          var solEl = document.getElementById('sol_' + q.id);
+          if (solEl) solEl.classList.add('visible');
+
+          if (q.type === 'mcq') {
+            var chosen = typeof userAnswers[q.id] === 'number' ? userAnswers[q.id] : -1;
+            qCorrect = chosen === q.correctIndex;
+            if (qCorrect) {
+              totalScore += q.points;
+              correctQuestions++;
+            }
+            q.optionsHtml.forEach(function(_, i) {
+              var ob = document.getElementById('opt_' + q.id + '_' + i);
+              if (!ob) return;
+              ob.disabled = true;
+              ob.classList.remove('selected');
+              if (i === q.correctIndex) ob.classList.add('correct');
+              else if (i === chosen) ob.classList.add('wrong');
+            });
+            if (stEl) {
+              stEl.textContent = qCorrect ? ('Đúng (+' + q.points + 'đ)') : 'Sai (0đ)';
+              stEl.className = 'q-status ' + (qCorrect ? 'ok' : 'bad');
+            }
+            answerDetails.push({
+              orderIndex: answerDetails.length,
+              questionText: 'Câu ' + q.displayNumber + ': ' + q.rawText,
+              options: q.optionsRaw,
+              selectedIndex: chosen,
+              correctIndex: q.correctIndex,
+              isCorrect: qCorrect,
+              explanation: q.rawSolution
+            });
+          } else if (q.type === 'group-tf') {
+            var tfMap = (userAnswers[q.id] && typeof userAnswers[q.id] === 'object') ? userAnswers[q.id] : {};
+            var rightSubs = 0;
+            q.subQuestions.forEach(function(sq, sIdx) {
+              var picked = tfMap[sq.id] || '';
+              var subOk = picked === sq.correctAnswer;
+              if (subOk) rightSubs++;
+              var row = document.getElementById('tfrow_' + sq.id);
+              if (row) row.classList.add(subOk ? 'ok' : 'bad');
+              ['True', 'False'].forEach(function(v) {
+                var btn = document.getElementById('tfbtn_' + sq.id + '_' + v);
+                if (!btn) return;
+                btn.disabled = true;
+                if (v === sq.correctAnswer) btn.classList.add('right-ans');
+              });
+              answerDetails.push({
+                orderIndex: answerDetails.length,
+                questionText: 'Câu ' + q.displayNumber + (TF_LABELS[sIdx] || '') + ': ' + sq.rawText,
+                options: ['Đúng', 'Sai'],
+                selectedIndex: picked === 'True' ? 0 : (picked === 'False' ? 1 : -1),
+                correctIndex: sq.correctAnswer === 'True' ? 0 : 1,
+                isCorrect: subOk,
+                explanation: sIdx === q.subQuestions.length - 1 ? q.rawSolution : ''
+              });
+            });
+            var earnedRatio = 0;
+            if (q.subQuestions.length === 4) {
+              earnedRatio = rightSubs === 1 ? 0.1 : rightSubs === 2 ? 0.25 : rightSubs === 3 ? 0.5 : rightSubs === 4 ? 1 : 0;
+            } else if (q.subQuestions.length > 0) {
+              earnedRatio = rightSubs / q.subQuestions.length;
+            }
+            var earned = Math.round(q.points * earnedRatio * 100) / 100;
+            totalScore += earned;
+            qCorrect = rightSubs === q.subQuestions.length;
+            if (qCorrect) correctQuestions++;
+            if (stEl) {
+              stEl.textContent = 'Đúng ' + rightSubs + '/' + q.subQuestions.length + ' ý (+' + earned + 'đ)';
+              stEl.className = 'q-status ' + (qCorrect ? 'ok' : 'bad');
+            }
+          } else {
+            var rawInput = document.getElementById('short_' + q.id);
+            var typed = rawInput ? rawInput.value.trim() : '';
+            if (rawInput) rawInput.disabled = true;
+            qCorrect = isShortMatch(typed, q.correctAnswer);
+            if (qCorrect) {
+              totalScore += q.points;
+              correctQuestions++;
+            }
+            var fbEl = document.getElementById('shortfb_' + q.id);
+            if (fbEl) {
+              fbEl.textContent = qCorrect
+                ? ('Chính xác (+' + q.points + 'đ)')
+                : ('Đáp án đúng: ' + q.correctAnswer);
+              fbEl.style.color = qCorrect ? 'var(--ok)' : 'var(--bad)';
+            }
+            if (stEl) {
+              stEl.textContent = qCorrect ? ('Đúng (+' + q.points + 'đ)') : 'Sai (0đ)';
+              stEl.className = 'q-status ' + (qCorrect ? 'ok' : 'bad');
+            }
+            answerDetails.push({
+              orderIndex: answerDetails.length,
+              questionText: 'Câu ' + q.displayNumber + ': ' + q.rawText,
+              options: ['Bài làm: ' + (typed || '(bỏ trống)'), 'Đáp án chuẩn: ' + q.correctAnswer],
+              selectedIndex: qCorrect ? 1 : 0,
+              correctIndex: 1,
+              isCorrect: qCorrect,
+              explanation: q.rawSolution
+            });
+          }
+
+          if (pBtn) {
+            pBtn.className = 'p-btn mono ' + (qCorrect ? 'ok' : 'bad');
+          }
+        });
+
+        totalScore = Math.round(totalScore * 100) / 100;
+        var pct = maxScore > 0 ? Math.round((totalScore / maxScore) * 1000) / 10 : 0;
+
+        document.getElementById('scoreText').textContent = totalScore + ' / ' + maxScore + ' điểm';
+        document.getElementById('correctText').textContent =
+          'Đúng hoàn toàn ' + correctQuestions + ' / ' + flatQuestions.length + ' câu (' + pct + '%)';
+        document.getElementById('resultScreen').classList.add('visible');
+        document.getElementById('topSubmitBtn').style.display = 'none';
+        document.getElementById('sideSubmitBtn').style.display = 'none';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+
+        if (window.MathJax && window.MathJax.typesetPromise) {
+          window.MathJax.typesetPromise().catch(function() {});
+        }
+
+        if (typeof window.EduSyncSubmitScore === 'function') {
+          window.EduSyncSubmitScore(totalScore, maxScore, correctQuestions, flatQuestions.length, answerDetails);
+        } else if (window.parent && window.parent !== window) {
+          window.parent.postMessage({
+            type: 'QUIZ_RESULT',
+            score: totalScore,
+            maxScore: maxScore,
+            correctCount: correctQuestions,
+            totalQuestions: flatQuestions.length,
+            answerDetails: answerDetails
+          }, '*');
+        }
+      }
+
+      document.getElementById('topSubmitBtn').addEventListener('click', function() { gradeAndSubmit(false); });
+      document.getElementById('sideSubmitBtn').addEventListener('click', function() { gradeAndSubmit(false); });
+      document.getElementById('confirmYesBtn').addEventListener('click', function() { gradeAndSubmit(true); });
+      document.getElementById('confirmCancelBtn').addEventListener('click', function() {
+        document.getElementById('confirmBar').classList.remove('visible');
+      });
+
+      function tickTimer() {
+        if (submitted) return;
+        var elapsed = Math.floor((Date.now() - startTime) / 1000);
+        var box = document.getElementById('timerBox');
+        if (durationLimit > 0) {
+          var rem = Math.max(0, durationLimit - elapsed);
+          box.textContent = fmtTime(rem);
+          box.classList.toggle('urgent', rem <= 60);
+          if (rem <= 0) gradeAndSubmit(true);
+        } else {
+          box.textContent = fmtTime(elapsed);
+        }
+      }
+
+      renderExam();
+      tickTimer();
+      timerHandle = setInterval(tickTimer, 1000);
+    })();
+  </script>
+</body>
+</html>
