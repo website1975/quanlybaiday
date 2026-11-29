@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ngô Thì Nhậm – Hà Nội Lần 1 Năm Học 2026-2027</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true
+      },
+      options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre'] }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --accent-soft: #eff6ff;
+      --ok: #047857;
+      --ok-bg: #ecfdf5;
+      --ok-border: #6ee7b7;
+      --bad: #dc2626;
+      --bad-bg: #fef2f2;
+      --bad-border: #fca5a5;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace; font-variant-numeric: tabular-nums; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .exam-title { font-size: 16px; font-weight: 700; margin: 0; color: var(--text); }
+    .exam-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .topbar-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .timer-box {
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: #f1f5f9;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .timer-box.urgent {
+      background: var(--bad-bg);
+      color: var(--bad);
+      border: 1px solid var(--bad-border);
+    }
+    .btn {
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-secondary { background: #fff; border-color: #cbd5e1; color: #334155; }
+    .btn-secondary:hover { background: #f8fafc; }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 280px;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      .container { grid-template-columns: 1fr; }
+    }
+    .main-col { display: flex; flex-direction: column; gap: 18px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .result-card {
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-border);
+      border-radius: 12px;
+      padding: 20px;
+      display: none;
+    }
+    .result-card.visible { display: block; }
+    .result-score { font-size: 26px; font-weight: 700; color: var(--ok); margin: 4px 0; }
+    .result-sub { font-size: 13px; color: #065f46; }
+    .confirm-bar {
+      display: none;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 4px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: #92400e;
+    }
+    .confirm-bar.visible { display: flex; }
+    .context-group {
+      background: var(--surface);
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .context-header {
+      background: #f1f5f9;
+      border-bottom: 1px solid var(--border);
+      padding: 16px 20px;
+    }
+    .context-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    .context-body { font-size: 14px; color: #1e293b; }
+    .context-questions {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      background: #f8fafc;
+    }
+    .q-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      scroll-margin-top: 84px;
+    }
+    .q-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .q-num { font-size: 14px; font-weight: 700; color: var(--text); }
+    .q-status { font-weight: 600; }
+    .q-status.ok { color: var(--ok); }
+    .q-status.bad { color: var(--bad); }
+    .q-text { font-size: 15px; font-weight: 500; color: var(--text); margin-bottom: 14px; }
+    .q-figure {
+      margin: 12px 0;
+      text-align: center;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+    }
+    .q-figure img { max-width: 100%; max-height: 360px; height: auto; border-radius: 4px; }
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 640px) {
+      .options-grid { grid-template-columns: 1fr; }
+    }
+    .opt-btn {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      text-align: left;
+      padding: 11px 13px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      font-family: inherit;
+      font-size: 14px;
+      color: #1e293b;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: #94a3b8; background: #f8fafc; }
+    .opt-btn.selected { border-color: var(--accent); background: var(--accent-soft); color: #1e3a8a; font-weight: 500; }
+    .opt-btn.correct { border-color: var(--ok-border); background: var(--ok-bg); color: #064e3b; font-weight: 600; }
+    .opt-btn.wrong { border-color: var(--bad-border); background: var(--bad-bg); color: #7f1d1d; }
+    .opt-letter {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .opt-btn.selected .opt-letter { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .tf-list { display: flex; flex-direction: column; gap: 10px; }
+    .tf-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+    }
+    .tf-row.ok { border-color: var(--ok-border); background: var(--ok-bg); }
+    .tf-row.bad { border-color: var(--bad-border); background: var(--bad-bg); }
+    .tf-text { font-size: 14px; flex: 1; }
+    .tf-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .tf-choice {
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tf-choice.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .tf-choice.right-ans { border-color: var(--ok); color: var(--ok); }
+    .short-box { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .short-input {
+      width: 240px;
+      max-width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+    }
+    .short-input:focus { outline: 2px solid var(--accent); border-color: var(--accent); }
+    .short-feedback { font-size: 13px; font-weight: 600; }
+    .solution-box {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      font-size: 13px;
+      color: #334155;
+    }
+    .solution-box.visible { display: block; }
+    .sidebar {
+      position: sticky;
+      top: 76px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .palette-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+      margin: 12px 0 16px;
+    }
+    .p-btn {
+      height: 34px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      cursor: pointer;
+    }
+    .p-btn.done { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .p-btn.ok { background: var(--ok); color: #fff; border-color: var(--ok); }
+    .p-btn.bad { background: var(--bad); color: #fff; border-color: var(--bad); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <h1 class="exam-title">Ngô Thì Nhậm – Hà Nội Lần 1 Năm Học 2026-2027</h1>
+        <div class="exam-meta">Vật Lý · Khối 12 · Đề thi ĐH 2027 · 28 câu · Thang 10 điểm</div>
+      </div>
+      <div class="topbar-actions">
+        <span id="progressLabel" class="exam-meta mono">0/28</span>
+        <div id="timerBox" class="timer-box mono">00:00</div>
+        <button id="topSubmitBtn" type="button" class="btn btn-primary">Nộp bài</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <main class="main-col">
+      <div id="confirmBar" class="confirm-bar">
+        <span id="confirmMsg">Bạn vẫn còn câu chưa trả lời. Xác nhận nộp bài ngay?</span>
+        <div style="display:flex;gap:8px;">
+          <button id="confirmCancelBtn" type="button" class="btn btn-secondary">Làm tiếp</button>
+          <button id="confirmYesBtn" type="button" class="btn btn-primary">Xác nhận nộp</button>
+        </div>
+      </div>
+
+      <section id="resultScreen" class="result-card">
+        <div style="font-size:12px;font-weight:700;color:#047857;">KẾT QUẢ BÀI LÀM</div>
+        <div id="scoreText" class="result-score mono">0 / 10</div>
+        <div id="correctText" class="result-sub mono">0 / 28</div>
+        <div id="explanationsSection" class="result-sub" style="margin-top:6px;">
+          Xem lại từng câu và lời giải chi tiết ở bên dưới.
+        </div>
+      </section>
+
+      <div id="questionsRoot" class="main-col"></div>
+    </main>
+
+    <aside class="sidebar">
+      <div style="font-size:14px;font-weight:700;">Bảng câu hỏi</div>
+      <div id="sidebarCount" class="exam-meta mono">Đã làm 0/28</div>
+      <div id="paletteRoot" class="palette-grid"></div>
+      <button id="sideSubmitBtn" type="button" class="btn btn-primary" style="width:100%;">Nộp bài &amp; Chấm điểm</button>
+    </aside>
+  </div>
+
+  <script type="application/json" id="edusync-exam-json">{
+  "id": "b80d6507-e160-485e-9818-35b4dec5dbfb",
+  "title": "Ngô Thì Nhậm – Hà Nội Lần 1 Năm Học 2026-2027",
+  "subject": "Vật Lý",
+  "grade": "12",
+  "type": "test",
+  "category": "Đề thi ĐH 2027",
+  "durationMinutes": 50,
+  "shuffleQuestions": false,
+  "shuffleOptions": false,
+  "questionCount": 28,
+  "questions": [
+    {
+      "id": "9998aa5d-54b4-41b0-8d3d-09fd8c979ee4",
+      "index": 1,
+      "type": "mcq",
+      "level": "B",
+      "text": "Một khối chất lỏng có khối lượng $m$, nhiệt hóa hơi riêng của khối chất lỏng là $L$. Nhiệt lượng cần cung cấp để hóa hơi hoàn toàn khối chất lỏng ở nhiệt độ sôi là",
+      "options": [
+        "$Q=m^{2}L$",
+        "$Q=\\frac{L}{m}$",
+        "$Q=mL$",
+        "$Q=m.L^2$"
+      ],
+      "correctAnswer": "$Q=mL$",
+      "solution": "Nhiệt lượng cần cung cấp để hóa hơi hoàn toàn khối lượng $m$ ở nhiệt độ sôi tính theo công thức $Q = mL$.",
+      "points": 0.25,
+      "chapterName": "Vật lý"
+    },
+    {
+      "id": "d928bf8c-5014-4f79-b3f8-6072f3f38458",
+      "index": 2,
+      "type": "mcq",
+      "level": "B",
+      "text": "Nhiệt dung riêng của một chất cho biết điều gì?",
+      "options": [
+        "Khối lượng của chất",
+        "Khối lượng riêng của chất",
+        "Nhiệt lượng cần truyền cho $1$ kg chất đó để tăng $1^{\\circ}$ C",
+        "Nhiệt độ của chất"
+      ],
+      "correctAnswer": "Nhiệt lượng cần truyền cho $1$ kg chất đó để tăng $1^{\\circ}$ C",
+      "solution": "Nhiệt dung riêng là nhiệt lượng cần cung cấp cho $1$ kg chất đó để tăng nhiệt độ thêm $1$ K (tương đương $1^{\\circ}$ C).",
+      "points": 0.25,
+      "chapterName": "Vật lý"
+    },
+    {
+      "id": "52816dff-310b-45f5-bdf5-e93835eb4ee1",
+      "index": 3,
+      "type": "mcq",
+      "level": "H",
+      "text": "Ở độ không tuyệt đối, một vật có",
+      "options": [
+        "thế năng tương tác phân tử đạt cực đại",
+        "động năng chuyển động phân tử đạt cực đại",
+        "nội năng là tối thiểu",
+        "nội năng đạt cực đại"
+      ],
+      "correctAnswer": "nội năng là tối thiểu",
+      "solution": "Ở độ không tuyệt đối ($0$ K), động năng chuyển động nhiệt của các phân tử giảm về mức tối thiểu và thế năng tương tác phân tử cũng ở trạng thái tối thiểu nên nội năng là tối thiểu.",
+      "points": 0.25,
+      "chapterName": "Vật lý"
+    },
+    {
+      "id": "a33347da-dbc8-47ec-a94b-ab461163465d",
+      "index": 4,
+      "type": "mcq",
+      "level": "B",
+      "text": "Khi cho hai vật chênh lệch nhiệt độ tiếp xúc nhau, năng lượng nhiệt luôn truyền từ vật có",
+      "options": [
+        "nhiệt độ thấp hơn sang vật có nhiệt độ cao hơn",
+        "khối lượng cao hơn và vật có khối lượng thấp hơn",
+        "khối lượng thấp hơn sang vật có khối lượng cao hơn",
+        "nhiệt độ cao hơn sang vật có nhiệt độ thấp hơn"
+      ],
+      "correctAnswer": "nhiệt độ cao hơn sang vật có nhiệt độ thấp hơn",
+      "solution": "Nhiệt năng tự truyền từ vật có nhiệt độ cao hơn sang vật có nhiệt độ thấp hơn.",
+      "points": 0.25,
+      "chapterName": "Vật lý"
+    },
+    {
+      "id": "e7baf30f-e456-47b0-9f83-9f919f5b4720",
+      "index": 5,
+      "type": "mcq",
+      "level": "H",
+      "text": "Câu nào dưới đây là không đúng khi nói về sự bay hơi của các chất lỏng?",
+      "options": [
+        "Sự bay hơi là quá trình chuyển từ thể lỏng sang thể khí xảy ra ở cả bên trong và trên bề mặt chất lỏng",
+        "Quá trình chuyển ngược lại từ thể khí sang thể lỏng là sự ngưng tụ",
+        "Sự bay hơi là quá trình chuyển từ thể lỏng sang thể khí xảy ra ở bề mặt chất lỏng",
+        "Sự bay hơi của chất lỏng xảy ra ở nhiệt độ bất kì"
+      ],
+      "correctAnswer": "Sự bay hơi là quá trình chuyển từ thể lỏng sang thể khí xảy ra ở cả bên trong và trên bề mặt chất lỏng",
+      "solution": "Sự bay hơi chỉ xảy ra ở bề mặt thoáng của chất lỏng ở nhiệt độ bất kì; sự sôi mới xảy ra cả ở bên trong lòng và trên bề mặt chất lỏng.",
+      "points": 0.25,
+      "chapterName": "Vật lý"
+    },
+    {
+      "id": "05645848-c130-40c5-8150-19c994d2e61c",
+      "index": 6,
+      "type": "mcq",
+      "level": "B",
+      "text": "Biểu thức nào sau đây mô tả định luật $1$ của nhiệt động lực học?",
+      "options": [
+        "$U=A+Q$",
+        "$U=A-Q$",
+        "$\\Delta U=A+Q$",
+        "$\\Delta U=A-Q$"
+      ],
+      "correctAnswer": "$\\Delta U=A+Q$",
+      "solution": "Độ biến thiên nội năng của hệ bằng tổng công và nhiệt lượng mà hệ nhận được: $\\Delta U = A + Q$.",
+      "points": 0.25,
+      "chapterName": "Vật lý"
+    },
+    {
+      "id": "e6abfa47-96a1-49b8-a34e-c5c34c8cdb50",
+      "index": 7,
+      "type": "mcq",
+      "level": "B",
+      "text": "Trường hợp nào dưới đây làm biến đổi nội năng không do thực hiện công?",
+      "options": [
+        "Khuấy nước",
+        "Đun nước trên bếp lò",
+        "Mài dao",
+        "Đóng đinh"
+      ],
+      "correctAnswer": "Đun nước trên bếp lò",
+      "solution": "Đun nước trên bếp lò là làm biến đổi nội năng bằng truyền nhiệt; khuấy nước, mài dao, đóng đinh là thực hiện công.",
+      "points": 0.25,
+      "chapterName": "Vật lý"
+    },
+    {
+      "id": "e2b404c9-1e96-4f8c-b2ce-a750034c8f27",
+      "index": 8,
+      "type": "mcq",
+      "level": "B",
+      "text": "Sự hóa hơi có thể xảy ra dưới hình thức nào?",
+      "options": [
+        "Bay hơi và nóng chảy",
+        "Bay hơi và sôi",
+        "Nóng chảy và thăng hoa",
+        "Sôi và đông đặc"
+      ],
+      "correctAnswer": "Bay hơi và sôi",
+      "solution": "Sự hóa hơi gồm hai hình thức là sự bay hơi và sự sôi.",
+      "points": 0.25,
+      "chapterName": "Vật lý"
+    },
+    {
+      "id": "08f354f0-9e25-49a4-ba00-8342c5b1f800",
+      "index": 9,
+      "type": "mcq",
+      "level": "B",
+      "text": "Sự chuyển thể từ rắn sang khí được gọi là quá trình",
+      "options": [
+        "nóng chảy",
+        "ngưng kết",
+        "thăng hoa",
+        "hóa hơi"
+      ],
+      "correctAnswer": "thăng hoa",
+      "solution": "Quá trình chuyển trực tiếp từ thể rắn sang thể khí gọi là sự thăng hoa.",
+      "points": 0.25,
+      "chapterName": "Vật lý"
+    },
+    {
+      "id": "c097f978-bea7-4d6f-a927-aa8b0ea8bc5e",
+      "index": 10,
+      "type": "mcq",
+      "level": "VD",
+      "text": "Biết nhiệt nóng chảy riêng của nước đá là $\\lambda=34.10^{4}$ J/kg. Nhiệt lượng cần cung cấp cho $4$ kg nước đá ở $0^{\\circ}$ C để chuyển thành nước hoàn toàn ở $0^{\\circ}$ C là",
+      "options": [
+        "$850$ kJ",
+        "$1360$ kJ",
+        "$1360$ J",
+        "$850$ J"
+      ],
+      "correctAnswer": "$1360$ kJ",
+      "solution": "$Q = m \\lambda = 4 \\cdot 34 \\cdot 10^4 = 1360000 J = 1360$ kJ.",
+      "points": 0.25,
+      "chapterName": "Vật lý"
+    },
+    {
+      "id": "073abcd8-4176-48d5-9972-51a3f6c1c04a",
+      "index": 11,
+      "type": "mcq",
+      "level": "H",
+      "text": "Để xác định nhiệt nóng chảy riêng của một chất bằng thực nghiệm, ta không cần dùng đến dụng cụ nào sau đây?",
+      "options": [
+        "Oát kế",
+        "Cân điện tử",
+        "Lực kế",
+        "Nhiệt kế"
+      ],
+      "correctAnswer": "Lực kế",
+      "solution": "Thí nghiệm đo nhiệt nóng chảy riêng cần đo công suất/nhiệt lượng (oát kế, nguồn điện, đồng hồ), khối lượng (cân điện tử) và nhiệt độ (nhiệt kế), không cần lực kế.",
+      "points": 0.25,
+      "chapterName": "Vật lý"
+    },
+    {
+      "id": "2fe9decf-814c-4791-89b9-7c14558c9d7c",
+      "index": 12,
+      "type": "mcq",
+      "level": "B",
+      "text": "Theo thang nhiệt độ Kelvin thì ở áp suất tiêu chuẩn, nhiệt độ đóng băng của nước tinh khiết là",
+      "options": [
+        "$-273$ K",
+        "$273$ K",
+        "$100$ K",
+        "$0$ K"
+      ],
+      "correctAnswer": "$273$ K",
+      "solution": "Nhiệt độ đóng băng của nước ở áp suất tiêu chuẩn là $0^{\\circ}$ C, tương ứng $273$ K (làm tròn).",
+      "points": 0.25,
+      "chapterName": "Vật lý"
+    },
+    {
+      "id": "ac55768a-6f93-4b53-a726-35167f9543f4",
+      "index": 13,
+      "type": "mcq",
+      "level": "B",
+      "text": "Nhiệt độ cho biết điều gì về hai vật khi chúng tiếp xúc nhau?",
+      "options": [
+        "Khối lượng của hai vật",
+        "Màu sắc của hai vật",
+        "Hình dạng của hai vật",
+        "Trạng thái cân bằng nhiệt"
+      ],
+      "correctAnswer": "Trạng thái cân bằng nhiệt",
+      "solution": "Nhiệt độ cho biết trạng thái cân bằng nhiệt và chiều truyền nhiệt giữa hai vật khi tiếp xúc nhau.",
+      "points": 0.25,
+      "chapterName": "Vật lý"
+    },
+    {
+      "id": "a67bbe7d-abd4-4a2d-aaea-b981599988ac",
+      "index": 14,
+      "type": "mcq",
+      "level": "B",
+      "text": "Nội năng của một vật phụ thuộc vào những yếu tố nào?",
+      "options": [
+        "Nhiệt độ và thể tích",
+        "Khối lượng và thể tích",
+        "Nhiệt độ và áp suất",
+        "Nhiệt lượng và thể tích"
+      ],
+      "correctAnswer": "Nhiệt độ và thể tích",
+      "solution": "Nội năng phụ thuộc vào nhiệt độ (động năng phân tử) và thể tích (thế năng tương tác phân tử) của vật.",
+      "points": 0.25,
+      "chapterName": "Vật lý"
+    },
+    {
+      "id": "4e11daa7-aa05-4fff-bd68-3751c3fe3593",
+      "index": 15,
+      "type": "mcq",
+      "level": "H",
+      "text": "Một vật đang được làm lạnh sao cho thể tích của vật không thay đổi. Nội năng của vật",
+      "options": [
+        "tăng lên",
+        "không thay đổi",
+        "giảm đi",
+        "tăng lên rồi giảm đi"
+      ],
+      "correctAnswer": "giảm đi",
+      "solution": "Vật được làm lạnh nên nhiệt độ giảm (động năng phân tử giảm), thể tích không đổi nên nội năng của vật giảm đi.",
+      "points": 0.25,
+      "chapterName": "Vật lý"
+    },
+    {
+      "id": "5e9d4ff9-53d1-43b2-adbf-86a2b9dd3f4b",
+      "index": 16,
+      "type": "mcq",
+      "level": "H",
+      "text": "Hình bên là các dụng cụ để đo nhiệt độ riêng của nước. Hãy cho biết dụng cụ số $(4)$ và $(5)$ là",
+      "options": [
+        "Nhiệt lượng kế và cân điện tử",
+        "Nhiệt kế và cân điện tử",
+        "Cân điện tử và nhiệt lượng kế",
+        "Biến thế nguồn và cân điện tử"
+      ],
+      "correctAnswer": "Nhiệt lượng kế và cân điện tử",
+      "solution": "Trên sơ đồ dụng cụ thí nghiệm, $(4)$ là nhiệt lượng kế chứa nước và $(5)$ là cân điện tử để xác định khối lượng.",
+      "points": 0.25,
+      "imageUrl": "https://kosgiekqtutjegalbxyq.supabase.co/storage/v1/object/public/quiz-images/67bcbba7-2e82-403e-b502-111aefbbec6f.png",
+      "chapterName": "Vật lý"
+    },
+    {
+      "id": "57d62118-1f22-4124-93cc-c02a1224ee82",
+      "index": 17,
+      "type": "mcq",
+      "level": "H",
+      "text": "Hình bên là đồ thị phác hoạ sự thay đổi nhiệt độ theo thời gian trong quá trình chuyển thể từ rắn sang lỏng của chất rắn kết tinh (đường $(3)$ nằm ngang tại nhiệt độ nóng chảy $t_c$) và chất rắn vô định hình (đường $(2)$ tăng liên tục không có nhiệt độ nóng chảy xác định) tương ứng lần lượt là",
+      "options": [
+        "Đường $(2)$ và đường $(3)$",
+        "Đường $(1)$ và đường $(3)$",
+        "Đường $(3)$ và đường $(2)$",
+        "Đường $(1)$ và đường $(2)$"
+      ],
+      "correctAnswer": "Đường $(3)$ và đường $(2)$",
+      "solution": "Chất rắn kết tinh nóng chảy ở nhiệt độ xác định nên có đoạn nằm ngang tại $t_c$ (đường $(3)$), còn chất rắn vô định hình không có nhiệt độ nóng chảy xác định nên nhiệt độ tăng liên tục (đường $(2)$).",
+      "points": 0.25,
+      "imageUrl": "https://kosgiekqtutjegalbxyq.supabase.co/storage/v1/object/public/quiz-images/ae933beb-adff-458d-871e-e1a4bd3a679c.png",
+      "chapterName": "Vật lý"
+    },
+    {
+      "id": "fb8b1fb9-2d34-4b1a-8973-0f371078bf1e",
+      "index": 18,
+      "type": "mcq",
+      "level": "B",
+      "text": "Tính chất nào sau đây không phải là của chất khí?",
+      "options": [
+        "Các phân tử chuyển động hỗn loạn không ngừng.",
+        "Có thể nén được dễ dàng.",
+        "Có hình dạng và thể tích xác định.",
+        "Có khối lượng riêng nhỏ so với chất rắn và chất lỏng."
+      ],
+      "correctAnswer": "Có hình dạng và thể tích xác định.",
+      "solution": "Chất khí không có hình dạng và thể tích riêng xác định mà chiếm toàn bộ thể tích bình chứa.",
+      "points": 0.25,
+      "chapterName": "Vật lý"
+    },
+    {
+      "id": "a346edf2-2989-4be1-a3ab-c4b6fd715bb3",
+      "index": 19,
+      "type": "group-tf",
+      "level": "H",
+      "text": "Khi tiến hành đun một khối nước đá, một học sinh ghi lại được đồ thị sự phụ thuộc của nhiệt độ theo thời gian (từ lúc bắt đầu đun $t=0$) như hình (đoạn $OA$ nhiệt độ tăng lên tới $0^{\\circ}$ C, đoạn $AB$ nằm ngang ở $0^{\\circ}$ C, đoạn $BC$ nhiệt độ tăng từ $0^{\\circ}$ C lên $100^{\\circ}$ C).",
+      "subQuestions": [
+        {
+          "id": "a4274419-08fa-4cdb-846b-2532992494d4",
+          "text": "Trên đoạn $AB$, xảy ra quá trình tan chảy của nước đá.",
+          "level": "H",
+          "correctAnswer": "False"
+        },
+        {
+          "id": "d0c6cbfa-34d3-439c-9716-8783afbffb41",
+          "text": "Đồ thị hình bên có mô tả quá trình chuyển từ thể rắn sang thể lỏng và từ thể lỏng sang thể khí của chất.",
+          "level": "H",
+          "correctAnswer": "True"
+        },
+        {
+          "id": "1398406f-4e7b-479c-aa87-c7fad5e99cb6",
+          "text": "Trên đoạn $BC$ là giai đoạn nước đang sôi.",
+          "level": "H",
+          "correctAnswer": "True"
+        },
+        {
+          "id": "e8bcf9aa-619c-40b1-8452-b60d3426bf64",
+          "text": "Trên đoạn $OA$, khối nước đá không tăng nhiệt độ vì vậy nó không nhận nhiệt lượng từ nguồn nhiệt đun nước.",
+          "level": "H",
+          "correctAnswer": "False"
+        }
+      ],
+      "solution": "a) Sai: Đoạn OA nằm ngang ở $0^{\\circ}$ C là quá trình nước đá nóng chảy. \nb) Đúng: Đồ thị trên chỉ mô tả đá nóng chảy thành nước (OA) và) và nước tăng nhiệt độ lên $100^{\\circ}$ C ($AB$), và Hoá hơi (BC)\nc) Đúng: Trên đoạn $BC$ nhiệt độ nước giữ không đổi $100^{\\circ}$ C, và đang sôi. \nd) Sai: Trên đoạn $OA$ nước đá nhận nhiệt để phá vỡ liên kết",
+      "points": 1,
+      "imageUrl": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADb/2wBDAAYEBAUEBAYFBQUGBgYHCQ4JCQgICRINDQoOFRIWFhUSFBQXGiEcFxgfGRQUHScdHyIjJSUlFhwpLCgkKyEkJST/2wBDAQYGBgkICREJCREkGBQYJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCT/wAARCAC3AT0DASIAAhEBAxEB/8QAHAABAQEBAQEBAQEAAAAAAAAAAAUGBwQDAQII/8QASRAAAAUCAQQLDgUDBAIDAAAAAAECAwQFBhEHEiFWExQWFzFBkZWk0tMIFSI2RlFTYXWEkrPD0TI3cXSBI1KhMzRCYkPBRHKC/8QAGwEBAAMBAQEBAAAAAAAAAAAAAAIDBAUBBgf/xAA9EQABAgIDCgwGAgMBAAAAAAAAAQIDEQRRkQUSEyExU3Gx0dIGFBUXMjRBYYGhweEiNXKCkrJS8AcjYkL/2gAMAwEAAhEDEQA/AO42TZNrS7MoEiRbVFeedp0ZbjjkFpSlqNpJmZmacTMz4xb3A2hqrQeb2uqFg+Ituey4vyki6KIUJl4mJMh1KdTqSlJiIkR3SXtWshbgbQ1VoPN7XVDcDaGqtB5va6ougJ4JlSGbj9JzjrVIW4G0NVaDze11Q3A2hqrQeb2uqLoBgmVIOP0nOOtUhbgbQ1VoPN7XVDcDaGqtB5va6ougGCZUg4/Sc461SFuBtDVWg83tdUNwNoaq0Hm9rqi6AYJlSDj9JzjrVIW4G0NVaDze11Q3A2hqrQeb2uqLoBgmVIOP0nOOtUhbgbQ1VoPN7XVDcDaGqtB5va6ougGCZUg4/Sc461SFuBtDVWg83tdUNwNoaq0Hm9rqi6AYJlSDj9JzjrVIW4G0NVaDze11Q3A2hqrQeb2uqLoBgmVIOP0nOOtUhbgbQ1VoPN7XVDcDaGqtB5va6ougGCZUg4/Sc461SFuBtDVWg83tdUNwNoaq0Hm9rqi6AYJlSDj9JzjrVIW4G0NVaDze11Q3A2hqrQeb2uqLoBgmVIOP0nOOtUhbgbQ1VoPN7XVDcDaGqtB5va6ougGCZUg4/Sc461SFuBtDVWg83tdUNwNoaq0Hm9rqi6AYJlSDj9JzjrVIW4G0NVaDze11Q3A2hqrQeb2uqLoBgmVIOP0nOOtUhbgbQ1VoPN7XVDcDaGqtB5va6ougGCZUg4/Sc461SFuBtDVWg83tdUNwNoaq0Hm9rqi6AYJlSDj9JzjrVIW4G0NVaDze11Q3A2hqrQeb2uqLoBgmVIOP0nOOtUhbgbQ1VoPN7XVDcDaGqtB5va6ougGCZUg4/Sc461SFuBtDVWg83tdUcW7o6gUih7nu9VKgU/ZttbJtWOhrPw2LDHNIscMT5TH+hhwjuovJn3v6IxXRhtSjuVEq1ofT8DKXHiXYgte9VT4sqr/Bx1qwfEW3PZcX5SRdEKwfEW3PZcX5SRdG2F0G6D5in9ZifUusAACwyHJbryztUHKrTbdS6gqYgthnOHh4Lq/w6eIk6Mf/ALH5h1oc5uO3KK9lVtpLtHpy0yYc9x4lRkGTqi2LBStHhGWJ6T8401/1CbR7Hrc6mOoYlxoTrjK1JziQZJPA8MSFEG/vnXy9pmgX98+/WePFYWJ1QYp6G1PGozdcS02hJYqWs+AiL+DP9CMxNXd9LbuRNvGp3bhkXhEj+mSjSaiQav7jSRqw8wx9BqdTqNdsNqrSWpL66O/UHFttmhK3DQ2kjwMz05risf1Pg4BerNoZlXl3NEkSVykMm81CxLY1yEtKQheOGOOaZJwxw0EYvNJq84scMSxHnh1GPOckNNKPZIzhtOoUWBpPDEv4MjIyHIbAtq07gyZU2vVxxk6u+4l+bVVqIpSZWyYm2a/xFpIk5nBhowG3jSVR8q0uGgz2OVRmpCi/7IdUkj5Ff4AGwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABwjuovJn3v6I7uOEd1F5M+9/RGG6XVneGtD6rgT86gfd+jjrVg+Ituey4vyki6IVg+Ituey4vyki6NULoN0HAp/WYn1LrAAAsMhiq9+a9p/sah9IbGTGZmR3I8lpDzLqTQ424klJWk9BkZHwkMdXvzXtP9jUPpDaiqHldp9EKYXSfp9EMwdmx6fX6BOo0aLBh05uRHcjMpJtBNOJIyzUkWGOelPm4TGnABaXEdFnW43UzqqKDTEzzXshySjIJw1f3Z2GOPrHzYoLpXnLrzqk5ioTcNlJK04EtSlGZfqZcguAAAAAAAAAAAAAAAAAAAAAAAAAAAAAM1cmUKi2rUCg1Appu7DthRsR1OJbbxMs5RlwFoPhGghy2Z8VmXGcJxl5BOIWXApJliRiCRGqqtRcaGiJRY0OG2K9io12RZYlPqAAJmcAAAAAD4T58alwnpsx5LMdhBrccUehJECrLGp61quVGtSaqfcBBtu9aVdTjjdPKWlSEE4W2I6miWgzwJSc4vCL1kLwi1yOSbVmWR4ESA9YcVqtVOxQAAJFQAAAAcI7qLyZ97+iO7jhHdReTPvf0Rhul1Z3hrQ+q4E/OoH3fo461YPiLbnsuL8pI+1ZuyjUCZDhVCYTUmasm2GySpSlGZ4FwEeBY8Z6B8bB8Rbc9lxflJGYysyHtmojUWiVae4xNZluOwoSnkpbQo8UmpJcPHgLXPVkFHJUhgg0VlKuk+DEnJXOyKiV1mkrl+27bk9ECpVAmZCyJRpJtSyQRngRqMiMkkZ+fAfzUMoNtUurIpMqpJRKWaCwJClISavwkpZFmpx9ZkOfXZCqztQudpm3qpMK5IUdER1MczSwoi0k6f8A4zLHHT5h5Krb1cjlX7bKiVGW/V5cN2PUENGplCUZmcanOBJlmmWAzvpUVFWSeS9+uSWnWo9w6C9rFe9ZqiT+JvbeTXJiRt86aZVvcqYzc17817T/AGNQ+kNqMDc5ymcp9oFFQh90oU4j2RebiX9LE8dOka6pP1Zp1JU+HFfbNPhKdeNBkfmwwMa2LJXafRD4eGsnP0+iFAB4ag9VGib2hEjPmZeHsrpozT9Wg8QmPVREZlUSJGdfP/UQt00pTo4jw0i2ZbfHuAeF56qJgNraiRlTDwz2lOmSC/RWGnkDZqp3uNzakbbuOhrZTzMMf7sPN6gmL49wDwsPVRUBxb0SMiYRnmNJdM0KLRhirDRx8QQ3qouM8qXEjNPkR7Eht01JUeHGeGjSExfHuAeCnvVVwndvxIzBkRbHsTprzj0446Cw4h+U9+rOPKKfDjMNkXgqaeNZmf6YEF8L4oAJ0N+rrlqTLhxWo2nBaHjUo/NowBt+rnPNDkOKmJnH/VJ4zXhxeDh/7C+F8UQE5b9XKoE2iHFOHnEWym8ZLzeM83D9eMJb9XRMJEWHFcjaMXFvGlRefRgF8L4ogJ9Rfq7TySp8OK+1m4mp140GSseDDA/UP6qT1UaNHe+JGfIy8PZXTRgfq0GExfHuAeGa9VG2GVQ4kZ14/wDUS46aSTo4jwPEH3qomC0tiJGXLPDZG1OmSE+fA8NPIExfHuAeE3qp3u2QokY5uP8ApbKeZhj/AHYeb1D8bfqne5xx2LGRMIzzWydM0GXrVho4+IJi+OZ5UKBLqN2LeKlXBMjPUnayFUs8Em6a1YJdPEiNGksSPH9B0W0486JbVMj1NKETGo6EOpQRYEoi4NGjkGQp2UK5bhqMuHQqDTpCIhmSpD0xSG3MDwPMPMPEiPEsfUKnfTKLq3Qucl9mMUNWNesRs1n3KfTUh9IpNFh0Z9428rciO8UVcXfiNiAx3fTKLq3Qucl9mHfTKLq3Qucl9mNGHSpbFObyZE/mz827TYgMd30yi6t0LnJfZh30yi6t0LnJfZhh0qWxRyZE/mz827TYjM5SqDMuWy6lTYBEqU4hKm0GeGeaVErN/nAeTvplF1boXOS+zDvplF1boXOS+zEXxGvarVRcfcpdRqHGo8Zkdj2TaqKnxt7MdZ77UuGbWiNqTbdRo5MNJJSpSUpSpfBmoIjPEi8+gaIYR68LtpNXo0StUGlsRqnMKGTseapxSFGlSscDQXEkxuxOC6aSnkrSRhpt7hnI1ETuRb5LZqAABaZQAAAA4R3UXkz739Ed3HCO6i8mfe/ojDdLqzvDWh9VwJ+dQPu/Rx1qwfEW3PZcX5SRdEKwfEW3PZcX5SRdGqF0G6DgU/rMT6l1gAAWGQxVe/Ne0/2NQ+kNqMVXvzXtP9jUPpDaiqHldp9EKYXSfp9EAAAtLgAAAAAAAAAAAAAAAAAAAAAAAAAAx17VWVUJTFoUZw0T56c6S+n/AOJG/wCS/wBT4C/UW7ouKPa9HdqD5G4osEMsp/E84ehKC9ZmJ9kW5IpUZ+qVVRO1qpq2eWvHEm/7Wk/9UloFERVcuDTx0e506ExsBi0yImTE1K3V6G5VrWSdqnto0Ck0WU3SIMYmnI0NBEoi4W848Cx8+OJ/yLI8KCg9/HDSZ7f2snOLThseceHq4cR7ha1JJJDmK9z3K5yzVVAAAkAAAAAAAAh3LMo8WbQkVSMb7z9QS3CVm47E/mLMlerwSUX8i4IdylQzmULvwtSXyqCdoYEo8ZGYvAjwL+3O4dAuCDcqkG9JQAAJkwAAAA4R3UXkz739Ed3HCO6i8mfe/ojDdLqzvDWh9VwJ+dQPu/Rx1qwfEW3PZcX5SRdEKwfEW3PZcX5SRdGqF0G6DgU/rMT6l1gAAWGQxVe/Ne0/2NQ+kNqMVXvzXtP9jUPpDaiqHldp9EKYXSfp9EAAAtLgAAAAAAAAAAAAAAAAAAAAAAPxSkoSalGSUpLEzPgIh+jE3jMkXJVW7LpjikE4knapIQelmPj+Aj/uXwfoIRH3iTNVDoy0iJezkiY1WpEyrsrWSHyoaFX7cW6KQSjo1OUbdMaP8LznAp8y4/MnlG7Hxhw2KfEZiRWktMMoJDaElgSUlwEPsPIbL1MeVcpKm0lI7/gSTG4mpUm1cq96nhRHiFXHJBPGcw4yUKaxLAm84zI8P1xHuHhRBaTXHJxPkbqoyWja0YkklGed/nAe4TQwtAAA9JAAAAAAABDuWBSJsyhOVOWqO7GqCXoSUrJOzP5iyJB4kePgmo8Cw4OEXBDuWiRavMoT0mcmKqBUEymUmZf11khacwsfUoz0eYXBFuVSDU+JcQAAEiYAAAAcI7qLyZ97+iO7jhHdReTPvf0Rhul1Z3hrQ+q4E/OoH3fo461YPiLbnsuL8pIuiFYPiLbnsuL8pIujVC6DdBwKf1mJ9S6wAALDIYqvfmvaf7GofSG1GKr35r2n+xqH0htRVDyu0+iFMLpP0+iAAAWlwAAAAAAAAAAAAAAAAAAAAfORIaiMOSH3EttNJNa1qPAkkXCYHqIqrJCPeFyptqkm803tifIUTEOMn8TzytCSL1cZ+oh87LtpVu0xZy3NnqkxZyJsg9JuOHxY+YuAiEe1I7t31pV5Tm1JiIJTVIYX/wAW+A3jLzq4vUNwKIfxrhFydm3x1HUpapRYfE29LK9e/sbob2/9aEAAAvOUeBFONNdcqOypwXGSxseGksFGeP8Ake8T0QXk192eai2BUVLJJx05xKM8cP0MUB4hFoAAHpIAAAAAAAINz28quTaDITJbYKmVBMw0qLHZSJtac0vX4WP8C8M/dVCm1idbz8RxKEU+pJlPkajLObJtacC8+lRDQCDUxriINT4lxAAATJgAAABwjuovJn3v6I7uOEd1F5M+9/RGG6XVneGtD6rgT86gfd+jjrVg+Ituey4vyki6IVg+Ituey4vyki6NULoN0HAp/WYn1LrAAAsMhiq9+a9p/sah9IbUYqvfmvaf7GofSG1FUPK7T6IUwuk/T6IAABaXAAAAAAAAAAAAAAAAAAAGFuR5d718rThrMqdENL1WfSehRf8AFgvWfCfqIWL1uR2hQGo9PQl+rz17BCZPjWfCo/8AqnhMem0raZtekIiJWb0lwzdlSFfifdVpUo/5FD/9jsGmTt2f3sOrRUSiwuNu6S4mae13h2f9aFK7TSGW0NNpJCEESUpIsCIi4h/QALzlKswAAAJyI8wrgdkGatpnFShJZ+jZM4zPwf0w0iiJyDm7oHSPP2jtVOb/AG7JnHj/ADhgKI8Qi0AAD0kAAAAAAAGeuun1ebPt5ylrcSzGqSXpuY7mEbGxrIyMsSzizjTo0/4GhGeus6yU+3u9Oz7CdSTt7YyLDYNjXjnerOzRoRBuVStvScAABMsAAAADhHdReTPvf0R3ccI7qLyZ97+iMN0urO8NaH1XAn51A+79HHWrB8Rbc9lxflJF0QrB8Rbc9lxflJF0aoXQboOBT+sxPqXWAABYZDFV7817T/Y1D6Q2oxVe/Ne0/wBjUPpDaiqHldp9EKYXSfp9EAAAtLgAAAAAAAAAAAADkGV68JUOuswadUJsVdLj7cWmMThk+6aizW15hHgnNJR+Fo0imPGSE2+U6Ny7mxLoR0gQ8XbOr+rJPE6+PPUahGpUF+dLdS1HjoNxxauAiIh/FJqLNXpcOox1ZzUplDyD9SiI/wD2MdVMcoFzFR2lGqg0h1K5yi/DJfLSln1knQauQeviSal7jVchCi0PCRVSL8LWY3LUidmlVxJ3npsunyK5PevOrNKQ/KTscCOsv9rG4v8A9K4T/gbMCIkkRERERaCIuIBKGy8SRVS6StIiX8pJkRKkTIn9yrjAAAmZgAAAJyJMs7gdjGStqFFS4k8zRnmoyPT+hFoFET0T3lV92AaS2FMVLxKw05xqMsOQhQHiEWgAAekgAAAAAAAz111KrQJ9vN01C1NSqklmZmtZ+DOxrMzM8PBLEk6RoRn7pr0yjTrfYitJWio1FMR41EZ5qDbWrEvMeKSGgEGrjUravxOxgFKJJGpRkREWJmfEJF37aK1auqFKXEkJiOqbeQWKkGSTPEvWMZVZdUi5CHJMipOzJj9IaxkmRJWROISkzx4zIlH4XDxiZYdHYfalMNvsOodZdSS0OIUSkrSZYkZGWgyMuMfkeQzLZS/HebeaWWKXG1EpKi9RlwjFSK9UKHeMClvGUKguE1FhqajpdacdzcNiWolZzS9JGnFOaZJPTjoHqycHsLdxwEEZR4VclNsFxElea6ZF6iU4ogBrxwjuovJn3v6I7uOEd1F5M+9/RGG6XVneGtD6rgT86gfd+jjrVg+Ituey4vyki6IVg+Ituey4vyki6NULoN0HAp/WYn1LrPjMltQIj0t9Wa0yhTiz8xEWJjAM5T6siNArU23EsW/PfQ01JKRnPJSs8ErUjDQR8PCN7UYLdTp8mE6Zk3IbU0oy4SIywHPGMnd0yadTLcqlXpi6DTnW1pUy0vbLyGzxQhWPglxFiQpjrEml5/V7+46NyW0JWOWlSnNMs+jJZ3sv/U5ZdpUuFaUZVrTNSiSW0ahpM8PRDZ7ZY9M38RCbXrSoV0bD35pkedsGOxm6X4McMcOQuQSN6WxtWoPIf3E5RGuW9RJL3+xzKNCoiNVYz3Iqr2NRUtVyajU7ZY9M38RBtlj0zfxEMtvS2Nq1B5D+4b0tjatQeQ/uPZxaktXYacHQM4/8G75qdssemb+Ig2yx6Zv4iGW3pbG1ag8h/cN6WxtWoPIf3CcWpLV2DB0DOP8Awbvmp2yx6Zv4iDbLHpm/iIZbelsbVqDyH9w3pbG1ag8h/cJxaktXYMHQM4/8G75qdssemb+Ig2yx6Zv4iGW3pbG1ag8h/cN6WxtWoPIf3CcWpLV2DB0DOP8Awbvmp2yx6Zv4iE5ikUaNJqMltDey1LDbSlOmrZCIjSRaT0FgZ6Cw4RH3pbG1ag8h/cN6WxtWoPIf3Hi4RcrUt9ibeJMRUbFek8vwJpzlaTPJcE5i1aPAtS1sxE6YZsREG4ayjN4ma3VGZmeCSM8MT4cCGhtulU62qOxTYrzZpbLFbillnOrPSpZnxmZiOvJDYi/xWzAP+FfcfzvO2DqvA5FfcRayIjr6Sd2PIlhnp1MVzcFAxtVZqrsTnOrWU8nZjXKq9prdssema+Ig2yx6Zr4iGS3nbB1XgcivuG87YOq8DkV9xZOJUlvscycWpLV2Gt2yx6Zr4iDbLHpmviIZLedsHVeByK+4bztg6rwORX3CcSpLfYTi1Jauw1u2WPTNfEQbZY9M18RDJbztg6rwORX3DedsHVeByK+4TiVJb7CcWpLV2F5FZZVXHKf/AESJMZL2y55Ynioyw/wPftlj0zXxEMlvO2DqvA5FfcN52wdV4HIr7gixKkt9jxFjVJb7Gt2yx6Zr4iDbLHpmviIZLedsHVeByK+4bztg6rwORX3CcSpLfY9nFqS1dhrdssema+Ig2yx6Zr4iGS3nbB1XgcivuG87YOq8DkV9wnEqS32E4tSWrsNbtlj0zXxEG2WPTNfEQyW87YOq8DkV9w3nbB1XgcivuE4lSW+wnFqS1dhQua6GqJNoTCWmJBVKoJiGpSyLYSNC1Z5fDh/Iu7ZY9M18RDJbztg6rwORX3DedsHVeByK+48TCzXElvsRTDTWaJb7GrW9GcQpC3WVJUWBkaiwMhIftq33Lal24yxFjU2Uy4yplnBKUksjIzIuI9OIl7ztg6rwORX3DedsHVeByK+49nEqS32JTi1Jauw9x0ehU1pis1FqHNqdPjEa55tp2VZoRgai06DMsePjE/JhWrbqNEUmiVluovPPvS5RrwQ8brqzWo1I4SLTgXFgRaR85mRixn4b7TFuQGXVtqSh0kqPMUZYErh4j0jy5P8AIpb1huNTUG7PqiC/3Tvg5pnw5qS0EXKIzi3yYklpIX0e/RJJLtx+x0EcI7qLyZ97+iO7jhHdReTPvf0RRdLqzvDWh9nwJ+dQPu/Rx1qwfEW3PZcX5SRdEKwfEW3PZcX5SRdGqF0G6DgU/rMT6l1gAAWGQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA4R3UXkz739Ed3HCO6i8mfe/ojDdLqzvDWh9VwJ+dQPu/RxpbQyyWLS7TosCXXNikxYEdl1G1XzzVpbSSixJGB4GR8Ar7+eT3WDocjswAcht1ozURERPPafokX/Htzor3RHPfNVVcre37Rv55PdYOhyOzDfzye6wdDkdmAD3liNUnntK+bi5uciWt3Rv55PdYOhyOzDfzye6wdDkdmAByxGqTz2jm4ubnIlrd0b+eT3WDocjsw388nusHQ5HZgAcsRqk89o5uLm5yJa3dG/nk91g6HI7MN/PJ7rB0OR2YAHLEapPPaObi5uciWt3Rv55PdYOhyOzDfzye6wdDkdmAByxGqTz2jm4ubnIlrd0b+eT3WDocjsw388nusHQ5HZgAcsRqk89o5uLm5yJa3dG/nk91g6HI7MN/PJ7rB0OR2YAHLEapPPaObi5uciWt3Rv55PdYOhyOzDfzye6wdDkdmAByxGqTz2jm4ubnIlrd0b+eT3WDocjsw388nusHQ5HZgAcsRqk89o5uLm5yJa3dG/nk91g6HI7MN/PJ7rB0OR2YAHLEapPPaObi5uciWt3Rv55PdYOhyOzDfzye6wdDkdmAByxGqTz2jm4ubnIlrd0b+eT3WDocjsw388nusHQ5HZgAcsRqk89o5uLm5yJa3dG/nk91g6HI7MN/PJ7rB0OR2YAHLEapPPaObi5uciWt3Rv55PdYOhyOzDfzye6wdDkdmAByxGqTz2jm4ubnIlrd0b+eT3WDocjsw388nusHQ5HZgAcsRqk89o5uLm5yJa3dG/nk91g6HI7MN/PJ7rB0OR2YAHLEapPPaObi5uciWt3Rv55PdYOhyOzDfzye6wdDkdmAByxGqTz2jm4ubnIlrd0b+eT3WDocjsw388nusHQ5HZgAcsRqk89o5uLm5yJa3dG/nk91g6HI7Mcly9Xzb16d4+8NQ25tXbGzf0XG8zO2PN/Gkscc0+DzAAqj3SixmLDciSX+1nQuXwKoNzqUylwXvVzZymqSxoqdjUrrP//Z",
+      "chapterName": "Vật lý"
+    },
+    {
+      "id": "72a601dc-af96-482e-a66d-539548d9734d",
+      "index": 20,
+      "type": "group-tf",
+      "level": "H",
+      "text": "Hình bên là giản đồ pha của nước (với điểm $X$ tại $0^{\\circ}$ C, $1,00$ atm; điểm $Y$ tại $0,01^{\\circ}$ C, $0,0061$ atm; điểm $Z$ tại $100^{\\circ}$ C, $1,00$ atm).",
+      "subQuestions": [
+        {
+          "id": "a15afa24-c50a-4447-93ee-c65b8e0eba97",
+          "text": "Ở nhiệt độ không tuyệt đối, tất cả phân tử cấu tạo nên vật đều có động năng chuyển động nhiệt bằng không và thế năng của chúng là tối thiểu.",
+          "level": "H",
+          "correctAnswer": "True"
+        },
+        {
+          "id": "e13202af-cc2f-4739-a163-edf6c2418ac6",
+          "text": "Hai điểm $X$ và $Z$ được chọn làm hai mốc nhiệt độ trong thang nhiệt độ Celsius.",
+          "level": "H",
+          "correctAnswer": "True"
+        },
+        {
+          "id": "f09f0515-af4e-4572-bd3a-4a86b134db6f",
+          "text": "Hiện nay, các nhà khoa học đã hạ thấp nhiệt độ đến $0$ K.",
+          "level": "H",
+          "correctAnswer": "False"
+        },
+        {
+          "id": "a649cba0-d7d7-429b-991b-862493973030",
+          "text": "Điểm $Y$ là một mốc nhiệt độ trong thang nhiệt độ Kelvin.",
+          "level": "H",
+          "correctAnswer": "True"
+        }
+      ],
+      "solution": "a) Đúng: Đặc trưng trạng thái ở $0$ K. b) Đúng: Điểm $X$ ứng với $0^{\\circ}$ C và điểm $Z$ ứng với $100^{\\circ}$ C ở $1$ atm là hai mốc chuẩn của thang Celsius. c) Sai: Theo nguyên lí III nhiệt động lực học, không thể đạt tới nhiệt độ $0$ K bằng hữu hạn bước. d) Đúng: Điểm ba của nước ($Y$) là mốc chuẩn $273,16$ K của thang Kelvin.",
+      "points": 1,
+      "imageUrl": "https://kosgiekqtutjegalbxyq.supabase.co/storage/v1/object/public/quiz-images/f8096858-a0f6-48bc-8ac2-e19bc1e4382b.png",
+      "chapterName": "Vật lý"
+    },
+    {
+      "id": "eab6b696-483c-451b-aa21-5d582fa46942",
+      "index": 21,
+      "type": "group-tf",
+      "level": "VD",
+      "text": "Đốt nóng khối khí trong xi lanh đặt nằm ngang bằng ngọn lửa đèn cồn như hình vẽ. Khí giãn nở đẩy pít - tông từ vị trí $(1)$ đến vị trí $(2)$.",
+      "subQuestions": [
+        {
+          "id": "309b0e44-9c11-46da-a31c-028c06e0d4ae",
+          "text": "Nội năng của khối khí khi pít - tông ở vị trí $(2)$ là $\\Delta U=A+Q$",
+          "level": "VD",
+          "correctAnswer": "False"
+        },
+        {
+          "id": "9bb905b2-0b6e-45b0-a4cd-70b20f908746",
+          "text": "Khối khí trong xi lanh nhận nhiệt lượng $Q$ $(Q>0)$.",
+          "level": "VD",
+          "correctAnswer": "True"
+        },
+        {
+          "id": "17eba36b-7a74-448b-ae8e-0b4058519420",
+          "text": "Khí dãn nở và nhận công $A$ $(A>0)$",
+          "level": "VD",
+          "correctAnswer": "False"
+        },
+        {
+          "id": "64ad37d8-9cf4-4ce8-a824-79febbc5050e",
+          "text": "Khi khối khí trong xi lanh nhận được một nhiệt lượng $150$ J thì khối khí giãn nở làm thể tích tăng từ $20 cm^3$ đến $30 cm^3$, biết rằng áp suất của khối khí trong xilanh không đổi và bằng $5.10^{5}$ Pa. Nội năng của khối khí trong quá trình này tăng $145$ J.",
+          "level": "VD",
+          "correctAnswer": "True"
+        }
+      ],
+      "solution": "a) Sai: $\\Delta U = A + Q$ là độ biến thiên nội năng, không phải giá trị nội năng tại vị trí $(2)$. b) Đúng: Khí được nung nóng nên nhận nhiệt ($Q > 0$). c) Sai: Khí giãn nở đẩy pít-tông nên sinh công ($A < 0$). d) Đúng: Công khí nhận là $A = -p\\Delta V = -5 \\cdot 10^5 \\cdot (30 - 20) \\cdot 10^{-6} = -5$ J, suy ra $\\Delta U = -5 + 150 = +145$ J (nội năng tăng $145$ J).",
+      "points": 1,
+      "imageUrl": "https://kosgiekqtutjegalbxyq.supabase.co/storage/v1/object/public/quiz-images/20d96f83-795a-4608-89d5-9e17cd1a771d.png",
+      "chapterName": "Vật lý"
+    },
+    {
+      "id": "e6876ff8-8977-49a0-9528-2fbb0bbd34a4",
+      "index": 22,
+      "type": "group-tf",
+      "level": "VD",
+      "text": "Để hàn các linh kiện bị đứt trong mạch điện tử, người thợ sửa chữa thường sử dụng mỏ hàn điện để làm nóng chảy dây thiếc hàn. Biết rằng loại thiếc hàn sử dụng là hỗn hợp của thiếc và chì với tỉ lệ khối lượng là $60:40$, khối lượng một cuộn dây thiếc hàn là $55$ g. Biết nhiệt nóng chảy riêng của thiếc là $0,61.10^{5}$ J/kg; của chì là $0,25.10^{5}$ J/kg.",
+      "subQuestions": [
+        {
+          "id": "3104f38e-d2e3-493a-b3b8-545dd95b4a20",
+          "text": "Nhiệt nóng chảy riêng của dây thiếc hàn là $0,86.10^{5}$ J/kg.",
+          "level": "VD",
+          "correctAnswer": "False"
+        },
+        {
+          "id": "233fdc05-3772-4472-ba7a-692464656a7f",
+          "text": "Khối lượng của thiếc và của chì trong mỏ hàn là $33$ g và $22$ g.",
+          "level": "VD",
+          "correctAnswer": "True"
+        },
+        {
+          "id": "6f101175-91ce-4dda-96ed-a57e75f2f33f",
+          "text": "Nhiệt lượng cần cung cấp cho phần thiếc nóng chảy gấp $1,5$ lần phần chì.",
+          "level": "VD",
+          "correctAnswer": "False"
+        },
+        {
+          "id": "bcda8fb2-1527-4d02-a431-ec12923bc658",
+          "text": "Nhiệt lượng mỏ hàn cần cung cấp để làm nóng chảy hết một cuộn dây thiếc hàn ở nhiệt độ nóng chảy là $25,63$ kJ.",
+          "level": "VD",
+          "correctAnswer": "False"
+        }
+      ],
+      "solution": "a) Sai: Không cộng trực tiếp hai nhiệt nóng chảy riêng như vậy. b) Đúng: $m_{thiếc} = 55 \\cdot \\frac{60}{100} = 33 g = 0,033$ kg; $m_{chì} = 55 \\cdot \\frac{40}{100} = 22 g = 0,022$ kg. c) Sai: $Q_{thiếc} = 0,033 \\cdot 0,61 \\cdot 10^5 = 2013$ J; $Q_{chì} = 0,022 \\cdot 0,25 \\cdot 10^5 = 550$ J, tỉ số là $\\frac{2013}{550} = 3,66$ lần. d) Sai: Tổng nhiệt lượng nóng chảy ở nhiệt độ nóng chảy là $Q = 2013 + 550 = 2563 J = 2,563$ kJ (không phải $25,63$ kJ).",
+      "points": 1,
+      "chapterName": "Vật lý"
+    },
+    {
+      "id": "d193c69f-fac6-4212-87bc-6a16bfe6b6b0",
+      "index": 23,
+      "type": "short",
+      "level": "VD",
+      "text": "Một động cơ nhiệt có nhiệt độ nguồn nóng là $227^{\\circ}$ C. Biết hiệu suất của động cơ $41\\%$. Nhiệt độ nguồn lạnh có giá trị là bao nhiêu (tính theo nhiệt độ Celsius và làm tròn kết quả đến chữ số hàng đơn vị)?",
+      "correctAnswer": "22",
+      "solution": "Nhiệt độ nguồn nóng: $T_1 = 227 + 273 = 500$ K. Theo hiệu suất Carnot lí tưởng: $H = 1 - \\frac{T_2}{T_1} \\Rightarrow 0,41 = 1 - \\frac{T_2}{500} \\Rightarrow \\frac{T_2}{500} = 0,59 \\Rightarrow T_2 = 295$ K. Đổi sang độ Celsius: $t_2 = 295 - 273 = 22^{\\circ}$ C.",
+      "points": 0.25,
+      "chapterName": "Vật lý"
+    },
+    {
+      "id": "9817ba1f-6abb-452d-a077-503fceda0fda",
+      "index": 24,
+      "type": "short",
+      "level": "VDC",
+      "text": "Trong phòng thí nghiệm, một học sinh đổ $100$ gam nước ở nhiệt độ $30^{\\circ}$ C vào bình cách nhiệt đựng $m (kg)$ nước đá ở nhiệt độ $-10^{\\circ}$ C. Biết nhiệt độ nóng chảy của nước đá là $0^{\\circ}$ C, nhiệt nóng chảy riêng của nước đá là $3,34.10^{5}$ J/kg, nhiệt dung riêng của nước và nước đá lần lượt là $4200$ J/kg.K và $2100$ J/kg.K. Khi có cân bằng nhiệt, học sinh cân được lượng nước trong bình là $80$ gam. Bỏ qua sự trao đổi nhiệt của nước, nước đá với bình cách nhiệt và với môi trường bên ngoài. Giá trị của $m$ bằng bao nhiêu? (Kết quả được làm tròn đến $2$ chữ số thập phân)",
+      "correctAnswer": "0.92",
+      "solution": "Do lượng nước còn lại là $80 g < 100$ g, nước đã đông đặc một phần thành đá nên nhiệt độ cân bằng là $0^0$ C. <br>\nNhiệt lượng $0,1$ kg nước hạ từ $30^0$ C xuống $0^{\\circ}$ C và đông đặc $0,02$ kg ở $0^0 C$ tỏa ra là: $Q_{t} = m_n.C_n.30+0,2\\times L= 19280 J.$<br>\n<br> Nhiệt lượng do đá thu tăng đến $0^0C$ <br>\n$Q_{th}=m_{d}.C_d.10$\nĐịnh luật BToàn: $Q_t = Q_{thu}\\Rightarrow m_d=0,919\\approx 0,92 kg $",
+      "points": 0.25,
+      "chapterName": "Vật lý"
+    },
+    {
+      "id": "76f7e76a-662a-421e-af22-d7aebb465629",
+      "index": 25,
+      "type": "short",
+      "level": "VD",
+      "text": "Để xác định nhiệt hóa hơi của nước người ta làm thí nghiệm sau. Đưa $10 (g)$ hơi nước ở $100^{\\circ}$ C vào một nhiệt lượng kế chứa $290 (g)$ nước ở $20^{\\circ}$ C. Nhiệt độ cuối hệ là $40^{\\circ}$ C, biết nhiệt dung của nhiệt lượng kế là $46 (J/K)$ nhiệt dung riêng của nước là $4180 (J/kg.K)$. Nhiệt hóa hơi riêng của nước là bao nhiêu, tính theo đơn vị $(MJ/kg)$ và làm tròn đến $2$ chữ số thập phân?",
+      "correctAnswer": "2.27",
+      "solution": "Nhiệt lượng tỏa ra của 0,01 kg hơi nước ngưng tụ ở $100^{\\circ}$ C và hạ từ $100^{\\circ}$ C xuống $40^{\\circ}$ C: <br>\n$Q_{t} = m_H L + m_H \\cdot C_n \\cdot 60 $ <br>\nNhiệt lượng do nước trong NLK và NLK thu vào\n$Q_{th}=c_{NKL}.30+m_n.C_n.20$ <br>\nBTNL : $Q_t = Q_{thu}\\Rightarrow L=2265600J=2,27MJ$",
+      "points": 0.25,
+      "chapterName": "Vật lý"
+    },
+    {
+      "id": "fd6ce8ca-eac7-4654-add0-cd258f11c556",
+      "index": 26,
+      "type": "short",
+      "level": "VD",
+      "text": "Ở nhiệt độ bao nhiêu $^{\\circ}$ C thì số chỉ trên thang nhiệt độ Kelvin gấp $2,5$ lần số chỉ trên thang nhiệt độ Celsius (làm tròn kết quả đến chữ số hàng đơn vị)?",
+      "correctAnswer": "182",
+      "solution": "Ta có $T(K) = t(^{\\circ}C) + 273$. Theo đề bài: $t + 273 = 2,5 t \\Rightarrow 1,5 t = 273 \\Rightarrow t = 182^{\\circ}$ C.",
+      "points": 0.25,
+      "chapterName": "Vật lý"
+    },
+    {
+      "id": "0a779f08-585e-4fe3-8548-3d1d53cd232e",
+      "index": 27,
+      "type": "short",
+      "level": "VD",
+      "text": "Người ta cung cấp nhiệt lượng $1,5$ J cho chất khí đựng trong $1$ xilanh đặt nằm ngang. Chất khí nở ra, đẩy pittông đi một đoạn $5$ cm. Biết lực ma sát giữa pittông và xilanh có độ lớn là $20$ N. Bỏ qua áp suất khí quyển. Độ biến thiên nội năng của chất khí bằng bao nhiêu J?",
+      "correctAnswer": "0.5",
+      "solution": "Khí nhận nhiệt $Q = +1,5$ J và sinh công có độ lớn $|A| = F_{ms} \\cdot s = 20 \\cdot 0,05 = 1 J \\Rightarrow A = -1$ J. Độ biến thiên nội năng: $\\Delta U = A + Q = -1 + 1,5 = 0,5$ J.",
+      "points": 0.25,
+      "chapterName": "Vật lý"
+    },
+    {
+      "id": "6b5db977-f3b4-4461-b6f7-ec233d3da7b8",
+      "index": 28,
+      "type": "short",
+      "level": "VD",
+      "text": "Một vật có khối lượng $1,5$ kg hấp thụ nhiệt lượng $3000$ J và nhiệt độ tăng thêm $4^{\\circ}$ C Nhiệt dung riêng của vật là bao nhiêu J/kgK?",
+      "correctAnswer": "500",
+      "solution": "Nhiệt dung riêng của vật: $c = \\frac{Q}{m \\Delta T} = \\frac{3000}{1,5 \\cdot 4} = \\frac{3000}{6} = 500 J/(kg.K)$.",
+      "points": 0.25,
+      "chapterName": "Vật lý"
+    }
+  ]
+}</script>
+  <script id="edusync-runtime-data" type="application/json">{"examId":"b80d6507-e160-485e-9818-35b4dec5dbfb","title":"Ngô Thì Nhậm – Hà Nội Lần 1 Năm Học 2026-2027","subject":"Vật Lý","grade":"12","category":"Đề thi ĐH 2027","durationMinutes":50,"maxScore":10,"shuffleQuestions":false,"shuffleOptions":false,"blocks":[{"blockId":"single_9998aa5d-54b4-41b0-8d3d-09fd8c979ee4_0","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"9998aa5d-54b4-41b0-8d3d-09fd8c979ee4","type":"mcq","level":"B","chapterName":"Vật lý","points":0.25,"textHtml":"Một khối chất lỏng có khối lượng $m$, nhiệt hóa hơi riêng của khối chất lỏng là $L$. Nhiệt lượng cần cung cấp để hóa hơi hoàn toàn khối chất lỏng ở nhiệt độ sôi là","rawText":"Một khối chất lỏng có khối lượng $m$, nhiệt hóa hơi riêng của khối chất lỏng là $L$. Nhiệt lượng cần cung cấp để hóa hơi hoàn toàn khối chất lỏng ở nhiệt độ sôi là","ownImageUrl":"","optionsHtml":["$Q=m^{2}L$","$Q=\\frac{L}{m}$","$Q=mL$","$Q=m.L^2$"],"optionsRaw":["$Q=m^{2}L$","$Q=\\frac{L}{m}$","$Q=mL$","$Q=m.L^2$"],"correctIndex":2,"correctAnswer":"$Q=mL$","subQuestions":[],"solutionHtml":"Nhiệt lượng cần cung cấp để hóa hơi hoàn toàn khối lượng $m$ ở nhiệt độ sôi tính theo công thức $Q = mL$.","rawSolution":"Nhiệt lượng cần cung cấp để hóa hơi hoàn toàn khối lượng $m$ ở nhiệt độ sôi tính theo công thức $Q = mL$."}]},{"blockId":"single_d928bf8c-5014-4f79-b3f8-6072f3f38458_1","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"d928bf8c-5014-4f79-b3f8-6072f3f38458","type":"mcq","level":"B","chapterName":"Vật lý","points":0.25,"textHtml":"Nhiệt dung riêng của một chất cho biết điều gì?","rawText":"Nhiệt dung riêng của một chất cho biết điều gì?","ownImageUrl":"","optionsHtml":["Khối lượng của chất","Khối lượng riêng của chất","Nhiệt lượng cần truyền cho $1$ kg chất đó để tăng $1^{\\circ}$ C","Nhiệt độ của chất"],"optionsRaw":["Khối lượng của chất","Khối lượng riêng của chất","Nhiệt lượng cần truyền cho $1$ kg chất đó để tăng $1^{\\circ}$ C","Nhiệt độ của chất"],"correctIndex":2,"correctAnswer":"Nhiệt lượng cần truyền cho $1$ kg chất đó để tăng $1^{\\circ}$ C","subQuestions":[],"solutionHtml":"Nhiệt dung riêng là nhiệt lượng cần cung cấp cho $1$ kg chất đó để tăng nhiệt độ thêm $1$ K (tương đương $1^{\\circ}$ C).","rawSolution":"Nhiệt dung riêng là nhiệt lượng cần cung cấp cho $1$ kg chất đó để tăng nhiệt độ thêm $1$ K (tương đương $1^{\\circ}$ C)."}]},{"blockId":"single_52816dff-310b-45f5-bdf5-e93835eb4ee1_2","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"52816dff-310b-45f5-bdf5-e93835eb4ee1","type":"mcq","level":"H","chapterName":"Vật lý","points":0.25,"textHtml":"Ở độ không tuyệt đối, một vật có","rawText":"Ở độ không tuyệt đối, một vật có","ownImageUrl":"","optionsHtml":["thế năng tương tác phân tử đạt cực đại","động năng chuyển động phân tử đạt cực đại","nội năng là tối thiểu","nội năng đạt cực đại"],"optionsRaw":["thế năng tương tác phân tử đạt cực đại","động năng chuyển động phân tử đạt cực đại","nội năng là tối thiểu","nội năng đạt cực đại"],"correctIndex":2,"correctAnswer":"nội năng là tối thiểu","subQuestions":[],"solutionHtml":"Ở độ không tuyệt đối ($0$ K), động năng chuyển động nhiệt của các phân tử giảm về mức tối thiểu và thế năng tương tác phân tử cũng ở trạng thái tối thiểu nên nội năng là tối thiểu.","rawSolution":"Ở độ không tuyệt đối ($0$ K), động năng chuyển động nhiệt của các phân tử giảm về mức tối thiểu và thế năng tương tác phân tử cũng ở trạng thái tối thiểu nên nội năng là tối thiểu."}]},{"blockId":"single_a33347da-dbc8-47ec-a94b-ab461163465d_3","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"a33347da-dbc8-47ec-a94b-ab461163465d","type":"mcq","level":"B","chapterName":"Vật lý","points":0.25,"textHtml":"Khi cho hai vật chênh lệch nhiệt độ tiếp xúc nhau, năng lượng nhiệt luôn truyền từ vật có","rawText":"Khi cho hai vật chênh lệch nhiệt độ tiếp xúc nhau, năng lượng nhiệt luôn truyền từ vật có","ownImageUrl":"","optionsHtml":["nhiệt độ thấp hơn sang vật có nhiệt độ cao hơn","khối lượng cao hơn và vật có khối lượng thấp hơn","khối lượng thấp hơn sang vật có khối lượng cao hơn","nhiệt độ cao hơn sang vật có nhiệt độ thấp hơn"],"optionsRaw":["nhiệt độ thấp hơn sang vật có nhiệt độ cao hơn","khối lượng cao hơn và vật có khối lượng thấp hơn","khối lượng thấp hơn sang vật có khối lượng cao hơn","nhiệt độ cao hơn sang vật có nhiệt độ thấp hơn"],"correctIndex":3,"correctAnswer":"nhiệt độ cao hơn sang vật có nhiệt độ thấp hơn","subQuestions":[],"solutionHtml":"Nhiệt năng tự truyền từ vật có nhiệt độ cao hơn sang vật có nhiệt độ thấp hơn.","rawSolution":"Nhiệt năng tự truyền từ vật có nhiệt độ cao hơn sang vật có nhiệt độ thấp hơn."}]},{"blockId":"single_e7baf30f-e456-47b0-9f83-9f919f5b4720_4","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"e7baf30f-e456-47b0-9f83-9f919f5b4720","type":"mcq","level":"H","chapterName":"Vật lý","points":0.25,"textHtml":"Câu nào dưới đây là không đúng khi nói về sự bay hơi của các chất lỏng?","rawText":"Câu nào dưới đây là không đúng khi nói về sự bay hơi của các chất lỏng?","ownImageUrl":"","optionsHtml":["Sự bay hơi là quá trình chuyển từ thể lỏng sang thể khí xảy ra ở cả bên trong và trên bề mặt chất lỏng","Quá trình chuyển ngược lại từ thể khí sang thể lỏng là sự ngưng tụ","Sự bay hơi là quá trình chuyển từ thể lỏng sang thể khí xảy ra ở bề mặt chất lỏng","Sự bay hơi của chất lỏng xảy ra ở nhiệt độ bất kì"],"optionsRaw":["Sự bay hơi là quá trình chuyển từ thể lỏng sang thể khí xảy ra ở cả bên trong và trên bề mặt chất lỏng","Quá trình chuyển ngược lại từ thể khí sang thể lỏng là sự ngưng tụ","Sự bay hơi là quá trình chuyển từ thể lỏng sang thể khí xảy ra ở bề mặt chất lỏng","Sự bay hơi của chất lỏng xảy ra ở nhiệt độ bất kì"],"correctIndex":0,"correctAnswer":"Sự bay hơi là quá trình chuyển từ thể lỏng sang thể khí xảy ra ở cả bên trong và trên bề mặt chất lỏng","subQuestions":[],"solutionHtml":"Sự bay hơi chỉ xảy ra ở bề mặt thoáng của chất lỏng ở nhiệt độ bất kì; sự sôi mới xảy ra cả ở bên trong lòng và trên bề mặt chất lỏng.","rawSolution":"Sự bay hơi chỉ xảy ra ở bề mặt thoáng của chất lỏng ở nhiệt độ bất kì; sự sôi mới xảy ra cả ở bên trong lòng và trên bề mặt chất lỏng."}]},{"blockId":"single_05645848-c130-40c5-8150-19c994d2e61c_5","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"05645848-c130-40c5-8150-19c994d2e61c","type":"mcq","level":"B","chapterName":"Vật lý","points":0.25,"textHtml":"Biểu thức nào sau đây mô tả định luật $1$ của nhiệt động lực học?","rawText":"Biểu thức nào sau đây mô tả định luật $1$ của nhiệt động lực học?","ownImageUrl":"","optionsHtml":["$U=A+Q$","$U=A-Q$","$\\Delta U=A+Q$","$\\Delta U=A-Q$"],"optionsRaw":["$U=A+Q$","$U=A-Q$","$\\Delta U=A+Q$","$\\Delta U=A-Q$"],"correctIndex":2,"correctAnswer":"$\\Delta U=A+Q$","subQuestions":[],"solutionHtml":"Độ biến thiên nội năng của hệ bằng tổng công và nhiệt lượng mà hệ nhận được: $\\Delta U = A + Q$.","rawSolution":"Độ biến thiên nội năng của hệ bằng tổng công và nhiệt lượng mà hệ nhận được: $\\Delta U = A + Q$."}]},{"blockId":"single_e6abfa47-96a1-49b8-a34e-c5c34c8cdb50_6","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"e6abfa47-96a1-49b8-a34e-c5c34c8cdb50","type":"mcq","level":"B","chapterName":"Vật lý","points":0.25,"textHtml":"Trường hợp nào dưới đây làm biến đổi nội năng không do thực hiện công?","rawText":"Trường hợp nào dưới đây làm biến đổi nội năng không do thực hiện công?","ownImageUrl":"","optionsHtml":["Khuấy nước","Đun nước trên bếp lò","Mài dao","Đóng đinh"],"optionsRaw":["Khuấy nước","Đun nước trên bếp lò","Mài dao","Đóng đinh"],"correctIndex":1,"correctAnswer":"Đun nước trên bếp lò","subQuestions":[],"solutionHtml":"Đun nước trên bếp lò là làm biến đổi nội năng bằng truyền nhiệt; khuấy nước, mài dao, đóng đinh là thực hiện công.","rawSolution":"Đun nước trên bếp lò là làm biến đổi nội năng bằng truyền nhiệt; khuấy nước, mài dao, đóng đinh là thực hiện công."}]},{"blockId":"single_e2b404c9-1e96-4f8c-b2ce-a750034c8f27_7","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"e2b404c9-1e96-4f8c-b2ce-a750034c8f27","type":"mcq","level":"B","chapterName":"Vật lý","points":0.25,"textHtml":"Sự hóa hơi có thể xảy ra dưới hình thức nào?","rawText":"Sự hóa hơi có thể xảy ra dưới hình thức nào?","ownImageUrl":"","optionsHtml":["Bay hơi và nóng chảy","Bay hơi và sôi","Nóng chảy và thăng hoa","Sôi và đông đặc"],"optionsRaw":["Bay hơi và nóng chảy","Bay hơi và sôi","Nóng chảy và thăng hoa","Sôi và đông đặc"],"correctIndex":1,"correctAnswer":"Bay hơi và sôi","subQuestions":[],"solutionHtml":"Sự hóa hơi gồm hai hình thức là sự bay hơi và sự sôi.","rawSolution":"Sự hóa hơi gồm hai hình thức là sự bay hơi và sự sôi."}]},{"blockId":"single_08f354f0-9e25-49a4-ba00-8342c5b1f800_8","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"08f354f0-9e25-49a4-ba00-8342c5b1f800","type":"mcq","level":"B","chapterName":"Vật lý","points":0.25,"textHtml":"Sự chuyển thể từ rắn sang khí được gọi là quá trình","rawText":"Sự chuyển thể từ rắn sang khí được gọi là quá trình","ownImageUrl":"","optionsHtml":["nóng chảy","ngưng kết","thăng hoa","hóa hơi"],"optionsRaw":["nóng chảy","ngưng kết","thăng hoa","hóa hơi"],"correctIndex":2,"correctAnswer":"thăng hoa","subQuestions":[],"solutionHtml":"Quá trình chuyển trực tiếp từ thể rắn sang thể khí gọi là sự thăng hoa.","rawSolution":"Quá trình chuyển trực tiếp từ thể rắn sang thể khí gọi là sự thăng hoa."}]},{"blockId":"single_c097f978-bea7-4d6f-a927-aa8b0ea8bc5e_9","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"c097f978-bea7-4d6f-a927-aa8b0ea8bc5e","type":"mcq","level":"VD","chapterName":"Vật lý","points":0.25,"textHtml":"Biết nhiệt nóng chảy riêng của nước đá là $\\lambda=34.10^{4}$ J/kg. Nhiệt lượng cần cung cấp cho $4$ kg nước đá ở $0^{\\circ}$ C để chuyển thành nước hoàn toàn ở $0^{\\circ}$ C là","rawText":"Biết nhiệt nóng chảy riêng của nước đá là $\\lambda=34.10^{4}$ J/kg. Nhiệt lượng cần cung cấp cho $4$ kg nước đá ở $0^{\\circ}$ C để chuyển thành nước hoàn toàn ở $0^{\\circ}$ C là","ownImageUrl":"","optionsHtml":["$850$ kJ","$1360$ kJ","$1360$ J","$850$ J"],"optionsRaw":["$850$ kJ","$1360$ kJ","$1360$ J","$850$ J"],"correctIndex":1,"correctAnswer":"$1360$ kJ","subQuestions":[],"solutionHtml":"$Q = m \\lambda = 4 \\cdot 34 \\cdot 10^4 = 1360000 J = 1360$ kJ.","rawSolution":"$Q = m \\lambda = 4 \\cdot 34 \\cdot 10^4 = 1360000 J = 1360$ kJ."}]},{"blockId":"single_073abcd8-4176-48d5-9972-51a3f6c1c04a_10","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"073abcd8-4176-48d5-9972-51a3f6c1c04a","type":"mcq","level":"H","chapterName":"Vật lý","points":0.25,"textHtml":"Để xác định nhiệt nóng chảy riêng của một chất bằng thực nghiệm, ta không cần dùng đến dụng cụ nào sau đây?","rawText":"Để xác định nhiệt nóng chảy riêng của một chất bằng thực nghiệm, ta không cần dùng đến dụng cụ nào sau đây?","ownImageUrl":"","optionsHtml":["Oát kế","Cân điện tử","Lực kế","Nhiệt kế"],"optionsRaw":["Oát kế","Cân điện tử","Lực kế","Nhiệt kế"],"correctIndex":2,"correctAnswer":"Lực kế","subQuestions":[],"solutionHtml":"Thí nghiệm đo nhiệt nóng chảy riêng cần đo công suất/nhiệt lượng (oát kế, nguồn điện, đồng hồ), khối lượng (cân điện tử) và nhiệt độ (nhiệt kế), không cần lực kế.","rawSolution":"Thí nghiệm đo nhiệt nóng chảy riêng cần đo công suất/nhiệt lượng (oát kế, nguồn điện, đồng hồ), khối lượng (cân điện tử) và nhiệt độ (nhiệt kế), không cần lực kế."}]},{"blockId":"single_2fe9decf-814c-4791-89b9-7c14558c9d7c_11","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"2fe9decf-814c-4791-89b9-7c14558c9d7c","type":"mcq","level":"B","chapterName":"Vật lý","points":0.25,"textHtml":"Theo thang nhiệt độ Kelvin thì ở áp suất tiêu chuẩn, nhiệt độ đóng băng của nước tinh khiết là","rawText":"Theo thang nhiệt độ Kelvin thì ở áp suất tiêu chuẩn, nhiệt độ đóng băng của nước tinh khiết là","ownImageUrl":"","optionsHtml":["$-273$ K","$273$ K","$100$ K","$0$ K"],"optionsRaw":["$-273$ K","$273$ K","$100$ K","$0$ K"],"correctIndex":1,"correctAnswer":"$273$ K","subQuestions":[],"solutionHtml":"Nhiệt độ đóng băng của nước ở áp suất tiêu chuẩn là $0^{\\circ}$ C, tương ứng $273$ K (làm tròn).","rawSolution":"Nhiệt độ đóng băng của nước ở áp suất tiêu chuẩn là $0^{\\circ}$ C, tương ứng $273$ K (làm tròn)."}]},{"blockId":"single_ac55768a-6f93-4b53-a726-35167f9543f4_12","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"ac55768a-6f93-4b53-a726-35167f9543f4","type":"mcq","level":"B","chapterName":"Vật lý","points":0.25,"textHtml":"Nhiệt độ cho biết điều gì về hai vật khi chúng tiếp xúc nhau?","rawText":"Nhiệt độ cho biết điều gì về hai vật khi chúng tiếp xúc nhau?","ownImageUrl":"","optionsHtml":["Khối lượng của hai vật","Màu sắc của hai vật","Hình dạng của hai vật","Trạng thái cân bằng nhiệt"],"optionsRaw":["Khối lượng của hai vật","Màu sắc của hai vật","Hình dạng của hai vật","Trạng thái cân bằng nhiệt"],"correctIndex":3,"correctAnswer":"Trạng thái cân bằng nhiệt","subQuestions":[],"solutionHtml":"Nhiệt độ cho biết trạng thái cân bằng nhiệt và chiều truyền nhiệt giữa hai vật khi tiếp xúc nhau.","rawSolution":"Nhiệt độ cho biết trạng thái cân bằng nhiệt và chiều truyền nhiệt giữa hai vật khi tiếp xúc nhau."}]},{"blockId":"single_a67bbe7d-abd4-4a2d-aaea-b981599988ac_13","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"a67bbe7d-abd4-4a2d-aaea-b981599988ac","type":"mcq","level":"B","chapterName":"Vật lý","points":0.25,"textHtml":"Nội năng của một vật phụ thuộc vào những yếu tố nào?","rawText":"Nội năng của một vật phụ thuộc vào những yếu tố nào?","ownImageUrl":"","optionsHtml":["Nhiệt độ và thể tích","Khối lượng và thể tích","Nhiệt độ và áp suất","Nhiệt lượng và thể tích"],"optionsRaw":["Nhiệt độ và thể tích","Khối lượng và thể tích","Nhiệt độ và áp suất","Nhiệt lượng và thể tích"],"correctIndex":0,"correctAnswer":"Nhiệt độ và thể tích","subQuestions":[],"solutionHtml":"Nội năng phụ thuộc vào nhiệt độ (động năng phân tử) và thể tích (thế năng tương tác phân tử) của vật.","rawSolution":"Nội năng phụ thuộc vào nhiệt độ (động năng phân tử) và thể tích (thế năng tương tác phân tử) của vật."}]},{"blockId":"single_4e11daa7-aa05-4fff-bd68-3751c3fe3593_14","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"4e11daa7-aa05-4fff-bd68-3751c3fe3593","type":"mcq","level":"H","chapterName":"Vật lý","points":0.25,"textHtml":"Một vật đang được làm lạnh sao cho thể tích của vật không thay đổi. Nội năng của vật","rawText":"Một vật đang được làm lạnh sao cho thể tích của vật không thay đổi. Nội năng của vật","ownImageUrl":"","optionsHtml":["tăng lên","không thay đổi","giảm đi","tăng lên rồi giảm đi"],"optionsRaw":["tăng lên","không thay đổi","giảm đi","tăng lên rồi giảm đi"],"correctIndex":2,"correctAnswer":"giảm đi","subQuestions":[],"solutionHtml":"Vật được làm lạnh nên nhiệt độ giảm (động năng phân tử giảm), thể tích không đổi nên nội năng của vật giảm đi.","rawSolution":"Vật được làm lạnh nên nhiệt độ giảm (động năng phân tử giảm), thể tích không đổi nên nội năng của vật giảm đi."}]},{"blockId":"single_5e9d4ff9-53d1-43b2-adbf-86a2b9dd3f4b_15","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"5e9d4ff9-53d1-43b2-adbf-86a2b9dd3f4b","type":"mcq","level":"H","chapterName":"Vật lý","points":0.25,"textHtml":"Hình bên là các dụng cụ để đo nhiệt độ riêng của nước. Hãy cho biết dụng cụ số $(4)$ và $(5)$ là","rawText":"Hình bên là các dụng cụ để đo nhiệt độ riêng của nước. Hãy cho biết dụng cụ số $(4)$ và $(5)$ là","ownImageUrl":"https://kosgiekqtutjegalbxyq.supabase.co/storage/v1/object/public/quiz-images/67bcbba7-2e82-403e-b502-111aefbbec6f.png","optionsHtml":["Nhiệt lượng kế và cân điện tử","Nhiệt kế và cân điện tử","Cân điện tử và nhiệt lượng kế","Biến thế nguồn và cân điện tử"],"optionsRaw":["Nhiệt lượng kế và cân điện tử","Nhiệt kế và cân điện tử","Cân điện tử và nhiệt lượng kế","Biến thế nguồn và cân điện tử"],"correctIndex":0,"correctAnswer":"Nhiệt lượng kế và cân điện tử","subQuestions":[],"solutionHtml":"Trên sơ đồ dụng cụ thí nghiệm, $(4)$ là nhiệt lượng kế chứa nước và $(5)$ là cân điện tử để xác định khối lượng.","rawSolution":"Trên sơ đồ dụng cụ thí nghiệm, $(4)$ là nhiệt lượng kế chứa nước và $(5)$ là cân điện tử để xác định khối lượng."}]},{"blockId":"single_57d62118-1f22-4124-93cc-c02a1224ee82_16","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"57d62118-1f22-4124-93cc-c02a1224ee82","type":"mcq","level":"H","chapterName":"Vật lý","points":0.25,"textHtml":"Hình bên là đồ thị phác hoạ sự thay đổi nhiệt độ theo thời gian trong quá trình chuyển thể từ rắn sang lỏng của chất rắn kết tinh (đường $(3)$ nằm ngang tại nhiệt độ nóng chảy $t_c$) và chất rắn vô định hình (đường $(2)$ tăng liên tục không có nhiệt độ nóng chảy xác định) tương ứng lần lượt là","rawText":"Hình bên là đồ thị phác hoạ sự thay đổi nhiệt độ theo thời gian trong quá trình chuyển thể từ rắn sang lỏng của chất rắn kết tinh (đường $(3)$ nằm ngang tại nhiệt độ nóng chảy $t_c$) và chất rắn vô định hình (đường $(2)$ tăng liên tục không có nhiệt độ nóng chảy xác định) tương ứng lần lượt là","ownImageUrl":"https://kosgiekqtutjegalbxyq.supabase.co/storage/v1/object/public/quiz-images/ae933beb-adff-458d-871e-e1a4bd3a679c.png","optionsHtml":["Đường $(2)$ và đường $(3)$","Đường $(1)$ và đường $(3)$","Đường $(3)$ và đường $(2)$","Đường $(1)$ và đường $(2)$"],"optionsRaw":["Đường $(2)$ và đường $(3)$","Đường $(1)$ và đường $(3)$","Đường $(3)$ và đường $(2)$","Đường $(1)$ và đường $(2)$"],"correctIndex":2,"correctAnswer":"Đường $(3)$ và đường $(2)$","subQuestions":[],"solutionHtml":"Chất rắn kết tinh nóng chảy ở nhiệt độ xác định nên có đoạn nằm ngang tại $t_c$ (đường $(3)$), còn chất rắn vô định hình không có nhiệt độ nóng chảy xác định nên nhiệt độ tăng liên tục (đường $(2)$).","rawSolution":"Chất rắn kết tinh nóng chảy ở nhiệt độ xác định nên có đoạn nằm ngang tại $t_c$ (đường $(3)$), còn chất rắn vô định hình không có nhiệt độ nóng chảy xác định nên nhiệt độ tăng liên tục (đường $(2)$)."}]},{"blockId":"single_fb8b1fb9-2d34-4b1a-8973-0f371078bf1e_17","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"fb8b1fb9-2d34-4b1a-8973-0f371078bf1e","type":"mcq","level":"B","chapterName":"Vật lý","points":0.25,"textHtml":"Tính chất nào sau đây không phải là của chất khí?","rawText":"Tính chất nào sau đây không phải là của chất khí?","ownImageUrl":"","optionsHtml":["Các phân tử chuyển động hỗn loạn không ngừng.","Có thể nén được dễ dàng.","Có hình dạng và thể tích xác định.","Có khối lượng riêng nhỏ so với chất rắn và chất lỏng."],"optionsRaw":["Các phân tử chuyển động hỗn loạn không ngừng.","Có thể nén được dễ dàng.","Có hình dạng và thể tích xác định.","Có khối lượng riêng nhỏ so với chất rắn và chất lỏng."],"correctIndex":2,"correctAnswer":"Có hình dạng và thể tích xác định.","subQuestions":[],"solutionHtml":"Chất khí không có hình dạng và thể tích riêng xác định mà chiếm toàn bộ thể tích bình chứa.","rawSolution":"Chất khí không có hình dạng và thể tích riêng xác định mà chiếm toàn bộ thể tích bình chứa."}]},{"blockId":"single_a346edf2-2989-4be1-a3ab-c4b6fd715bb3_18","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"a346edf2-2989-4be1-a3ab-c4b6fd715bb3","type":"group-tf","level":"H","chapterName":"Vật lý","points":1,"textHtml":"Khi tiến hành đun một khối nước đá, một học sinh ghi lại được đồ thị sự phụ thuộc của nhiệt độ theo thời gian (từ lúc bắt đầu đun $t=0$) như hình (đoạn $OA$ nhiệt độ tăng lên tới $0^{\\circ}$ C, đoạn $AB$ nằm ngang ở $0^{\\circ}$ C, đoạn $BC$ nhiệt độ tăng từ $0^{\\circ}$ C lên $100^{\\circ}$ C).","rawText":"Khi tiến hành đun một khối nước đá, một học sinh ghi lại được đồ thị sự phụ thuộc của nhiệt độ theo thời gian (từ lúc bắt đầu đun $t=0$) như hình (đoạn $OA$ nhiệt độ tăng lên tới $0^{\\circ}$ C, đoạn $AB$ nằm ngang ở $0^{\\circ}$ C, đoạn $BC$ nhiệt độ tăng từ $0^{\\circ}$ C lên $100^{\\circ}$ C).","ownImageUrl":"data:image/jpeg;base64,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","optionsHtml":[],"optionsRaw":[],"correctIndex":0,"correctAnswer":"","subQuestions":[{"id":"a4274419-08fa-4cdb-846b-2532992494d4","level":"H","textHtml":"Trên đoạn $AB$, xảy ra quá trình tan chảy của nước đá.","rawText":"Trên đoạn $AB$, xảy ra quá trình tan chảy của nước đá.","correctAnswer":"False"},{"id":"d0c6cbfa-34d3-439c-9716-8783afbffb41","level":"H","textHtml":"Đồ thị hình bên có mô tả quá trình chuyển từ thể rắn sang thể lỏng và từ thể lỏng sang thể khí của chất.","rawText":"Đồ thị hình bên có mô tả quá trình chuyển từ thể rắn sang thể lỏng và từ thể lỏng sang thể khí của chất.","correctAnswer":"True"},{"id":"1398406f-4e7b-479c-aa87-c7fad5e99cb6","level":"H","textHtml":"Trên đoạn $BC$ là giai đoạn nước đang sôi.","rawText":"Trên đoạn $BC$ là giai đoạn nước đang sôi.","correctAnswer":"True"},{"id":"e8bcf9aa-619c-40b1-8452-b60d3426bf64","level":"H","textHtml":"Trên đoạn $OA$, khối nước đá không tăng nhiệt độ vì vậy nó không nhận nhiệt lượng từ nguồn nhiệt đun nước.","rawText":"Trên đoạn $OA$, khối nước đá không tăng nhiệt độ vì vậy nó không nhận nhiệt lượng từ nguồn nhiệt đun nước.","correctAnswer":"False"}],"solutionHtml":"a) Sai: Đoạn OA nằm ngang ở $0^{\\circ}$ C là quá trình nước đá nóng chảy. <br>b) Đúng: Đồ thị trên chỉ mô tả đá nóng chảy thành nước (OA) và) và nước tăng nhiệt độ lên $100^{\\circ}$ C ($AB$), và Hoá hơi (BC)<br>c) Đúng: Trên đoạn $BC$ nhiệt độ nước giữ không đổi $100^{\\circ}$ C, và đang sôi. <br>d) Sai: Trên đoạn $OA$ nước đá nhận nhiệt để phá vỡ liên kết","rawSolution":"a) Sai: Đoạn OA nằm ngang ở $0^{\\circ}$ C là quá trình nước đá nóng chảy. \nb) Đúng: Đồ thị trên chỉ mô tả đá nóng chảy thành nước (OA) và) và nước tăng nhiệt độ lên $100^{\\circ}$ C ($AB$), và Hoá hơi (BC)\nc) Đúng: Trên đoạn $BC$ nhiệt độ nước giữ không đổi $100^{\\circ}$ C, và đang sôi. \nd) Sai: Trên đoạn $OA$ nước đá nhận nhiệt để phá vỡ liên kết"}]},{"blockId":"single_72a601dc-af96-482e-a66d-539548d9734d_19","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"72a601dc-af96-482e-a66d-539548d9734d","type":"group-tf","level":"H","chapterName":"Vật lý","points":1,"textHtml":"Hình bên là giản đồ pha của nước (với điểm $X$ tại $0^{\\circ}$ C, $1,00$ atm; điểm $Y$ tại $0,01^{\\circ}$ C, $0,0061$ atm; điểm $Z$ tại $100^{\\circ}$ C, $1,00$ atm).","rawText":"Hình bên là giản đồ pha của nước (với điểm $X$ tại $0^{\\circ}$ C, $1,00$ atm; điểm $Y$ tại $0,01^{\\circ}$ C, $0,0061$ atm; điểm $Z$ tại $100^{\\circ}$ C, $1,00$ atm).","ownImageUrl":"https://kosgiekqtutjegalbxyq.supabase.co/storage/v1/object/public/quiz-images/f8096858-a0f6-48bc-8ac2-e19bc1e4382b.png","optionsHtml":[],"optionsRaw":[],"correctIndex":0,"correctAnswer":"","subQuestions":[{"id":"a15afa24-c50a-4447-93ee-c65b8e0eba97","level":"H","textHtml":"Ở nhiệt độ không tuyệt đối, tất cả phân tử cấu tạo nên vật đều có động năng chuyển động nhiệt bằng không và thế năng của chúng là tối thiểu.","rawText":"Ở nhiệt độ không tuyệt đối, tất cả phân tử cấu tạo nên vật đều có động năng chuyển động nhiệt bằng không và thế năng của chúng là tối thiểu.","correctAnswer":"True"},{"id":"e13202af-cc2f-4739-a163-edf6c2418ac6","level":"H","textHtml":"Hai điểm $X$ và $Z$ được chọn làm hai mốc nhiệt độ trong thang nhiệt độ Celsius.","rawText":"Hai điểm $X$ và $Z$ được chọn làm hai mốc nhiệt độ trong thang nhiệt độ Celsius.","correctAnswer":"True"},{"id":"f09f0515-af4e-4572-bd3a-4a86b134db6f","level":"H","textHtml":"Hiện nay, các nhà khoa học đã hạ thấp nhiệt độ đến $0$ K.","rawText":"Hiện nay, các nhà khoa học đã hạ thấp nhiệt độ đến $0$ K.","correctAnswer":"False"},{"id":"a649cba0-d7d7-429b-991b-862493973030","level":"H","textHtml":"Điểm $Y$ là một mốc nhiệt độ trong thang nhiệt độ Kelvin.","rawText":"Điểm $Y$ là một mốc nhiệt độ trong thang nhiệt độ Kelvin.","correctAnswer":"True"}],"solutionHtml":"a) Đúng: Đặc trưng trạng thái ở $0$ K. b) Đúng: Điểm $X$ ứng với $0^{\\circ}$ C và điểm $Z$ ứng với $100^{\\circ}$ C ở $1$ atm là hai mốc chuẩn của thang Celsius. c) Sai: Theo nguyên lí III nhiệt động lực học, không thể đạt tới nhiệt độ $0$ K bằng hữu hạn bước. d) Đúng: Điểm ba của nước ($Y$) là mốc chuẩn $273,16$ K của thang Kelvin.","rawSolution":"a) Đúng: Đặc trưng trạng thái ở $0$ K. b) Đúng: Điểm $X$ ứng với $0^{\\circ}$ C và điểm $Z$ ứng với $100^{\\circ}$ C ở $1$ atm là hai mốc chuẩn của thang Celsius. c) Sai: Theo nguyên lí III nhiệt động lực học, không thể đạt tới nhiệt độ $0$ K bằng hữu hạn bước. d) Đúng: Điểm ba của nước ($Y$) là mốc chuẩn $273,16$ K của thang Kelvin."}]},{"blockId":"single_eab6b696-483c-451b-aa21-5d582fa46942_20","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"eab6b696-483c-451b-aa21-5d582fa46942","type":"group-tf","level":"VD","chapterName":"Vật lý","points":1,"textHtml":"Đốt nóng khối khí trong xi lanh đặt nằm ngang bằng ngọn lửa đèn cồn như hình vẽ. Khí giãn nở đẩy pít - tông từ vị trí $(1)$ đến vị trí $(2)$.","rawText":"Đốt nóng khối khí trong xi lanh đặt nằm ngang bằng ngọn lửa đèn cồn như hình vẽ. Khí giãn nở đẩy pít - tông từ vị trí $(1)$ đến vị trí $(2)$.","ownImageUrl":"https://kosgiekqtutjegalbxyq.supabase.co/storage/v1/object/public/quiz-images/20d96f83-795a-4608-89d5-9e17cd1a771d.png","optionsHtml":[],"optionsRaw":[],"correctIndex":0,"correctAnswer":"","subQuestions":[{"id":"309b0e44-9c11-46da-a31c-028c06e0d4ae","level":"VD","textHtml":"Nội năng của khối khí khi pít - tông ở vị trí $(2)$ là $\\Delta U=A+Q$","rawText":"Nội năng của khối khí khi pít - tông ở vị trí $(2)$ là $\\Delta U=A+Q$","correctAnswer":"False"},{"id":"9bb905b2-0b6e-45b0-a4cd-70b20f908746","level":"VD","textHtml":"Khối khí trong xi lanh nhận nhiệt lượng $Q$ $(Q&gt;0)$.","rawText":"Khối khí trong xi lanh nhận nhiệt lượng $Q$ $(Q>0)$.","correctAnswer":"True"},{"id":"17eba36b-7a74-448b-ae8e-0b4058519420","level":"VD","textHtml":"Khí dãn nở và nhận công $A$ $(A&gt;0)$","rawText":"Khí dãn nở và nhận công $A$ $(A>0)$","correctAnswer":"False"},{"id":"64ad37d8-9cf4-4ce8-a824-79febbc5050e","level":"VD","textHtml":"Khi khối khí trong xi lanh nhận được một nhiệt lượng $150$ J thì khối khí giãn nở làm thể tích tăng từ $20 cm^3$ đến $30 cm^3$, biết rằng áp suất của khối khí trong xilanh không đổi và bằng $5.10^{5}$ Pa. Nội năng của khối khí trong quá trình này tăng $145$ J.","rawText":"Khi khối khí trong xi lanh nhận được một nhiệt lượng $150$ J thì khối khí giãn nở làm thể tích tăng từ $20 cm^3$ đến $30 cm^3$, biết rằng áp suất của khối khí trong xilanh không đổi và bằng $5.10^{5}$ Pa. Nội năng của khối khí trong quá trình này tăng $145$ J.","correctAnswer":"True"}],"solutionHtml":"a) Sai: $\\Delta U = A + Q$ là độ biến thiên nội năng, không phải giá trị nội năng tại vị trí $(2)$. b) Đúng: Khí được nung nóng nên nhận nhiệt ($Q &gt; 0$). c) Sai: Khí giãn nở đẩy pít-tông nên sinh công ($A &lt; 0$). d) Đúng: Công khí nhận là $A = -p\\Delta V = -5 \\cdot 10^5 \\cdot (30 - 20) \\cdot 10^{-6} = -5$ J, suy ra $\\Delta U = -5 + 150 = +145$ J (nội năng tăng $145$ J).","rawSolution":"a) Sai: $\\Delta U = A + Q$ là độ biến thiên nội năng, không phải giá trị nội năng tại vị trí $(2)$. b) Đúng: Khí được nung nóng nên nhận nhiệt ($Q > 0$). c) Sai: Khí giãn nở đẩy pít-tông nên sinh công ($A < 0$). d) Đúng: Công khí nhận là $A = -p\\Delta V = -5 \\cdot 10^5 \\cdot (30 - 20) \\cdot 10^{-6} = -5$ J, suy ra $\\Delta U = -5 + 150 = +145$ J (nội năng tăng $145$ J)."}]},{"blockId":"single_e6876ff8-8977-49a0-9528-2fbb0bbd34a4_21","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"e6876ff8-8977-49a0-9528-2fbb0bbd34a4","type":"group-tf","level":"VD","chapterName":"Vật lý","points":1,"textHtml":"Để hàn các linh kiện bị đứt trong mạch điện tử, người thợ sửa chữa thường sử dụng mỏ hàn điện để làm nóng chảy dây thiếc hàn. Biết rằng loại thiếc hàn sử dụng là hỗn hợp của thiếc và chì với tỉ lệ khối lượng là $60:40$, khối lượng một cuộn dây thiếc hàn là $55$ g. Biết nhiệt nóng chảy riêng của thiếc là $0,61.10^{5}$ J/kg; của chì là $0,25.10^{5}$ J/kg.","rawText":"Để hàn các linh kiện bị đứt trong mạch điện tử, người thợ sửa chữa thường sử dụng mỏ hàn điện để làm nóng chảy dây thiếc hàn. Biết rằng loại thiếc hàn sử dụng là hỗn hợp của thiếc và chì với tỉ lệ khối lượng là $60:40$, khối lượng một cuộn dây thiếc hàn là $55$ g. Biết nhiệt nóng chảy riêng của thiếc là $0,61.10^{5}$ J/kg; của chì là $0,25.10^{5}$ J/kg.","ownImageUrl":"","optionsHtml":[],"optionsRaw":[],"correctIndex":0,"correctAnswer":"","subQuestions":[{"id":"3104f38e-d2e3-493a-b3b8-545dd95b4a20","level":"VD","textHtml":"Nhiệt nóng chảy riêng của dây thiếc hàn là $0,86.10^{5}$ J/kg.","rawText":"Nhiệt nóng chảy riêng của dây thiếc hàn là $0,86.10^{5}$ J/kg.","correctAnswer":"False"},{"id":"233fdc05-3772-4472-ba7a-692464656a7f","level":"VD","textHtml":"Khối lượng của thiếc và của chì trong mỏ hàn là $33$ g và $22$ g.","rawText":"Khối lượng của thiếc và của chì trong mỏ hàn là $33$ g và $22$ g.","correctAnswer":"True"},{"id":"6f101175-91ce-4dda-96ed-a57e75f2f33f","level":"VD","textHtml":"Nhiệt lượng cần cung cấp cho phần thiếc nóng chảy gấp $1,5$ lần phần chì.","rawText":"Nhiệt lượng cần cung cấp cho phần thiếc nóng chảy gấp $1,5$ lần phần chì.","correctAnswer":"False"},{"id":"bcda8fb2-1527-4d02-a431-ec12923bc658","level":"VD","textHtml":"Nhiệt lượng mỏ hàn cần cung cấp để làm nóng chảy hết một cuộn dây thiếc hàn ở nhiệt độ nóng chảy là $25,63$ kJ.","rawText":"Nhiệt lượng mỏ hàn cần cung cấp để làm nóng chảy hết một cuộn dây thiếc hàn ở nhiệt độ nóng chảy là $25,63$ kJ.","correctAnswer":"False"}],"solutionHtml":"a) Sai: Không cộng trực tiếp hai nhiệt nóng chảy riêng như vậy. b) Đúng: $m_{thiếc} = 55 \\cdot \\frac{60}{100} = 33 g = 0,033$ kg; $m_{chì} = 55 \\cdot \\frac{40}{100} = 22 g = 0,022$ kg. c) Sai: $Q_{thiếc} = 0,033 \\cdot 0,61 \\cdot 10^5 = 2013$ J; $Q_{chì} = 0,022 \\cdot 0,25 \\cdot 10^5 = 550$ J, tỉ số là $\\frac{2013}{550} = 3,66$ lần. d) Sai: Tổng nhiệt lượng nóng chảy ở nhiệt độ nóng chảy là $Q = 2013 + 550 = 2563 J = 2,563$ kJ (không phải $25,63$ kJ).","rawSolution":"a) Sai: Không cộng trực tiếp hai nhiệt nóng chảy riêng như vậy. b) Đúng: $m_{thiếc} = 55 \\cdot \\frac{60}{100} = 33 g = 0,033$ kg; $m_{chì} = 55 \\cdot \\frac{40}{100} = 22 g = 0,022$ kg. c) Sai: $Q_{thiếc} = 0,033 \\cdot 0,61 \\cdot 10^5 = 2013$ J; $Q_{chì} = 0,022 \\cdot 0,25 \\cdot 10^5 = 550$ J, tỉ số là $\\frac{2013}{550} = 3,66$ lần. d) Sai: Tổng nhiệt lượng nóng chảy ở nhiệt độ nóng chảy là $Q = 2013 + 550 = 2563 J = 2,563$ kJ (không phải $25,63$ kJ)."}]},{"blockId":"single_d193c69f-fac6-4212-87bc-6a16bfe6b6b0_22","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"d193c69f-fac6-4212-87bc-6a16bfe6b6b0","type":"short","level":"VD","chapterName":"Vật lý","points":0.25,"textHtml":"Một động cơ nhiệt có nhiệt độ nguồn nóng là $227^{\\circ}$ C. Biết hiệu suất của động cơ $41\\%$. Nhiệt độ nguồn lạnh có giá trị là bao nhiêu (tính theo nhiệt độ Celsius và làm tròn kết quả đến chữ số hàng đơn vị)?","rawText":"Một động cơ nhiệt có nhiệt độ nguồn nóng là $227^{\\circ}$ C. Biết hiệu suất của động cơ $41\\%$. Nhiệt độ nguồn lạnh có giá trị là bao nhiêu (tính theo nhiệt độ Celsius và làm tròn kết quả đến chữ số hàng đơn vị)?","ownImageUrl":"","optionsHtml":[],"optionsRaw":[],"correctIndex":0,"correctAnswer":"22","subQuestions":[],"solutionHtml":"Nhiệt độ nguồn nóng: $T_1 = 227 + 273 = 500$ K. Theo hiệu suất Carnot lí tưởng: $H = 1 - \\frac{T_2}{T_1} \\Rightarrow 0,41 = 1 - \\frac{T_2}{500} \\Rightarrow \\frac{T_2}{500} = 0,59 \\Rightarrow T_2 = 295$ K. Đổi sang độ Celsius: $t_2 = 295 - 273 = 22^{\\circ}$ C.","rawSolution":"Nhiệt độ nguồn nóng: $T_1 = 227 + 273 = 500$ K. Theo hiệu suất Carnot lí tưởng: $H = 1 - \\frac{T_2}{T_1} \\Rightarrow 0,41 = 1 - \\frac{T_2}{500} \\Rightarrow \\frac{T_2}{500} = 0,59 \\Rightarrow T_2 = 295$ K. Đổi sang độ Celsius: $t_2 = 295 - 273 = 22^{\\circ}$ C."}]},{"blockId":"single_9817ba1f-6abb-452d-a077-503fceda0fda_23","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"9817ba1f-6abb-452d-a077-503fceda0fda","type":"short","level":"VDC","chapterName":"Vật lý","points":0.25,"textHtml":"Trong phòng thí nghiệm, một học sinh đổ $100$ gam nước ở nhiệt độ $30^{\\circ}$ C vào bình cách nhiệt đựng $m (kg)$ nước đá ở nhiệt độ $-10^{\\circ}$ C. Biết nhiệt độ nóng chảy của nước đá là $0^{\\circ}$ C, nhiệt nóng chảy riêng của nước đá là $3,34.10^{5}$ J/kg, nhiệt dung riêng của nước và nước đá lần lượt là $4200$ J/kg.K và $2100$ J/kg.K. Khi có cân bằng nhiệt, học sinh cân được lượng nước trong bình là $80$ gam. Bỏ qua sự trao đổi nhiệt của nước, nước đá với bình cách nhiệt và với môi trường bên ngoài. Giá trị của $m$ bằng bao nhiêu? (Kết quả được làm tròn đến $2$ chữ số thập phân)","rawText":"Trong phòng thí nghiệm, một học sinh đổ $100$ gam nước ở nhiệt độ $30^{\\circ}$ C vào bình cách nhiệt đựng $m (kg)$ nước đá ở nhiệt độ $-10^{\\circ}$ C. Biết nhiệt độ nóng chảy của nước đá là $0^{\\circ}$ C, nhiệt nóng chảy riêng của nước đá là $3,34.10^{5}$ J/kg, nhiệt dung riêng của nước và nước đá lần lượt là $4200$ J/kg.K và $2100$ J/kg.K. Khi có cân bằng nhiệt, học sinh cân được lượng nước trong bình là $80$ gam. Bỏ qua sự trao đổi nhiệt của nước, nước đá với bình cách nhiệt và với môi trường bên ngoài. Giá trị của $m$ bằng bao nhiêu? (Kết quả được làm tròn đến $2$ chữ số thập phân)","ownImageUrl":"","optionsHtml":[],"optionsRaw":[],"correctIndex":0,"correctAnswer":"0.92","subQuestions":[],"solutionHtml":"Do lượng nước còn lại là $80 g &lt; 100$ g, nước đã đông đặc một phần thành đá nên nhiệt độ cân bằng là $0^0$ C. <br><br>Nhiệt lượng $0,1$ kg nước hạ từ $30^0$ C xuống $0^{\\circ}$ C và đông đặc $0,02$ kg ở $0^0 C$ tỏa ra là: $Q_{t} = m_n.C_n.30+0,2\\times L= 19280 J.$<br><br><br> Nhiệt lượng do đá thu tăng đến $0^0C$ <br><br>$Q_{th}=m_{d}.C_d.10$<br>Định luật BToàn: $Q_t = Q_{thu}\\Rightarrow m_d=0,919\\approx 0,92 kg $","rawSolution":"Do lượng nước còn lại là $80 g < 100$ g, nước đã đông đặc một phần thành đá nên nhiệt độ cân bằng là $0^0$ C. <br>\nNhiệt lượng $0,1$ kg nước hạ từ $30^0$ C xuống $0^{\\circ}$ C và đông đặc $0,02$ kg ở $0^0 C$ tỏa ra là: $Q_{t} = m_n.C_n.30+0,2\\times L= 19280 J.$<br>\n<br> Nhiệt lượng do đá thu tăng đến $0^0C$ <br>\n$Q_{th}=m_{d}.C_d.10$\nĐịnh luật BToàn: $Q_t = Q_{thu}\\Rightarrow m_d=0,919\\approx 0,92 kg $"}]},{"blockId":"single_76f7e76a-662a-421e-af22-d7aebb465629_24","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"76f7e76a-662a-421e-af22-d7aebb465629","type":"short","level":"VD","chapterName":"Vật lý","points":0.25,"textHtml":"Để xác định nhiệt hóa hơi của nước người ta làm thí nghiệm sau. Đưa $10 (g)$ hơi nước ở $100^{\\circ}$ C vào một nhiệt lượng kế chứa $290 (g)$ nước ở $20^{\\circ}$ C. Nhiệt độ cuối hệ là $40^{\\circ}$ C, biết nhiệt dung của nhiệt lượng kế là $46 (J/K)$ nhiệt dung riêng của nước là $4180 (J/kg.K)$. Nhiệt hóa hơi riêng của nước là bao nhiêu, tính theo đơn vị $(MJ/kg)$ và làm tròn đến $2$ chữ số thập phân?","rawText":"Để xác định nhiệt hóa hơi của nước người ta làm thí nghiệm sau. Đưa $10 (g)$ hơi nước ở $100^{\\circ}$ C vào một nhiệt lượng kế chứa $290 (g)$ nước ở $20^{\\circ}$ C. Nhiệt độ cuối hệ là $40^{\\circ}$ C, biết nhiệt dung của nhiệt lượng kế là $46 (J/K)$ nhiệt dung riêng của nước là $4180 (J/kg.K)$. Nhiệt hóa hơi riêng của nước là bao nhiêu, tính theo đơn vị $(MJ/kg)$ và làm tròn đến $2$ chữ số thập phân?","ownImageUrl":"","optionsHtml":[],"optionsRaw":[],"correctIndex":0,"correctAnswer":"2.27","subQuestions":[],"solutionHtml":"Nhiệt lượng tỏa ra của 0,01 kg hơi nước ngưng tụ ở $100^{\\circ}$ C và hạ từ $100^{\\circ}$ C xuống $40^{\\circ}$ C: <br><br>$Q_{t} = m_H L + m_H \\cdot C_n \\cdot 60 $ <br><br>Nhiệt lượng do nước trong NLK và NLK thu vào<br>$Q_{th}=c_{NKL}.30+m_n.C_n.20$ <br><br>BTNL : $Q_t = Q_{thu}\\Rightarrow L=2265600J=2,27MJ$","rawSolution":"Nhiệt lượng tỏa ra của 0,01 kg hơi nước ngưng tụ ở $100^{\\circ}$ C và hạ từ $100^{\\circ}$ C xuống $40^{\\circ}$ C: <br>\n$Q_{t} = m_H L + m_H \\cdot C_n \\cdot 60 $ <br>\nNhiệt lượng do nước trong NLK và NLK thu vào\n$Q_{th}=c_{NKL}.30+m_n.C_n.20$ <br>\nBTNL : $Q_t = Q_{thu}\\Rightarrow L=2265600J=2,27MJ$"}]},{"blockId":"single_fd6ce8ca-eac7-4654-add0-cd258f11c556_25","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"fd6ce8ca-eac7-4654-add0-cd258f11c556","type":"short","level":"VD","chapterName":"Vật lý","points":0.25,"textHtml":"Ở nhiệt độ bao nhiêu $^{\\circ}$ C thì số chỉ trên thang nhiệt độ Kelvin gấp $2,5$ lần số chỉ trên thang nhiệt độ Celsius (làm tròn kết quả đến chữ số hàng đơn vị)?","rawText":"Ở nhiệt độ bao nhiêu $^{\\circ}$ C thì số chỉ trên thang nhiệt độ Kelvin gấp $2,5$ lần số chỉ trên thang nhiệt độ Celsius (làm tròn kết quả đến chữ số hàng đơn vị)?","ownImageUrl":"","optionsHtml":[],"optionsRaw":[],"correctIndex":0,"correctAnswer":"182","subQuestions":[],"solutionHtml":"Ta có $T(K) = t(^{\\circ}C) + 273$. Theo đề bài: $t + 273 = 2,5 t \\Rightarrow 1,5 t = 273 \\Rightarrow t = 182^{\\circ}$ C.","rawSolution":"Ta có $T(K) = t(^{\\circ}C) + 273$. Theo đề bài: $t + 273 = 2,5 t \\Rightarrow 1,5 t = 273 \\Rightarrow t = 182^{\\circ}$ C."}]},{"blockId":"single_0a779f08-585e-4fe3-8548-3d1d53cd232e_26","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"0a779f08-585e-4fe3-8548-3d1d53cd232e","type":"short","level":"VD","chapterName":"Vật lý","points":0.25,"textHtml":"Người ta cung cấp nhiệt lượng $1,5$ J cho chất khí đựng trong $1$ xilanh đặt nằm ngang. Chất khí nở ra, đẩy pittông đi một đoạn $5$ cm. Biết lực ma sát giữa pittông và xilanh có độ lớn là $20$ N. Bỏ qua áp suất khí quyển. Độ biến thiên nội năng của chất khí bằng bao nhiêu J?","rawText":"Người ta cung cấp nhiệt lượng $1,5$ J cho chất khí đựng trong $1$ xilanh đặt nằm ngang. Chất khí nở ra, đẩy pittông đi một đoạn $5$ cm. Biết lực ma sát giữa pittông và xilanh có độ lớn là $20$ N. Bỏ qua áp suất khí quyển. Độ biến thiên nội năng của chất khí bằng bao nhiêu J?","ownImageUrl":"","optionsHtml":[],"optionsRaw":[],"correctIndex":0,"correctAnswer":"0.5","subQuestions":[],"solutionHtml":"Khí nhận nhiệt $Q = +1,5$ J và sinh công có độ lớn $|A| = F_{ms} \\cdot s = 20 \\cdot 0,05 = 1 J \\Rightarrow A = -1$ J. Độ biến thiên nội năng: $\\Delta U = A + Q = -1 + 1,5 = 0,5$ J.","rawSolution":"Khí nhận nhiệt $Q = +1,5$ J và sinh công có độ lớn $|A| = F_{ms} \\cdot s = 20 \\cdot 0,05 = 1 J \\Rightarrow A = -1$ J. Độ biến thiên nội năng: $\\Delta U = A + Q = -1 + 1,5 = 0,5$ J."}]},{"blockId":"single_6b5db977-f3b4-4461-b6f7-ec233d3da7b8_27","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"6b5db977-f3b4-4461-b6f7-ec233d3da7b8","type":"short","level":"VD","chapterName":"Vật lý","points":0.25,"textHtml":"Một vật có khối lượng $1,5$ kg hấp thụ nhiệt lượng $3000$ J và nhiệt độ tăng thêm $4^{\\circ}$ C Nhiệt dung riêng của vật là bao nhiêu J/kgK?","rawText":"Một vật có khối lượng $1,5$ kg hấp thụ nhiệt lượng $3000$ J và nhiệt độ tăng thêm $4^{\\circ}$ C Nhiệt dung riêng của vật là bao nhiêu J/kgK?","ownImageUrl":"","optionsHtml":[],"optionsRaw":[],"correctIndex":0,"correctAnswer":"500","subQuestions":[],"solutionHtml":"Nhiệt dung riêng của vật: $c = \\frac{Q}{m \\Delta T} = \\frac{3000}{1,5 \\cdot 4} = \\frac{3000}{6} = 500 J/(kg.K)$.","rawSolution":"Nhiệt dung riêng của vật: $c = \\frac{Q}{m \\Delta T} = \\frac{3000}{1,5 \\cdot 4} = \\frac{3000}{6} = 500 J/(kg.K)$."}]}]}</script>
+  <script>
+    (function() {
+      var dataEl = document.getElementById('edusync-runtime-data');
+      var EXAM = JSON.parse(dataEl.textContent || '{}');
+      var LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+      var TF_LABELS = ['a', 'b', 'c', 'd', 'e', 'f'];
+
+      function shuffle(arr) {
+        var copy = arr.slice();
+        for (var i = copy.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var tmp = copy[i]; copy[i] = copy[j]; copy[j] = tmp;
+        }
+        return copy;
+      }
+
+      var blocks = EXAM.shuffleQuestions ? shuffle(EXAM.blocks || []) : (EXAM.blocks || []);
+      var flatQuestions = [];
+      blocks.forEach(function(block) {
+        block.questions.forEach(function(q) {
+          if (q.type === 'mcq' && EXAM.shuffleOptions && Array.isArray(q.optionsHtml)) {
+            var tagged = q.optionsHtml.map(function(html, idx) {
+              return { html: html, raw: q.optionsRaw[idx], isCorrect: idx === q.correctIndex };
+            });
+            var mixed = shuffle(tagged);
+            q.optionsHtml = mixed.map(function(m) { return m.html; });
+            q.optionsRaw = mixed.map(function(m) { return m.raw; });
+            q.correctIndex = Math.max(0, mixed.findIndex(function(m) { return m.isCorrect; }));
+          }
+          q.displayNumber = flatQuestions.length + 1;
+          flatQuestions.push(q);
+        });
+      });
+
+      var userAnswers = {};
+      var submitted = false;
+      var durationLimit = (EXAM.durationMinutes || 0) > 0 ? EXAM.durationMinutes * 60 : 0;
+      var startTime = Date.now();
+      var timerHandle = null;
+
+      function fmtTime(sec) {
+        var s = Math.max(0, Math.floor(sec));
+        var m = Math.floor(s / 60);
+        var r = s % 60;
+        return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
+      }
+
+      function isQuestionAnswered(q) {
+        var ans = userAnswers[q.id];
+        if (q.type === 'mcq') return typeof ans === 'number';
+        if (q.type === 'short') return typeof ans === 'string' && ans.trim().length > 0;
+        if (q.type === 'group-tf') {
+          if (!ans || typeof ans !== 'object') return false;
+          return q.subQuestions.some(function(sq) { return ans[sq.id] === 'True' || ans[sq.id] === 'False'; });
+        }
+        return false;
+      }
+
+      function updateProgress() {
+        var done = flatQuestions.filter(isQuestionAnswered).length;
+        document.getElementById('progressLabel').textContent = done + '/' + flatQuestions.length;
+        document.getElementById('sidebarCount').textContent = 'Đã làm ' + done + '/' + flatQuestions.length;
+        flatQuestions.forEach(function(q) {
+          var pBtn = document.getElementById('pbtn_' + q.displayNumber);
+          if (!pBtn || submitted) return;
+          pBtn.className = 'p-btn mono' + (isQuestionAnswered(q) ? ' done' : '');
+        });
+      }
+
+      function buildQuestionEl(q) {
+        var card = document.createElement('article');
+        card.className = 'q-card';
+        card.id = 'qcard_' + q.displayNumber;
+
+        var header = document.createElement('div');
+        header.className = 'q-header';
+        var leftMeta = '<span class="q-num">Câu ' + q.displayNumber + '</span>';
+        var tags = [q.level ? ('Mức ' + q.level) : '', q.points + ' đ', q.chapterName || ''].filter(Boolean).join(' · ');
+        header.innerHTML = leftMeta + '<span id="qstatus_' + q.displayNumber + '" class="q-status">' + tags + '</span>';
+        card.appendChild(header);
+
+        var qTextEl = document.createElement('div');
+        qTextEl.className = 'q-text';
+        qTextEl.innerHTML = q.textHtml;
+        card.appendChild(qTextEl);
+
+        if (q.ownImageUrl) {
+          var fig = document.createElement('div');
+          fig.className = 'q-figure';
+          var img = document.createElement('img');
+          img.src = q.ownImageUrl;
+          img.alt = 'Hình minh họa câu ' + q.displayNumber;
+          fig.appendChild(img);
+          card.appendChild(fig);
+        }
+
+        if (q.type === 'mcq') {
+          var grid = document.createElement('div');
+          grid.className = 'options-grid';
+          q.optionsHtml.forEach(function(optHtml, optIdx) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'opt-btn';
+            btn.id = 'opt_' + q.id + '_' + optIdx;
+            btn.innerHTML = '<span class="opt-letter mono">' + (LETTERS[optIdx] || optIdx + 1) + '</span><span style="flex:1;">' + optHtml + '</span>';
+            btn.addEventListener('click', function() {
+              if (submitted) return;
+              userAnswers[q.id] = optIdx;
+              q.optionsHtml.forEach(function(_, i2) {
+                var el = document.getElementById('opt_' + q.id + '_' + i2);
+                if (el) el.classList.toggle('selected', i2 === optIdx);
+              });
+              updateProgress();
+            });
+            grid.appendChild(btn);
+          });
+          card.appendChild(grid);
+        } else if (q.type === 'group-tf') {
+          var list = document.createElement('div');
+          list.className = 'tf-list';
+          q.subQuestions.forEach(function(sq, sIdx) {
+            var row = document.createElement('div');
+            row.className = 'tf-row';
+            row.id = 'tfrow_' + sq.id;
+
+            var txt = document.createElement('div');
+            txt.className = 'tf-text';
+            txt.innerHTML = '<strong>' + (TF_LABELS[sIdx] || (sIdx + 1)) + ')</strong> ' + sq.textHtml;
+            row.appendChild(txt);
+
+            var actions = document.createElement('div');
+            actions.className = 'tf-actions';
+            ['True', 'False'].forEach(function(val) {
+              var b = document.createElement('button');
+              b.type = 'button';
+              b.className = 'tf-choice';
+              b.id = 'tfbtn_' + sq.id + '_' + val;
+              b.textContent = val === 'True' ? 'Đúng' : 'Sai';
+              b.addEventListener('click', function() {
+                if (submitted) return;
+                if (!userAnswers[q.id] || typeof userAnswers[q.id] !== 'object') userAnswers[q.id] = {};
+                userAnswers[q.id][sq.id] = val;
+                var bt = document.getElementById('tfbtn_' + sq.id + '_True');
+                var bf = document.getElementById('tfbtn_' + sq.id + '_False');
+                if (bt) bt.classList.toggle('active', val === 'True');
+                if (bf) bf.classList.toggle('active', val === 'False');
+                updateProgress();
+              });
+              actions.appendChild(b);
+            });
+            row.appendChild(actions);
+            list.appendChild(row);
+          });
+          card.appendChild(list);
+        } else {
+          var sBox = document.createElement('div');
+          sBox.className = 'short-box';
+          var inp = document.createElement('input');
+          inp.type = 'text';
+          inp.className = 'short-input';
+          inp.id = 'short_' + q.id;
+          inp.placeholder = 'Nhập đáp số (vd: 2.6 hoặc 36)';
+          inp.addEventListener('input', function() {
+            if (submitted) return;
+            userAnswers[q.id] = inp.value;
+            updateProgress();
+          });
+          var fb = document.createElement('span');
+          fb.id = 'shortfb_' + q.id;
+          fb.className = 'short-feedback';
+          sBox.appendChild(inp);
+          sBox.appendChild(fb);
+          card.appendChild(sBox);
+        }
+
+        if (q.solutionHtml) {
+          var sol = document.createElement('div');
+          sol.className = 'solution-box';
+          sol.id = 'sol_' + q.id;
+          sol.innerHTML = '<strong>Lời giải chi tiết:</strong><div style="margin-top:4px;">' + q.solutionHtml + '</div>';
+          card.appendChild(sol);
+        }
+
+        return card;
+      }
+
+      function renderExam() {
+        var root = document.getElementById('questionsRoot');
+        var pal = document.getElementById('paletteRoot');
+        root.innerHTML = '';
+        pal.innerHTML = '';
+
+        blocks.forEach(function(block) {
+          if (block.contextHtml || block.sharedImageUrl) {
+            var groupEl = document.createElement('section');
+            groupEl.className = 'context-group';
+
+            var head = document.createElement('div');
+            head.className = 'context-header';
+            var firstNum = block.questions[0].displayNumber;
+            var lastNum = block.questions[block.questions.length - 1].displayNumber;
+            var labelText = block.questions.length > 1
+              ? 'Dữ liệu dùng chung cho Câu ' + firstNum + ' – Câu ' + lastNum
+              : 'Dữ liệu đề bài (Câu ' + firstNum + ')';
+            var html = '<div class="context-label">' + labelText + '</div>';
+            if (block.contextHtml) {
+              html += '<div class="context-body">' + block.contextHtml + '</div>';
+            }
+            head.innerHTML = html;
+            if (block.sharedImageUrl) {
+              var fig = document.createElement('div');
+              fig.className = 'q-figure';
+              var img = document.createElement('img');
+              img.src = block.sharedImageUrl;
+              img.alt = labelText;
+              fig.appendChild(img);
+              head.appendChild(fig);
+            }
+            groupEl.appendChild(head);
+
+            var inner = document.createElement('div');
+            inner.className = 'context-questions';
+            block.questions.forEach(function(q) {
+              inner.appendChild(buildQuestionEl(q));
+            });
+            groupEl.appendChild(inner);
+            root.appendChild(groupEl);
+          } else {
+            block.questions.forEach(function(q) {
+              root.appendChild(buildQuestionEl(q));
+            });
+          }
+        });
+
+        flatQuestions.forEach(function(q) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'p-btn mono';
+          b.id = 'pbtn_' + q.displayNumber;
+          b.textContent = String(q.displayNumber);
+          b.addEventListener('click', function() {
+            var target = document.getElementById('qcard_' + q.displayNumber);
+            if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+          pal.appendChild(b);
+        });
+
+        updateProgress();
+        if (window.MathJax && window.MathJax.typesetPromise) {
+          window.MathJax.typesetPromise().catch(function() {});
+        }
+      }
+
+      function normalizeShort(val) {
+        return String(val || '').trim().replace(/,/g, '.').replace(/\s+/g, '').toLowerCase();
+      }
+
+      function isShortMatch(userVal, expectedVal) {
+        var u = normalizeShort(userVal);
+        var e = normalizeShort(expectedVal);
+        if (!u) return false;
+        if (u === e) return true;
+        var nu = parseFloat(u);
+        var ne = parseFloat(e);
+        if (!isNaN(nu) && !isNaN(ne) && String(nu) === u || !isNaN(nu) && !isNaN(ne)) {
+          if (/^-?\d+(?:\.\d+)?$/.test(u) && /^-?\d+(?:\.\d+)?$/.test(e)) {
+            return Math.abs(nu - ne) < 1e-6;
+          }
+        }
+        return false;
+      }
+
+      function gradeAndSubmit(force) {
+        if (submitted) return;
+        var answered = flatQuestions.filter(isQuestionAnswered).length;
+        if (!force && answered < flatQuestions.length) {
+          document.getElementById('confirmMsg').textContent =
+            'Bạn mới làm ' + answered + '/' + flatQuestions.length + ' câu. Bạn có chắc muốn nộp bài ngay?';
+          document.getElementById('confirmBar').classList.add('visible');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
+        document.getElementById('confirmBar').classList.remove('visible');
+        submitted = true;
+        if (timerHandle) clearInterval(timerHandle);
+
+        var totalScore = 0;
+        var maxScore = EXAM.maxScore || 10;
+        var correctQuestions = 0;
+        var answerDetails = [];
+
+        flatQuestions.forEach(function(q) {
+          var qCorrect = false;
+          var pBtn = document.getElementById('pbtn_' + q.displayNumber);
+          var stEl = document.getElementById('qstatus_' + q.displayNumber);
+          var solEl = document.getElementById('sol_' + q.id);
+          if (solEl) solEl.classList.add('visible');
+
+          if (q.type === 'mcq') {
+            var chosen = typeof userAnswers[q.id] === 'number' ? userAnswers[q.id] : -1;
+            qCorrect = chosen === q.correctIndex;
+            if (qCorrect) {
+              totalScore += q.points;
+              correctQuestions++;
+            }
+            q.optionsHtml.forEach(function(_, i) {
+              var ob = document.getElementById('opt_' + q.id + '_' + i);
+              if (!ob) return;
+              ob.disabled = true;
+              ob.classList.remove('selected');
+              if (i === q.correctIndex) ob.classList.add('correct');
+              else if (i === chosen) ob.classList.add('wrong');
+            });
+            if (stEl) {
+              stEl.textContent = qCorrect ? ('Đúng (+' + q.points + 'đ)') : 'Sai (0đ)';
+              stEl.className = 'q-status ' + (qCorrect ? 'ok' : 'bad');
+            }
+            answerDetails.push({
+              orderIndex: answerDetails.length,
+              questionText: 'Câu ' + q.displayNumber + ': ' + q.rawText,
+              options: q.optionsRaw,
+              selectedIndex: chosen,
+              correctIndex: q.correctIndex,
+              isCorrect: qCorrect,
+              explanation: q.rawSolution
+            });
+          } else if (q.type === 'group-tf') {
+            var tfMap = (userAnswers[q.id] && typeof userAnswers[q.id] === 'object') ? userAnswers[q.id] : {};
+            var rightSubs = 0;
+            q.subQuestions.forEach(function(sq, sIdx) {
+              var picked = tfMap[sq.id] || '';
+              var subOk = picked === sq.correctAnswer;
+              if (subOk) rightSubs++;
+              var row = document.getElementById('tfrow_' + sq.id);
+              if (row) row.classList.add(subOk ? 'ok' : 'bad');
+              ['True', 'False'].forEach(function(v) {
+                var btn = document.getElementById('tfbtn_' + sq.id + '_' + v);
+                if (!btn) return;
+                btn.disabled = true;
+                if (v === sq.correctAnswer) btn.classList.add('right-ans');
+              });
+              answerDetails.push({
+                orderIndex: answerDetails.length,
+                questionText: 'Câu ' + q.displayNumber + (TF_LABELS[sIdx] || '') + ': ' + sq.rawText,
+                options: ['Đúng', 'Sai'],
+                selectedIndex: picked === 'True' ? 0 : (picked === 'False' ? 1 : -1),
+                correctIndex: sq.correctAnswer === 'True' ? 0 : 1,
+                isCorrect: subOk,
+                explanation: sIdx === q.subQuestions.length - 1 ? q.rawSolution : ''
+              });
+            });
+            var earnedRatio = 0;
+            if (q.subQuestions.length === 4) {
+              earnedRatio = rightSubs === 1 ? 0.1 : rightSubs === 2 ? 0.25 : rightSubs === 3 ? 0.5 : rightSubs === 4 ? 1 : 0;
+            } else if (q.subQuestions.length > 0) {
+              earnedRatio = rightSubs / q.subQuestions.length;
+            }
+            var earned = Math.round(q.points * earnedRatio * 100) / 100;
+            totalScore += earned;
+            qCorrect = rightSubs === q.subQuestions.length;
+            if (qCorrect) correctQuestions++;
+            if (stEl) {
+              stEl.textContent = 'Đúng ' + rightSubs + '/' + q.subQuestions.length + ' ý (+' + earned + 'đ)';
+              stEl.className = 'q-status ' + (qCorrect ? 'ok' : 'bad');
+            }
+          } else {
+            var rawInput = document.getElementById('short_' + q.id);
+            var typed = rawInput ? rawInput.value.trim() : '';
+            if (rawInput) rawInput.disabled = true;
+            qCorrect = isShortMatch(typed, q.correctAnswer);
+            if (qCorrect) {
+              totalScore += q.points;
+              correctQuestions++;
+            }
+            var fbEl = document.getElementById('shortfb_' + q.id);
+            if (fbEl) {
+              fbEl.textContent = qCorrect
+                ? ('Chính xác (+' + q.points + 'đ)')
+                : ('Đáp án đúng: ' + q.correctAnswer);
+              fbEl.style.color = qCorrect ? 'var(--ok)' : 'var(--bad)';
+            }
+            if (stEl) {
+              stEl.textContent = qCorrect ? ('Đúng (+' + q.points + 'đ)') : 'Sai (0đ)';
+              stEl.className = 'q-status ' + (qCorrect ? 'ok' : 'bad');
+            }
+            answerDetails.push({
+              orderIndex: answerDetails.length,
+              questionText: 'Câu ' + q.displayNumber + ': ' + q.rawText,
+              options: ['Bài làm: ' + (typed || '(bỏ trống)'), 'Đáp án chuẩn: ' + q.correctAnswer],
+              selectedIndex: qCorrect ? 1 : 0,
+              correctIndex: 1,
+              isCorrect: qCorrect,
+              explanation: q.rawSolution
+            });
+          }
+
+          if (pBtn) {
+            pBtn.className = 'p-btn mono ' + (qCorrect ? 'ok' : 'bad');
+          }
+        });
+
+        totalScore = Math.round(totalScore * 100) / 100;
+        var pct = maxScore > 0 ? Math.round((totalScore / maxScore) * 1000) / 10 : 0;
+
+        document.getElementById('scoreText').textContent = totalScore + ' / ' + maxScore + ' điểm';
+        document.getElementById('correctText').textContent =
+          'Đúng hoàn toàn ' + correctQuestions + ' / ' + flatQuestions.length + ' câu (' + pct + '%)';
+        document.getElementById('resultScreen').classList.add('visible');
+        document.getElementById('topSubmitBtn').style.display = 'none';
+        document.getElementById('sideSubmitBtn').style.display = 'none';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+
+        if (window.MathJax && window.MathJax.typesetPromise) {
+          window.MathJax.typesetPromise().catch(function() {});
+        }
+
+        if (typeof window.EduSyncSubmitScore === 'function') {
+          window.EduSyncSubmitScore(totalScore, maxScore, correctQuestions, flatQuestions.length, answerDetails);
+        } else if (window.parent && window.parent !== window) {
+          window.parent.postMessage({
+            type: 'QUIZ_RESULT',
+            score: totalScore,
+            maxScore: maxScore,
+            correctCount: correctQuestions,
+            totalQuestions: flatQuestions.length,
+            answerDetails: answerDetails
+          }, '*');
+        }
+      }
+
+      document.getElementById('topSubmitBtn').addEventListener('click', function() { gradeAndSubmit(false); });
+      document.getElementById('sideSubmitBtn').addEventListener('click', function() { gradeAndSubmit(false); });
+      document.getElementById('confirmYesBtn').addEventListener('click', function() { gradeAndSubmit(true); });
+      document.getElementById('confirmCancelBtn').addEventListener('click', function() {
+        document.getElementById('confirmBar').classList.remove('visible');
+      });
+
+      function tickTimer() {
+        if (submitted) return;
+        var elapsed = Math.floor((Date.now() - startTime) / 1000);
+        var box = document.getElementById('timerBox');
+        if (durationLimit > 0) {
+          var rem = Math.max(0, durationLimit - elapsed);
+          box.textContent = fmtTime(rem);
+          box.classList.toggle('urgent', rem <= 60);
+          if (rem <= 0) gradeAndSubmit(true);
+        } else {
+          box.textContent = fmtTime(elapsed);
+        }
+      }
+
+      renderExam();
+      tickTimer();
+      timerHandle = setInterval(tickTimer, 1000);
+    })();
+  </script>
+</body>
+</html>
