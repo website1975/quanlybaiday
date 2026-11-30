@@ -1,0 +1,1350 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Đề ôn số 4</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true
+      },
+      options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre'] }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --accent-soft: #eff6ff;
+      --ok: #047857;
+      --ok-bg: #ecfdf5;
+      --ok-border: #6ee7b7;
+      --bad: #dc2626;
+      --bad-bg: #fef2f2;
+      --bad-border: #fca5a5;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace; font-variant-numeric: tabular-nums; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .exam-title { font-size: 16px; font-weight: 700; margin: 0; color: var(--text); }
+    .exam-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .topbar-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .timer-box {
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: #f1f5f9;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .timer-box.urgent {
+      background: var(--bad-bg);
+      color: var(--bad);
+      border: 1px solid var(--bad-border);
+    }
+    .btn {
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-secondary { background: #fff; border-color: #cbd5e1; color: #334155; }
+    .btn-secondary:hover { background: #f8fafc; }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 280px;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      .container { grid-template-columns: 1fr; }
+    }
+    .main-col { display: flex; flex-direction: column; gap: 18px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .result-card {
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-border);
+      border-radius: 12px;
+      padding: 20px;
+      display: none;
+    }
+    .result-card.visible { display: block; }
+    .result-score { font-size: 26px; font-weight: 700; color: var(--ok); margin: 4px 0; }
+    .result-sub { font-size: 13px; color: #065f46; }
+    .confirm-bar {
+      display: none;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 4px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: #92400e;
+    }
+    .confirm-bar.visible { display: flex; }
+    .context-group {
+      background: var(--surface);
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .context-header {
+      background: #f1f5f9;
+      border-bottom: 1px solid var(--border);
+      padding: 16px 20px;
+    }
+    .context-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    .context-body { font-size: 14px; color: #1e293b; }
+    .context-questions {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      background: #f8fafc;
+    }
+    .q-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      scroll-margin-top: 84px;
+    }
+    .q-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .q-num { font-size: 14px; font-weight: 700; color: var(--text); }
+    .q-status { font-weight: 600; }
+    .q-status.ok { color: var(--ok); }
+    .q-status.bad { color: var(--bad); }
+    .q-text { font-size: 15px; font-weight: 500; color: var(--text); margin-bottom: 14px; }
+    .q-figure {
+      margin: 12px 0;
+      text-align: center;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+    }
+    .q-figure img { max-width: 100%; max-height: 360px; height: auto; border-radius: 4px; }
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 640px) {
+      .options-grid { grid-template-columns: 1fr; }
+    }
+    .opt-btn {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      text-align: left;
+      padding: 11px 13px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      font-family: inherit;
+      font-size: 14px;
+      color: #1e293b;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: #94a3b8; background: #f8fafc; }
+    .opt-btn.selected { border-color: var(--accent); background: var(--accent-soft); color: #1e3a8a; font-weight: 500; }
+    .opt-btn.correct { border-color: var(--ok-border); background: var(--ok-bg); color: #064e3b; font-weight: 600; }
+    .opt-btn.wrong { border-color: var(--bad-border); background: var(--bad-bg); color: #7f1d1d; }
+    .opt-letter {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .opt-btn.selected .opt-letter { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .tf-list { display: flex; flex-direction: column; gap: 10px; }
+    .tf-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+    }
+    .tf-row.ok { border-color: var(--ok-border); background: var(--ok-bg); }
+    .tf-row.bad { border-color: var(--bad-border); background: var(--bad-bg); }
+    .tf-text { font-size: 14px; flex: 1; }
+    .tf-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .tf-choice {
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tf-choice.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .tf-choice.right-ans { border-color: var(--ok); color: var(--ok); }
+    .short-box { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .short-input {
+      width: 240px;
+      max-width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+    }
+    .short-input:focus { outline: 2px solid var(--accent); border-color: var(--accent); }
+    .short-feedback { font-size: 13px; font-weight: 600; }
+    .solution-box {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      font-size: 13px;
+      color: #334155;
+    }
+    .solution-box.visible { display: block; }
+    .sidebar {
+      position: sticky;
+      top: 76px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .palette-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+      margin: 12px 0 16px;
+    }
+    .p-btn {
+      height: 34px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      cursor: pointer;
+    }
+    .p-btn.done { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .p-btn.ok { background: var(--ok); color: #fff; border-color: var(--ok); }
+    .p-btn.bad { background: var(--bad); color: #fff; border-color: var(--bad); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <h1 class="exam-title">Đề ôn số 4</h1>
+        <div class="exam-meta">Vật Lý · Khối 12 · Chương 1: vật lý nhiệt · 28 câu · Thang 10 điểm</div>
+      </div>
+      <div class="topbar-actions">
+        <span id="progressLabel" class="exam-meta mono">0/28</span>
+        <div id="timerBox" class="timer-box mono">00:00</div>
+        <button id="topSubmitBtn" type="button" class="btn btn-primary">Nộp bài</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <main class="main-col">
+      <div id="confirmBar" class="confirm-bar">
+        <span id="confirmMsg">Bạn vẫn còn câu chưa trả lời. Xác nhận nộp bài ngay?</span>
+        <div style="display:flex;gap:8px;">
+          <button id="confirmCancelBtn" type="button" class="btn btn-secondary">Làm tiếp</button>
+          <button id="confirmYesBtn" type="button" class="btn btn-primary">Xác nhận nộp</button>
+        </div>
+      </div>
+
+      <section id="resultScreen" class="result-card">
+        <div style="font-size:12px;font-weight:700;color:#047857;">KẾT QUẢ BÀI LÀM</div>
+        <div id="scoreText" class="result-score mono">0 / 10</div>
+        <div id="correctText" class="result-sub mono">0 / 28</div>
+        <div id="explanationsSection" class="result-sub" style="margin-top:6px;">
+          Xem lại từng câu và lời giải chi tiết ở bên dưới.
+        </div>
+      </section>
+
+      <div id="questionsRoot" class="main-col"></div>
+    </main>
+
+    <aside class="sidebar">
+      <div style="font-size:14px;font-weight:700;">Bảng câu hỏi</div>
+      <div id="sidebarCount" class="exam-meta mono">Đã làm 0/28</div>
+      <div id="paletteRoot" class="palette-grid"></div>
+      <button id="sideSubmitBtn" type="button" class="btn btn-primary" style="width:100%;">Nộp bài &amp; Chấm điểm</button>
+    </aside>
+  </div>
+
+  <script type="application/json" id="edusync-exam-json">{
+  "id": "a8062e9c-9ef2-44f4-bc0c-322da0e6a761",
+  "title": "Đề ôn số 4",
+  "subject": "Vật Lý",
+  "grade": "12",
+  "type": "test",
+  "category": "Chương 1: vật lý nhiệt",
+  "durationMinutes": 50,
+  "shuffleQuestions": false,
+  "shuffleOptions": false,
+  "questionCount": 28,
+  "questions": [
+    {
+      "id": "09618bdf-006e-4a97-adc6-d9223a3fd96e",
+      "index": 1,
+      "type": "mcq",
+      "level": "B",
+      "text": "Theo mô hình động học phân tử, lực tương tác giữa các phân tử ở thể rắn tinh thể có đặc điểm nào sau đây?",
+      "options": [
+        "Rất yếu, các phân tử chuyển động hoàn toàn hỗn loạn.",
+        "Rất mạnh, giữ các phân tử ở các vị trí cân bằng xác định và chỉ dao động quanh vị trí đó.",
+        "Không tồn tại lực hút, chỉ tồn tại lực đẩy phân tử.",
+        "Nhỏ hơn lực tương tác phân tử ở thể khí."
+      ],
+      "correctAnswer": "Rất mạnh, giữ các phân tử ở các vị trí cân bằng xác định và chỉ dao động quanh vị trí đó.",
+      "solution": "Ở thể rắn tinh thể, lực tương tác giữa các phân tử rất mạnh, giữ các phân tử ở các vị trí cân bằng xác định và chỉ dao động quanh vị trí đó.",
+      "points": 0.25,
+      "chapterName": "Đề thi ĐH 2026"
+    },
+    {
+      "id": "c0a852f6-fadc-4857-b955-00b7f350a75f",
+      "index": 2,
+      "type": "mcq",
+      "level": "B",
+      "text": "Nhiệt độ của một vật là đại lượng đặc trưng cho",
+      "options": [
+        "tổng nội năng của tất cả các phân tử cấu tạo nên vật.",
+        "động năng chuyển động nhiệt trung bình của các phân tử cấu tạo nên vật.",
+        "thế năng tương tác trung bình giữa các phân tử của vật.",
+        "khối lượng và thể tích toàn phần của vật."
+      ],
+      "correctAnswer": "động năng chuyển động nhiệt trung bình của các phân tử cấu tạo nên vật.",
+      "solution": "Nhiệt độ của vật đặc trưng cho động năng chuyển động nhiệt trung bình của các phân tử cấu tạo nên vật.",
+      "points": 0.25,
+      "chapterName": "Đề thi ĐH 2026"
+    },
+    {
+      "id": "dfb38720-5163-40b0-a87d-b4eee5a9e9ca",
+      "index": 3,
+      "type": "mcq",
+      "level": "B",
+      "text": "Khi hai vật tiếp xúc nhiệt với nhau, năng lượng nhiệt chỉ truyền tự phát từ vật này sang vật khác khi giữa chúng có sự chênh lệch về",
+      "options": [
+        "khối lượng.",
+        "thể tích.",
+        "nhiệt độ.",
+        "nội năng."
+      ],
+      "correctAnswer": "nhiệt độ.",
+      "solution": "Nhiệt năng chỉ truyền tự phát từ vật có nhiệt độ cao hơn sang vật có nhiệt độ thấp hơn khi có sự chênh lệch nhiệt độ.",
+      "points": 0.25,
+      "chapterName": "Đề thi ĐH 2026"
+    },
+    {
+      "id": "0574a261-49d6-4307-9988-e02737b59091",
+      "index": 4,
+      "type": "mcq",
+      "level": "B",
+      "text": "Không độ tuyệt đối (0 K) trong thang nhiệt độ Kelvin tương ứng với trạng thái mà tại đó",
+      "options": [
+        "nước bắt đầu đóng băng thành đá.",
+        "động năng chuyển động nhiệt của các phân tử cấu tạo nên chất đạt giá trị bằng 0.",
+        "áp suất của mọi chất khí đều đạt giá trị lớn nhất.",
+        "tất cả các chất lỏng bắt đầu hóa hơi."
+      ],
+      "correctAnswer": "động năng chuyển động nhiệt của các phân tử cấu tạo nên chất đạt giá trị bằng 0.",
+      "solution": "Tại 0 K (không độ tuyệt đối), các phân tử ngừng chuyển động nhiệt, động năng chuyển động nhiệt bằng 0.",
+      "points": 0.25,
+      "chapterName": "Đề thi ĐH 2026"
+    },
+    {
+      "id": "88584e01-2b15-4aae-bcc8-a6e3cbd5fec9",
+      "index": 5,
+      "type": "mcq",
+      "level": "B",
+      "text": "Nội năng U của một vật hoặc một hệ nhiệt động được xác định bằng",
+      "options": [
+        "tổng động năng chuyển động nhiệt và thế năng tương tác của các phân tử cấu tạo nên vật.",
+        "chỉ gồm tổng động năng của toàn bộ vật khi chuyển động.",
+        "tổng cơ năng và nhiệt lượng mà vật nhận được từ môi trường.",
+        "hiệu số giữa thế năng phân tử và động năng phân tử."
+      ],
+      "correctAnswer": "tổng động năng chuyển động nhiệt và thế năng tương tác của các phân tử cấu tạo nên vật.",
+      "solution": "Nội năng U là tổng động năng chuyển động nhiệt và thế năng tương tác phân tử.",
+      "points": 0.25,
+      "chapterName": "Đề thi ĐH 2026"
+    },
+    {
+      "id": "c1ffff08-9252-4cb1-82ca-d142b9ab97c9",
+      "index": 6,
+      "type": "mcq",
+      "level": "B",
+      "text": "Đối với một khối khí lý tưởng xác định, nội năng U chỉ phụ thuộc trực tiếp vào",
+      "options": [
+        "áp suất p của khối khí.",
+        "thể tích V của khối khí.",
+        "nhiệt độ tuyệt đối T của khối khí.",
+        "khối lượng riêng của chất khí."
+      ],
+      "correctAnswer": "nhiệt độ tuyệt đối T của khối khí.",
+      "solution": "Bỏ qua thế năng tương tác ở khí lý tưởng, nội năng U chỉ phụ thuộc vào nhiệt độ tuyệt đối T.",
+      "points": 0.25,
+      "chapterName": "Đề thi ĐH 2026"
+    },
+    {
+      "id": "72890016-5448-4708-809e-83ab66f7c8b7",
+      "index": 7,
+      "type": "mcq",
+      "level": "H",
+      "text": "Theo quy ước dấu trong Định luật I Nhiệt động lực học $\\Delta U = A + Q$, trường hợp nào sau đây mô tả khối khí nhận nhiệt lượng và thực hiện công lên môi trường ngoài?",
+      "options": [
+        "$Q > 0$ và $A > 0$",
+        "$Q > 0$ và $A < 0$",
+        "$Q < 0$ và $A > 0$",
+        "$Q < 0$ và $A < 0$"
+      ],
+      "correctAnswer": "$Q > 0$ và $A < 0$",
+      "solution": "Nhận nhiệt lượng $\\Rightarrow Q > 0$; Thực hiện công lên môi trường $\\Rightarrow A < 0$.",
+      "points": 0.25,
+      "chapterName": "Đề thi ĐH 2026"
+    },
+    {
+      "id": "48956c9f-a63e-4ce6-b19b-962250075fbc",
+      "index": 8,
+      "type": "mcq",
+      "level": "H",
+      "text": "Khi một khối khí lý tưởng nhận nhiệt lượng Q biến đổi đẳng nhiệt (nhiệt độ không đổi $T =$ const), độ biến thiên nội năng $\\Delta U$ và công A của khối khí thỏa mãn",
+      "options": [
+        "$\\Delta U > 0$ và $A = 0$",
+        "$\\Delta U = 0$ và $A = -Q$ (khí biến toàn bộ nhiệt nhận được thành công).",
+        "$\\Delta U < 0$ và $A = Q$",
+        "$\\Delta U = Q$ và $A = 0$"
+      ],
+      "correctAnswer": "$\\Delta U = 0$ và $A = -Q$ (khí biến toàn bộ nhiệt nhận được thành công).",
+      "solution": "Quá trình đẳng nhiệt $\\Rightarrow \\Delta U = 0$. Áp dụng $\\Delta U = A + Q = 0 \\Rightarrow A = -Q$.",
+      "points": 0.25,
+      "chapterName": "Đề thi ĐH 2026"
+    },
+    {
+      "id": "35e8f7b4-c2d1-43f6-b820-26394167adba",
+      "index": 9,
+      "type": "mcq",
+      "level": "H",
+      "text": "Nguyên nhân chủ yếu khiến nhiệt độ của chất rắn tinh thể không tăng trong suốt quá trình nóng chảy (dù vẫn tiếp tục được đun nóng) là do nhiệt lượng cung cấp được dùng để",
+      "options": [
+        "làm tăng động năng chuyển động nhiệt của các phân tử.",
+        "phá vỡ mạng tinh thể, làm yếu liên kết phân tử và tăng thế năng phân tử.",
+        "thắng công của lực ma sát với môi trường không khí bên ngoài.",
+        "làm giảm bớt khối lượng thực tế của chất rắn."
+      ],
+      "correctAnswer": "phá vỡ mạng tinh thể, làm yếu liên kết phân tử và tăng thế năng phân tử.",
+      "solution": "Nhiệt lượng cung cấp khi nóng chảy dùng để làm tan rã cấu trúc mạng tinh thể và làm tăng thế năng phân tử, động năng trung bình không tăng nên nhiệt độ giữ nguyên.",
+      "points": 0.25,
+      "chapterName": "Đề thi ĐH 2026"
+    },
+    {
+      "id": "767bd380-4c04-4ee5-96a8-d24977721175",
+      "index": 10,
+      "type": "mcq",
+      "level": "H",
+      "text": "Sự sôi khác với sự bay hơi ở điểm cơ bản nào sau đây?",
+      "options": [
+        "Sự bay hơi diễn ra ở cả bề mặt và trong lòng chất lỏng, còn sự sôi chỉ diễn ra trên bề mặt.",
+        "Sự bay hơi chỉ xảy ra ở nhiệt độ sôi, còn sự sôi xảy ra ở mọi nhiệt độ.",
+        "Sự sôi diễn ra đồng thời cả trên bề mặt và trong lòng chất lỏng ở nhiệt độ sôi xác định, còn sự bay hơi chỉ diễn ra trên bề mặt chất lỏng ở mọi nhiệt độ.",
+        "Sự bay hơi tỏa nhiệt ra môi trường, còn sự sôi không trao đổi nhiệt."
+      ],
+      "correctAnswer": "Sự sôi diễn ra đồng thời cả trên bề mặt và trong lòng chất lỏng ở nhiệt độ sôi xác định, còn sự bay hơi chỉ diễn ra trên bề mặt chất lỏng ở mọi nhiệt độ.",
+      "solution": "Sự sôi xảy ra cả trong lòng và trên bề mặt ở nhiệt độ sôi xác định. Sự bay hơi chỉ diễn ra trên bề mặt ở mọi nhiệt độ.",
+      "points": 0.25,
+      "chapterName": "Đề thi ĐH 2026"
+    },
+    {
+      "id": "b6b79d1f-efde-4acd-b4c7-d2262acbe3c7",
+      "index": 11,
+      "type": "mcq",
+      "level": "B",
+      "text": "Nhiệt dung riêng c của một chất là đại lượng vật lý có giá trị bằng nhiệt lượng cần cung cấp để",
+      "options": [
+        "làm cho 1 kg chất đó hóa hơi hoàn toàn.",
+        "làm cho 1 kg chất đó tăng thêm 1 K (hoặc 1°C).",
+        "làm cho toàn bộ khối chất đó nóng chảy hoàn toàn.",
+        "làm cho $1 m^3$ chất đó tăng thêm 10 K."
+      ],
+      "correctAnswer": "làm cho 1 kg chất đó tăng thêm 1 K (hoặc 1°C).",
+      "solution": "Theo định nghĩa, $c = \\frac{Q}{m\\Delta t}$, tức là nhiệt lượng làm $1$ kg chất tăng thêm $1$ K.",
+      "points": 0.25,
+      "chapterName": "Đề thi ĐH 2026"
+    },
+    {
+      "id": "1436406c-6ded-4ebc-a060-77ea813c6aba",
+      "index": 12,
+      "type": "mcq",
+      "level": "B",
+      "text": "Nhiệt nóng chảy riêng $\\lambda$ của một chất rắn tinh thể đại diện cho nhiệt lượng cần thiết để",
+      "options": [
+        "kg chất rắn đó tăng thêm 1 K ở nhiệt độ bất kỳ.",
+        "kg chất rắn đó nóng chảy hoàn toàn ở nhiệt độ nóng chảy xác định.",
+        "kg chất rắn đó chuyển trực tiếp từ thể rắn sang thể khí.",
+        "toàn bộ khối chất rắn tỏa ra khi đóng băng."
+      ],
+      "correctAnswer": "kg chất rắn đó nóng chảy hoàn toàn ở nhiệt độ nóng chảy xác định.",
+      "solution": "Nhiệt nóng chảy riêng $\\lambda$ là nhiệt lượng làm $1$ kg chất rắn nóng chảy hoàn toàn ở nhiệt độ nóng chảy.",
+      "points": 0.25,
+      "chapterName": "Đề thi ĐH 2026"
+    },
+    {
+      "id": "d02f870e-18b2-4478-afaa-6337fdc26277",
+      "index": 13,
+      "type": "mcq",
+      "level": "B",
+      "text": "Nhiệt hóa hơi riêng L của một chất lỏng là đại lượng đặc trưng cho nhiệt lượng cần cung cấp để",
+      "options": [
+        "kg chất lỏng đó hóa hơi hoàn toàn ở nhiệt độ sôi.",
+        "kg chất lỏng tăng nhiệt độ từ $0^\\circ$ C lên $100^\\circ$ C.",
+        "làm giảm nhiệt độ của 1 kg chất lỏng đi 1 K.",
+        "kg chất khí ngưng tụ thành chất lỏng ở nhiệt độ phòng."
+      ],
+      "correctAnswer": "kg chất lỏng đó hóa hơi hoàn toàn ở nhiệt độ sôi.",
+      "solution": "Nhiệt hóa hơi riêng L là nhiệt lượng để $1$ kg chất lỏng hóa hơi hoàn toàn ở nhiệt độ sôi.",
+      "points": 0.25,
+      "chapterName": "Đề thi ĐH 2026"
+    },
+    {
+      "id": "a5999099-5a44-4a04-a9d3-21d169b853b5",
+      "index": 14,
+      "type": "mcq",
+      "level": "H",
+      "text": "Nhiệt hóa hơi riêng L của nước ở $100^\\circ$ C ($2,3\\cdot 10^6$ J/kg) lớn hơn rất nhiều so với nhiệt nóng chảy riêng $\\lambda$ của nước đá ở $0^\\circ$ C ($3,34\\cdot 10^5$ J/kg). Bản chất vật lý của sự khác biệt này là do",
+      "options": [
+        "khi hóa hơi, khoảng cách phân tử tăng rất lớn, cần năng lượng rất mạnh để phá vỡ hoàn toàn liên kết phân tử và thắng công chống áp suất ngoài.",
+        "khi nóng chảy, các phân tử nước hoàn toàn không còn liên kết với nhau.",
+        "khối lượng phân tử hơi nước lớn hơn khối lượng phân tử nước đá.",
+        "tốc độ chuyển động phân tử khi nóng chảy lớn hơn khi hóa hơi."
+      ],
+      "correctAnswer": "khi hóa hơi, khoảng cách phân tử tăng rất lớn, cần năng lượng rất mạnh để phá vỡ hoàn toàn liên kết phân tử và thắng công chống áp suất ngoài.",
+      "solution": "Khi hóa hơi, cần phá vỡ hoàn toàn liên kết phân tử và làm phân tử xa nhau rất lớn nên tốn năng lượng hơn hẳn khi chỉ làm suy yếu liên kết lúc nóng chảy.",
+      "points": 0.25,
+      "chapterName": "Đề thi ĐH 2026"
+    },
+    {
+      "id": "d2396f6d-19da-467e-9c65-57ccd484453e",
+      "index": 15,
+      "type": "mcq",
+      "level": "B",
+      "text": "Quá trình ngưng tụ của một chất là quá trình",
+      "options": [
+        "chuyển từ thể lỏng sang thể khí và thu nhiệt lượng $Q = Lm$.",
+        "chuyển từ thể khí sang thể lỏng và tỏa nhiệt lượng $Q = Lm$ ra môi trường ở nhiệt độ không đổi.",
+        "chuyển trực tiếp từ thể rắn sang thể khí không qua thể lỏng.",
+        "tăng nhiệt độ của chất khí khi nén đẳng tích."
+      ],
+      "correctAnswer": "chuyển từ thể khí sang thể lỏng và tỏa nhiệt lượng $Q = Lm$ ra môi trường ở nhiệt độ không đổi.",
+      "solution": "Ngưng tụ là quá trình khí chuyển thành lỏng và tỏa nhiệt lượng $Q = Lm$ ở nhiệt độ không đổi.",
+      "points": 0.25,
+      "chapterName": "Đề thi ĐH 2026"
+    },
+    {
+      "id": "3fed1132-c7cd-4af9-8ae6-ca1c878ac6ea",
+      "index": 16,
+      "type": "mcq",
+      "level": "H",
+      "text": "Cho hai nhiệt độ $t_1 = 25^\\circ$ C và $t_2 = 75^\\circ$ C. Độ biến thiên nhiệt độ $\\Delta t$ trong thang Celsius và $\\Delta T$ trong thang Kelvin tương ứng thỏa mãn",
+      "options": [
+        "$\\Delta t = 50^\\circ$ C và $\\Delta T = 323$ K.",
+        "$\\Delta t = 50^\\circ$ C và $\\Delta T = 50$ K (vì độ chia $1^\\circ$ C bằng kích thước 1 K).",
+        "$\\Delta t = 50^\\circ$ C và $\\Delta T = 223$ K.",
+        "$\\Delta t = 100^\\circ$ C và $\\Delta T = 100$ K."
+      ],
+      "correctAnswer": "$\\Delta t = 50^\\circ$ C và $\\Delta T = 50$ K (vì độ chia $1^\\circ$ C bằng kích thước 1 K).",
+      "solution": "Độ biến thiên nhiệt độ trong thang Celsius và thang Kelvin luôn bằng nhau: $\\Delta t = \\Delta T = 75 - 25 = 50$.",
+      "points": 0.25,
+      "chapterName": "Đề thi ĐH 2026"
+    },
+    {
+      "id": "d8d561ea-4eb0-488e-b50d-a09b0b2981fb",
+      "index": 17,
+      "type": "mcq",
+      "level": "H",
+      "text": "Khi hai bàn tay chà xát mạnh vào nhau trong mùa đông, tay ta thấy nóng lên. Độ biến thiên nội năng $\\Delta U$ của hai bàn tay trong hiện tượng này chủ yếu do",
+      "options": [
+        "quá trình truyền nhiệt từ không khí xung quanh vào tay.",
+        "quá trình thực hiện công (cơ năng chuyển hóa thành nội năng).",
+        "sự nóng chảy của lớp mỡ dưới da.",
+        "sự ngưng tụ của hơi nước trong không khí lên da tay."
+      ],
+      "correctAnswer": "quá trình thực hiện công (cơ năng chuyển hóa thành nội năng).",
+      "solution": "Chà xát bàn tay là quá trình thực hiện công cơ học làm tăng nội năng của tay.",
+      "points": 0.25,
+      "chapterName": "Đề thi ĐH 2026"
+    },
+    {
+      "id": "5f0d8419-0f61-450b-a12f-26fa50b4e85a",
+      "index": 18,
+      "type": "mcq",
+      "level": "B",
+      "text": "Hai vật A và B tiếp xúc nhiệt với nhau. Trạng thái cân bằng nhiệt giữa hai vật đạt được khi",
+      "options": [
+        "nội năng của vật A bằng nội năng của vật B.",
+        "khối lượng của vật A bằng khối lượng của vật B.",
+        "nhiệt độ của vật A bằng nhiệt độ của vật B, khi đó không còn dòng truyền nhiệt thuần giữa hai vật.",
+        "thể tích của hai vật bằng nhau."
+      ],
+      "correctAnswer": "nhiệt độ của vật A bằng nhiệt độ của vật B, khi đó không còn dòng truyền nhiệt thuần giữa hai vật.",
+      "solution": "Cân bằng nhiệt xảy ra khi nhiệt độ hai vật bằng nhau.",
+      "points": 0.25,
+      "chapterName": "Đề thi ĐH 2026"
+    },
+    {
+      "id": "760b0718-1857-458b-b74e-05279ab7bb87",
+      "index": 19,
+      "type": "group-tf",
+      "level": "H",
+      "text": "Xét một hệ cô lập gồm hai vật 1 và 2 tiếp xúc nhiệt với nhau (vật 1 có nhiệt độ ban đầu $T_1$, khối lượng $m_1$, nhiệt dung riêng $c_1$; vật 2 có nhiệt độ ban đầu $T_2$, khối lượng $m_2$, nhiệt dung riêng $c_2$ với $T_1 > T_2$). Bỏ qua sự trao đổi nhiệt với môi trường bên ngoài và giả sử không có quá trình chuyển thể.",
+      "subQuestions": [
+        {
+          "id": "42514808-df56-4c8e-845e-8d21decd374e",
+          "text": "Do $T_1 > T_2$, năng lượng nhiệt sẽ tự phát truyền từ vật 1 sang vật 2 cho đến khi nhiệt độ hai vật bằng nhau và đạt nhiệt độ cân bằng $T_{cb}$.",
+          "level": "B",
+          "correctAnswer": "True"
+        },
+        {
+          "id": "b3ab47cd-726e-450d-9b72-e25626b1c10b",
+          "text": "Theo định luật bảo toàn năng lượng áp dụng cho hệ cô lập, tổng độ biến thiên nội năng của hai vật thỏa mãn phương trình $\\Delta U_1 + \\Delta U_2 = 0$.",
+          "level": "B",
+          "correctAnswer": "True"
+        },
+        {
+          "id": "38ca8b3f-8891-4ab4-943a-8b63a3c40604",
+          "text": "Nhiệt lượng tỏa ra của vật 1 được biểu diễn bởi Q_{tỏ$a} = m_1 c_1 (T_1 - T_{cb})$ và nhiệt lượng thu vào của vật 2 được biểu diễn bởi $Q_{thu} = m_2 c_2 (T_{cb} - T_2)$.",
+          "level": "H",
+          "correctAnswer": "True"
+        },
+        {
+          "id": "b8e900c4-c414-4fbe-ab9b-3e9279670dd2",
+          "text": "Từ phương trình cân bằng nhiệt $Q_{tỏa} = Q_{thu}$, công thức xác định nhiệt độ cân bằng $T_{cb}$ của hệ được xây dựng là $T_{cb} = \\frac{m_1 c_1 T_1 + m_2 c_2 T_2}{m_1 c_1 + m_2 c_2}$.",
+          "level": "H",
+          "correctAnswer": "True"
+        }
+      ],
+      "solution": "a) Đúng: Nhiệt truyền tự phát từ vật nóng sang vật lạnh.<br>b) Đúng: Hệ cô lập có $\\Delta U_{hệ} = \\Delta U_1 + \\Delta U_2 = 0$.<br>c) Đúng: Công thức $Q_{tỏa}$ và $Q_{thu}$ viết đúng theo nhiệt độ.<br>d) Đúng: Cho  $Q_{toa} = Q_{thu} \\Rightarrow m_1 c_1 (T_1 - T_{cb}) = m_2 c_2 (T_{cb} - T_2) \\Rightarrow T_{cb} = \\frac{m_1 c_1 T_1 + m_2 c_2 T_2}{m_1 c_1 + m_2 c_2}$.",
+      "points": 1,
+      "chapterName": "Đề thi ĐH 2026"
+    },
+    {
+      "id": "f46e39ed-6387-45c3-9944-1d5a13bbd5ab",
+      "index": 20,
+      "type": "group-tf",
+      "level": "B",
+      "text": "Ống dẫn nhiệt (Heatpipe) là một giải pháp tản nhiệt hiệu quả cao được sử dụng phổ biến trong các bộ vi xử lý (CPU) máy tính. Bên trong ống đồng khép kín chứa một lượng nhỏ chất lỏng dẫn nhiệt dễ hóa hơi ở áp suất thấp. Đầu dưới (đầu nóng) tiếp xúc trực tiếp với CPU, đầu trên (đầu lạnh) tiếp xúc với các lá tản nhiệt kim loại.",
+      "subQuestions": [
+        {
+          "id": "f77057d9-0a69-4237-8b45-fd608aae3229",
+          "text": "Tại đầu nóng, chất lỏng nhận nhiệt lượng do CPU tỏa ra và hóa hơi ở nhiệt độ thấp nhờ môi trường áp suất thấp bên trong ống.",
+          "level": "B",
+          "correctAnswer": "True"
+        },
+        {
+          "id": "6f286a3d-2618-4c9a-8c39-79d232823b94",
+          "text": "Dòng hơi nóng di chuyển nhanh về phía đầu lạnh, tại đây hơi tỏa nhiệt lượng hóa hơi cho các lá tản nhiệt và ngưng tụ lại thành chất lỏng.",
+          "level": "B",
+          "correctAnswer": "True"
+        },
+        {
+          "id": "1fcdb851-14dc-4007-83ea-2a430548617d",
+          "text": "Quá trình vận chuyển nhiệt lượng liên tục của Heatpipe hoạt động dựa trên sự kết hợp tuần hoàn của hai quá trình chuyển thể: sự hóa hơi và sự ngưng tụ.",
+          "level": "B",
+          "correctAnswer": "True"
+        },
+        {
+          "id": "d6d238b7-ab57-4e71-81ce-881b1d998c13",
+          "text": "Nguyên lý của Heatpipe đạt hiệu suất cao là do nhiệt hóa hơi riêng L của chất lỏng rất lớn, cho phép tải một nhiệt lượng rất lớn chỉ với một khối lượng chất lỏng nhỏ.",
+          "level": "H",
+          "correctAnswer": "True"
+        }
+      ],
+      "solution": "a) Đúng: Áp suất thấp làm hạ nhiệt độ sôi chất lỏng.<br>b) Đúng: Hơi tỏa nhiệt cho lá tản nhiệt để ngưng tụ.<br>c) Đúng: Nguyên lý tuần hoàn dựa trên sự hóa hơi và ngưng tụ.<br>d) Đúng: Nhiệt hóa hơi riêng L lớn giúp mang nhiệt lượng lớn.",
+      "points": 1,
+      "chapterName": "Đề thi ĐH 2026"
+    },
+    {
+      "id": "5b560664-3ed1-46a5-be3c-fb94163c1e02",
+      "index": 21,
+      "type": "group-tf",
+      "level": "H",
+      "text": "Vào mùa hè, một chiếc ô tô đỗ kín cửa dưới ánh nắng mặt trời trực tiếp có nhiệt độ không khí bên trong xe tăng lên đến $60^\\circ C - 70^\\circ$ C, cao hơn rất nhiều so với nhiệt độ môi trường xung quanh (khoảng $38^\\circ$ C).",
+      "subQuestions": [
+        {
+          "id": "5cdd9f5b-425c-4941-9be3-f56d8d64cf96",
+          "text": "Bức xạ mặt trời mang năng lượng chiếu qua cửa kính làm nóng các bề mặt nội thất (ghế da, bảng điều khiển) bên trong xe.",
+          "level": "B",
+          "correctAnswer": "True"
+        },
+        {
+          "id": "d130b6fb-29fd-4f32-a243-b013448c1244",
+          "text": "Các bề mặt nội thất tỏa lại bức xạ nhiệt hồng ngoại có bước sóng dài, loại bức xạ này bị lớp kính xe giữ lại (không truyền ngược ra ngoài), gây ra hiệu ứng nhà kính cục bộ.",
+          "level": "H",
+          "correctAnswer": "True"
+        },
+        {
+          "id": "5e1526c6-3406-4c1c-985e-bfec4233742e",
+          "text": "Do xe đóng kín cửa, khối khí trong xe không thể thực hiện công đẩy ra ngoài và không lưu thông đối lưu với bên ngoài, khiến nội năng của khối khí tăng liên tục.",
+          "level": "H",
+          "correctAnswer": "True"
+        },
+        {
+          "id": "d4d7e758-437d-488d-a604-e8e3c088eeef",
+          "text": "Để làm giảm nhiệt độ trong cabin nhanh nhất khi vừa lên xe, giải pháp hiệu quả nhất theo lý thuyết nhiệt học là bật ngay điều hòa ở mức lạnh nhất và đóng chặt ngay tất cả các cửa kính.",
+          "level": "VD",
+          "correctAnswer": "False"
+        }
+      ],
+      "solution": "a) Đúng: Bức xạ mặt trời qua kính làm nóng nội thất.<br>b) Đúng: Bức xạ bước sóng dài bị kính chặn lại gây hiệu ứng nhà kính.<br>c) Đúng: Khí bị giam kín không thực hiện công và đối lưu ra ngoài.<br>d) Sai: Giải pháp nhanh nhất là mở hết cửa, chạy xe một đoạn ngắn hoặc bật quạt gió để xả khí nóng tích tụ ra ngoài trước khi đóng kính bật điều hòa.",
+      "points": 1,
+      "chapterName": "Đề thi ĐH 2026"
+    },
+    {
+      "id": "7fa7bf49-6ef8-4490-a6a9-c04ea22ece60",
+      "index": 22,
+      "type": "group-tf",
+      "level": "H",
+      "text": "Trong thí nghiệm xác định nhiệt hóa hơi riêng L của nước, học sinh bố trí hệ thống gồm: ấm đun điện chứa nước đặt trên một cân điện tử hiện số, ấm được cắm qua một oát kế (wattmeter) để theo dõi công suất điện P truyền cho ấm. Khi nước trong ấm đã sôi ổn định ở $100^\\circ$ C dưới áp suất khí quyển, học sinh bắt đầu bấm đồng hồ đo khoảng thời gian $\\Delta t$ và ghi lại độ giảm khối lượng $\\Delta m$ hiển thị trên cân.",
+      "subQuestions": [
+        {
+          "id": "16bc7bf4-a180-4b57-a228-50bdb98f3c2c",
+          "text": "Yêu cầu bắt buộc phải đợi nước sôi ổn định ở $100^\\circ$ C mới bắt đầu tính thời gian bấm giờ nhằm đảm bảo toàn bộ nhiệt lượng có ích cung cấp từ bếp điện chỉ dùng cho quá trình hóa hơi nước ở nhiệt độ không đổi.",
+          "level": "H",
+          "correctAnswer": "True"
+        },
+        {
+          "id": "4f22de85-e178-4a9b-a70d-fb874deef40c",
+          "text": "Giá trị khối lượng $\\Delta m$ hiển thị trên cân điện tử chính là khối lượng nước đã hóa hơi thoát ra ngoài trong khoảng thời gian $\\Delta t$.",
+          "level": "B",
+          "correctAnswer": "False"
+        },
+        {
+          "id": "7361d975-d9a3-4e0e-95c7-4a1902f42a2f",
+          "text": "Bỏ qua nhiệt lượng thất thoát ra môi trường, công thức xác định nhiệt hóa hơi riêng L từ số liệu đo thực nghiệm là $L = \\frac{P \\cdot \\Delta t}{\\Delta m}$.",
+          "level": "H",
+          "correctAnswer": "True"
+        },
+        {
+          "id": "be2e5576-17f5-4b60-88cb-23672d84e09e",
+          "text": "Nếu trong quá trình thí nghiệm có một phần hơi nước bị ngưng tụ ngay trên thành trong của nắp ấm và chảy ngược lại vào ấm, giá trị L tính được từ công thức trên sẽ nhỏ hơn giá trị chuẩn của nước.",
+          "level": "VD",
+          "correctAnswer": "False"
+        }
+      ],
+      "solution": "a) Đúng: Đảm bảo nhiệt lượng dùng riêng cho hóa hơi.<br>b) Đúng: Động giảm khối lượng tương ứng với khối lượng nước bay hơi thoát ra.<br>c) Đúng: $Q = P \\cdot \\Delta t = L \\cdot \\Delta m \\Rightarrow L = \\frac{P \\cdot \\Delta t}{\\Delta m}$.<br>d) Sai: Khi ngưng tụ chảy lại, lượng $\\Delta m$ thoát ra đo được trên cân bị nhỏ hơn thực tế $\\Rightarrow L_{tính} = \\frac{P \\cdot \\Delta t}{\\Delta m}$ sẽ lớn hơn giá trị chuẩn.",
+      "points": 1,
+      "chapterName": "Đề thi ĐH 2026"
+    },
+    {
+      "id": "66808ba5-f973-41f4-9acb-4c38b91bfe59",
+      "index": 23,
+      "type": "short",
+      "level": "VD",
+      "text": "Kể từ khi bật ấm đun, thời gian $t_0$ cần thiết để đun lượng nước trên từ $20^\\circ$ C đến khi vừa bắt đầu sôi ở $100^\\circ$ C bằng bao nhiêu giây? (Làm tròn kết quả đến hàng đơn vị).",
+      "correctAnswer": "334",
+      "solution": "$Q_{ích} = m c (t_2 - t_1) = 1,2 \\cdot 4180 \\cdot 80 = 401280$ J. Công suất có ích $P_{ích} = P \\cdot H = 1500 \\cdot 0,8 = 1200$ W. Thời gian $t_0 = \\frac{Q_{ích}}{P_{ích}} = \\frac{401280}{1200} = 334,4 s \\approx 334$ s.",
+      "points": 0.25,
+      "chapterName": "Đề thi ĐH 2026"
+    },
+    {
+      "id": "9efc6f43-ee7a-454b-83c6-bb7dcb301deb",
+      "index": 24,
+      "type": "short",
+      "level": "VD",
+      "text": "Khi nước vừa sôi ở $100^\\circ$ C, người ta mở nắp ấm và tiếp tục đun sôi liên tục trong khoảng thời gian $\\Delta t = 5 phút$ ($300 giây$). Tỷ lệ phần trăm (\\%) khối lượng nước đã bị hóa hơi thoát ra ngoài so với khối lượng nước ban đầu trong ấm bằng bao nhiêu \\%? (Làm tròn kết quả đến hàng phần mười).",
+      "correctAnswer": "13.0",
+      "solution": "$Q_{cung cấp} = P_{ích} \\cdot \\Delta t = 1200 \\cdot 300 = 360000$ J. Khối lượng hóa hơi $m_{hơi} = \\frac{Q_{cung cấp}}{L} = \\frac{360000}{2,3\\cdot 10^6} \\approx 0,15652$ kg. Tỷ lệ phần trăm $\\frac{m_{hơi}}{m} \\cdot 100\\% = \\frac{0,15652}{1,2} \\cdot 100\\% \\approx 13,04\\% \\approx 13,0\\%$.",
+      "points": 0.25,
+      "chapterName": "Đề thi ĐH 2026"
+    },
+    {
+      "id": "f6efd112-0953-41dc-860f-1dfad31bf259",
+      "index": 25,
+      "type": "short",
+      "level": "VD",
+      "text": "Nếu thực hiện lặp lại quá trình thả rơi quả cầu chì trên đúng 10 lần liên tiếp từ cùng độ cao $40$ m, độ tăng nhiệt độ $\\Delta t$ của quả cầu chì ngay sau 10 lần va chạm bằng bao nhiêu Kelvin (K)? (Làm tròn kết quả đến hàng phần mười).",
+      "correctAnswer": "17.3",
+      "solution": "Cơ năng hao hụt 1 lần $\\Delta W = m g (h_1 - h_2) = 0,5 \\cdot 10 \\cdot (40 - 10) = 150$ J. Nhiệt lượng chì nhận 1 lần $Q_1 = 0,75 \\cdot \\Delta W = 112,5$ J. Sau 10 lần $Q_{10} = 10 \\cdot 112,5 = 1125$ J. Độ tăng nhiệt độ $\\Delta t = \\frac{Q_{10}}{m \\cdot c} = \\frac{1125}{0,5 \\cdot 130} \\approx 17,3$ K.",
+      "points": 0.25,
+      "chapterName": "Đề thi ĐH 2026"
+    },
+    {
+      "id": "7b5cf38f-de66-485b-94f2-1ef559024ccc",
+      "index": 26,
+      "type": "short",
+      "level": "VD",
+      "text": "Giả sử quả cầu chì ban đầu đang ở nhiệt độ $t_0 = 300^\\circ$ C (nhiệt độ nóng chảy của chì là $327^\\circ$ C và nhiệt nóng chảy riêng của chì là $\\lambda = 2,5\\cdot 10^4$ J/kg). Hỏi phải thả rơi quả cầu chì tối thiểu bao nhiêu lần (N lần) từ độ cao $h_1 = 40$ m để chì đạt nhiệt độ nóng chảy $327^\\circ$ C và nóng chảy hoàn toàn $10\\%$ khối lượng của nó? (Biết mỗi lần nảy lên chì vẫn đạt độ cao $10$ m).",
+      "correctAnswer": "27",
+      "solution": "Nhiệt lượng tăng nhiệt độ $Q_1 = m c (t_{nc} - t_0) = 0,5 \\cdot 130 \\cdot (327 - 300) = 1755$ J. Nhiệt lượng nóng chảy $10\\%$ khối lượng $Q_2 = 0,1 \\cdot m \\cdot \\lambda = 0,1 \\cdot 0,5 \\cdot 2,5\\cdot 10^4 = 1250$ J. Tổng nhiệt lượng $Q_{tổng} = Q_1 + Q_2 = 3005$ J. Mỗi lần thả rơi cung cấp $Q_{lần} = 112,5$ J. Số lần $N = \\frac{3005}{112,5} \\approx 26,71 \\Rightarrow$ Tối thiểu 27 lần.",
+      "points": 0.25,
+      "chapterName": "Đề thi ĐH 2026"
+    },
+    {
+      "id": "6b080955-ca4d-4526-b962-b6ebaf400dcb",
+      "index": 27,
+      "type": "short",
+      "level": "VD",
+      "text": "Nhiệt độ cân bằng $t_{cb}$ của hệ sau khi quá trình trao đổi nhiệt kết thúc bằng bao nhiêu $^\\circ$ C? (Làm tròn kết quả đến hàng phần mười).",
+      "correctAnswer": "11.3",
+      "solution": "Nhiệt lượng tan hết đá $Q_{tan đá} = m_{đá} \\cdot \\lambda = 0,1 \\cdot 3,34\\cdot 10^5 = 33400$ J. <br>\nNhiệt lượng hợp kim tỏa ra khi hạ về $0^\\circ$ C: <br>\n$Q_{tmax} = (m_{Cu} c_{Cu} + m_{Fe} c_{Fe})(300 - 0) = 64200$ J. <br>\nNhiệt lượng thừa nâng nhiệt độ nước: $Q_{dư} = 64200 - 33400 = 30800$ J. <br>\nTổng khối lượng nước: $m_{tổng nước} = 0,1 + 0,5 = 0,6$ kg. <br>\nPhương trình: $(m_{tổng nước} c_{nước} + m_{Cu} c_{Cu} + m_{Fe} c_{Fe}) t_{cb} = Q_{dư}$<br> \n$\\Rightarrow (0,6 \\cdot 4200 + 214) t_{cb} = 30800 $<br>\n$\\Rightarrow 2734 t_{cb} = 30800 \\Rightarrow t_{cb} \\approx 11,26^0 C \\approx 11,3^0 C$",
+      "points": 0.25,
+      "chapterName": "Đề thi ĐH 2026"
+    },
+    {
+      "id": "b3b6cf6d-cf10-4346-bf93-871512fa39a8",
+      "index": 28,
+      "type": "short",
+      "level": "VD",
+      "text": "Để nhiệt độ cân bằng $t_{cb}$ của hệ sau khi trao đổi nhiệt đạt đúng $10,0^\\circ$ C, người ta điều chỉnh tỷ lệ khối lượng giữa đồng và sắt trong khối hợp kim $0,5$ kg trên. Khối lượng đồng $m_{Cu}$ cần thiết trong khối hợp kim đó là bao nhiêu gram (g)? (Làm tròn kết quả đến hàng đơn vị).",
+      "correctAnswer": "285",
+      "solution": "Đặt $m_{Cu} = x (kg) \\Rightarrow m_{Fe} = 0,5 - x (kg)$. <br>\nTổng nhiệt dung hợp kim $C_{hk} = 380x + 460(0,5 - x) = 230 - 80x$. <br>\n$Q_{t} = C_{hk}(300 - 10) = (230 - 80x) \\cdot 290$. $Q_{thu} = 33400 + 0,6 \\cdot 4200 \\cdot 10 = 33400 + 25200 = 58600 J.$<br>\nCho $Q_{t} = Q_{thu} \\Rightarrow (230 - 80x) \\cdot 290 = 58600$\n$ \\Rightarrow 230 - 80x = 202,069 \\Rightarrow 80x = 27,931 \\Rightarrow x \\approx 0,3491 kg = 349 g.$",
+      "points": 0.25,
+      "chapterName": "Đề thi ĐH 2026"
+    }
+  ]
+}</script>
+  <script id="edusync-runtime-data" type="application/json">{"examId":"a8062e9c-9ef2-44f4-bc0c-322da0e6a761","title":"Đề ôn số 4","subject":"Vật Lý","grade":"12","category":"Chương 1: vật lý nhiệt","durationMinutes":50,"maxScore":10,"shuffleQuestions":false,"shuffleOptions":false,"blocks":[{"blockId":"single_09618bdf-006e-4a97-adc6-d9223a3fd96e_0","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"09618bdf-006e-4a97-adc6-d9223a3fd96e","type":"mcq","level":"B","chapterName":"Đề thi ĐH 2026","points":0.25,"textHtml":"Theo mô hình động học phân tử, lực tương tác giữa các phân tử ở thể rắn tinh thể có đặc điểm nào sau đây?","rawText":"Theo mô hình động học phân tử, lực tương tác giữa các phân tử ở thể rắn tinh thể có đặc điểm nào sau đây?","ownImageUrl":"","optionsHtml":["Rất yếu, các phân tử chuyển động hoàn toàn hỗn loạn.","Rất mạnh, giữ các phân tử ở các vị trí cân bằng xác định và chỉ dao động quanh vị trí đó.","Không tồn tại lực hút, chỉ tồn tại lực đẩy phân tử.","Nhỏ hơn lực tương tác phân tử ở thể khí."],"optionsRaw":["Rất yếu, các phân tử chuyển động hoàn toàn hỗn loạn.","Rất mạnh, giữ các phân tử ở các vị trí cân bằng xác định và chỉ dao động quanh vị trí đó.","Không tồn tại lực hút, chỉ tồn tại lực đẩy phân tử.","Nhỏ hơn lực tương tác phân tử ở thể khí."],"correctIndex":1,"correctAnswer":"Rất mạnh, giữ các phân tử ở các vị trí cân bằng xác định và chỉ dao động quanh vị trí đó.","subQuestions":[],"solutionHtml":"Ở thể rắn tinh thể, lực tương tác giữa các phân tử rất mạnh, giữ các phân tử ở các vị trí cân bằng xác định và chỉ dao động quanh vị trí đó.","rawSolution":"Ở thể rắn tinh thể, lực tương tác giữa các phân tử rất mạnh, giữ các phân tử ở các vị trí cân bằng xác định và chỉ dao động quanh vị trí đó."}]},{"blockId":"single_c0a852f6-fadc-4857-b955-00b7f350a75f_1","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"c0a852f6-fadc-4857-b955-00b7f350a75f","type":"mcq","level":"B","chapterName":"Đề thi ĐH 2026","points":0.25,"textHtml":"Nhiệt độ của một vật là đại lượng đặc trưng cho","rawText":"Nhiệt độ của một vật là đại lượng đặc trưng cho","ownImageUrl":"","optionsHtml":["tổng nội năng của tất cả các phân tử cấu tạo nên vật.","động năng chuyển động nhiệt trung bình của các phân tử cấu tạo nên vật.","thế năng tương tác trung bình giữa các phân tử của vật.","khối lượng và thể tích toàn phần của vật."],"optionsRaw":["tổng nội năng của tất cả các phân tử cấu tạo nên vật.","động năng chuyển động nhiệt trung bình của các phân tử cấu tạo nên vật.","thế năng tương tác trung bình giữa các phân tử của vật.","khối lượng và thể tích toàn phần của vật."],"correctIndex":1,"correctAnswer":"động năng chuyển động nhiệt trung bình của các phân tử cấu tạo nên vật.","subQuestions":[],"solutionHtml":"Nhiệt độ của vật đặc trưng cho động năng chuyển động nhiệt trung bình của các phân tử cấu tạo nên vật.","rawSolution":"Nhiệt độ của vật đặc trưng cho động năng chuyển động nhiệt trung bình của các phân tử cấu tạo nên vật."}]},{"blockId":"single_dfb38720-5163-40b0-a87d-b4eee5a9e9ca_2","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"dfb38720-5163-40b0-a87d-b4eee5a9e9ca","type":"mcq","level":"B","chapterName":"Đề thi ĐH 2026","points":0.25,"textHtml":"Khi hai vật tiếp xúc nhiệt với nhau, năng lượng nhiệt chỉ truyền tự phát từ vật này sang vật khác khi giữa chúng có sự chênh lệch về","rawText":"Khi hai vật tiếp xúc nhiệt với nhau, năng lượng nhiệt chỉ truyền tự phát từ vật này sang vật khác khi giữa chúng có sự chênh lệch về","ownImageUrl":"","optionsHtml":["khối lượng.","thể tích.","nhiệt độ.","nội năng."],"optionsRaw":["khối lượng.","thể tích.","nhiệt độ.","nội năng."],"correctIndex":2,"correctAnswer":"nhiệt độ.","subQuestions":[],"solutionHtml":"Nhiệt năng chỉ truyền tự phát từ vật có nhiệt độ cao hơn sang vật có nhiệt độ thấp hơn khi có sự chênh lệch nhiệt độ.","rawSolution":"Nhiệt năng chỉ truyền tự phát từ vật có nhiệt độ cao hơn sang vật có nhiệt độ thấp hơn khi có sự chênh lệch nhiệt độ."}]},{"blockId":"single_0574a261-49d6-4307-9988-e02737b59091_3","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"0574a261-49d6-4307-9988-e02737b59091","type":"mcq","level":"B","chapterName":"Đề thi ĐH 2026","points":0.25,"textHtml":"Không độ tuyệt đối (0 K) trong thang nhiệt độ Kelvin tương ứng với trạng thái mà tại đó","rawText":"Không độ tuyệt đối (0 K) trong thang nhiệt độ Kelvin tương ứng với trạng thái mà tại đó","ownImageUrl":"","optionsHtml":["nước bắt đầu đóng băng thành đá.","động năng chuyển động nhiệt của các phân tử cấu tạo nên chất đạt giá trị bằng 0.","áp suất của mọi chất khí đều đạt giá trị lớn nhất.","tất cả các chất lỏng bắt đầu hóa hơi."],"optionsRaw":["nước bắt đầu đóng băng thành đá.","động năng chuyển động nhiệt của các phân tử cấu tạo nên chất đạt giá trị bằng 0.","áp suất của mọi chất khí đều đạt giá trị lớn nhất.","tất cả các chất lỏng bắt đầu hóa hơi."],"correctIndex":1,"correctAnswer":"động năng chuyển động nhiệt của các phân tử cấu tạo nên chất đạt giá trị bằng 0.","subQuestions":[],"solutionHtml":"Tại 0 K (không độ tuyệt đối), các phân tử ngừng chuyển động nhiệt, động năng chuyển động nhiệt bằng 0.","rawSolution":"Tại 0 K (không độ tuyệt đối), các phân tử ngừng chuyển động nhiệt, động năng chuyển động nhiệt bằng 0."}]},{"blockId":"single_88584e01-2b15-4aae-bcc8-a6e3cbd5fec9_4","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"88584e01-2b15-4aae-bcc8-a6e3cbd5fec9","type":"mcq","level":"B","chapterName":"Đề thi ĐH 2026","points":0.25,"textHtml":"Nội năng U của một vật hoặc một hệ nhiệt động được xác định bằng","rawText":"Nội năng U của một vật hoặc một hệ nhiệt động được xác định bằng","ownImageUrl":"","optionsHtml":["tổng động năng chuyển động nhiệt và thế năng tương tác của các phân tử cấu tạo nên vật.","chỉ gồm tổng động năng của toàn bộ vật khi chuyển động.","tổng cơ năng và nhiệt lượng mà vật nhận được từ môi trường.","hiệu số giữa thế năng phân tử và động năng phân tử."],"optionsRaw":["tổng động năng chuyển động nhiệt và thế năng tương tác của các phân tử cấu tạo nên vật.","chỉ gồm tổng động năng của toàn bộ vật khi chuyển động.","tổng cơ năng và nhiệt lượng mà vật nhận được từ môi trường.","hiệu số giữa thế năng phân tử và động năng phân tử."],"correctIndex":0,"correctAnswer":"tổng động năng chuyển động nhiệt và thế năng tương tác của các phân tử cấu tạo nên vật.","subQuestions":[],"solutionHtml":"Nội năng U là tổng động năng chuyển động nhiệt và thế năng tương tác phân tử.","rawSolution":"Nội năng U là tổng động năng chuyển động nhiệt và thế năng tương tác phân tử."}]},{"blockId":"single_c1ffff08-9252-4cb1-82ca-d142b9ab97c9_5","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"c1ffff08-9252-4cb1-82ca-d142b9ab97c9","type":"mcq","level":"B","chapterName":"Đề thi ĐH 2026","points":0.25,"textHtml":"Đối với một khối khí lý tưởng xác định, nội năng U chỉ phụ thuộc trực tiếp vào","rawText":"Đối với một khối khí lý tưởng xác định, nội năng U chỉ phụ thuộc trực tiếp vào","ownImageUrl":"","optionsHtml":["áp suất p của khối khí.","thể tích V của khối khí.","nhiệt độ tuyệt đối T của khối khí.","khối lượng riêng của chất khí."],"optionsRaw":["áp suất p của khối khí.","thể tích V của khối khí.","nhiệt độ tuyệt đối T của khối khí.","khối lượng riêng của chất khí."],"correctIndex":2,"correctAnswer":"nhiệt độ tuyệt đối T của khối khí.","subQuestions":[],"solutionHtml":"Bỏ qua thế năng tương tác ở khí lý tưởng, nội năng U chỉ phụ thuộc vào nhiệt độ tuyệt đối T.","rawSolution":"Bỏ qua thế năng tương tác ở khí lý tưởng, nội năng U chỉ phụ thuộc vào nhiệt độ tuyệt đối T."}]},{"blockId":"single_72890016-5448-4708-809e-83ab66f7c8b7_6","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"72890016-5448-4708-809e-83ab66f7c8b7","type":"mcq","level":"H","chapterName":"Đề thi ĐH 2026","points":0.25,"textHtml":"Theo quy ước dấu trong Định luật I Nhiệt động lực học $\\Delta U = A + Q$, trường hợp nào sau đây mô tả khối khí nhận nhiệt lượng và thực hiện công lên môi trường ngoài?","rawText":"Theo quy ước dấu trong Định luật I Nhiệt động lực học $\\Delta U = A + Q$, trường hợp nào sau đây mô tả khối khí nhận nhiệt lượng và thực hiện công lên môi trường ngoài?","ownImageUrl":"","optionsHtml":["$Q &gt; 0$ và $A &gt; 0$","$Q &gt; 0$ và $A &lt; 0$","$Q &lt; 0$ và $A &gt; 0$","$Q &lt; 0$ và $A &lt; 0$"],"optionsRaw":["$Q > 0$ và $A > 0$","$Q > 0$ và $A < 0$","$Q < 0$ và $A > 0$","$Q < 0$ và $A < 0$"],"correctIndex":1,"correctAnswer":"$Q > 0$ và $A < 0$","subQuestions":[],"solutionHtml":"Nhận nhiệt lượng $\\Rightarrow Q &gt; 0$; Thực hiện công lên môi trường $\\Rightarrow A &lt; 0$.","rawSolution":"Nhận nhiệt lượng $\\Rightarrow Q > 0$; Thực hiện công lên môi trường $\\Rightarrow A < 0$."}]},{"blockId":"single_48956c9f-a63e-4ce6-b19b-962250075fbc_7","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"48956c9f-a63e-4ce6-b19b-962250075fbc","type":"mcq","level":"H","chapterName":"Đề thi ĐH 2026","points":0.25,"textHtml":"Khi một khối khí lý tưởng nhận nhiệt lượng Q biến đổi đẳng nhiệt (nhiệt độ không đổi $T =$ const), độ biến thiên nội năng $\\Delta U$ và công A của khối khí thỏa mãn","rawText":"Khi một khối khí lý tưởng nhận nhiệt lượng Q biến đổi đẳng nhiệt (nhiệt độ không đổi $T =$ const), độ biến thiên nội năng $\\Delta U$ và công A của khối khí thỏa mãn","ownImageUrl":"","optionsHtml":["$\\Delta U &gt; 0$ và $A = 0$","$\\Delta U = 0$ và $A = -Q$ (khí biến toàn bộ nhiệt nhận được thành công).","$\\Delta U &lt; 0$ và $A = Q$","$\\Delta U = Q$ và $A = 0$"],"optionsRaw":["$\\Delta U > 0$ và $A = 0$","$\\Delta U = 0$ và $A = -Q$ (khí biến toàn bộ nhiệt nhận được thành công).","$\\Delta U < 0$ và $A = Q$","$\\Delta U = Q$ và $A = 0$"],"correctIndex":1,"correctAnswer":"$\\Delta U = 0$ và $A = -Q$ (khí biến toàn bộ nhiệt nhận được thành công).","subQuestions":[],"solutionHtml":"Quá trình đẳng nhiệt $\\Rightarrow \\Delta U = 0$. Áp dụng $\\Delta U = A + Q = 0 \\Rightarrow A = -Q$.","rawSolution":"Quá trình đẳng nhiệt $\\Rightarrow \\Delta U = 0$. Áp dụng $\\Delta U = A + Q = 0 \\Rightarrow A = -Q$."}]},{"blockId":"single_35e8f7b4-c2d1-43f6-b820-26394167adba_8","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"35e8f7b4-c2d1-43f6-b820-26394167adba","type":"mcq","level":"H","chapterName":"Đề thi ĐH 2026","points":0.25,"textHtml":"Nguyên nhân chủ yếu khiến nhiệt độ của chất rắn tinh thể không tăng trong suốt quá trình nóng chảy (dù vẫn tiếp tục được đun nóng) là do nhiệt lượng cung cấp được dùng để","rawText":"Nguyên nhân chủ yếu khiến nhiệt độ của chất rắn tinh thể không tăng trong suốt quá trình nóng chảy (dù vẫn tiếp tục được đun nóng) là do nhiệt lượng cung cấp được dùng để","ownImageUrl":"","optionsHtml":["làm tăng động năng chuyển động nhiệt của các phân tử.","phá vỡ mạng tinh thể, làm yếu liên kết phân tử và tăng thế năng phân tử.","thắng công của lực ma sát với môi trường không khí bên ngoài.","làm giảm bớt khối lượng thực tế của chất rắn."],"optionsRaw":["làm tăng động năng chuyển động nhiệt của các phân tử.","phá vỡ mạng tinh thể, làm yếu liên kết phân tử và tăng thế năng phân tử.","thắng công của lực ma sát với môi trường không khí bên ngoài.","làm giảm bớt khối lượng thực tế của chất rắn."],"correctIndex":1,"correctAnswer":"phá vỡ mạng tinh thể, làm yếu liên kết phân tử và tăng thế năng phân tử.","subQuestions":[],"solutionHtml":"Nhiệt lượng cung cấp khi nóng chảy dùng để làm tan rã cấu trúc mạng tinh thể và làm tăng thế năng phân tử, động năng trung bình không tăng nên nhiệt độ giữ nguyên.","rawSolution":"Nhiệt lượng cung cấp khi nóng chảy dùng để làm tan rã cấu trúc mạng tinh thể và làm tăng thế năng phân tử, động năng trung bình không tăng nên nhiệt độ giữ nguyên."}]},{"blockId":"single_767bd380-4c04-4ee5-96a8-d24977721175_9","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"767bd380-4c04-4ee5-96a8-d24977721175","type":"mcq","level":"H","chapterName":"Đề thi ĐH 2026","points":0.25,"textHtml":"Sự sôi khác với sự bay hơi ở điểm cơ bản nào sau đây?","rawText":"Sự sôi khác với sự bay hơi ở điểm cơ bản nào sau đây?","ownImageUrl":"","optionsHtml":["Sự bay hơi diễn ra ở cả bề mặt và trong lòng chất lỏng, còn sự sôi chỉ diễn ra trên bề mặt.","Sự bay hơi chỉ xảy ra ở nhiệt độ sôi, còn sự sôi xảy ra ở mọi nhiệt độ.","Sự sôi diễn ra đồng thời cả trên bề mặt và trong lòng chất lỏng ở nhiệt độ sôi xác định, còn sự bay hơi chỉ diễn ra trên bề mặt chất lỏng ở mọi nhiệt độ.","Sự bay hơi tỏa nhiệt ra môi trường, còn sự sôi không trao đổi nhiệt."],"optionsRaw":["Sự bay hơi diễn ra ở cả bề mặt và trong lòng chất lỏng, còn sự sôi chỉ diễn ra trên bề mặt.","Sự bay hơi chỉ xảy ra ở nhiệt độ sôi, còn sự sôi xảy ra ở mọi nhiệt độ.","Sự sôi diễn ra đồng thời cả trên bề mặt và trong lòng chất lỏng ở nhiệt độ sôi xác định, còn sự bay hơi chỉ diễn ra trên bề mặt chất lỏng ở mọi nhiệt độ.","Sự bay hơi tỏa nhiệt ra môi trường, còn sự sôi không trao đổi nhiệt."],"correctIndex":2,"correctAnswer":"Sự sôi diễn ra đồng thời cả trên bề mặt và trong lòng chất lỏng ở nhiệt độ sôi xác định, còn sự bay hơi chỉ diễn ra trên bề mặt chất lỏng ở mọi nhiệt độ.","subQuestions":[],"solutionHtml":"Sự sôi xảy ra cả trong lòng và trên bề mặt ở nhiệt độ sôi xác định. Sự bay hơi chỉ diễn ra trên bề mặt ở mọi nhiệt độ.","rawSolution":"Sự sôi xảy ra cả trong lòng và trên bề mặt ở nhiệt độ sôi xác định. Sự bay hơi chỉ diễn ra trên bề mặt ở mọi nhiệt độ."}]},{"blockId":"single_b6b79d1f-efde-4acd-b4c7-d2262acbe3c7_10","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"b6b79d1f-efde-4acd-b4c7-d2262acbe3c7","type":"mcq","level":"B","chapterName":"Đề thi ĐH 2026","points":0.25,"textHtml":"Nhiệt dung riêng c của một chất là đại lượng vật lý có giá trị bằng nhiệt lượng cần cung cấp để","rawText":"Nhiệt dung riêng c của một chất là đại lượng vật lý có giá trị bằng nhiệt lượng cần cung cấp để","ownImageUrl":"","optionsHtml":["làm cho 1 kg chất đó hóa hơi hoàn toàn.","làm cho 1 kg chất đó tăng thêm 1 K (hoặc 1°C).","làm cho toàn bộ khối chất đó nóng chảy hoàn toàn.","làm cho $1 m^3$ chất đó tăng thêm 10 K."],"optionsRaw":["làm cho 1 kg chất đó hóa hơi hoàn toàn.","làm cho 1 kg chất đó tăng thêm 1 K (hoặc 1°C).","làm cho toàn bộ khối chất đó nóng chảy hoàn toàn.","làm cho $1 m^3$ chất đó tăng thêm 10 K."],"correctIndex":1,"correctAnswer":"làm cho 1 kg chất đó tăng thêm 1 K (hoặc 1°C).","subQuestions":[],"solutionHtml":"Theo định nghĩa, $c = \\frac{Q}{m\\Delta t}$, tức là nhiệt lượng làm $1$ kg chất tăng thêm $1$ K.","rawSolution":"Theo định nghĩa, $c = \\frac{Q}{m\\Delta t}$, tức là nhiệt lượng làm $1$ kg chất tăng thêm $1$ K."}]},{"blockId":"single_1436406c-6ded-4ebc-a060-77ea813c6aba_11","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"1436406c-6ded-4ebc-a060-77ea813c6aba","type":"mcq","level":"B","chapterName":"Đề thi ĐH 2026","points":0.25,"textHtml":"Nhiệt nóng chảy riêng $\\lambda$ của một chất rắn tinh thể đại diện cho nhiệt lượng cần thiết để","rawText":"Nhiệt nóng chảy riêng $\\lambda$ của một chất rắn tinh thể đại diện cho nhiệt lượng cần thiết để","ownImageUrl":"","optionsHtml":["kg chất rắn đó tăng thêm 1 K ở nhiệt độ bất kỳ.","kg chất rắn đó nóng chảy hoàn toàn ở nhiệt độ nóng chảy xác định.","kg chất rắn đó chuyển trực tiếp từ thể rắn sang thể khí.","toàn bộ khối chất rắn tỏa ra khi đóng băng."],"optionsRaw":["kg chất rắn đó tăng thêm 1 K ở nhiệt độ bất kỳ.","kg chất rắn đó nóng chảy hoàn toàn ở nhiệt độ nóng chảy xác định.","kg chất rắn đó chuyển trực tiếp từ thể rắn sang thể khí.","toàn bộ khối chất rắn tỏa ra khi đóng băng."],"correctIndex":1,"correctAnswer":"kg chất rắn đó nóng chảy hoàn toàn ở nhiệt độ nóng chảy xác định.","subQuestions":[],"solutionHtml":"Nhiệt nóng chảy riêng $\\lambda$ là nhiệt lượng làm $1$ kg chất rắn nóng chảy hoàn toàn ở nhiệt độ nóng chảy.","rawSolution":"Nhiệt nóng chảy riêng $\\lambda$ là nhiệt lượng làm $1$ kg chất rắn nóng chảy hoàn toàn ở nhiệt độ nóng chảy."}]},{"blockId":"single_d02f870e-18b2-4478-afaa-6337fdc26277_12","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"d02f870e-18b2-4478-afaa-6337fdc26277","type":"mcq","level":"B","chapterName":"Đề thi ĐH 2026","points":0.25,"textHtml":"Nhiệt hóa hơi riêng L của một chất lỏng là đại lượng đặc trưng cho nhiệt lượng cần cung cấp để","rawText":"Nhiệt hóa hơi riêng L của một chất lỏng là đại lượng đặc trưng cho nhiệt lượng cần cung cấp để","ownImageUrl":"","optionsHtml":["kg chất lỏng đó hóa hơi hoàn toàn ở nhiệt độ sôi.","kg chất lỏng tăng nhiệt độ từ $0^\\circ$ C lên $100^\\circ$ C.","làm giảm nhiệt độ của 1 kg chất lỏng đi 1 K.","kg chất khí ngưng tụ thành chất lỏng ở nhiệt độ phòng."],"optionsRaw":["kg chất lỏng đó hóa hơi hoàn toàn ở nhiệt độ sôi.","kg chất lỏng tăng nhiệt độ từ $0^\\circ$ C lên $100^\\circ$ C.","làm giảm nhiệt độ của 1 kg chất lỏng đi 1 K.","kg chất khí ngưng tụ thành chất lỏng ở nhiệt độ phòng."],"correctIndex":0,"correctAnswer":"kg chất lỏng đó hóa hơi hoàn toàn ở nhiệt độ sôi.","subQuestions":[],"solutionHtml":"Nhiệt hóa hơi riêng L là nhiệt lượng để $1$ kg chất lỏng hóa hơi hoàn toàn ở nhiệt độ sôi.","rawSolution":"Nhiệt hóa hơi riêng L là nhiệt lượng để $1$ kg chất lỏng hóa hơi hoàn toàn ở nhiệt độ sôi."}]},{"blockId":"single_a5999099-5a44-4a04-a9d3-21d169b853b5_13","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"a5999099-5a44-4a04-a9d3-21d169b853b5","type":"mcq","level":"H","chapterName":"Đề thi ĐH 2026","points":0.25,"textHtml":"Nhiệt hóa hơi riêng L của nước ở $100^\\circ$ C ($2,3\\cdot 10^6$ J/kg) lớn hơn rất nhiều so với nhiệt nóng chảy riêng $\\lambda$ của nước đá ở $0^\\circ$ C ($3,34\\cdot 10^5$ J/kg). Bản chất vật lý của sự khác biệt này là do","rawText":"Nhiệt hóa hơi riêng L của nước ở $100^\\circ$ C ($2,3\\cdot 10^6$ J/kg) lớn hơn rất nhiều so với nhiệt nóng chảy riêng $\\lambda$ của nước đá ở $0^\\circ$ C ($3,34\\cdot 10^5$ J/kg). Bản chất vật lý của sự khác biệt này là do","ownImageUrl":"","optionsHtml":["khi hóa hơi, khoảng cách phân tử tăng rất lớn, cần năng lượng rất mạnh để phá vỡ hoàn toàn liên kết phân tử và thắng công chống áp suất ngoài.","khi nóng chảy, các phân tử nước hoàn toàn không còn liên kết với nhau.","khối lượng phân tử hơi nước lớn hơn khối lượng phân tử nước đá.","tốc độ chuyển động phân tử khi nóng chảy lớn hơn khi hóa hơi."],"optionsRaw":["khi hóa hơi, khoảng cách phân tử tăng rất lớn, cần năng lượng rất mạnh để phá vỡ hoàn toàn liên kết phân tử và thắng công chống áp suất ngoài.","khi nóng chảy, các phân tử nước hoàn toàn không còn liên kết với nhau.","khối lượng phân tử hơi nước lớn hơn khối lượng phân tử nước đá.","tốc độ chuyển động phân tử khi nóng chảy lớn hơn khi hóa hơi."],"correctIndex":0,"correctAnswer":"khi hóa hơi, khoảng cách phân tử tăng rất lớn, cần năng lượng rất mạnh để phá vỡ hoàn toàn liên kết phân tử và thắng công chống áp suất ngoài.","subQuestions":[],"solutionHtml":"Khi hóa hơi, cần phá vỡ hoàn toàn liên kết phân tử và làm phân tử xa nhau rất lớn nên tốn năng lượng hơn hẳn khi chỉ làm suy yếu liên kết lúc nóng chảy.","rawSolution":"Khi hóa hơi, cần phá vỡ hoàn toàn liên kết phân tử và làm phân tử xa nhau rất lớn nên tốn năng lượng hơn hẳn khi chỉ làm suy yếu liên kết lúc nóng chảy."}]},{"blockId":"single_d2396f6d-19da-467e-9c65-57ccd484453e_14","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"d2396f6d-19da-467e-9c65-57ccd484453e","type":"mcq","level":"B","chapterName":"Đề thi ĐH 2026","points":0.25,"textHtml":"Quá trình ngưng tụ của một chất là quá trình","rawText":"Quá trình ngưng tụ của một chất là quá trình","ownImageUrl":"","optionsHtml":["chuyển từ thể lỏng sang thể khí và thu nhiệt lượng $Q = Lm$.","chuyển từ thể khí sang thể lỏng và tỏa nhiệt lượng $Q = Lm$ ra môi trường ở nhiệt độ không đổi.","chuyển trực tiếp từ thể rắn sang thể khí không qua thể lỏng.","tăng nhiệt độ của chất khí khi nén đẳng tích."],"optionsRaw":["chuyển từ thể lỏng sang thể khí và thu nhiệt lượng $Q = Lm$.","chuyển từ thể khí sang thể lỏng và tỏa nhiệt lượng $Q = Lm$ ra môi trường ở nhiệt độ không đổi.","chuyển trực tiếp từ thể rắn sang thể khí không qua thể lỏng.","tăng nhiệt độ của chất khí khi nén đẳng tích."],"correctIndex":1,"correctAnswer":"chuyển từ thể khí sang thể lỏng và tỏa nhiệt lượng $Q = Lm$ ra môi trường ở nhiệt độ không đổi.","subQuestions":[],"solutionHtml":"Ngưng tụ là quá trình khí chuyển thành lỏng và tỏa nhiệt lượng $Q = Lm$ ở nhiệt độ không đổi.","rawSolution":"Ngưng tụ là quá trình khí chuyển thành lỏng và tỏa nhiệt lượng $Q = Lm$ ở nhiệt độ không đổi."}]},{"blockId":"single_3fed1132-c7cd-4af9-8ae6-ca1c878ac6ea_15","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"3fed1132-c7cd-4af9-8ae6-ca1c878ac6ea","type":"mcq","level":"H","chapterName":"Đề thi ĐH 2026","points":0.25,"textHtml":"Cho hai nhiệt độ $t_1 = 25^\\circ$ C và $t_2 = 75^\\circ$ C. Độ biến thiên nhiệt độ $\\Delta t$ trong thang Celsius và $\\Delta T$ trong thang Kelvin tương ứng thỏa mãn","rawText":"Cho hai nhiệt độ $t_1 = 25^\\circ$ C và $t_2 = 75^\\circ$ C. Độ biến thiên nhiệt độ $\\Delta t$ trong thang Celsius và $\\Delta T$ trong thang Kelvin tương ứng thỏa mãn","ownImageUrl":"","optionsHtml":["$\\Delta t = 50^\\circ$ C và $\\Delta T = 323$ K.","$\\Delta t = 50^\\circ$ C và $\\Delta T = 50$ K (vì độ chia $1^\\circ$ C bằng kích thước 1 K).","$\\Delta t = 50^\\circ$ C và $\\Delta T = 223$ K.","$\\Delta t = 100^\\circ$ C và $\\Delta T = 100$ K."],"optionsRaw":["$\\Delta t = 50^\\circ$ C và $\\Delta T = 323$ K.","$\\Delta t = 50^\\circ$ C và $\\Delta T = 50$ K (vì độ chia $1^\\circ$ C bằng kích thước 1 K).","$\\Delta t = 50^\\circ$ C và $\\Delta T = 223$ K.","$\\Delta t = 100^\\circ$ C và $\\Delta T = 100$ K."],"correctIndex":1,"correctAnswer":"$\\Delta t = 50^\\circ$ C và $\\Delta T = 50$ K (vì độ chia $1^\\circ$ C bằng kích thước 1 K).","subQuestions":[],"solutionHtml":"Độ biến thiên nhiệt độ trong thang Celsius và thang Kelvin luôn bằng nhau: $\\Delta t = \\Delta T = 75 - 25 = 50$.","rawSolution":"Độ biến thiên nhiệt độ trong thang Celsius và thang Kelvin luôn bằng nhau: $\\Delta t = \\Delta T = 75 - 25 = 50$."}]},{"blockId":"single_d8d561ea-4eb0-488e-b50d-a09b0b2981fb_16","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"d8d561ea-4eb0-488e-b50d-a09b0b2981fb","type":"mcq","level":"H","chapterName":"Đề thi ĐH 2026","points":0.25,"textHtml":"Khi hai bàn tay chà xát mạnh vào nhau trong mùa đông, tay ta thấy nóng lên. Độ biến thiên nội năng $\\Delta U$ của hai bàn tay trong hiện tượng này chủ yếu do","rawText":"Khi hai bàn tay chà xát mạnh vào nhau trong mùa đông, tay ta thấy nóng lên. Độ biến thiên nội năng $\\Delta U$ của hai bàn tay trong hiện tượng này chủ yếu do","ownImageUrl":"","optionsHtml":["quá trình truyền nhiệt từ không khí xung quanh vào tay.","quá trình thực hiện công (cơ năng chuyển hóa thành nội năng).","sự nóng chảy của lớp mỡ dưới da.","sự ngưng tụ của hơi nước trong không khí lên da tay."],"optionsRaw":["quá trình truyền nhiệt từ không khí xung quanh vào tay.","quá trình thực hiện công (cơ năng chuyển hóa thành nội năng).","sự nóng chảy của lớp mỡ dưới da.","sự ngưng tụ của hơi nước trong không khí lên da tay."],"correctIndex":1,"correctAnswer":"quá trình thực hiện công (cơ năng chuyển hóa thành nội năng).","subQuestions":[],"solutionHtml":"Chà xát bàn tay là quá trình thực hiện công cơ học làm tăng nội năng của tay.","rawSolution":"Chà xát bàn tay là quá trình thực hiện công cơ học làm tăng nội năng của tay."}]},{"blockId":"single_5f0d8419-0f61-450b-a12f-26fa50b4e85a_17","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"5f0d8419-0f61-450b-a12f-26fa50b4e85a","type":"mcq","level":"B","chapterName":"Đề thi ĐH 2026","points":0.25,"textHtml":"Hai vật A và B tiếp xúc nhiệt với nhau. Trạng thái cân bằng nhiệt giữa hai vật đạt được khi","rawText":"Hai vật A và B tiếp xúc nhiệt với nhau. Trạng thái cân bằng nhiệt giữa hai vật đạt được khi","ownImageUrl":"","optionsHtml":["nội năng của vật A bằng nội năng của vật B.","khối lượng của vật A bằng khối lượng của vật B.","nhiệt độ của vật A bằng nhiệt độ của vật B, khi đó không còn dòng truyền nhiệt thuần giữa hai vật.","thể tích của hai vật bằng nhau."],"optionsRaw":["nội năng của vật A bằng nội năng của vật B.","khối lượng của vật A bằng khối lượng của vật B.","nhiệt độ của vật A bằng nhiệt độ của vật B, khi đó không còn dòng truyền nhiệt thuần giữa hai vật.","thể tích của hai vật bằng nhau."],"correctIndex":2,"correctAnswer":"nhiệt độ của vật A bằng nhiệt độ của vật B, khi đó không còn dòng truyền nhiệt thuần giữa hai vật.","subQuestions":[],"solutionHtml":"Cân bằng nhiệt xảy ra khi nhiệt độ hai vật bằng nhau.","rawSolution":"Cân bằng nhiệt xảy ra khi nhiệt độ hai vật bằng nhau."}]},{"blockId":"single_760b0718-1857-458b-b74e-05279ab7bb87_18","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"760b0718-1857-458b-b74e-05279ab7bb87","type":"group-tf","level":"H","chapterName":"Đề thi ĐH 2026","points":1,"textHtml":"Xét một hệ cô lập gồm hai vật 1 và 2 tiếp xúc nhiệt với nhau (vật 1 có nhiệt độ ban đầu $T_1$, khối lượng $m_1$, nhiệt dung riêng $c_1$; vật 2 có nhiệt độ ban đầu $T_2$, khối lượng $m_2$, nhiệt dung riêng $c_2$ với $T_1 &gt; T_2$). Bỏ qua sự trao đổi nhiệt với môi trường bên ngoài và giả sử không có quá trình chuyển thể.","rawText":"Xét một hệ cô lập gồm hai vật 1 và 2 tiếp xúc nhiệt với nhau (vật 1 có nhiệt độ ban đầu $T_1$, khối lượng $m_1$, nhiệt dung riêng $c_1$; vật 2 có nhiệt độ ban đầu $T_2$, khối lượng $m_2$, nhiệt dung riêng $c_2$ với $T_1 > T_2$). Bỏ qua sự trao đổi nhiệt với môi trường bên ngoài và giả sử không có quá trình chuyển thể.","ownImageUrl":"","optionsHtml":[],"optionsRaw":[],"correctIndex":0,"correctAnswer":"","subQuestions":[{"id":"42514808-df56-4c8e-845e-8d21decd374e","level":"B","textHtml":"Do $T_1 &gt; T_2$, năng lượng nhiệt sẽ tự phát truyền từ vật 1 sang vật 2 cho đến khi nhiệt độ hai vật bằng nhau và đạt nhiệt độ cân bằng $T_{cb}$.","rawText":"Do $T_1 > T_2$, năng lượng nhiệt sẽ tự phát truyền từ vật 1 sang vật 2 cho đến khi nhiệt độ hai vật bằng nhau và đạt nhiệt độ cân bằng $T_{cb}$.","correctAnswer":"True"},{"id":"b3ab47cd-726e-450d-9b72-e25626b1c10b","level":"B","textHtml":"Theo định luật bảo toàn năng lượng áp dụng cho hệ cô lập, tổng độ biến thiên nội năng của hai vật thỏa mãn phương trình $\\Delta U_1 + \\Delta U_2 = 0$.","rawText":"Theo định luật bảo toàn năng lượng áp dụng cho hệ cô lập, tổng độ biến thiên nội năng của hai vật thỏa mãn phương trình $\\Delta U_1 + \\Delta U_2 = 0$.","correctAnswer":"True"},{"id":"38ca8b3f-8891-4ab4-943a-8b63a3c40604","level":"H","textHtml":"Nhiệt lượng tỏa ra của vật 1 được biểu diễn bởi Q_{tỏ$a} = m_1 c_1 (T_1 - T_{cb})$ và nhiệt lượng thu vào của vật 2 được biểu diễn bởi $Q_{thu} = m_2 c_2 (T_{cb} - T_2)$.","rawText":"Nhiệt lượng tỏa ra của vật 1 được biểu diễn bởi Q_{tỏ$a} = m_1 c_1 (T_1 - T_{cb})$ và nhiệt lượng thu vào của vật 2 được biểu diễn bởi $Q_{thu} = m_2 c_2 (T_{cb} - T_2)$.","correctAnswer":"True"},{"id":"b8e900c4-c414-4fbe-ab9b-3e9279670dd2","level":"H","textHtml":"Từ phương trình cân bằng nhiệt $Q_{tỏa} = Q_{thu}$, công thức xác định nhiệt độ cân bằng $T_{cb}$ của hệ được xây dựng là $T_{cb} = \\frac{m_1 c_1 T_1 + m_2 c_2 T_2}{m_1 c_1 + m_2 c_2}$.","rawText":"Từ phương trình cân bằng nhiệt $Q_{tỏa} = Q_{thu}$, công thức xác định nhiệt độ cân bằng $T_{cb}$ của hệ được xây dựng là $T_{cb} = \\frac{m_1 c_1 T_1 + m_2 c_2 T_2}{m_1 c_1 + m_2 c_2}$.","correctAnswer":"True"}],"solutionHtml":"a) Đúng: Nhiệt truyền tự phát từ vật nóng sang vật lạnh.<br>b) Đúng: Hệ cô lập có $\\Delta U_{hệ} = \\Delta U_1 + \\Delta U_2 = 0$.<br>c) Đúng: Công thức $Q_{tỏa}$ và $Q_{thu}$ viết đúng theo nhiệt độ.<br>d) Đúng: Cho  $Q_{toa} = Q_{thu} \\Rightarrow m_1 c_1 (T_1 - T_{cb}) = m_2 c_2 (T_{cb} - T_2) \\Rightarrow T_{cb} = \\frac{m_1 c_1 T_1 + m_2 c_2 T_2}{m_1 c_1 + m_2 c_2}$.","rawSolution":"a) Đúng: Nhiệt truyền tự phát từ vật nóng sang vật lạnh.<br>b) Đúng: Hệ cô lập có $\\Delta U_{hệ} = \\Delta U_1 + \\Delta U_2 = 0$.<br>c) Đúng: Công thức $Q_{tỏa}$ và $Q_{thu}$ viết đúng theo nhiệt độ.<br>d) Đúng: Cho  $Q_{toa} = Q_{thu} \\Rightarrow m_1 c_1 (T_1 - T_{cb}) = m_2 c_2 (T_{cb} - T_2) \\Rightarrow T_{cb} = \\frac{m_1 c_1 T_1 + m_2 c_2 T_2}{m_1 c_1 + m_2 c_2}$."}]},{"blockId":"single_f46e39ed-6387-45c3-9944-1d5a13bbd5ab_19","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"f46e39ed-6387-45c3-9944-1d5a13bbd5ab","type":"group-tf","level":"B","chapterName":"Đề thi ĐH 2026","points":1,"textHtml":"Ống dẫn nhiệt (Heatpipe) là một giải pháp tản nhiệt hiệu quả cao được sử dụng phổ biến trong các bộ vi xử lý (CPU) máy tính. Bên trong ống đồng khép kín chứa một lượng nhỏ chất lỏng dẫn nhiệt dễ hóa hơi ở áp suất thấp. Đầu dưới (đầu nóng) tiếp xúc trực tiếp với CPU, đầu trên (đầu lạnh) tiếp xúc với các lá tản nhiệt kim loại.","rawText":"Ống dẫn nhiệt (Heatpipe) là một giải pháp tản nhiệt hiệu quả cao được sử dụng phổ biến trong các bộ vi xử lý (CPU) máy tính. Bên trong ống đồng khép kín chứa một lượng nhỏ chất lỏng dẫn nhiệt dễ hóa hơi ở áp suất thấp. Đầu dưới (đầu nóng) tiếp xúc trực tiếp với CPU, đầu trên (đầu lạnh) tiếp xúc với các lá tản nhiệt kim loại.","ownImageUrl":"","optionsHtml":[],"optionsRaw":[],"correctIndex":0,"correctAnswer":"","subQuestions":[{"id":"f77057d9-0a69-4237-8b45-fd608aae3229","level":"B","textHtml":"Tại đầu nóng, chất lỏng nhận nhiệt lượng do CPU tỏa ra và hóa hơi ở nhiệt độ thấp nhờ môi trường áp suất thấp bên trong ống.","rawText":"Tại đầu nóng, chất lỏng nhận nhiệt lượng do CPU tỏa ra và hóa hơi ở nhiệt độ thấp nhờ môi trường áp suất thấp bên trong ống.","correctAnswer":"True"},{"id":"6f286a3d-2618-4c9a-8c39-79d232823b94","level":"B","textHtml":"Dòng hơi nóng di chuyển nhanh về phía đầu lạnh, tại đây hơi tỏa nhiệt lượng hóa hơi cho các lá tản nhiệt và ngưng tụ lại thành chất lỏng.","rawText":"Dòng hơi nóng di chuyển nhanh về phía đầu lạnh, tại đây hơi tỏa nhiệt lượng hóa hơi cho các lá tản nhiệt và ngưng tụ lại thành chất lỏng.","correctAnswer":"True"},{"id":"1fcdb851-14dc-4007-83ea-2a430548617d","level":"B","textHtml":"Quá trình vận chuyển nhiệt lượng liên tục của Heatpipe hoạt động dựa trên sự kết hợp tuần hoàn của hai quá trình chuyển thể: sự hóa hơi và sự ngưng tụ.","rawText":"Quá trình vận chuyển nhiệt lượng liên tục của Heatpipe hoạt động dựa trên sự kết hợp tuần hoàn của hai quá trình chuyển thể: sự hóa hơi và sự ngưng tụ.","correctAnswer":"True"},{"id":"d6d238b7-ab57-4e71-81ce-881b1d998c13","level":"H","textHtml":"Nguyên lý của Heatpipe đạt hiệu suất cao là do nhiệt hóa hơi riêng L của chất lỏng rất lớn, cho phép tải một nhiệt lượng rất lớn chỉ với một khối lượng chất lỏng nhỏ.","rawText":"Nguyên lý của Heatpipe đạt hiệu suất cao là do nhiệt hóa hơi riêng L của chất lỏng rất lớn, cho phép tải một nhiệt lượng rất lớn chỉ với một khối lượng chất lỏng nhỏ.","correctAnswer":"True"}],"solutionHtml":"a) Đúng: Áp suất thấp làm hạ nhiệt độ sôi chất lỏng.<br>b) Đúng: Hơi tỏa nhiệt cho lá tản nhiệt để ngưng tụ.<br>c) Đúng: Nguyên lý tuần hoàn dựa trên sự hóa hơi và ngưng tụ.<br>d) Đúng: Nhiệt hóa hơi riêng L lớn giúp mang nhiệt lượng lớn.","rawSolution":"a) Đúng: Áp suất thấp làm hạ nhiệt độ sôi chất lỏng.<br>b) Đúng: Hơi tỏa nhiệt cho lá tản nhiệt để ngưng tụ.<br>c) Đúng: Nguyên lý tuần hoàn dựa trên sự hóa hơi và ngưng tụ.<br>d) Đúng: Nhiệt hóa hơi riêng L lớn giúp mang nhiệt lượng lớn."}]},{"blockId":"single_5b560664-3ed1-46a5-be3c-fb94163c1e02_20","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"5b560664-3ed1-46a5-be3c-fb94163c1e02","type":"group-tf","level":"H","chapterName":"Đề thi ĐH 2026","points":1,"textHtml":"Vào mùa hè, một chiếc ô tô đỗ kín cửa dưới ánh nắng mặt trời trực tiếp có nhiệt độ không khí bên trong xe tăng lên đến $60^\\circ C - 70^\\circ$ C, cao hơn rất nhiều so với nhiệt độ môi trường xung quanh (khoảng $38^\\circ$ C).","rawText":"Vào mùa hè, một chiếc ô tô đỗ kín cửa dưới ánh nắng mặt trời trực tiếp có nhiệt độ không khí bên trong xe tăng lên đến $60^\\circ C - 70^\\circ$ C, cao hơn rất nhiều so với nhiệt độ môi trường xung quanh (khoảng $38^\\circ$ C).","ownImageUrl":"","optionsHtml":[],"optionsRaw":[],"correctIndex":0,"correctAnswer":"","subQuestions":[{"id":"5cdd9f5b-425c-4941-9be3-f56d8d64cf96","level":"B","textHtml":"Bức xạ mặt trời mang năng lượng chiếu qua cửa kính làm nóng các bề mặt nội thất (ghế da, bảng điều khiển) bên trong xe.","rawText":"Bức xạ mặt trời mang năng lượng chiếu qua cửa kính làm nóng các bề mặt nội thất (ghế da, bảng điều khiển) bên trong xe.","correctAnswer":"True"},{"id":"d130b6fb-29fd-4f32-a243-b013448c1244","level":"H","textHtml":"Các bề mặt nội thất tỏa lại bức xạ nhiệt hồng ngoại có bước sóng dài, loại bức xạ này bị lớp kính xe giữ lại (không truyền ngược ra ngoài), gây ra hiệu ứng nhà kính cục bộ.","rawText":"Các bề mặt nội thất tỏa lại bức xạ nhiệt hồng ngoại có bước sóng dài, loại bức xạ này bị lớp kính xe giữ lại (không truyền ngược ra ngoài), gây ra hiệu ứng nhà kính cục bộ.","correctAnswer":"True"},{"id":"5e1526c6-3406-4c1c-985e-bfec4233742e","level":"H","textHtml":"Do xe đóng kín cửa, khối khí trong xe không thể thực hiện công đẩy ra ngoài và không lưu thông đối lưu với bên ngoài, khiến nội năng của khối khí tăng liên tục.","rawText":"Do xe đóng kín cửa, khối khí trong xe không thể thực hiện công đẩy ra ngoài và không lưu thông đối lưu với bên ngoài, khiến nội năng của khối khí tăng liên tục.","correctAnswer":"True"},{"id":"d4d7e758-437d-488d-a604-e8e3c088eeef","level":"VD","textHtml":"Để làm giảm nhiệt độ trong cabin nhanh nhất khi vừa lên xe, giải pháp hiệu quả nhất theo lý thuyết nhiệt học là bật ngay điều hòa ở mức lạnh nhất và đóng chặt ngay tất cả các cửa kính.","rawText":"Để làm giảm nhiệt độ trong cabin nhanh nhất khi vừa lên xe, giải pháp hiệu quả nhất theo lý thuyết nhiệt học là bật ngay điều hòa ở mức lạnh nhất và đóng chặt ngay tất cả các cửa kính.","correctAnswer":"False"}],"solutionHtml":"a) Đúng: Bức xạ mặt trời qua kính làm nóng nội thất.<br>b) Đúng: Bức xạ bước sóng dài bị kính chặn lại gây hiệu ứng nhà kính.<br>c) Đúng: Khí bị giam kín không thực hiện công và đối lưu ra ngoài.<br>d) Sai: Giải pháp nhanh nhất là mở hết cửa, chạy xe một đoạn ngắn hoặc bật quạt gió để xả khí nóng tích tụ ra ngoài trước khi đóng kính bật điều hòa.","rawSolution":"a) Đúng: Bức xạ mặt trời qua kính làm nóng nội thất.<br>b) Đúng: Bức xạ bước sóng dài bị kính chặn lại gây hiệu ứng nhà kính.<br>c) Đúng: Khí bị giam kín không thực hiện công và đối lưu ra ngoài.<br>d) Sai: Giải pháp nhanh nhất là mở hết cửa, chạy xe một đoạn ngắn hoặc bật quạt gió để xả khí nóng tích tụ ra ngoài trước khi đóng kính bật điều hòa."}]},{"blockId":"single_7fa7bf49-6ef8-4490-a6a9-c04ea22ece60_21","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"7fa7bf49-6ef8-4490-a6a9-c04ea22ece60","type":"group-tf","level":"H","chapterName":"Đề thi ĐH 2026","points":1,"textHtml":"Trong thí nghiệm xác định nhiệt hóa hơi riêng L của nước, học sinh bố trí hệ thống gồm: ấm đun điện chứa nước đặt trên một cân điện tử hiện số, ấm được cắm qua một oát kế (wattmeter) để theo dõi công suất điện P truyền cho ấm. Khi nước trong ấm đã sôi ổn định ở $100^\\circ$ C dưới áp suất khí quyển, học sinh bắt đầu bấm đồng hồ đo khoảng thời gian $\\Delta t$ và ghi lại độ giảm khối lượng $\\Delta m$ hiển thị trên cân.","rawText":"Trong thí nghiệm xác định nhiệt hóa hơi riêng L của nước, học sinh bố trí hệ thống gồm: ấm đun điện chứa nước đặt trên một cân điện tử hiện số, ấm được cắm qua một oát kế (wattmeter) để theo dõi công suất điện P truyền cho ấm. Khi nước trong ấm đã sôi ổn định ở $100^\\circ$ C dưới áp suất khí quyển, học sinh bắt đầu bấm đồng hồ đo khoảng thời gian $\\Delta t$ và ghi lại độ giảm khối lượng $\\Delta m$ hiển thị trên cân.","ownImageUrl":"","optionsHtml":[],"optionsRaw":[],"correctIndex":0,"correctAnswer":"","subQuestions":[{"id":"16bc7bf4-a180-4b57-a228-50bdb98f3c2c","level":"H","textHtml":"Yêu cầu bắt buộc phải đợi nước sôi ổn định ở $100^\\circ$ C mới bắt đầu tính thời gian bấm giờ nhằm đảm bảo toàn bộ nhiệt lượng có ích cung cấp từ bếp điện chỉ dùng cho quá trình hóa hơi nước ở nhiệt độ không đổi.","rawText":"Yêu cầu bắt buộc phải đợi nước sôi ổn định ở $100^\\circ$ C mới bắt đầu tính thời gian bấm giờ nhằm đảm bảo toàn bộ nhiệt lượng có ích cung cấp từ bếp điện chỉ dùng cho quá trình hóa hơi nước ở nhiệt độ không đổi.","correctAnswer":"True"},{"id":"4f22de85-e178-4a9b-a70d-fb874deef40c","level":"B","textHtml":"Giá trị khối lượng $\\Delta m$ hiển thị trên cân điện tử chính là khối lượng nước đã hóa hơi thoát ra ngoài trong khoảng thời gian $\\Delta t$.","rawText":"Giá trị khối lượng $\\Delta m$ hiển thị trên cân điện tử chính là khối lượng nước đã hóa hơi thoát ra ngoài trong khoảng thời gian $\\Delta t$.","correctAnswer":"False"},{"id":"7361d975-d9a3-4e0e-95c7-4a1902f42a2f","level":"H","textHtml":"Bỏ qua nhiệt lượng thất thoát ra môi trường, công thức xác định nhiệt hóa hơi riêng L từ số liệu đo thực nghiệm là $L = \\frac{P \\cdot \\Delta t}{\\Delta m}$.","rawText":"Bỏ qua nhiệt lượng thất thoát ra môi trường, công thức xác định nhiệt hóa hơi riêng L từ số liệu đo thực nghiệm là $L = \\frac{P \\cdot \\Delta t}{\\Delta m}$.","correctAnswer":"True"},{"id":"be2e5576-17f5-4b60-88cb-23672d84e09e","level":"VD","textHtml":"Nếu trong quá trình thí nghiệm có một phần hơi nước bị ngưng tụ ngay trên thành trong của nắp ấm và chảy ngược lại vào ấm, giá trị L tính được từ công thức trên sẽ nhỏ hơn giá trị chuẩn của nước.","rawText":"Nếu trong quá trình thí nghiệm có một phần hơi nước bị ngưng tụ ngay trên thành trong của nắp ấm và chảy ngược lại vào ấm, giá trị L tính được từ công thức trên sẽ nhỏ hơn giá trị chuẩn của nước.","correctAnswer":"False"}],"solutionHtml":"a) Đúng: Đảm bảo nhiệt lượng dùng riêng cho hóa hơi.<br>b) Đúng: Động giảm khối lượng tương ứng với khối lượng nước bay hơi thoát ra.<br>c) Đúng: $Q = P \\cdot \\Delta t = L \\cdot \\Delta m \\Rightarrow L = \\frac{P \\cdot \\Delta t}{\\Delta m}$.<br>d) Sai: Khi ngưng tụ chảy lại, lượng $\\Delta m$ thoát ra đo được trên cân bị nhỏ hơn thực tế $\\Rightarrow L_{tính} = \\frac{P \\cdot \\Delta t}{\\Delta m}$ sẽ lớn hơn giá trị chuẩn.","rawSolution":"a) Đúng: Đảm bảo nhiệt lượng dùng riêng cho hóa hơi.<br>b) Đúng: Động giảm khối lượng tương ứng với khối lượng nước bay hơi thoát ra.<br>c) Đúng: $Q = P \\cdot \\Delta t = L \\cdot \\Delta m \\Rightarrow L = \\frac{P \\cdot \\Delta t}{\\Delta m}$.<br>d) Sai: Khi ngưng tụ chảy lại, lượng $\\Delta m$ thoát ra đo được trên cân bị nhỏ hơn thực tế $\\Rightarrow L_{tính} = \\frac{P \\cdot \\Delta t}{\\Delta m}$ sẽ lớn hơn giá trị chuẩn."}]},{"blockId":"single_66808ba5-f973-41f4-9acb-4c38b91bfe59_22","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"66808ba5-f973-41f4-9acb-4c38b91bfe59","type":"short","level":"VD","chapterName":"Đề thi ĐH 2026","points":0.25,"textHtml":"Kể từ khi bật ấm đun, thời gian $t_0$ cần thiết để đun lượng nước trên từ $20^\\circ$ C đến khi vừa bắt đầu sôi ở $100^\\circ$ C bằng bao nhiêu giây? (Làm tròn kết quả đến hàng đơn vị).","rawText":"Kể từ khi bật ấm đun, thời gian $t_0$ cần thiết để đun lượng nước trên từ $20^\\circ$ C đến khi vừa bắt đầu sôi ở $100^\\circ$ C bằng bao nhiêu giây? (Làm tròn kết quả đến hàng đơn vị).","ownImageUrl":"","optionsHtml":[],"optionsRaw":[],"correctIndex":0,"correctAnswer":"334","subQuestions":[],"solutionHtml":"$Q_{ích} = m c (t_2 - t_1) = 1,2 \\cdot 4180 \\cdot 80 = 401280$ J. Công suất có ích $P_{ích} = P \\cdot H = 1500 \\cdot 0,8 = 1200$ W. Thời gian $t_0 = \\frac{Q_{ích}}{P_{ích}} = \\frac{401280}{1200} = 334,4 s \\approx 334$ s.","rawSolution":"$Q_{ích} = m c (t_2 - t_1) = 1,2 \\cdot 4180 \\cdot 80 = 401280$ J. Công suất có ích $P_{ích} = P \\cdot H = 1500 \\cdot 0,8 = 1200$ W. Thời gian $t_0 = \\frac{Q_{ích}}{P_{ích}} = \\frac{401280}{1200} = 334,4 s \\approx 334$ s."}]},{"blockId":"single_9efc6f43-ee7a-454b-83c6-bb7dcb301deb_23","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"9efc6f43-ee7a-454b-83c6-bb7dcb301deb","type":"short","level":"VD","chapterName":"Đề thi ĐH 2026","points":0.25,"textHtml":"Khi nước vừa sôi ở $100^\\circ$ C, người ta mở nắp ấm và tiếp tục đun sôi liên tục trong khoảng thời gian $\\Delta t = 5 phút$ ($300 giây$). Tỷ lệ phần trăm (\\%) khối lượng nước đã bị hóa hơi thoát ra ngoài so với khối lượng nước ban đầu trong ấm bằng bao nhiêu \\%? (Làm tròn kết quả đến hàng phần mười).","rawText":"Khi nước vừa sôi ở $100^\\circ$ C, người ta mở nắp ấm và tiếp tục đun sôi liên tục trong khoảng thời gian $\\Delta t = 5 phút$ ($300 giây$). Tỷ lệ phần trăm (\\%) khối lượng nước đã bị hóa hơi thoát ra ngoài so với khối lượng nước ban đầu trong ấm bằng bao nhiêu \\%? (Làm tròn kết quả đến hàng phần mười).","ownImageUrl":"","optionsHtml":[],"optionsRaw":[],"correctIndex":0,"correctAnswer":"13.0","subQuestions":[],"solutionHtml":"$Q_{cung cấp} = P_{ích} \\cdot \\Delta t = 1200 \\cdot 300 = 360000$ J. Khối lượng hóa hơi $m_{hơi} = \\frac{Q_{cung cấp}}{L} = \\frac{360000}{2,3\\cdot 10^6} \\approx 0,15652$ kg. Tỷ lệ phần trăm $\\frac{m_{hơi}}{m} \\cdot 100\\% = \\frac{0,15652}{1,2} \\cdot 100\\% \\approx 13,04\\% \\approx 13,0\\%$.","rawSolution":"$Q_{cung cấp} = P_{ích} \\cdot \\Delta t = 1200 \\cdot 300 = 360000$ J. Khối lượng hóa hơi $m_{hơi} = \\frac{Q_{cung cấp}}{L} = \\frac{360000}{2,3\\cdot 10^6} \\approx 0,15652$ kg. Tỷ lệ phần trăm $\\frac{m_{hơi}}{m} \\cdot 100\\% = \\frac{0,15652}{1,2} \\cdot 100\\% \\approx 13,04\\% \\approx 13,0\\%$."}]},{"blockId":"single_f6efd112-0953-41dc-860f-1dfad31bf259_24","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"f6efd112-0953-41dc-860f-1dfad31bf259","type":"short","level":"VD","chapterName":"Đề thi ĐH 2026","points":0.25,"textHtml":"Nếu thực hiện lặp lại quá trình thả rơi quả cầu chì trên đúng 10 lần liên tiếp từ cùng độ cao $40$ m, độ tăng nhiệt độ $\\Delta t$ của quả cầu chì ngay sau 10 lần va chạm bằng bao nhiêu Kelvin (K)? (Làm tròn kết quả đến hàng phần mười).","rawText":"Nếu thực hiện lặp lại quá trình thả rơi quả cầu chì trên đúng 10 lần liên tiếp từ cùng độ cao $40$ m, độ tăng nhiệt độ $\\Delta t$ của quả cầu chì ngay sau 10 lần va chạm bằng bao nhiêu Kelvin (K)? (Làm tròn kết quả đến hàng phần mười).","ownImageUrl":"","optionsHtml":[],"optionsRaw":[],"correctIndex":0,"correctAnswer":"17.3","subQuestions":[],"solutionHtml":"Cơ năng hao hụt 1 lần $\\Delta W = m g (h_1 - h_2) = 0,5 \\cdot 10 \\cdot (40 - 10) = 150$ J. Nhiệt lượng chì nhận 1 lần $Q_1 = 0,75 \\cdot \\Delta W = 112,5$ J. Sau 10 lần $Q_{10} = 10 \\cdot 112,5 = 1125$ J. Độ tăng nhiệt độ $\\Delta t = \\frac{Q_{10}}{m \\cdot c} = \\frac{1125}{0,5 \\cdot 130} \\approx 17,3$ K.","rawSolution":"Cơ năng hao hụt 1 lần $\\Delta W = m g (h_1 - h_2) = 0,5 \\cdot 10 \\cdot (40 - 10) = 150$ J. Nhiệt lượng chì nhận 1 lần $Q_1 = 0,75 \\cdot \\Delta W = 112,5$ J. Sau 10 lần $Q_{10} = 10 \\cdot 112,5 = 1125$ J. Độ tăng nhiệt độ $\\Delta t = \\frac{Q_{10}}{m \\cdot c} = \\frac{1125}{0,5 \\cdot 130} \\approx 17,3$ K."}]},{"blockId":"single_7b5cf38f-de66-485b-94f2-1ef559024ccc_25","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"7b5cf38f-de66-485b-94f2-1ef559024ccc","type":"short","level":"VD","chapterName":"Đề thi ĐH 2026","points":0.25,"textHtml":"Giả sử quả cầu chì ban đầu đang ở nhiệt độ $t_0 = 300^\\circ$ C (nhiệt độ nóng chảy của chì là $327^\\circ$ C và nhiệt nóng chảy riêng của chì là $\\lambda = 2,5\\cdot 10^4$ J/kg). Hỏi phải thả rơi quả cầu chì tối thiểu bao nhiêu lần (N lần) từ độ cao $h_1 = 40$ m để chì đạt nhiệt độ nóng chảy $327^\\circ$ C và nóng chảy hoàn toàn $10\\%$ khối lượng của nó? (Biết mỗi lần nảy lên chì vẫn đạt độ cao $10$ m).","rawText":"Giả sử quả cầu chì ban đầu đang ở nhiệt độ $t_0 = 300^\\circ$ C (nhiệt độ nóng chảy của chì là $327^\\circ$ C và nhiệt nóng chảy riêng của chì là $\\lambda = 2,5\\cdot 10^4$ J/kg). Hỏi phải thả rơi quả cầu chì tối thiểu bao nhiêu lần (N lần) từ độ cao $h_1 = 40$ m để chì đạt nhiệt độ nóng chảy $327^\\circ$ C và nóng chảy hoàn toàn $10\\%$ khối lượng của nó? (Biết mỗi lần nảy lên chì vẫn đạt độ cao $10$ m).","ownImageUrl":"","optionsHtml":[],"optionsRaw":[],"correctIndex":0,"correctAnswer":"27","subQuestions":[],"solutionHtml":"Nhiệt lượng tăng nhiệt độ $Q_1 = m c (t_{nc} - t_0) = 0,5 \\cdot 130 \\cdot (327 - 300) = 1755$ J. Nhiệt lượng nóng chảy $10\\%$ khối lượng $Q_2 = 0,1 \\cdot m \\cdot \\lambda = 0,1 \\cdot 0,5 \\cdot 2,5\\cdot 10^4 = 1250$ J. Tổng nhiệt lượng $Q_{tổng} = Q_1 + Q_2 = 3005$ J. Mỗi lần thả rơi cung cấp $Q_{lần} = 112,5$ J. Số lần $N = \\frac{3005}{112,5} \\approx 26,71 \\Rightarrow$ Tối thiểu 27 lần.","rawSolution":"Nhiệt lượng tăng nhiệt độ $Q_1 = m c (t_{nc} - t_0) = 0,5 \\cdot 130 \\cdot (327 - 300) = 1755$ J. Nhiệt lượng nóng chảy $10\\%$ khối lượng $Q_2 = 0,1 \\cdot m \\cdot \\lambda = 0,1 \\cdot 0,5 \\cdot 2,5\\cdot 10^4 = 1250$ J. Tổng nhiệt lượng $Q_{tổng} = Q_1 + Q_2 = 3005$ J. Mỗi lần thả rơi cung cấp $Q_{lần} = 112,5$ J. Số lần $N = \\frac{3005}{112,5} \\approx 26,71 \\Rightarrow$ Tối thiểu 27 lần."}]},{"blockId":"single_6b080955-ca4d-4526-b962-b6ebaf400dcb_26","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"6b080955-ca4d-4526-b962-b6ebaf400dcb","type":"short","level":"VD","chapterName":"Đề thi ĐH 2026","points":0.25,"textHtml":"Nhiệt độ cân bằng $t_{cb}$ của hệ sau khi quá trình trao đổi nhiệt kết thúc bằng bao nhiêu $^\\circ$ C? (Làm tròn kết quả đến hàng phần mười).","rawText":"Nhiệt độ cân bằng $t_{cb}$ của hệ sau khi quá trình trao đổi nhiệt kết thúc bằng bao nhiêu $^\\circ$ C? (Làm tròn kết quả đến hàng phần mười).","ownImageUrl":"","optionsHtml":[],"optionsRaw":[],"correctIndex":0,"correctAnswer":"11.3","subQuestions":[],"solutionHtml":"Nhiệt lượng tan hết đá $Q_{tan đá} = m_{đá} \\cdot \\lambda = 0,1 \\cdot 3,34\\cdot 10^5 = 33400$ J. <br><br>Nhiệt lượng hợp kim tỏa ra khi hạ về $0^\\circ$ C: <br><br>$Q_{tmax} = (m_{Cu} c_{Cu} + m_{Fe} c_{Fe})(300 - 0) = 64200$ J. <br><br>Nhiệt lượng thừa nâng nhiệt độ nước: $Q_{dư} = 64200 - 33400 = 30800$ J. <br><br>Tổng khối lượng nước: $m_{tổng nước} = 0,1 + 0,5 = 0,6$ kg. <br><br>Phương trình: $(m_{tổng nước} c_{nước} + m_{Cu} c_{Cu} + m_{Fe} c_{Fe}) t_{cb} = Q_{dư}$<br> <br>$\\Rightarrow (0,6 \\cdot 4200 + 214) t_{cb} = 30800 $<br><br>$\\Rightarrow 2734 t_{cb} = 30800 \\Rightarrow t_{cb} \\approx 11,26^0 C \\approx 11,3^0 C$","rawSolution":"Nhiệt lượng tan hết đá $Q_{tan đá} = m_{đá} \\cdot \\lambda = 0,1 \\cdot 3,34\\cdot 10^5 = 33400$ J. <br>\nNhiệt lượng hợp kim tỏa ra khi hạ về $0^\\circ$ C: <br>\n$Q_{tmax} = (m_{Cu} c_{Cu} + m_{Fe} c_{Fe})(300 - 0) = 64200$ J. <br>\nNhiệt lượng thừa nâng nhiệt độ nước: $Q_{dư} = 64200 - 33400 = 30800$ J. <br>\nTổng khối lượng nước: $m_{tổng nước} = 0,1 + 0,5 = 0,6$ kg. <br>\nPhương trình: $(m_{tổng nước} c_{nước} + m_{Cu} c_{Cu} + m_{Fe} c_{Fe}) t_{cb} = Q_{dư}$<br> \n$\\Rightarrow (0,6 \\cdot 4200 + 214) t_{cb} = 30800 $<br>\n$\\Rightarrow 2734 t_{cb} = 30800 \\Rightarrow t_{cb} \\approx 11,26^0 C \\approx 11,3^0 C$"}]},{"blockId":"single_b3b6cf6d-cf10-4346-bf93-871512fa39a8_27","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"b3b6cf6d-cf10-4346-bf93-871512fa39a8","type":"short","level":"VD","chapterName":"Đề thi ĐH 2026","points":0.25,"textHtml":"Để nhiệt độ cân bằng $t_{cb}$ của hệ sau khi trao đổi nhiệt đạt đúng $10,0^\\circ$ C, người ta điều chỉnh tỷ lệ khối lượng giữa đồng và sắt trong khối hợp kim $0,5$ kg trên. Khối lượng đồng $m_{Cu}$ cần thiết trong khối hợp kim đó là bao nhiêu gram (g)? (Làm tròn kết quả đến hàng đơn vị).","rawText":"Để nhiệt độ cân bằng $t_{cb}$ của hệ sau khi trao đổi nhiệt đạt đúng $10,0^\\circ$ C, người ta điều chỉnh tỷ lệ khối lượng giữa đồng và sắt trong khối hợp kim $0,5$ kg trên. Khối lượng đồng $m_{Cu}$ cần thiết trong khối hợp kim đó là bao nhiêu gram (g)? (Làm tròn kết quả đến hàng đơn vị).","ownImageUrl":"","optionsHtml":[],"optionsRaw":[],"correctIndex":0,"correctAnswer":"285","subQuestions":[],"solutionHtml":"Đặt $m_{Cu} = x (kg) \\Rightarrow m_{Fe} = 0,5 - x (kg)$. <br><br>Tổng nhiệt dung hợp kim $C_{hk} = 380x + 460(0,5 - x) = 230 - 80x$. <br><br>$Q_{t} = C_{hk}(300 - 10) = (230 - 80x) \\cdot 290$. $Q_{thu} = 33400 + 0,6 \\cdot 4200 \\cdot 10 = 33400 + 25200 = 58600 J.$<br><br>Cho $Q_{t} = Q_{thu} \\Rightarrow (230 - 80x) \\cdot 290 = 58600$<br>$ \\Rightarrow 230 - 80x = 202,069 \\Rightarrow 80x = 27,931 \\Rightarrow x \\approx 0,3491 kg = 349 g.$","rawSolution":"Đặt $m_{Cu} = x (kg) \\Rightarrow m_{Fe} = 0,5 - x (kg)$. <br>\nTổng nhiệt dung hợp kim $C_{hk} = 380x + 460(0,5 - x) = 230 - 80x$. <br>\n$Q_{t} = C_{hk}(300 - 10) = (230 - 80x) \\cdot 290$. $Q_{thu} = 33400 + 0,6 \\cdot 4200 \\cdot 10 = 33400 + 25200 = 58600 J.$<br>\nCho $Q_{t} = Q_{thu} \\Rightarrow (230 - 80x) \\cdot 290 = 58600$\n$ \\Rightarrow 230 - 80x = 202,069 \\Rightarrow 80x = 27,931 \\Rightarrow x \\approx 0,3491 kg = 349 g.$"}]}]}</script>
+  <script>
+    (function() {
+      var dataEl = document.getElementById('edusync-runtime-data');
+      var EXAM = JSON.parse(dataEl.textContent || '{}');
+      var LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+      var TF_LABELS = ['a', 'b', 'c', 'd', 'e', 'f'];
+
+      function shuffle(arr) {
+        var copy = arr.slice();
+        for (var i = copy.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var tmp = copy[i]; copy[i] = copy[j]; copy[j] = tmp;
+        }
+        return copy;
+      }
+
+      var blocks = EXAM.shuffleQuestions ? shuffle(EXAM.blocks || []) : (EXAM.blocks || []);
+      var flatQuestions = [];
+      blocks.forEach(function(block) {
+        block.questions.forEach(function(q) {
+          if (q.type === 'mcq' && EXAM.shuffleOptions && Array.isArray(q.optionsHtml)) {
+            var tagged = q.optionsHtml.map(function(html, idx) {
+              return { html: html, raw: q.optionsRaw[idx], isCorrect: idx === q.correctIndex };
+            });
+            var mixed = shuffle(tagged);
+            q.optionsHtml = mixed.map(function(m) { return m.html; });
+            q.optionsRaw = mixed.map(function(m) { return m.raw; });
+            q.correctIndex = Math.max(0, mixed.findIndex(function(m) { return m.isCorrect; }));
+          }
+          q.displayNumber = flatQuestions.length + 1;
+          flatQuestions.push(q);
+        });
+      });
+
+      var userAnswers = {};
+      var submitted = false;
+      var durationLimit = (EXAM.durationMinutes || 0) > 0 ? EXAM.durationMinutes * 60 : 0;
+      var startTime = Date.now();
+      var timerHandle = null;
+
+      function fmtTime(sec) {
+        var s = Math.max(0, Math.floor(sec));
+        var m = Math.floor(s / 60);
+        var r = s % 60;
+        return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
+      }
+
+      function isQuestionAnswered(q) {
+        var ans = userAnswers[q.id];
+        if (q.type === 'mcq') return typeof ans === 'number';
+        if (q.type === 'short') return typeof ans === 'string' && ans.trim().length > 0;
+        if (q.type === 'group-tf') {
+          if (!ans || typeof ans !== 'object') return false;
+          return q.subQuestions.some(function(sq) { return ans[sq.id] === 'True' || ans[sq.id] === 'False'; });
+        }
+        return false;
+      }
+
+      function updateProgress() {
+        var done = flatQuestions.filter(isQuestionAnswered).length;
+        document.getElementById('progressLabel').textContent = done + '/' + flatQuestions.length;
+        document.getElementById('sidebarCount').textContent = 'Đã làm ' + done + '/' + flatQuestions.length;
+        flatQuestions.forEach(function(q) {
+          var pBtn = document.getElementById('pbtn_' + q.displayNumber);
+          if (!pBtn || submitted) return;
+          pBtn.className = 'p-btn mono' + (isQuestionAnswered(q) ? ' done' : '');
+        });
+      }
+
+      function buildQuestionEl(q) {
+        var card = document.createElement('article');
+        card.className = 'q-card';
+        card.id = 'qcard_' + q.displayNumber;
+
+        var header = document.createElement('div');
+        header.className = 'q-header';
+        var leftMeta = '<span class="q-num">Câu ' + q.displayNumber + '</span>';
+        var tags = [q.level ? ('Mức ' + q.level) : '', q.points + ' đ', q.chapterName || ''].filter(Boolean).join(' · ');
+        header.innerHTML = leftMeta + '<span id="qstatus_' + q.displayNumber + '" class="q-status">' + tags + '</span>';
+        card.appendChild(header);
+
+        var qTextEl = document.createElement('div');
+        qTextEl.className = 'q-text';
+        qTextEl.innerHTML = q.textHtml;
+        card.appendChild(qTextEl);
+
+        if (q.ownImageUrl) {
+          var fig = document.createElement('div');
+          fig.className = 'q-figure';
+          var img = document.createElement('img');
+          img.src = q.ownImageUrl;
+          img.alt = 'Hình minh họa câu ' + q.displayNumber;
+          fig.appendChild(img);
+          card.appendChild(fig);
+        }
+
+        if (q.type === 'mcq') {
+          var grid = document.createElement('div');
+          grid.className = 'options-grid';
+          q.optionsHtml.forEach(function(optHtml, optIdx) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'opt-btn';
+            btn.id = 'opt_' + q.id + '_' + optIdx;
+            btn.innerHTML = '<span class="opt-letter mono">' + (LETTERS[optIdx] || optIdx + 1) + '</span><span style="flex:1;">' + optHtml + '</span>';
+            btn.addEventListener('click', function() {
+              if (submitted) return;
+              userAnswers[q.id] = optIdx;
+              q.optionsHtml.forEach(function(_, i2) {
+                var el = document.getElementById('opt_' + q.id + '_' + i2);
+                if (el) el.classList.toggle('selected', i2 === optIdx);
+              });
+              updateProgress();
+            });
+            grid.appendChild(btn);
+          });
+          card.appendChild(grid);
+        } else if (q.type === 'group-tf') {
+          var list = document.createElement('div');
+          list.className = 'tf-list';
+          q.subQuestions.forEach(function(sq, sIdx) {
+            var row = document.createElement('div');
+            row.className = 'tf-row';
+            row.id = 'tfrow_' + sq.id;
+
+            var txt = document.createElement('div');
+            txt.className = 'tf-text';
+            txt.innerHTML = '<strong>' + (TF_LABELS[sIdx] || (sIdx + 1)) + ')</strong> ' + sq.textHtml;
+            row.appendChild(txt);
+
+            var actions = document.createElement('div');
+            actions.className = 'tf-actions';
+            ['True', 'False'].forEach(function(val) {
+              var b = document.createElement('button');
+              b.type = 'button';
+              b.className = 'tf-choice';
+              b.id = 'tfbtn_' + sq.id + '_' + val;
+              b.textContent = val === 'True' ? 'Đúng' : 'Sai';
+              b.addEventListener('click', function() {
+                if (submitted) return;
+                if (!userAnswers[q.id] || typeof userAnswers[q.id] !== 'object') userAnswers[q.id] = {};
+                userAnswers[q.id][sq.id] = val;
+                var bt = document.getElementById('tfbtn_' + sq.id + '_True');
+                var bf = document.getElementById('tfbtn_' + sq.id + '_False');
+                if (bt) bt.classList.toggle('active', val === 'True');
+                if (bf) bf.classList.toggle('active', val === 'False');
+                updateProgress();
+              });
+              actions.appendChild(b);
+            });
+            row.appendChild(actions);
+            list.appendChild(row);
+          });
+          card.appendChild(list);
+        } else {
+          var sBox = document.createElement('div');
+          sBox.className = 'short-box';
+          var inp = document.createElement('input');
+          inp.type = 'text';
+          inp.className = 'short-input';
+          inp.id = 'short_' + q.id;
+          inp.placeholder = 'Nhập đáp số (vd: 2.6 hoặc 36)';
+          inp.addEventListener('input', function() {
+            if (submitted) return;
+            userAnswers[q.id] = inp.value;
+            updateProgress();
+          });
+          var fb = document.createElement('span');
+          fb.id = 'shortfb_' + q.id;
+          fb.className = 'short-feedback';
+          sBox.appendChild(inp);
+          sBox.appendChild(fb);
+          card.appendChild(sBox);
+        }
+
+        if (q.solutionHtml) {
+          var sol = document.createElement('div');
+          sol.className = 'solution-box';
+          sol.id = 'sol_' + q.id;
+          sol.innerHTML = '<strong>Lời giải chi tiết:</strong><div style="margin-top:4px;">' + q.solutionHtml + '</div>';
+          card.appendChild(sol);
+        }
+
+        return card;
+      }
+
+      function renderExam() {
+        var root = document.getElementById('questionsRoot');
+        var pal = document.getElementById('paletteRoot');
+        root.innerHTML = '';
+        pal.innerHTML = '';
+
+        blocks.forEach(function(block) {
+          if (block.contextHtml || block.sharedImageUrl) {
+            var groupEl = document.createElement('section');
+            groupEl.className = 'context-group';
+
+            var head = document.createElement('div');
+            head.className = 'context-header';
+            var firstNum = block.questions[0].displayNumber;
+            var lastNum = block.questions[block.questions.length - 1].displayNumber;
+            var labelText = block.questions.length > 1
+              ? 'Dữ liệu dùng chung cho Câu ' + firstNum + ' – Câu ' + lastNum
+              : 'Dữ liệu đề bài (Câu ' + firstNum + ')';
+            var html = '<div class="context-label">' + labelText + '</div>';
+            if (block.contextHtml) {
+              html += '<div class="context-body">' + block.contextHtml + '</div>';
+            }
+            head.innerHTML = html;
+            if (block.sharedImageUrl) {
+              var fig = document.createElement('div');
+              fig.className = 'q-figure';
+              var img = document.createElement('img');
+              img.src = block.sharedImageUrl;
+              img.alt = labelText;
+              fig.appendChild(img);
+              head.appendChild(fig);
+            }
+            groupEl.appendChild(head);
+
+            var inner = document.createElement('div');
+            inner.className = 'context-questions';
+            block.questions.forEach(function(q) {
+              inner.appendChild(buildQuestionEl(q));
+            });
+            groupEl.appendChild(inner);
+            root.appendChild(groupEl);
+          } else {
+            block.questions.forEach(function(q) {
+              root.appendChild(buildQuestionEl(q));
+            });
+          }
+        });
+
+        flatQuestions.forEach(function(q) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'p-btn mono';
+          b.id = 'pbtn_' + q.displayNumber;
+          b.textContent = String(q.displayNumber);
+          b.addEventListener('click', function() {
+            var target = document.getElementById('qcard_' + q.displayNumber);
+            if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+          pal.appendChild(b);
+        });
+
+        updateProgress();
+        if (window.MathJax && window.MathJax.typesetPromise) {
+          window.MathJax.typesetPromise().catch(function() {});
+        }
+      }
+
+      function normalizeShort(val) {
+        return String(val || '').trim().replace(/,/g, '.').replace(/\s+/g, '').toLowerCase();
+      }
+
+      function isShortMatch(userVal, expectedVal) {
+        var u = normalizeShort(userVal);
+        var e = normalizeShort(expectedVal);
+        if (!u) return false;
+        if (u === e) return true;
+        var nu = parseFloat(u);
+        var ne = parseFloat(e);
+        if (!isNaN(nu) && !isNaN(ne) && String(nu) === u || !isNaN(nu) && !isNaN(ne)) {
+          if (/^-?\d+(?:\.\d+)?$/.test(u) && /^-?\d+(?:\.\d+)?$/.test(e)) {
+            return Math.abs(nu - ne) < 1e-6;
+          }
+        }
+        return false;
+      }
+
+      function gradeAndSubmit(force) {
+        if (submitted) return;
+        var answered = flatQuestions.filter(isQuestionAnswered).length;
+        if (!force && answered < flatQuestions.length) {
+          document.getElementById('confirmMsg').textContent =
+            'Bạn mới làm ' + answered + '/' + flatQuestions.length + ' câu. Bạn có chắc muốn nộp bài ngay?';
+          document.getElementById('confirmBar').classList.add('visible');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
+        document.getElementById('confirmBar').classList.remove('visible');
+        submitted = true;
+        if (timerHandle) clearInterval(timerHandle);
+
+        var totalScore = 0;
+        var maxScore = EXAM.maxScore || 10;
+        var correctQuestions = 0;
+        var answerDetails = [];
+
+        flatQuestions.forEach(function(q) {
+          var qCorrect = false;
+          var pBtn = document.getElementById('pbtn_' + q.displayNumber);
+          var stEl = document.getElementById('qstatus_' + q.displayNumber);
+          var solEl = document.getElementById('sol_' + q.id);
+          if (solEl) solEl.classList.add('visible');
+
+          if (q.type === 'mcq') {
+            var chosen = typeof userAnswers[q.id] === 'number' ? userAnswers[q.id] : -1;
+            qCorrect = chosen === q.correctIndex;
+            if (qCorrect) {
+              totalScore += q.points;
+              correctQuestions++;
+            }
+            q.optionsHtml.forEach(function(_, i) {
+              var ob = document.getElementById('opt_' + q.id + '_' + i);
+              if (!ob) return;
+              ob.disabled = true;
+              ob.classList.remove('selected');
+              if (i === q.correctIndex) ob.classList.add('correct');
+              else if (i === chosen) ob.classList.add('wrong');
+            });
+            if (stEl) {
+              stEl.textContent = qCorrect ? ('Đúng (+' + q.points + 'đ)') : 'Sai (0đ)';
+              stEl.className = 'q-status ' + (qCorrect ? 'ok' : 'bad');
+            }
+            answerDetails.push({
+              orderIndex: answerDetails.length,
+              questionText: 'Câu ' + q.displayNumber + ': ' + q.rawText,
+              options: q.optionsRaw,
+              selectedIndex: chosen,
+              correctIndex: q.correctIndex,
+              isCorrect: qCorrect,
+              explanation: q.rawSolution
+            });
+          } else if (q.type === 'group-tf') {
+            var tfMap = (userAnswers[q.id] && typeof userAnswers[q.id] === 'object') ? userAnswers[q.id] : {};
+            var rightSubs = 0;
+            q.subQuestions.forEach(function(sq, sIdx) {
+              var picked = tfMap[sq.id] || '';
+              var subOk = picked === sq.correctAnswer;
+              if (subOk) rightSubs++;
+              var row = document.getElementById('tfrow_' + sq.id);
+              if (row) row.classList.add(subOk ? 'ok' : 'bad');
+              ['True', 'False'].forEach(function(v) {
+                var btn = document.getElementById('tfbtn_' + sq.id + '_' + v);
+                if (!btn) return;
+                btn.disabled = true;
+                if (v === sq.correctAnswer) btn.classList.add('right-ans');
+              });
+              answerDetails.push({
+                orderIndex: answerDetails.length,
+                questionText: 'Câu ' + q.displayNumber + (TF_LABELS[sIdx] || '') + ': ' + sq.rawText,
+                options: ['Đúng', 'Sai'],
+                selectedIndex: picked === 'True' ? 0 : (picked === 'False' ? 1 : -1),
+                correctIndex: sq.correctAnswer === 'True' ? 0 : 1,
+                isCorrect: subOk,
+                explanation: sIdx === q.subQuestions.length - 1 ? q.rawSolution : ''
+              });
+            });
+            var earnedRatio = 0;
+            if (q.subQuestions.length === 4) {
+              earnedRatio = rightSubs === 1 ? 0.1 : rightSubs === 2 ? 0.25 : rightSubs === 3 ? 0.5 : rightSubs === 4 ? 1 : 0;
+            } else if (q.subQuestions.length > 0) {
+              earnedRatio = rightSubs / q.subQuestions.length;
+            }
+            var earned = Math.round(q.points * earnedRatio * 100) / 100;
+            totalScore += earned;
+            qCorrect = rightSubs === q.subQuestions.length;
+            if (qCorrect) correctQuestions++;
+            if (stEl) {
+              stEl.textContent = 'Đúng ' + rightSubs + '/' + q.subQuestions.length + ' ý (+' + earned + 'đ)';
+              stEl.className = 'q-status ' + (qCorrect ? 'ok' : 'bad');
+            }
+          } else {
+            var rawInput = document.getElementById('short_' + q.id);
+            var typed = rawInput ? rawInput.value.trim() : '';
+            if (rawInput) rawInput.disabled = true;
+            qCorrect = isShortMatch(typed, q.correctAnswer);
+            if (qCorrect) {
+              totalScore += q.points;
+              correctQuestions++;
+            }
+            var fbEl = document.getElementById('shortfb_' + q.id);
+            if (fbEl) {
+              fbEl.textContent = qCorrect
+                ? ('Chính xác (+' + q.points + 'đ)')
+                : ('Đáp án đúng: ' + q.correctAnswer);
+              fbEl.style.color = qCorrect ? 'var(--ok)' : 'var(--bad)';
+            }
+            if (stEl) {
+              stEl.textContent = qCorrect ? ('Đúng (+' + q.points + 'đ)') : 'Sai (0đ)';
+              stEl.className = 'q-status ' + (qCorrect ? 'ok' : 'bad');
+            }
+            answerDetails.push({
+              orderIndex: answerDetails.length,
+              questionText: 'Câu ' + q.displayNumber + ': ' + q.rawText,
+              options: ['Bài làm: ' + (typed || '(bỏ trống)'), 'Đáp án chuẩn: ' + q.correctAnswer],
+              selectedIndex: qCorrect ? 1 : 0,
+              correctIndex: 1,
+              isCorrect: qCorrect,
+              explanation: q.rawSolution
+            });
+          }
+
+          if (pBtn) {
+            pBtn.className = 'p-btn mono ' + (qCorrect ? 'ok' : 'bad');
+          }
+        });
+
+        totalScore = Math.round(totalScore * 100) / 100;
+        var pct = maxScore > 0 ? Math.round((totalScore / maxScore) * 1000) / 10 : 0;
+
+        document.getElementById('scoreText').textContent = totalScore + ' / ' + maxScore + ' điểm';
+        document.getElementById('correctText').textContent =
+          'Đúng hoàn toàn ' + correctQuestions + ' / ' + flatQuestions.length + ' câu (' + pct + '%)';
+        document.getElementById('resultScreen').classList.add('visible');
+        document.getElementById('topSubmitBtn').style.display = 'none';
+        document.getElementById('sideSubmitBtn').style.display = 'none';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+
+        if (window.MathJax && window.MathJax.typesetPromise) {
+          window.MathJax.typesetPromise().catch(function() {});
+        }
+
+        if (typeof window.EduSyncSubmitScore === 'function') {
+          window.EduSyncSubmitScore(totalScore, maxScore, correctQuestions, flatQuestions.length, answerDetails);
+        } else if (window.parent && window.parent !== window) {
+          window.parent.postMessage({
+            type: 'QUIZ_RESULT',
+            score: totalScore,
+            maxScore: maxScore,
+            correctCount: correctQuestions,
+            totalQuestions: flatQuestions.length,
+            answerDetails: answerDetails
+          }, '*');
+        }
+      }
+
+      document.getElementById('topSubmitBtn').addEventListener('click', function() { gradeAndSubmit(false); });
+      document.getElementById('sideSubmitBtn').addEventListener('click', function() { gradeAndSubmit(false); });
+      document.getElementById('confirmYesBtn').addEventListener('click', function() { gradeAndSubmit(true); });
+      document.getElementById('confirmCancelBtn').addEventListener('click', function() {
+        document.getElementById('confirmBar').classList.remove('visible');
+      });
+
+      function tickTimer() {
+        if (submitted) return;
+        var elapsed = Math.floor((Date.now() - startTime) / 1000);
+        var box = document.getElementById('timerBox');
+        if (durationLimit > 0) {
+          var rem = Math.max(0, durationLimit - elapsed);
+          box.textContent = fmtTime(rem);
+          box.classList.toggle('urgent', rem <= 60);
+          if (rem <= 0) gradeAndSubmit(true);
+        } else {
+          box.textContent = fmtTime(elapsed);
+        }
+      }
+
+      renderExam();
+      tickTimer();
+      timerHandle = setInterval(tickTimer, 1000);
+    })();
+  </script>
+</body>
+</html>
