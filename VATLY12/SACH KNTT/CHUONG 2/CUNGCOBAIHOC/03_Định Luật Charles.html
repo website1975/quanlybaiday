@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Định Luật Charles</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true
+      },
+      options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre'] }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --accent-soft: #eff6ff;
+      --ok: #047857;
+      --ok-bg: #ecfdf5;
+      --ok-border: #6ee7b7;
+      --bad: #dc2626;
+      --bad-bg: #fef2f2;
+      --bad-border: #fca5a5;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace; font-variant-numeric: tabular-nums; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .exam-title { font-size: 16px; font-weight: 700; margin: 0; color: var(--text); }
+    .exam-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .topbar-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .timer-box {
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: #f1f5f9;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .timer-box.urgent {
+      background: var(--bad-bg);
+      color: var(--bad);
+      border: 1px solid var(--bad-border);
+    }
+    .btn {
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-secondary { background: #fff; border-color: #cbd5e1; color: #334155; }
+    .btn-secondary:hover { background: #f8fafc; }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 280px;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      .container { grid-template-columns: 1fr; }
+    }
+    .main-col { display: flex; flex-direction: column; gap: 18px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .result-card {
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-border);
+      border-radius: 12px;
+      padding: 20px;
+      display: none;
+    }
+    .result-card.visible { display: block; }
+    .result-score { font-size: 26px; font-weight: 700; color: var(--ok); margin: 4px 0; }
+    .result-sub { font-size: 13px; color: #065f46; }
+    .confirm-bar {
+      display: none;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 4px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: #92400e;
+    }
+    .confirm-bar.visible { display: flex; }
+    .context-group {
+      background: var(--surface);
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .context-header {
+      background: #f1f5f9;
+      border-bottom: 1px solid var(--border);
+      padding: 16px 20px;
+    }
+    .context-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    .context-body { font-size: 14px; color: #1e293b; }
+    .context-questions {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      background: #f8fafc;
+    }
+    .q-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      scroll-margin-top: 84px;
+    }
+    .q-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .q-num { font-size: 14px; font-weight: 700; color: var(--text); }
+    .q-status { font-weight: 600; }
+    .q-status.ok { color: var(--ok); }
+    .q-status.bad { color: var(--bad); }
+    .q-text { font-size: 15px; font-weight: 500; color: var(--text); margin-bottom: 14px; }
+    .q-figure {
+      margin: 12px 0;
+      text-align: center;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+    }
+    .q-figure img { max-width: 100%; max-height: 360px; height: auto; border-radius: 4px; }
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 640px) {
+      .options-grid { grid-template-columns: 1fr; }
+    }
+    .opt-btn {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      text-align: left;
+      padding: 11px 13px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      font-family: inherit;
+      font-size: 14px;
+      color: #1e293b;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: #94a3b8; background: #f8fafc; }
+    .opt-btn.selected { border-color: var(--accent); background: var(--accent-soft); color: #1e3a8a; font-weight: 500; }
+    .opt-btn.correct { border-color: var(--ok-border); background: var(--ok-bg); color: #064e3b; font-weight: 600; }
+    .opt-btn.wrong { border-color: var(--bad-border); background: var(--bad-bg); color: #7f1d1d; }
+    .opt-letter {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .opt-btn.selected .opt-letter { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .tf-list { display: flex; flex-direction: column; gap: 10px; }
+    .tf-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+    }
+    .tf-row.ok { border-color: var(--ok-border); background: var(--ok-bg); }
+    .tf-row.bad { border-color: var(--bad-border); background: var(--bad-bg); }
+    .tf-text { font-size: 14px; flex: 1; }
+    .tf-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .tf-choice {
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tf-choice.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .tf-choice.right-ans { border-color: var(--ok); color: var(--ok); }
+    .short-box { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .short-input {
+      width: 240px;
+      max-width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+    }
+    .short-input:focus { outline: 2px solid var(--accent); border-color: var(--accent); }
+    .short-feedback { font-size: 13px; font-weight: 600; }
+    .solution-box {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      font-size: 13px;
+      color: #334155;
+    }
+    .solution-box.visible { display: block; }
+    .sidebar {
+      position: sticky;
+      top: 76px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .palette-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+      margin: 12px 0 16px;
+    }
+    .p-btn {
+      height: 34px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      cursor: pointer;
+    }
+    .p-btn.done { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .p-btn.ok { background: var(--ok); color: #fff; border-color: var(--ok); }
+    .p-btn.bad { background: var(--bad); color: #fff; border-color: var(--bad); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <h1 class="exam-title">Định Luật Charles</h1>
+        <div class="exam-meta">Vật Lý · Khối 12 · chương 2: vật lý chất khí · 20 câu · Thang 10 điểm</div>
+      </div>
+      <div class="topbar-actions">
+        <span id="progressLabel" class="exam-meta mono">0/20</span>
+        <div id="timerBox" class="timer-box mono">00:00</div>
+        <button id="topSubmitBtn" type="button" class="btn btn-primary">Nộp bài</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <main class="main-col">
+      <div id="confirmBar" class="confirm-bar">
+        <span id="confirmMsg">Bạn vẫn còn câu chưa trả lời. Xác nhận nộp bài ngay?</span>
+        <div style="display:flex;gap:8px;">
+          <button id="confirmCancelBtn" type="button" class="btn btn-secondary">Làm tiếp</button>
+          <button id="confirmYesBtn" type="button" class="btn btn-primary">Xác nhận nộp</button>
+        </div>
+      </div>
+
+      <section id="resultScreen" class="result-card">
+        <div style="font-size:12px;font-weight:700;color:#047857;">KẾT QUẢ BÀI LÀM</div>
+        <div id="scoreText" class="result-score mono">0 / 10</div>
+        <div id="correctText" class="result-sub mono">0 / 20</div>
+        <div id="explanationsSection" class="result-sub" style="margin-top:6px;">
+          Xem lại từng câu và lời giải chi tiết ở bên dưới.
+        </div>
+      </section>
+
+      <div id="questionsRoot" class="main-col"></div>
+    </main>
+
+    <aside class="sidebar">
+      <div style="font-size:14px;font-weight:700;">Bảng câu hỏi</div>
+      <div id="sidebarCount" class="exam-meta mono">Đã làm 0/20</div>
+      <div id="paletteRoot" class="palette-grid"></div>
+      <button id="sideSubmitBtn" type="button" class="btn btn-primary" style="width:100%;">Nộp bài &amp; Chấm điểm</button>
+    </aside>
+  </div>
+
+  <script type="application/json" id="edusync-exam-json">{
+  "id": "cbc33398-54fd-4be5-bcaf-685838464083",
+  "title": "Định Luật Charles",
+  "subject": "Vật Lý",
+  "grade": "12",
+  "type": "test",
+  "category": "chương 2: vật lý chất khí",
+  "durationMinutes": 20,
+  "shuffleQuestions": false,
+  "shuffleOptions": false,
+  "questionCount": 20,
+  "questions": [
+    {
+      "id": "59569ef2-2706-43e1-86a9-30b0d4fe1b5b",
+      "index": 1,
+      "type": "mcq",
+      "level": "B",
+      "text": "Quá trình biến đổi trạng thái của một khối lượng khí xác định khi giữ áp suất không đổi được gọi là gì?",
+      "options": [
+        "Quá trình đẳng nhiệt.",
+        "Quá trình đẳng áp.",
+        "Quá trình đẳng tích.",
+        "Quá trình đoạn nhiệt."
+      ],
+      "correctAnswer": "Quá trình đẳng áp.",
+      "solution": "Theo định nghĩa trong bài học: Quá trình biến đổi trạng thái của một khối lượng khí xác định khi giữ áp suất không đổi gọi là quá trình đẳng áp.",
+      "points": 0.5
+    },
+    {
+      "id": "1884d5f0-77da-4bf4-b6eb-4fdd219ce197",
+      "index": 2,
+      "type": "mcq",
+      "level": "B",
+      "text": "Theo định luật Charles, khi áp suất của một khối lượng khí xác định giữ không đổi thì thể tích của khí tỉ lệ thuận với yếu tố nào?",
+      "options": [
+        "Nhiệt độ Celsius $t$ ($^\\circ$ C).",
+        "Nhiệt độ tuyệt đối $T$ (K).",
+        "Khối lượng riêng $D$ của khí.",
+        "Áp suất $p$ của khí."
+      ],
+      "correctAnswer": "Nhiệt độ tuyệt đối $T$ (K).",
+      "solution": "Nội dung định luật Charles: Khi áp suất của một khối lượng khí xác định giữ không đổi thì thể tích của khí tỉ lệ thuận với nhiệt độ tuyệt đối của nó ($V \\sim T$).",
+      "points": 0.5
+    },
+    {
+      "id": "d56dc360-993c-45fa-b335-0aaf44d58dd5",
+      "index": 3,
+      "type": "mcq",
+      "level": "B",
+      "text": "Biểu thức đúng của định luật Charles cho một lượng khí chuyển từ trạng thái 1 $(V_1, T_1)$ sang trạng thái 2 $(V_2, T_2)$ là:",
+      "options": [
+        "$V_1 T_1 = V_2 T_2$",
+        "$\\frac{V_1}{T_1} = \\frac{V_2}{T_2}$",
+        "$\\frac{V_1}{V_2} = \\frac{T_2}{T_1}$",
+        "$V_1 + T_1 = V_2 + T_2$"
+      ],
+      "correctAnswer": "$\\frac{V_1}{T_1} = \\frac{V_2}{T_2}$",
+      "solution": "Do $\\frac{V}{T} = {hằng số}$ nên với hai trạng thái 1 và 2 ta có: $\\frac{V_1}{T_1} = \\frac{V_2}{T_2}$.",
+      "points": 0.5
+    },
+    {
+      "id": "6f086c90-5ae8-45ce-ba9d-4c2294db11f9",
+      "index": 4,
+      "type": "mcq",
+      "level": "B",
+      "text": "Trong hệ tọa độ $(V, T)$, đường biểu diễn sự phụ thuộc của thể tích theo nhiệt độ tuyệt đối (đường đẳng áp) có dạng là:",
+      "options": [
+        "Đường cong hyperbol.",
+        "Đường thẳng vuông góc với trục $OV$.",
+        "Đường thẳng kéo dài đi qua gốc tọa độ $O$.",
+        "Đường thẳng song song với trục $OT$."
+      ],
+      "correctAnswer": "Đường thẳng kéo dài đi qua gốc tọa độ $O$.",
+      "solution": "Trong hệ tọa độ $(V, T)$, đồ thị biểu diễn định luật Charles (đường đẳng áp) là đường thẳng kéo dài qua gốc tọa độ $O$.",
+      "points": 0.5
+    },
+    {
+      "id": "caed236e-2881-4e15-abaa-14c734a6eba4",
+      "index": 5,
+      "type": "mcq",
+      "level": "B",
+      "text": "Trong thí nghiệm nghiên cứu sự thay đổi thể tích theo nhiệt độ Celsius $t$ ở áp suất không đổi của Charles, biểu thức tính $V$ là:",
+      "options": [
+        "$V = V_0 (1 + \\frac{1}{273} t)$",
+        "$V = V_0 (1 - 273 t)$",
+        "$V = V_0 \\cdot 273 t$",
+        "$V = \\frac{V_0}{1 + 273 t}$"
+      ],
+      "correctAnswer": "$V = V_0 (1 + \\frac{1}{273} t)$",
+      "solution": "Charles rút ra công thức thực nghiệm: $V = V_0(1 + \\alpha t)$ với $\\alpha = \\frac{1}{273}$, do đó $V = V_0(1 + \\frac{1}{273}t)$.",
+      "points": 0.5
+    },
+    {
+      "id": "3437db3a-4fe7-4675-ab61-28328553ddba",
+      "index": 6,
+      "type": "mcq",
+      "level": "B",
+      "text": "Khí lí tưởng được định nghĩa là chất khí như thế nào?",
+      "options": [
+        "Khí luôn luôn tuân theo đúng các định luật Boyle và Charles ở mọi nhiệt độ và áp suất.",
+        "Khí có khối lượng riêng rất lớn ở nhiệt độ cao.",
+        "Khí chỉ tuân theo định luật Charles mà không tuân theo định luật Boyle.",
+        "Khí hóa lỏng ở nhiệt độ phòng."
+      ],
+      "correctAnswer": "Khí luôn luôn tuân theo đúng các định luật Boyle và Charles ở mọi nhiệt độ và áp suất.",
+      "solution": "Theo định nghĩa trong bài học: \"Khí lí tưởng là khí tuân theo đúng các định luật Boyle và Charles\".",
+      "points": 0.5
+    },
+    {
+      "id": "68f1ced1-2442-40e3-bbae-f7b19107156e",
+      "index": 7,
+      "type": "mcq",
+      "level": "B",
+      "text": "Trong thực tế, định luật Boyle và định luật Charles chỉ là các định luật gần đúng. Các định luật này chỉ nghiệm đúng trong điều kiện nào?",
+      "options": [
+        "Áp suất rất cao và nhiệt độ rất thấp.",
+        "Áp suất không quá $10^6$ Pa và nhiệt độ không dưới $200$ K.",
+        "Áp suất bất kỳ nhưng nhiệt độ phải dưới $0^\\circ$ C.",
+        "Áp suất vượt quá $10^8$ Pa."
+      ],
+      "correctAnswer": "Áp suất không quá $10^6$ Pa và nhiệt độ không dưới $200$ K.",
+      "solution": "Trong SGK nêu rõ: Các định luật Boyle và Charles được rút ra từ thí nghiệm ở áp suất không quá $10^6$ Pa, nhiệt độ không dưới $200$ K. Khi áp suất rất cao hoặc nhiệt độ rất thấp thì định luật không đúng nữa.",
+      "points": 0.5
+    },
+    {
+      "id": "b3c35e29-e610-4c7a-af1e-63b757d04760",
+      "index": 8,
+      "type": "mcq",
+      "level": "B",
+      "text": "Mối liên hệ giữa nhiệt độ tuyệt đối $T$ (K) và nhiệt độ Celsius $t$ ($^\\circ$ C) là:",
+      "options": [
+        "$T = t - 273$",
+        "$T = t + 273$",
+        "$T = 273 - t$",
+        "$T = 273 t$"
+      ],
+      "correctAnswer": "$T = t + 273$",
+      "solution": "Công thức chuyển đổi giữa thang nhiệt độ Celsius và Kelvin là: $T = t + 273$.",
+      "points": 0.5
+    },
+    {
+      "id": "fb8e873b-2766-4f62-aba3-1a6204e807f4",
+      "index": 9,
+      "type": "mcq",
+      "level": "H",
+      "text": "Cho đồ thị đường đẳng áp của cùng một khối khí ứng với hai áp suất $p_1$ và $p_2$ trong hệ tọa độ $(V, T)$. Nếu đường $p_1$ nằm trên (dốc hơn) đường $p_2$ thì so sánh nào đúng?",
+      "options": [
+        "$p_1 < p_2$",
+        "$p_1 > p_2$",
+        "$p_1 = p_2$",
+        "Không so sánh được"
+      ],
+      "correctAnswer": "$p_1 < p_2$",
+      "solution": "Với cùng một nhiệt độ $T$, ứng với đường nằm trên sẽ có thể tích $V$ lớn hơn. Theo định luật Boyle (hoặc quy luật khí), thể tích lớn hơn thì áp suất nhỏ hơn, nên $p_1 < p_2$. (Hình vẽ đồ thị trong bài cũng ghi rõ $p_1 < p_2$).",
+      "points": 0.5
+    },
+    {
+      "id": "ea1434de-6a7c-4fec-b1a3-651a07f59219",
+      "index": 10,
+      "type": "mcq",
+      "level": "H",
+      "text": "Đun nóng đẳng áp một lượng khí xác định, nếu nhiệt độ tuyệt đối $T$ tăng lên 2 lần thì thể tích của khối khí sẽ:",
+      "options": [
+        "Giảm đi 2 lần.",
+        "Không thay đổi.",
+        "Tăng lên 2 lần.",
+        "Tăng lên 4 lần."
+      ],
+      "correctAnswer": "Tăng lên 2 lần.",
+      "solution": "Vì trong quá trình đẳng áp $V \\sim T$ (thể tích tỉ lệ thuận với nhiệt độ tuyệt đối) nên khi $T$ tăng 2 lần thì $V$ cũng tăng 2 lần.",
+      "points": 0.5
+    },
+    {
+      "id": "caf4e64a-0339-4269-9dbe-c0584afd2c64",
+      "index": 11,
+      "type": "mcq",
+      "level": "H",
+      "text": "Một khối khí ở nhiệt độ $27^\\circ$ C thực hiện quá trình biến đổi đẳng áp. Giá trị nhiệt độ tuyệt đối $T_1$ tương ứng trong công thức định luật Charles là:",
+      "options": [
+        "$27$ K",
+        "$300$ K",
+        "$246$ K",
+        "$546$ K"
+      ],
+      "correctAnswer": "$300$ K",
+      "solution": "Đổi nhiệt độ từ Celsius sang Kelvin: $T_1 = t_1 + 273 = 27 + 273 = 300$ K.",
+      "points": 0.5
+    },
+    {
+      "id": "db532d0b-e0d5-4357-870c-ad14eec88806",
+      "index": 12,
+      "type": "mcq",
+      "level": "H",
+      "text": "Đồ thị biểu diễn sự phụ thuộc của thể tích $V$ theo nhiệt độ Celsius $t$ trong quá trình đẳng áp cắt trục hoành $Ot$ tại điểm có giá trị bằng bao nhiêu?",
+      "options": [
+        "$0^\\circ$ C",
+        "$100^\\circ$ C",
+        "$-273^\\circ$ C",
+        "$273^\\circ$ C"
+      ],
+      "correctAnswer": "$-273^\\circ$ C",
+      "solution": "Đường thẳng kéo dài biểu diễn $V$ theo $t$ cắt trục hoành tại $t = -273^\\circ$ C (ứng với nhiệt độ tuyệt đối $T = 0$ K).",
+      "points": 0.5
+    },
+    {
+      "id": "57db13c0-745f-4a18-a4ea-66d57b044966",
+      "index": 13,
+      "type": "mcq",
+      "level": "H",
+      "text": "Một khối khí xác định có thể tích $V_1$ ở nhiệt độ $100$ K. Nếu đun nóng đẳng áp khối khí đó đến nhiệt độ $300$ K thì thể tích lúc sau $V_2$ so với $V_1$ là:",
+      "options": [
+        "$V_2 = 3 V_1$",
+        "$V_2 = \\frac{1}{3} V_1$",
+        "$V_2 = V_1 + 200$",
+        "$V_2 = 9 V_1$"
+      ],
+      "correctAnswer": "$V_2 = 3 V_1$",
+      "solution": "Áp dụng định luật Charles: $\\frac{V_2}{V_1} = \\frac{T_2}{T_1} = \\frac{300}{100} = 3 \\implies V_2 = 3 V_1$.",
+      "points": 0.5
+    },
+    {
+      "id": "19c9d484-3690-4a30-8939-3518b2a03b97",
+      "index": 14,
+      "type": "mcq",
+      "level": "H",
+      "text": "Tại sao trong thực tế người ta vẫn có thể áp dụng các định luật của khí lí tưởng cho khí thực?",
+      "options": [
+        "Vì khí thực và khí lí tưởng hoàn toàn giống nhau cấu tạo.",
+        "Vì ở điều kiện bình thường về áp suất và nhiệt độ, sự khác biệt giữa khí lí tưởng và khí thực là không lớn.",
+        "Vì khí thực không bao giờ thay đổi thể tích.",
+        "Vì các định luật luôn chính xác tuyệt đối trong mọi điều kiện."
+      ],
+      "correctAnswer": "Vì ở điều kiện bình thường về áp suất và nhiệt độ, sự khác biệt giữa khí lí tưởng và khí thực là không lớn.",
+      "solution": "SGK nêu rõ: Sự khác biệt giữa khí lí tưởng và khí thực không lớn ở điều kiện bình thường về áp suất và nhiệt độ nên vẫn áp dụng được nếu không cần độ chính xác quá cao.",
+      "points": 0.5
+    },
+    {
+      "id": "a4522a42-09e9-4e3f-941d-ed778f1ba8da",
+      "index": 15,
+      "type": "mcq",
+      "level": "H",
+      "text": "Nếu đun nóng đẳng áp một khối khí để nhiệt độ tăng từ $27^\\circ$ C lên $327^\\circ$ C thì tỉ số thể tích $\\frac{V_2}{V_1}$ bằng bao nhiêu?",
+      "options": [
+        "$12$",
+        "$2$",
+        "$0,5$",
+        "$1,2$"
+      ],
+      "correctAnswer": "$2$",
+      "solution": "Đổi nhiệt độ sang Kelvin: $T_1 = 27 + 273 = 300$ K; $T_2 = 327 + 273 = 600$ K. Tỉ số $\\frac{V_2}{V_1} = \\frac{T_2}{T_1} = \\frac{600}{300} = 2$.",
+      "points": 0.5
+    },
+    {
+      "id": "10039144-9920-423a-99b4-fc7797a52515",
+      "index": 16,
+      "type": "mcq",
+      "level": "VD",
+      "text": "Khi tăng nhiệt độ của một lượng khí xác định từ $32^\\circ$ C lên $117^\\circ$ C và giữ áp suất không đổi thì thể tích khí tăng thêm $1,7 lít$. Tìm thể tích của lượng khí trước khi tăng nhiệt độ ($V_1$).",
+      "options": [
+        "$6,1 lít$",
+        "$7,8 lít$",
+        "$5,0 lít$",
+        "$4,2 lít$"
+      ],
+      "correctAnswer": "$6,1 lít$",
+      "solution": "Đổi nhiệt độ: $T_1 = 32 + 273 = 305$ K; $T_2 = 117 + 273 = 390$ K. Theo định luật Charles: $\\frac{V_1}{T_1} = \\frac{V_1 + 1,7}{T_2} \\iff \\frac{V_1}{305} = \\frac{V_1 + 1,7}{390} \\implies 390 V_1 = 305 V_1 + 518,5 \\implies 85 V_1 = 518,5 \\implies V_1 = 6,1 lít$.",
+      "points": 0.5
+    },
+    {
+      "id": "2ff75983-6525-482b-8e3e-6872cdda907b",
+      "index": 17,
+      "type": "mcq",
+      "level": "VD",
+      "text": "Thể tích của một lượng khí xác định tăng thêm $10\\%$ khi nhiệt độ của khí được tăng tới $47^\\circ$ C. Xác định nhiệt độ ban đầu $t_1$ của lượng khí, biết quá trình biến đổi là đẳng áp.",
+      "options": [
+        "$17,9^\\circ$ C",
+        "$290,9^\\circ$ C",
+        "$42,7^\\circ$ C",
+        "$37,0^\\circ$ C"
+      ],
+      "correctAnswer": "$17,9^\\circ$ C",
+      "solution": "Ta có $T_2 = 47 + 273 = 320$ K. Thể tích lúc sau $V_2 = V_1 + 10\\% V_1 = 1,1 V_1$. Do đẳng áp: $\\frac{V_1}{T_1} = \\frac{1,1 V_1}{320} \\implies T_1 = \\frac{320}{1,1} \\approx 290,91$ K. Chuyển sang nhiệt độ Celsius: $t_1 = 290,91 - 273 \\approx 17,9^\\circ$ C.",
+      "points": 0.5
+    },
+    {
+      "id": "fd47287a-6663-4eed-8d98-a44a596eeb25",
+      "index": 18,
+      "type": "mcq",
+      "level": "VD",
+      "text": "Một khối lượng khí $12$ g có thể tích $4 lít$ ở nhiệt độ $7^\\circ$ C. Sau khi được đun nóng đẳng áp thì khối lượng riêng của khí là $1,2 g/lít$. Xác định nhiệt độ của khí sau khi đun nóng.",
+      "options": [
+        "$700^\\circ$ C",
+        "$427^\\circ$ C",
+        "$17,5^\\circ$ C",
+        "$350^\\circ$ C"
+      ],
+      "correctAnswer": "$427^\\circ$ C",
+      "solution": "Trạng thái 1: $T_1 = 7 + 273 = 280$ K, $V_1 = 4 lít$. Trạng thái 2: Khối lượng riêng $D_2 = \\frac{m}{V_2} = 1,2 g/lít \\implies V_2 = \\frac{12}{1,2} = 10 lít$. Áp dụng định luật Charles: $\\frac{V_1}{T_1} = \\frac{V_2}{T_2} \\iff \\frac{4}{280} = \\frac{10}{T_2} \\implies T_2 = 700$ K. Nhiệt độ Celsius tương ứng: $t_2 = 700 - 273 = 427^\\circ$ C.",
+      "points": 0.5
+    },
+    {
+      "id": "ce4c2216-e43c-4233-b3f9-52db75f998da",
+      "index": 19,
+      "type": "mcq",
+      "level": "VD",
+      "text": "Một khối khí xác định thực hiện quá trình đun nóng đẳng áp. Ban đầu khí ở nhiệt độ $t_1 = 27^\\circ$ C có khối lượng riêng $D_1$. Sau khi đun nóng thêm $\\Delta T = 150$ K, khối lượng riêng của khí giảm đi $0,4 g/lít$. Tìm khối lượng riêng ban đầu $D_1$ của khối khí.",
+      "options": [
+        "$1,2 g/lít$",
+        "$0,8 g/lít$",
+        "$1,6 g/lít$",
+        "$2,4 g/lít$"
+      ],
+      "correctAnswer": "$1,2 g/lít$",
+      "solution": "Khối lượng khí không đổi: $m = D_1 V_1 = D_2 V_2 \\implies \\frac{D_1}{D_2} = \\frac{V_2}{V_1}$. Nhiệt độ: $T_1 = 27 + 273 = 300$ K; $T_2 = T_1 + 150 = 450$ K. Do đẳng áp: $\\frac{V_2}{V_1} = \\frac{T_2}{T_1} = \\frac{450}{300} = 1,5 \\implies D_1 = 1,5 D_2 \\implies D_2 = \\frac{D_1}{1,5}$. Theo đề bài: $D_1 - D_2 = 0,4 \\iff D_1 - \\frac{D_1}{1,5} = 0,4 \\iff \\frac{D_1}{3} = 0,4 \\implies D_1 = 1,2 g/lít$.",
+      "points": 0.5
+    },
+    {
+      "id": "aff9e554-6f4a-4d60-91aa-1235a73b5c75",
+      "index": 20,
+      "type": "mcq",
+      "level": "VD",
+      "text": "Đun nóng đẳng áp một lượng khí lí tưởng ban đầu ở nhiệt độ $t_1 = 0^\\circ$ C đến khi thể tích khí tăng thêm $20\\%$ (trạng thái 2). Sau đó tiếp tục đun nóng đẳng áp lượng khí này thêm một lượng nhiệt độ $\\Delta t$ thì thể tích khí tăng thêm $25\\%$ so với thể tích lúc ban đầu $V_1$ (trạng thái 3). Tìm nhiệt độ tuyệt đối $T_3$ và lượng tăng nhiệt độ $\\Delta t$.",
+      "options": [
+        "$T_3 = 341,25$ K và $\\Delta t = 13,65^\\circ$ C",
+        "$T_3 = 327,6$ K và $\\Delta t = 27,3^\\circ$ C",
+        "$T_3 = 350,0$ K và $\\Delta t = 15,0^\\circ$ C",
+        "$T_3 = 400,0$ K và $\\Delta t = 20,0^\\circ$ C"
+      ],
+      "correctAnswer": "$T_3 = 341,25$ K và $\\Delta t = 13,65^\\circ$ C",
+      "solution": "Trạng thái 1: $T_1 = 0 + 273 = 273$ K, thể tích $V_1$. Trạng thái 2: $V_2 = 1,2 V_1 \\implies T_2 = 1,2 T_1 = 1,2 \\times 273 = 327,6$ K. Trạng thái 3: Thể tích tăng 25% so với ban đầu nên $V_3 = 1,25 V_1 \\implies T_3 = 1,25 T_1 = 1,25 \\times 273 = 341,25$ K. Lượng nhiệt độ tăng thêm ở giai đoạn 2 là: $\\Delta t = T_3 - T_2 = 341,25 - 327,6 = 13,65$ K (hay $13,65^\\circ$ C).",
+      "points": 0.5
+    }
+  ]
+}</script>
+  <script id="edusync-runtime-data" type="application/json">{"examId":"cbc33398-54fd-4be5-bcaf-685838464083","title":"Định Luật Charles","subject":"Vật Lý","grade":"12","category":"chương 2: vật lý chất khí","durationMinutes":20,"maxScore":10,"shuffleQuestions":false,"shuffleOptions":false,"blocks":[{"blockId":"single_59569ef2-2706-43e1-86a9-30b0d4fe1b5b_0","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"59569ef2-2706-43e1-86a9-30b0d4fe1b5b","type":"mcq","level":"B","chapterName":"","points":0.5,"textHtml":"Quá trình biến đổi trạng thái của một khối lượng khí xác định khi giữ áp suất không đổi được gọi là gì?","rawText":"Quá trình biến đổi trạng thái của một khối lượng khí xác định khi giữ áp suất không đổi được gọi là gì?","ownImageUrl":"","optionsHtml":["Quá trình đẳng nhiệt.","Quá trình đẳng áp.","Quá trình đẳng tích.","Quá trình đoạn nhiệt."],"optionsRaw":["Quá trình đẳng nhiệt.","Quá trình đẳng áp.","Quá trình đẳng tích.","Quá trình đoạn nhiệt."],"correctIndex":1,"correctAnswer":"Quá trình đẳng áp.","subQuestions":[],"solutionHtml":"Theo định nghĩa trong bài học: Quá trình biến đổi trạng thái của một khối lượng khí xác định khi giữ áp suất không đổi gọi là quá trình đẳng áp.","rawSolution":"Theo định nghĩa trong bài học: Quá trình biến đổi trạng thái của một khối lượng khí xác định khi giữ áp suất không đổi gọi là quá trình đẳng áp."}]},{"blockId":"single_1884d5f0-77da-4bf4-b6eb-4fdd219ce197_1","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"1884d5f0-77da-4bf4-b6eb-4fdd219ce197","type":"mcq","level":"B","chapterName":"","points":0.5,"textHtml":"Theo định luật Charles, khi áp suất của một khối lượng khí xác định giữ không đổi thì thể tích của khí tỉ lệ thuận với yếu tố nào?","rawText":"Theo định luật Charles, khi áp suất của một khối lượng khí xác định giữ không đổi thì thể tích của khí tỉ lệ thuận với yếu tố nào?","ownImageUrl":"","optionsHtml":["Nhiệt độ Celsius $t$ ($^\\circ$ C).","Nhiệt độ tuyệt đối $T$ (K).","Khối lượng riêng $D$ của khí.","Áp suất $p$ của khí."],"optionsRaw":["Nhiệt độ Celsius $t$ ($^\\circ$ C).","Nhiệt độ tuyệt đối $T$ (K).","Khối lượng riêng $D$ của khí.","Áp suất $p$ của khí."],"correctIndex":1,"correctAnswer":"Nhiệt độ tuyệt đối $T$ (K).","subQuestions":[],"solutionHtml":"Nội dung định luật Charles: Khi áp suất của một khối lượng khí xác định giữ không đổi thì thể tích của khí tỉ lệ thuận với nhiệt độ tuyệt đối của nó ($V \\sim T$).","rawSolution":"Nội dung định luật Charles: Khi áp suất của một khối lượng khí xác định giữ không đổi thì thể tích của khí tỉ lệ thuận với nhiệt độ tuyệt đối của nó ($V \\sim T$)."}]},{"blockId":"single_d56dc360-993c-45fa-b335-0aaf44d58dd5_2","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"d56dc360-993c-45fa-b335-0aaf44d58dd5","type":"mcq","level":"B","chapterName":"","points":0.5,"textHtml":"Biểu thức đúng của định luật Charles cho một lượng khí chuyển từ trạng thái 1 $(V_1, T_1)$ sang trạng thái 2 $(V_2, T_2)$ là:","rawText":"Biểu thức đúng của định luật Charles cho một lượng khí chuyển từ trạng thái 1 $(V_1, T_1)$ sang trạng thái 2 $(V_2, T_2)$ là:","ownImageUrl":"","optionsHtml":["$V_1 T_1 = V_2 T_2$","$\\frac{V_1}{T_1} = \\frac{V_2}{T_2}$","$\\frac{V_1}{V_2} = \\frac{T_2}{T_1}$","$V_1 + T_1 = V_2 + T_2$"],"optionsRaw":["$V_1 T_1 = V_2 T_2$","$\\frac{V_1}{T_1} = \\frac{V_2}{T_2}$","$\\frac{V_1}{V_2} = \\frac{T_2}{T_1}$","$V_1 + T_1 = V_2 + T_2$"],"correctIndex":1,"correctAnswer":"$\\frac{V_1}{T_1} = \\frac{V_2}{T_2}$","subQuestions":[],"solutionHtml":"Do $\\frac{V}{T} = {hằng số}$ nên với hai trạng thái 1 và 2 ta có: $\\frac{V_1}{T_1} = \\frac{V_2}{T_2}$.","rawSolution":"Do $\\frac{V}{T} = {hằng số}$ nên với hai trạng thái 1 và 2 ta có: $\\frac{V_1}{T_1} = \\frac{V_2}{T_2}$."}]},{"blockId":"single_6f086c90-5ae8-45ce-ba9d-4c2294db11f9_3","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"6f086c90-5ae8-45ce-ba9d-4c2294db11f9","type":"mcq","level":"B","chapterName":"","points":0.5,"textHtml":"Trong hệ tọa độ $(V, T)$, đường biểu diễn sự phụ thuộc của thể tích theo nhiệt độ tuyệt đối (đường đẳng áp) có dạng là:","rawText":"Trong hệ tọa độ $(V, T)$, đường biểu diễn sự phụ thuộc của thể tích theo nhiệt độ tuyệt đối (đường đẳng áp) có dạng là:","ownImageUrl":"","optionsHtml":["Đường cong hyperbol.","Đường thẳng vuông góc với trục $OV$.","Đường thẳng kéo dài đi qua gốc tọa độ $O$.","Đường thẳng song song với trục $OT$."],"optionsRaw":["Đường cong hyperbol.","Đường thẳng vuông góc với trục $OV$.","Đường thẳng kéo dài đi qua gốc tọa độ $O$.","Đường thẳng song song với trục $OT$."],"correctIndex":2,"correctAnswer":"Đường thẳng kéo dài đi qua gốc tọa độ $O$.","subQuestions":[],"solutionHtml":"Trong hệ tọa độ $(V, T)$, đồ thị biểu diễn định luật Charles (đường đẳng áp) là đường thẳng kéo dài qua gốc tọa độ $O$.","rawSolution":"Trong hệ tọa độ $(V, T)$, đồ thị biểu diễn định luật Charles (đường đẳng áp) là đường thẳng kéo dài qua gốc tọa độ $O$."}]},{"blockId":"single_caed236e-2881-4e15-abaa-14c734a6eba4_4","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"caed236e-2881-4e15-abaa-14c734a6eba4","type":"mcq","level":"B","chapterName":"","points":0.5,"textHtml":"Trong thí nghiệm nghiên cứu sự thay đổi thể tích theo nhiệt độ Celsius $t$ ở áp suất không đổi của Charles, biểu thức tính $V$ là:","rawText":"Trong thí nghiệm nghiên cứu sự thay đổi thể tích theo nhiệt độ Celsius $t$ ở áp suất không đổi của Charles, biểu thức tính $V$ là:","ownImageUrl":"","optionsHtml":["$V = V_0 (1 + \\frac{1}{273} t)$","$V = V_0 (1 - 273 t)$","$V = V_0 \\cdot 273 t$","$V = \\frac{V_0}{1 + 273 t}$"],"optionsRaw":["$V = V_0 (1 + \\frac{1}{273} t)$","$V = V_0 (1 - 273 t)$","$V = V_0 \\cdot 273 t$","$V = \\frac{V_0}{1 + 273 t}$"],"correctIndex":0,"correctAnswer":"$V = V_0 (1 + \\frac{1}{273} t)$","subQuestions":[],"solutionHtml":"Charles rút ra công thức thực nghiệm: $V = V_0(1 + \\alpha t)$ với $\\alpha = \\frac{1}{273}$, do đó $V = V_0(1 + \\frac{1}{273}t)$.","rawSolution":"Charles rút ra công thức thực nghiệm: $V = V_0(1 + \\alpha t)$ với $\\alpha = \\frac{1}{273}$, do đó $V = V_0(1 + \\frac{1}{273}t)$."}]},{"blockId":"single_3437db3a-4fe7-4675-ab61-28328553ddba_5","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"3437db3a-4fe7-4675-ab61-28328553ddba","type":"mcq","level":"B","chapterName":"","points":0.5,"textHtml":"Khí lí tưởng được định nghĩa là chất khí như thế nào?","rawText":"Khí lí tưởng được định nghĩa là chất khí như thế nào?","ownImageUrl":"","optionsHtml":["Khí luôn luôn tuân theo đúng các định luật Boyle và Charles ở mọi nhiệt độ và áp suất.","Khí có khối lượng riêng rất lớn ở nhiệt độ cao.","Khí chỉ tuân theo định luật Charles mà không tuân theo định luật Boyle.","Khí hóa lỏng ở nhiệt độ phòng."],"optionsRaw":["Khí luôn luôn tuân theo đúng các định luật Boyle và Charles ở mọi nhiệt độ và áp suất.","Khí có khối lượng riêng rất lớn ở nhiệt độ cao.","Khí chỉ tuân theo định luật Charles mà không tuân theo định luật Boyle.","Khí hóa lỏng ở nhiệt độ phòng."],"correctIndex":0,"correctAnswer":"Khí luôn luôn tuân theo đúng các định luật Boyle và Charles ở mọi nhiệt độ và áp suất.","subQuestions":[],"solutionHtml":"Theo định nghĩa trong bài học: &quot;Khí lí tưởng là khí tuân theo đúng các định luật Boyle và Charles&quot;.","rawSolution":"Theo định nghĩa trong bài học: \"Khí lí tưởng là khí tuân theo đúng các định luật Boyle và Charles\"."}]},{"blockId":"single_68f1ced1-2442-40e3-bbae-f7b19107156e_6","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"68f1ced1-2442-40e3-bbae-f7b19107156e","type":"mcq","level":"B","chapterName":"","points":0.5,"textHtml":"Trong thực tế, định luật Boyle và định luật Charles chỉ là các định luật gần đúng. Các định luật này chỉ nghiệm đúng trong điều kiện nào?","rawText":"Trong thực tế, định luật Boyle và định luật Charles chỉ là các định luật gần đúng. Các định luật này chỉ nghiệm đúng trong điều kiện nào?","ownImageUrl":"","optionsHtml":["Áp suất rất cao và nhiệt độ rất thấp.","Áp suất không quá $10^6$ Pa và nhiệt độ không dưới $200$ K.","Áp suất bất kỳ nhưng nhiệt độ phải dưới $0^\\circ$ C.","Áp suất vượt quá $10^8$ Pa."],"optionsRaw":["Áp suất rất cao và nhiệt độ rất thấp.","Áp suất không quá $10^6$ Pa và nhiệt độ không dưới $200$ K.","Áp suất bất kỳ nhưng nhiệt độ phải dưới $0^\\circ$ C.","Áp suất vượt quá $10^8$ Pa."],"correctIndex":1,"correctAnswer":"Áp suất không quá $10^6$ Pa và nhiệt độ không dưới $200$ K.","subQuestions":[],"solutionHtml":"Trong SGK nêu rõ: Các định luật Boyle và Charles được rút ra từ thí nghiệm ở áp suất không quá $10^6$ Pa, nhiệt độ không dưới $200$ K. Khi áp suất rất cao hoặc nhiệt độ rất thấp thì định luật không đúng nữa.","rawSolution":"Trong SGK nêu rõ: Các định luật Boyle và Charles được rút ra từ thí nghiệm ở áp suất không quá $10^6$ Pa, nhiệt độ không dưới $200$ K. Khi áp suất rất cao hoặc nhiệt độ rất thấp thì định luật không đúng nữa."}]},{"blockId":"single_b3c35e29-e610-4c7a-af1e-63b757d04760_7","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"b3c35e29-e610-4c7a-af1e-63b757d04760","type":"mcq","level":"B","chapterName":"","points":0.5,"textHtml":"Mối liên hệ giữa nhiệt độ tuyệt đối $T$ (K) và nhiệt độ Celsius $t$ ($^\\circ$ C) là:","rawText":"Mối liên hệ giữa nhiệt độ tuyệt đối $T$ (K) và nhiệt độ Celsius $t$ ($^\\circ$ C) là:","ownImageUrl":"","optionsHtml":["$T = t - 273$","$T = t + 273$","$T = 273 - t$","$T = 273 t$"],"optionsRaw":["$T = t - 273$","$T = t + 273$","$T = 273 - t$","$T = 273 t$"],"correctIndex":1,"correctAnswer":"$T = t + 273$","subQuestions":[],"solutionHtml":"Công thức chuyển đổi giữa thang nhiệt độ Celsius và Kelvin là: $T = t + 273$.","rawSolution":"Công thức chuyển đổi giữa thang nhiệt độ Celsius và Kelvin là: $T = t + 273$."}]},{"blockId":"single_fb8e873b-2766-4f62-aba3-1a6204e807f4_8","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"fb8e873b-2766-4f62-aba3-1a6204e807f4","type":"mcq","level":"H","chapterName":"","points":0.5,"textHtml":"Cho đồ thị đường đẳng áp của cùng một khối khí ứng với hai áp suất $p_1$ và $p_2$ trong hệ tọa độ $(V, T)$. Nếu đường $p_1$ nằm trên (dốc hơn) đường $p_2$ thì so sánh nào đúng?","rawText":"Cho đồ thị đường đẳng áp của cùng một khối khí ứng với hai áp suất $p_1$ và $p_2$ trong hệ tọa độ $(V, T)$. Nếu đường $p_1$ nằm trên (dốc hơn) đường $p_2$ thì so sánh nào đúng?","ownImageUrl":"","optionsHtml":["$p_1 &lt; p_2$","$p_1 &gt; p_2$","$p_1 = p_2$","Không so sánh được"],"optionsRaw":["$p_1 < p_2$","$p_1 > p_2$","$p_1 = p_2$","Không so sánh được"],"correctIndex":0,"correctAnswer":"$p_1 < p_2$","subQuestions":[],"solutionHtml":"Với cùng một nhiệt độ $T$, ứng với đường nằm trên sẽ có thể tích $V$ lớn hơn. Theo định luật Boyle (hoặc quy luật khí), thể tích lớn hơn thì áp suất nhỏ hơn, nên $p_1 &lt; p_2$. (Hình vẽ đồ thị trong bài cũng ghi rõ $p_1 &lt; p_2$).","rawSolution":"Với cùng một nhiệt độ $T$, ứng với đường nằm trên sẽ có thể tích $V$ lớn hơn. Theo định luật Boyle (hoặc quy luật khí), thể tích lớn hơn thì áp suất nhỏ hơn, nên $p_1 < p_2$. (Hình vẽ đồ thị trong bài cũng ghi rõ $p_1 < p_2$)."}]},{"blockId":"single_ea1434de-6a7c-4fec-b1a3-651a07f59219_9","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"ea1434de-6a7c-4fec-b1a3-651a07f59219","type":"mcq","level":"H","chapterName":"","points":0.5,"textHtml":"Đun nóng đẳng áp một lượng khí xác định, nếu nhiệt độ tuyệt đối $T$ tăng lên 2 lần thì thể tích của khối khí sẽ:","rawText":"Đun nóng đẳng áp một lượng khí xác định, nếu nhiệt độ tuyệt đối $T$ tăng lên 2 lần thì thể tích của khối khí sẽ:","ownImageUrl":"","optionsHtml":["Giảm đi 2 lần.","Không thay đổi.","Tăng lên 2 lần.","Tăng lên 4 lần."],"optionsRaw":["Giảm đi 2 lần.","Không thay đổi.","Tăng lên 2 lần.","Tăng lên 4 lần."],"correctIndex":2,"correctAnswer":"Tăng lên 2 lần.","subQuestions":[],"solutionHtml":"Vì trong quá trình đẳng áp $V \\sim T$ (thể tích tỉ lệ thuận với nhiệt độ tuyệt đối) nên khi $T$ tăng 2 lần thì $V$ cũng tăng 2 lần.","rawSolution":"Vì trong quá trình đẳng áp $V \\sim T$ (thể tích tỉ lệ thuận với nhiệt độ tuyệt đối) nên khi $T$ tăng 2 lần thì $V$ cũng tăng 2 lần."}]},{"blockId":"single_caf4e64a-0339-4269-9dbe-c0584afd2c64_10","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"caf4e64a-0339-4269-9dbe-c0584afd2c64","type":"mcq","level":"H","chapterName":"","points":0.5,"textHtml":"Một khối khí ở nhiệt độ $27^\\circ$ C thực hiện quá trình biến đổi đẳng áp. Giá trị nhiệt độ tuyệt đối $T_1$ tương ứng trong công thức định luật Charles là:","rawText":"Một khối khí ở nhiệt độ $27^\\circ$ C thực hiện quá trình biến đổi đẳng áp. Giá trị nhiệt độ tuyệt đối $T_1$ tương ứng trong công thức định luật Charles là:","ownImageUrl":"","optionsHtml":["$27$ K","$300$ K","$246$ K","$546$ K"],"optionsRaw":["$27$ K","$300$ K","$246$ K","$546$ K"],"correctIndex":1,"correctAnswer":"$300$ K","subQuestions":[],"solutionHtml":"Đổi nhiệt độ từ Celsius sang Kelvin: $T_1 = t_1 + 273 = 27 + 273 = 300$ K.","rawSolution":"Đổi nhiệt độ từ Celsius sang Kelvin: $T_1 = t_1 + 273 = 27 + 273 = 300$ K."}]},{"blockId":"single_db532d0b-e0d5-4357-870c-ad14eec88806_11","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"db532d0b-e0d5-4357-870c-ad14eec88806","type":"mcq","level":"H","chapterName":"","points":0.5,"textHtml":"Đồ thị biểu diễn sự phụ thuộc của thể tích $V$ theo nhiệt độ Celsius $t$ trong quá trình đẳng áp cắt trục hoành $Ot$ tại điểm có giá trị bằng bao nhiêu?","rawText":"Đồ thị biểu diễn sự phụ thuộc của thể tích $V$ theo nhiệt độ Celsius $t$ trong quá trình đẳng áp cắt trục hoành $Ot$ tại điểm có giá trị bằng bao nhiêu?","ownImageUrl":"","optionsHtml":["$0^\\circ$ C","$100^\\circ$ C","$-273^\\circ$ C","$273^\\circ$ C"],"optionsRaw":["$0^\\circ$ C","$100^\\circ$ C","$-273^\\circ$ C","$273^\\circ$ C"],"correctIndex":2,"correctAnswer":"$-273^\\circ$ C","subQuestions":[],"solutionHtml":"Đường thẳng kéo dài biểu diễn $V$ theo $t$ cắt trục hoành tại $t = -273^\\circ$ C (ứng với nhiệt độ tuyệt đối $T = 0$ K).","rawSolution":"Đường thẳng kéo dài biểu diễn $V$ theo $t$ cắt trục hoành tại $t = -273^\\circ$ C (ứng với nhiệt độ tuyệt đối $T = 0$ K)."}]},{"blockId":"single_57db13c0-745f-4a18-a4ea-66d57b044966_12","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"57db13c0-745f-4a18-a4ea-66d57b044966","type":"mcq","level":"H","chapterName":"","points":0.5,"textHtml":"Một khối khí xác định có thể tích $V_1$ ở nhiệt độ $100$ K. Nếu đun nóng đẳng áp khối khí đó đến nhiệt độ $300$ K thì thể tích lúc sau $V_2$ so với $V_1$ là:","rawText":"Một khối khí xác định có thể tích $V_1$ ở nhiệt độ $100$ K. Nếu đun nóng đẳng áp khối khí đó đến nhiệt độ $300$ K thì thể tích lúc sau $V_2$ so với $V_1$ là:","ownImageUrl":"","optionsHtml":["$V_2 = 3 V_1$","$V_2 = \\frac{1}{3} V_1$","$V_2 = V_1 + 200$","$V_2 = 9 V_1$"],"optionsRaw":["$V_2 = 3 V_1$","$V_2 = \\frac{1}{3} V_1$","$V_2 = V_1 + 200$","$V_2 = 9 V_1$"],"correctIndex":0,"correctAnswer":"$V_2 = 3 V_1$","subQuestions":[],"solutionHtml":"Áp dụng định luật Charles: $\\frac{V_2}{V_1} = \\frac{T_2}{T_1} = \\frac{300}{100} = 3 \\implies V_2 = 3 V_1$.","rawSolution":"Áp dụng định luật Charles: $\\frac{V_2}{V_1} = \\frac{T_2}{T_1} = \\frac{300}{100} = 3 \\implies V_2 = 3 V_1$."}]},{"blockId":"single_19c9d484-3690-4a30-8939-3518b2a03b97_13","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"19c9d484-3690-4a30-8939-3518b2a03b97","type":"mcq","level":"H","chapterName":"","points":0.5,"textHtml":"Tại sao trong thực tế người ta vẫn có thể áp dụng các định luật của khí lí tưởng cho khí thực?","rawText":"Tại sao trong thực tế người ta vẫn có thể áp dụng các định luật của khí lí tưởng cho khí thực?","ownImageUrl":"","optionsHtml":["Vì khí thực và khí lí tưởng hoàn toàn giống nhau cấu tạo.","Vì ở điều kiện bình thường về áp suất và nhiệt độ, sự khác biệt giữa khí lí tưởng và khí thực là không lớn.","Vì khí thực không bao giờ thay đổi thể tích.","Vì các định luật luôn chính xác tuyệt đối trong mọi điều kiện."],"optionsRaw":["Vì khí thực và khí lí tưởng hoàn toàn giống nhau cấu tạo.","Vì ở điều kiện bình thường về áp suất và nhiệt độ, sự khác biệt giữa khí lí tưởng và khí thực là không lớn.","Vì khí thực không bao giờ thay đổi thể tích.","Vì các định luật luôn chính xác tuyệt đối trong mọi điều kiện."],"correctIndex":1,"correctAnswer":"Vì ở điều kiện bình thường về áp suất và nhiệt độ, sự khác biệt giữa khí lí tưởng và khí thực là không lớn.","subQuestions":[],"solutionHtml":"SGK nêu rõ: Sự khác biệt giữa khí lí tưởng và khí thực không lớn ở điều kiện bình thường về áp suất và nhiệt độ nên vẫn áp dụng được nếu không cần độ chính xác quá cao.","rawSolution":"SGK nêu rõ: Sự khác biệt giữa khí lí tưởng và khí thực không lớn ở điều kiện bình thường về áp suất và nhiệt độ nên vẫn áp dụng được nếu không cần độ chính xác quá cao."}]},{"blockId":"single_a4522a42-09e9-4e3f-941d-ed778f1ba8da_14","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"a4522a42-09e9-4e3f-941d-ed778f1ba8da","type":"mcq","level":"H","chapterName":"","points":0.5,"textHtml":"Nếu đun nóng đẳng áp một khối khí để nhiệt độ tăng từ $27^\\circ$ C lên $327^\\circ$ C thì tỉ số thể tích $\\frac{V_2}{V_1}$ bằng bao nhiêu?","rawText":"Nếu đun nóng đẳng áp một khối khí để nhiệt độ tăng từ $27^\\circ$ C lên $327^\\circ$ C thì tỉ số thể tích $\\frac{V_2}{V_1}$ bằng bao nhiêu?","ownImageUrl":"","optionsHtml":["$12$","$2$","$0,5$","$1,2$"],"optionsRaw":["$12$","$2$","$0,5$","$1,2$"],"correctIndex":1,"correctAnswer":"$2$","subQuestions":[],"solutionHtml":"Đổi nhiệt độ sang Kelvin: $T_1 = 27 + 273 = 300$ K; $T_2 = 327 + 273 = 600$ K. Tỉ số $\\frac{V_2}{V_1} = \\frac{T_2}{T_1} = \\frac{600}{300} = 2$.","rawSolution":"Đổi nhiệt độ sang Kelvin: $T_1 = 27 + 273 = 300$ K; $T_2 = 327 + 273 = 600$ K. Tỉ số $\\frac{V_2}{V_1} = \\frac{T_2}{T_1} = \\frac{600}{300} = 2$."}]},{"blockId":"single_10039144-9920-423a-99b4-fc7797a52515_15","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"10039144-9920-423a-99b4-fc7797a52515","type":"mcq","level":"VD","chapterName":"","points":0.5,"textHtml":"Khi tăng nhiệt độ của một lượng khí xác định từ $32^\\circ$ C lên $117^\\circ$ C và giữ áp suất không đổi thì thể tích khí tăng thêm $1,7 lít$. Tìm thể tích của lượng khí trước khi tăng nhiệt độ ($V_1$).","rawText":"Khi tăng nhiệt độ của một lượng khí xác định từ $32^\\circ$ C lên $117^\\circ$ C và giữ áp suất không đổi thì thể tích khí tăng thêm $1,7 lít$. Tìm thể tích của lượng khí trước khi tăng nhiệt độ ($V_1$).","ownImageUrl":"","optionsHtml":["$6,1 lít$","$7,8 lít$","$5,0 lít$","$4,2 lít$"],"optionsRaw":["$6,1 lít$","$7,8 lít$","$5,0 lít$","$4,2 lít$"],"correctIndex":0,"correctAnswer":"$6,1 lít$","subQuestions":[],"solutionHtml":"Đổi nhiệt độ: $T_1 = 32 + 273 = 305$ K; $T_2 = 117 + 273 = 390$ K. Theo định luật Charles: $\\frac{V_1}{T_1} = \\frac{V_1 + 1,7}{T_2} \\iff \\frac{V_1}{305} = \\frac{V_1 + 1,7}{390} \\implies 390 V_1 = 305 V_1 + 518,5 \\implies 85 V_1 = 518,5 \\implies V_1 = 6,1 lít$.","rawSolution":"Đổi nhiệt độ: $T_1 = 32 + 273 = 305$ K; $T_2 = 117 + 273 = 390$ K. Theo định luật Charles: $\\frac{V_1}{T_1} = \\frac{V_1 + 1,7}{T_2} \\iff \\frac{V_1}{305} = \\frac{V_1 + 1,7}{390} \\implies 390 V_1 = 305 V_1 + 518,5 \\implies 85 V_1 = 518,5 \\implies V_1 = 6,1 lít$."}]},{"blockId":"single_2ff75983-6525-482b-8e3e-6872cdda907b_16","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"2ff75983-6525-482b-8e3e-6872cdda907b","type":"mcq","level":"VD","chapterName":"","points":0.5,"textHtml":"Thể tích của một lượng khí xác định tăng thêm $10\\%$ khi nhiệt độ của khí được tăng tới $47^\\circ$ C. Xác định nhiệt độ ban đầu $t_1$ của lượng khí, biết quá trình biến đổi là đẳng áp.","rawText":"Thể tích của một lượng khí xác định tăng thêm $10\\%$ khi nhiệt độ của khí được tăng tới $47^\\circ$ C. Xác định nhiệt độ ban đầu $t_1$ của lượng khí, biết quá trình biến đổi là đẳng áp.","ownImageUrl":"","optionsHtml":["$17,9^\\circ$ C","$290,9^\\circ$ C","$42,7^\\circ$ C","$37,0^\\circ$ C"],"optionsRaw":["$17,9^\\circ$ C","$290,9^\\circ$ C","$42,7^\\circ$ C","$37,0^\\circ$ C"],"correctIndex":0,"correctAnswer":"$17,9^\\circ$ C","subQuestions":[],"solutionHtml":"Ta có $T_2 = 47 + 273 = 320$ K. Thể tích lúc sau $V_2 = V_1 + 10\\% V_1 = 1,1 V_1$. Do đẳng áp: $\\frac{V_1}{T_1} = \\frac{1,1 V_1}{320} \\implies T_1 = \\frac{320}{1,1} \\approx 290,91$ K. Chuyển sang nhiệt độ Celsius: $t_1 = 290,91 - 273 \\approx 17,9^\\circ$ C.","rawSolution":"Ta có $T_2 = 47 + 273 = 320$ K. Thể tích lúc sau $V_2 = V_1 + 10\\% V_1 = 1,1 V_1$. Do đẳng áp: $\\frac{V_1}{T_1} = \\frac{1,1 V_1}{320} \\implies T_1 = \\frac{320}{1,1} \\approx 290,91$ K. Chuyển sang nhiệt độ Celsius: $t_1 = 290,91 - 273 \\approx 17,9^\\circ$ C."}]},{"blockId":"single_fd47287a-6663-4eed-8d98-a44a596eeb25_17","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"fd47287a-6663-4eed-8d98-a44a596eeb25","type":"mcq","level":"VD","chapterName":"","points":0.5,"textHtml":"Một khối lượng khí $12$ g có thể tích $4 lít$ ở nhiệt độ $7^\\circ$ C. Sau khi được đun nóng đẳng áp thì khối lượng riêng của khí là $1,2 g/lít$. Xác định nhiệt độ của khí sau khi đun nóng.","rawText":"Một khối lượng khí $12$ g có thể tích $4 lít$ ở nhiệt độ $7^\\circ$ C. Sau khi được đun nóng đẳng áp thì khối lượng riêng của khí là $1,2 g/lít$. Xác định nhiệt độ của khí sau khi đun nóng.","ownImageUrl":"","optionsHtml":["$700^\\circ$ C","$427^\\circ$ C","$17,5^\\circ$ C","$350^\\circ$ C"],"optionsRaw":["$700^\\circ$ C","$427^\\circ$ C","$17,5^\\circ$ C","$350^\\circ$ C"],"correctIndex":1,"correctAnswer":"$427^\\circ$ C","subQuestions":[],"solutionHtml":"Trạng thái 1: $T_1 = 7 + 273 = 280$ K, $V_1 = 4 lít$. Trạng thái 2: Khối lượng riêng $D_2 = \\frac{m}{V_2} = 1,2 g/lít \\implies V_2 = \\frac{12}{1,2} = 10 lít$. Áp dụng định luật Charles: $\\frac{V_1}{T_1} = \\frac{V_2}{T_2} \\iff \\frac{4}{280} = \\frac{10}{T_2} \\implies T_2 = 700$ K. Nhiệt độ Celsius tương ứng: $t_2 = 700 - 273 = 427^\\circ$ C.","rawSolution":"Trạng thái 1: $T_1 = 7 + 273 = 280$ K, $V_1 = 4 lít$. Trạng thái 2: Khối lượng riêng $D_2 = \\frac{m}{V_2} = 1,2 g/lít \\implies V_2 = \\frac{12}{1,2} = 10 lít$. Áp dụng định luật Charles: $\\frac{V_1}{T_1} = \\frac{V_2}{T_2} \\iff \\frac{4}{280} = \\frac{10}{T_2} \\implies T_2 = 700$ K. Nhiệt độ Celsius tương ứng: $t_2 = 700 - 273 = 427^\\circ$ C."}]},{"blockId":"single_ce4c2216-e43c-4233-b3f9-52db75f998da_18","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"ce4c2216-e43c-4233-b3f9-52db75f998da","type":"mcq","level":"VD","chapterName":"","points":0.5,"textHtml":"Một khối khí xác định thực hiện quá trình đun nóng đẳng áp. Ban đầu khí ở nhiệt độ $t_1 = 27^\\circ$ C có khối lượng riêng $D_1$. Sau khi đun nóng thêm $\\Delta T = 150$ K, khối lượng riêng của khí giảm đi $0,4 g/lít$. Tìm khối lượng riêng ban đầu $D_1$ của khối khí.","rawText":"Một khối khí xác định thực hiện quá trình đun nóng đẳng áp. Ban đầu khí ở nhiệt độ $t_1 = 27^\\circ$ C có khối lượng riêng $D_1$. Sau khi đun nóng thêm $\\Delta T = 150$ K, khối lượng riêng của khí giảm đi $0,4 g/lít$. Tìm khối lượng riêng ban đầu $D_1$ của khối khí.","ownImageUrl":"","optionsHtml":["$1,2 g/lít$","$0,8 g/lít$","$1,6 g/lít$","$2,4 g/lít$"],"optionsRaw":["$1,2 g/lít$","$0,8 g/lít$","$1,6 g/lít$","$2,4 g/lít$"],"correctIndex":0,"correctAnswer":"$1,2 g/lít$","subQuestions":[],"solutionHtml":"Khối lượng khí không đổi: $m = D_1 V_1 = D_2 V_2 \\implies \\frac{D_1}{D_2} = \\frac{V_2}{V_1}$. Nhiệt độ: $T_1 = 27 + 273 = 300$ K; $T_2 = T_1 + 150 = 450$ K. Do đẳng áp: $\\frac{V_2}{V_1} = \\frac{T_2}{T_1} = \\frac{450}{300} = 1,5 \\implies D_1 = 1,5 D_2 \\implies D_2 = \\frac{D_1}{1,5}$. Theo đề bài: $D_1 - D_2 = 0,4 \\iff D_1 - \\frac{D_1}{1,5} = 0,4 \\iff \\frac{D_1}{3} = 0,4 \\implies D_1 = 1,2 g/lít$.","rawSolution":"Khối lượng khí không đổi: $m = D_1 V_1 = D_2 V_2 \\implies \\frac{D_1}{D_2} = \\frac{V_2}{V_1}$. Nhiệt độ: $T_1 = 27 + 273 = 300$ K; $T_2 = T_1 + 150 = 450$ K. Do đẳng áp: $\\frac{V_2}{V_1} = \\frac{T_2}{T_1} = \\frac{450}{300} = 1,5 \\implies D_1 = 1,5 D_2 \\implies D_2 = \\frac{D_1}{1,5}$. Theo đề bài: $D_1 - D_2 = 0,4 \\iff D_1 - \\frac{D_1}{1,5} = 0,4 \\iff \\frac{D_1}{3} = 0,4 \\implies D_1 = 1,2 g/lít$."}]},{"blockId":"single_aff9e554-6f4a-4d60-91aa-1235a73b5c75_19","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"aff9e554-6f4a-4d60-91aa-1235a73b5c75","type":"mcq","level":"VD","chapterName":"","points":0.5,"textHtml":"Đun nóng đẳng áp một lượng khí lí tưởng ban đầu ở nhiệt độ $t_1 = 0^\\circ$ C đến khi thể tích khí tăng thêm $20\\%$ (trạng thái 2). Sau đó tiếp tục đun nóng đẳng áp lượng khí này thêm một lượng nhiệt độ $\\Delta t$ thì thể tích khí tăng thêm $25\\%$ so với thể tích lúc ban đầu $V_1$ (trạng thái 3). Tìm nhiệt độ tuyệt đối $T_3$ và lượng tăng nhiệt độ $\\Delta t$.","rawText":"Đun nóng đẳng áp một lượng khí lí tưởng ban đầu ở nhiệt độ $t_1 = 0^\\circ$ C đến khi thể tích khí tăng thêm $20\\%$ (trạng thái 2). Sau đó tiếp tục đun nóng đẳng áp lượng khí này thêm một lượng nhiệt độ $\\Delta t$ thì thể tích khí tăng thêm $25\\%$ so với thể tích lúc ban đầu $V_1$ (trạng thái 3). Tìm nhiệt độ tuyệt đối $T_3$ và lượng tăng nhiệt độ $\\Delta t$.","ownImageUrl":"","optionsHtml":["$T_3 = 341,25$ K và $\\Delta t = 13,65^\\circ$ C","$T_3 = 327,6$ K và $\\Delta t = 27,3^\\circ$ C","$T_3 = 350,0$ K và $\\Delta t = 15,0^\\circ$ C","$T_3 = 400,0$ K và $\\Delta t = 20,0^\\circ$ C"],"optionsRaw":["$T_3 = 341,25$ K và $\\Delta t = 13,65^\\circ$ C","$T_3 = 327,6$ K và $\\Delta t = 27,3^\\circ$ C","$T_3 = 350,0$ K và $\\Delta t = 15,0^\\circ$ C","$T_3 = 400,0$ K và $\\Delta t = 20,0^\\circ$ C"],"correctIndex":0,"correctAnswer":"$T_3 = 341,25$ K và $\\Delta t = 13,65^\\circ$ C","subQuestions":[],"solutionHtml":"Trạng thái 1: $T_1 = 0 + 273 = 273$ K, thể tích $V_1$. Trạng thái 2: $V_2 = 1,2 V_1 \\implies T_2 = 1,2 T_1 = 1,2 \\times 273 = 327,6$ K. Trạng thái 3: Thể tích tăng 25% so với ban đầu nên $V_3 = 1,25 V_1 \\implies T_3 = 1,25 T_1 = 1,25 \\times 273 = 341,25$ K. Lượng nhiệt độ tăng thêm ở giai đoạn 2 là: $\\Delta t = T_3 - T_2 = 341,25 - 327,6 = 13,65$ K (hay $13,65^\\circ$ C).","rawSolution":"Trạng thái 1: $T_1 = 0 + 273 = 273$ K, thể tích $V_1$. Trạng thái 2: $V_2 = 1,2 V_1 \\implies T_2 = 1,2 T_1 = 1,2 \\times 273 = 327,6$ K. Trạng thái 3: Thể tích tăng 25% so với ban đầu nên $V_3 = 1,25 V_1 \\implies T_3 = 1,25 T_1 = 1,25 \\times 273 = 341,25$ K. Lượng nhiệt độ tăng thêm ở giai đoạn 2 là: $\\Delta t = T_3 - T_2 = 341,25 - 327,6 = 13,65$ K (hay $13,65^\\circ$ C)."}]}]}</script>
+  <script>
+    (function() {
+      var dataEl = document.getElementById('edusync-runtime-data');
+      var EXAM = JSON.parse(dataEl.textContent || '{}');
+      var LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+      var TF_LABELS = ['a', 'b', 'c', 'd', 'e', 'f'];
+
+      function shuffle(arr) {
+        var copy = arr.slice();
+        for (var i = copy.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var tmp = copy[i]; copy[i] = copy[j]; copy[j] = tmp;
+        }
+        return copy;
+      }
+
+      var blocks = EXAM.shuffleQuestions ? shuffle(EXAM.blocks || []) : (EXAM.blocks || []);
+      var flatQuestions = [];
+      blocks.forEach(function(block) {
+        block.questions.forEach(function(q) {
+          if (q.type === 'mcq' && EXAM.shuffleOptions && Array.isArray(q.optionsHtml)) {
+            var tagged = q.optionsHtml.map(function(html, idx) {
+              return { html: html, raw: q.optionsRaw[idx], isCorrect: idx === q.correctIndex };
+            });
+            var mixed = shuffle(tagged);
+            q.optionsHtml = mixed.map(function(m) { return m.html; });
+            q.optionsRaw = mixed.map(function(m) { return m.raw; });
+            q.correctIndex = Math.max(0, mixed.findIndex(function(m) { return m.isCorrect; }));
+          }
+          q.displayNumber = flatQuestions.length + 1;
+          flatQuestions.push(q);
+        });
+      });
+
+      var userAnswers = {};
+      var submitted = false;
+      var durationLimit = (EXAM.durationMinutes || 0) > 0 ? EXAM.durationMinutes * 60 : 0;
+      var startTime = Date.now();
+      var timerHandle = null;
+
+      function fmtTime(sec) {
+        var s = Math.max(0, Math.floor(sec));
+        var m = Math.floor(s / 60);
+        var r = s % 60;
+        return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
+      }
+
+      function isQuestionAnswered(q) {
+        var ans = userAnswers[q.id];
+        if (q.type === 'mcq') return typeof ans === 'number';
+        if (q.type === 'short') return typeof ans === 'string' && ans.trim().length > 0;
+        if (q.type === 'group-tf') {
+          if (!ans || typeof ans !== 'object') return false;
+          return q.subQuestions.some(function(sq) { return ans[sq.id] === 'True' || ans[sq.id] === 'False'; });
+        }
+        return false;
+      }
+
+      function updateProgress() {
+        var done = flatQuestions.filter(isQuestionAnswered).length;
+        document.getElementById('progressLabel').textContent = done + '/' + flatQuestions.length;
+        document.getElementById('sidebarCount').textContent = 'Đã làm ' + done + '/' + flatQuestions.length;
+        flatQuestions.forEach(function(q) {
+          var pBtn = document.getElementById('pbtn_' + q.displayNumber);
+          if (!pBtn || submitted) return;
+          pBtn.className = 'p-btn mono' + (isQuestionAnswered(q) ? ' done' : '');
+        });
+      }
+
+      function buildQuestionEl(q) {
+        var card = document.createElement('article');
+        card.className = 'q-card';
+        card.id = 'qcard_' + q.displayNumber;
+
+        var header = document.createElement('div');
+        header.className = 'q-header';
+        var leftMeta = '<span class="q-num">Câu ' + q.displayNumber + '</span>';
+        var tags = [q.level ? ('Mức ' + q.level) : '', q.points + ' đ', q.chapterName || ''].filter(Boolean).join(' · ');
+        header.innerHTML = leftMeta + '<span id="qstatus_' + q.displayNumber + '" class="q-status">' + tags + '</span>';
+        card.appendChild(header);
+
+        var qTextEl = document.createElement('div');
+        qTextEl.className = 'q-text';
+        qTextEl.innerHTML = q.textHtml;
+        card.appendChild(qTextEl);
+
+        if (q.ownImageUrl) {
+          var fig = document.createElement('div');
+          fig.className = 'q-figure';
+          var img = document.createElement('img');
+          img.src = q.ownImageUrl;
+          img.alt = 'Hình minh họa câu ' + q.displayNumber;
+          fig.appendChild(img);
+          card.appendChild(fig);
+        }
+
+        if (q.type === 'mcq') {
+          var grid = document.createElement('div');
+          grid.className = 'options-grid';
+          q.optionsHtml.forEach(function(optHtml, optIdx) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'opt-btn';
+            btn.id = 'opt_' + q.id + '_' + optIdx;
+            btn.innerHTML = '<span class="opt-letter mono">' + (LETTERS[optIdx] || optIdx + 1) + '</span><span style="flex:1;">' + optHtml + '</span>';
+            btn.addEventListener('click', function() {
+              if (submitted) return;
+              userAnswers[q.id] = optIdx;
+              q.optionsHtml.forEach(function(_, i2) {
+                var el = document.getElementById('opt_' + q.id + '_' + i2);
+                if (el) el.classList.toggle('selected', i2 === optIdx);
+              });
+              updateProgress();
+            });
+            grid.appendChild(btn);
+          });
+          card.appendChild(grid);
+        } else if (q.type === 'group-tf') {
+          var list = document.createElement('div');
+          list.className = 'tf-list';
+          q.subQuestions.forEach(function(sq, sIdx) {
+            var row = document.createElement('div');
+            row.className = 'tf-row';
+            row.id = 'tfrow_' + sq.id;
+
+            var txt = document.createElement('div');
+            txt.className = 'tf-text';
+            txt.innerHTML = '<strong>' + (TF_LABELS[sIdx] || (sIdx + 1)) + ')</strong> ' + sq.textHtml;
+            row.appendChild(txt);
+
+            var actions = document.createElement('div');
+            actions.className = 'tf-actions';
+            ['True', 'False'].forEach(function(val) {
+              var b = document.createElement('button');
+              b.type = 'button';
+              b.className = 'tf-choice';
+              b.id = 'tfbtn_' + sq.id + '_' + val;
+              b.textContent = val === 'True' ? 'Đúng' : 'Sai';
+              b.addEventListener('click', function() {
+                if (submitted) return;
+                if (!userAnswers[q.id] || typeof userAnswers[q.id] !== 'object') userAnswers[q.id] = {};
+                userAnswers[q.id][sq.id] = val;
+                var bt = document.getElementById('tfbtn_' + sq.id + '_True');
+                var bf = document.getElementById('tfbtn_' + sq.id + '_False');
+                if (bt) bt.classList.toggle('active', val === 'True');
+                if (bf) bf.classList.toggle('active', val === 'False');
+                updateProgress();
+              });
+              actions.appendChild(b);
+            });
+            row.appendChild(actions);
+            list.appendChild(row);
+          });
+          card.appendChild(list);
+        } else {
+          var sBox = document.createElement('div');
+          sBox.className = 'short-box';
+          var inp = document.createElement('input');
+          inp.type = 'text';
+          inp.className = 'short-input';
+          inp.id = 'short_' + q.id;
+          inp.placeholder = 'Nhập đáp số (vd: 2.6 hoặc 36)';
+          inp.addEventListener('input', function() {
+            if (submitted) return;
+            userAnswers[q.id] = inp.value;
+            updateProgress();
+          });
+          var fb = document.createElement('span');
+          fb.id = 'shortfb_' + q.id;
+          fb.className = 'short-feedback';
+          sBox.appendChild(inp);
+          sBox.appendChild(fb);
+          card.appendChild(sBox);
+        }
+
+        if (q.solutionHtml) {
+          var sol = document.createElement('div');
+          sol.className = 'solution-box';
+          sol.id = 'sol_' + q.id;
+          sol.innerHTML = '<strong>Lời giải chi tiết:</strong><div style="margin-top:4px;">' + q.solutionHtml + '</div>';
+          card.appendChild(sol);
+        }
+
+        return card;
+      }
+
+      function renderExam() {
+        var root = document.getElementById('questionsRoot');
+        var pal = document.getElementById('paletteRoot');
+        root.innerHTML = '';
+        pal.innerHTML = '';
+
+        blocks.forEach(function(block) {
+          if (block.contextHtml || block.sharedImageUrl) {
+            var groupEl = document.createElement('section');
+            groupEl.className = 'context-group';
+
+            var head = document.createElement('div');
+            head.className = 'context-header';
+            var firstNum = block.questions[0].displayNumber;
+            var lastNum = block.questions[block.questions.length - 1].displayNumber;
+            var labelText = block.questions.length > 1
+              ? 'Dữ liệu dùng chung cho Câu ' + firstNum + ' – Câu ' + lastNum
+              : 'Dữ liệu đề bài (Câu ' + firstNum + ')';
+            var html = '<div class="context-label">' + labelText + '</div>';
+            if (block.contextHtml) {
+              html += '<div class="context-body">' + block.contextHtml + '</div>';
+            }
+            head.innerHTML = html;
+            if (block.sharedImageUrl) {
+              var fig = document.createElement('div');
+              fig.className = 'q-figure';
+              var img = document.createElement('img');
+              img.src = block.sharedImageUrl;
+              img.alt = labelText;
+              fig.appendChild(img);
+              head.appendChild(fig);
+            }
+            groupEl.appendChild(head);
+
+            var inner = document.createElement('div');
+            inner.className = 'context-questions';
+            block.questions.forEach(function(q) {
+              inner.appendChild(buildQuestionEl(q));
+            });
+            groupEl.appendChild(inner);
+            root.appendChild(groupEl);
+          } else {
+            block.questions.forEach(function(q) {
+              root.appendChild(buildQuestionEl(q));
+            });
+          }
+        });
+
+        flatQuestions.forEach(function(q) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'p-btn mono';
+          b.id = 'pbtn_' + q.displayNumber;
+          b.textContent = String(q.displayNumber);
+          b.addEventListener('click', function() {
+            var target = document.getElementById('qcard_' + q.displayNumber);
+            if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+          pal.appendChild(b);
+        });
+
+        updateProgress();
+        if (window.MathJax && window.MathJax.typesetPromise) {
+          window.MathJax.typesetPromise().catch(function() {});
+        }
+      }
+
+      function normalizeShort(val) {
+        return String(val || '').trim().replace(/,/g, '.').replace(/\s+/g, '').toLowerCase();
+      }
+
+      function isShortMatch(userVal, expectedVal) {
+        var u = normalizeShort(userVal);
+        var e = normalizeShort(expectedVal);
+        if (!u) return false;
+        if (u === e) return true;
+        var nu = parseFloat(u);
+        var ne = parseFloat(e);
+        if (!isNaN(nu) && !isNaN(ne) && String(nu) === u || !isNaN(nu) && !isNaN(ne)) {
+          if (/^-?\d+(?:\.\d+)?$/.test(u) && /^-?\d+(?:\.\d+)?$/.test(e)) {
+            return Math.abs(nu - ne) < 1e-6;
+          }
+        }
+        return false;
+      }
+
+      function gradeAndSubmit(force) {
+        if (submitted) return;
+        var answered = flatQuestions.filter(isQuestionAnswered).length;
+        if (!force && answered < flatQuestions.length) {
+          document.getElementById('confirmMsg').textContent =
+            'Bạn mới làm ' + answered + '/' + flatQuestions.length + ' câu. Bạn có chắc muốn nộp bài ngay?';
+          document.getElementById('confirmBar').classList.add('visible');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
+        document.getElementById('confirmBar').classList.remove('visible');
+        submitted = true;
+        if (timerHandle) clearInterval(timerHandle);
+
+        var totalScore = 0;
+        var maxScore = EXAM.maxScore || 10;
+        var correctQuestions = 0;
+        var answerDetails = [];
+
+        flatQuestions.forEach(function(q) {
+          var qCorrect = false;
+          var pBtn = document.getElementById('pbtn_' + q.displayNumber);
+          var stEl = document.getElementById('qstatus_' + q.displayNumber);
+          var solEl = document.getElementById('sol_' + q.id);
+          if (solEl) solEl.classList.add('visible');
+
+          if (q.type === 'mcq') {
+            var chosen = typeof userAnswers[q.id] === 'number' ? userAnswers[q.id] : -1;
+            qCorrect = chosen === q.correctIndex;
+            if (qCorrect) {
+              totalScore += q.points;
+              correctQuestions++;
+            }
+            q.optionsHtml.forEach(function(_, i) {
+              var ob = document.getElementById('opt_' + q.id + '_' + i);
+              if (!ob) return;
+              ob.disabled = true;
+              ob.classList.remove('selected');
+              if (i === q.correctIndex) ob.classList.add('correct');
+              else if (i === chosen) ob.classList.add('wrong');
+            });
+            if (stEl) {
+              stEl.textContent = qCorrect ? ('Đúng (+' + q.points + 'đ)') : 'Sai (0đ)';
+              stEl.className = 'q-status ' + (qCorrect ? 'ok' : 'bad');
+            }
+            answerDetails.push({
+              orderIndex: answerDetails.length,
+              questionText: 'Câu ' + q.displayNumber + ': ' + q.rawText,
+              options: q.optionsRaw,
+              selectedIndex: chosen,
+              correctIndex: q.correctIndex,
+              isCorrect: qCorrect,
+              explanation: q.rawSolution
+            });
+          } else if (q.type === 'group-tf') {
+            var tfMap = (userAnswers[q.id] && typeof userAnswers[q.id] === 'object') ? userAnswers[q.id] : {};
+            var rightSubs = 0;
+            q.subQuestions.forEach(function(sq, sIdx) {
+              var picked = tfMap[sq.id] || '';
+              var subOk = picked === sq.correctAnswer;
+              if (subOk) rightSubs++;
+              var row = document.getElementById('tfrow_' + sq.id);
+              if (row) row.classList.add(subOk ? 'ok' : 'bad');
+              ['True', 'False'].forEach(function(v) {
+                var btn = document.getElementById('tfbtn_' + sq.id + '_' + v);
+                if (!btn) return;
+                btn.disabled = true;
+                if (v === sq.correctAnswer) btn.classList.add('right-ans');
+              });
+              answerDetails.push({
+                orderIndex: answerDetails.length,
+                questionText: 'Câu ' + q.displayNumber + (TF_LABELS[sIdx] || '') + ': ' + sq.rawText,
+                options: ['Đúng', 'Sai'],
+                selectedIndex: picked === 'True' ? 0 : (picked === 'False' ? 1 : -1),
+                correctIndex: sq.correctAnswer === 'True' ? 0 : 1,
+                isCorrect: subOk,
+                explanation: sIdx === q.subQuestions.length - 1 ? q.rawSolution : ''
+              });
+            });
+            var earnedRatio = 0;
+            if (q.subQuestions.length === 4) {
+              earnedRatio = rightSubs === 1 ? 0.1 : rightSubs === 2 ? 0.25 : rightSubs === 3 ? 0.5 : rightSubs === 4 ? 1 : 0;
+            } else if (q.subQuestions.length > 0) {
+              earnedRatio = rightSubs / q.subQuestions.length;
+            }
+            var earned = Math.round(q.points * earnedRatio * 100) / 100;
+            totalScore += earned;
+            qCorrect = rightSubs === q.subQuestions.length;
+            if (qCorrect) correctQuestions++;
+            if (stEl) {
+              stEl.textContent = 'Đúng ' + rightSubs + '/' + q.subQuestions.length + ' ý (+' + earned + 'đ)';
+              stEl.className = 'q-status ' + (qCorrect ? 'ok' : 'bad');
+            }
+          } else {
+            var rawInput = document.getElementById('short_' + q.id);
+            var typed = rawInput ? rawInput.value.trim() : '';
+            if (rawInput) rawInput.disabled = true;
+            qCorrect = isShortMatch(typed, q.correctAnswer);
+            if (qCorrect) {
+              totalScore += q.points;
+              correctQuestions++;
+            }
+            var fbEl = document.getElementById('shortfb_' + q.id);
+            if (fbEl) {
+              fbEl.textContent = qCorrect
+                ? ('Chính xác (+' + q.points + 'đ)')
+                : ('Đáp án đúng: ' + q.correctAnswer);
+              fbEl.style.color = qCorrect ? 'var(--ok)' : 'var(--bad)';
+            }
+            if (stEl) {
+              stEl.textContent = qCorrect ? ('Đúng (+' + q.points + 'đ)') : 'Sai (0đ)';
+              stEl.className = 'q-status ' + (qCorrect ? 'ok' : 'bad');
+            }
+            answerDetails.push({
+              orderIndex: answerDetails.length,
+              questionText: 'Câu ' + q.displayNumber + ': ' + q.rawText,
+              options: ['Bài làm: ' + (typed || '(bỏ trống)'), 'Đáp án chuẩn: ' + q.correctAnswer],
+              selectedIndex: qCorrect ? 1 : 0,
+              correctIndex: 1,
+              isCorrect: qCorrect,
+              explanation: q.rawSolution
+            });
+          }
+
+          if (pBtn) {
+            pBtn.className = 'p-btn mono ' + (qCorrect ? 'ok' : 'bad');
+          }
+        });
+
+        totalScore = Math.round(totalScore * 100) / 100;
+        var pct = maxScore > 0 ? Math.round((totalScore / maxScore) * 1000) / 10 : 0;
+
+        document.getElementById('scoreText').textContent = totalScore + ' / ' + maxScore + ' điểm';
+        document.getElementById('correctText').textContent =
+          'Đúng hoàn toàn ' + correctQuestions + ' / ' + flatQuestions.length + ' câu (' + pct + '%)';
+        document.getElementById('resultScreen').classList.add('visible');
+        document.getElementById('topSubmitBtn').style.display = 'none';
+        document.getElementById('sideSubmitBtn').style.display = 'none';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+
+        if (window.MathJax && window.MathJax.typesetPromise) {
+          window.MathJax.typesetPromise().catch(function() {});
+        }
+
+        if (typeof window.EduSyncSubmitScore === 'function') {
+          window.EduSyncSubmitScore(totalScore, maxScore, correctQuestions, flatQuestions.length, answerDetails);
+        } else if (window.parent && window.parent !== window) {
+          window.parent.postMessage({
+            type: 'QUIZ_RESULT',
+            score: totalScore,
+            maxScore: maxScore,
+            correctCount: correctQuestions,
+            totalQuestions: flatQuestions.length,
+            answerDetails: answerDetails
+          }, '*');
+        }
+      }
+
+      document.getElementById('topSubmitBtn').addEventListener('click', function() { gradeAndSubmit(false); });
+      document.getElementById('sideSubmitBtn').addEventListener('click', function() { gradeAndSubmit(false); });
+      document.getElementById('confirmYesBtn').addEventListener('click', function() { gradeAndSubmit(true); });
+      document.getElementById('confirmCancelBtn').addEventListener('click', function() {
+        document.getElementById('confirmBar').classList.remove('visible');
+      });
+
+      function tickTimer() {
+        if (submitted) return;
+        var elapsed = Math.floor((Date.now() - startTime) / 1000);
+        var box = document.getElementById('timerBox');
+        if (durationLimit > 0) {
+          var rem = Math.max(0, durationLimit - elapsed);
+          box.textContent = fmtTime(rem);
+          box.classList.toggle('urgent', rem <= 60);
+          if (rem <= 0) gradeAndSubmit(true);
+        } else {
+          box.textContent = fmtTime(elapsed);
+        }
+      }
+
+      renderExam();
+      tickTimer();
+      timerHandle = setInterval(tickTimer, 1000);
+    })();
+  </script>
+</body>
+</html>
