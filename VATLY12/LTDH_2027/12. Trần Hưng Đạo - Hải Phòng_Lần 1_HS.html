@@ -1,0 +1,1352 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trần Hưng Đạo – Hải Phòng Lần 1</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true
+      },
+      options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre'] }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --accent-soft: #eff6ff;
+      --ok: #047857;
+      --ok-bg: #ecfdf5;
+      --ok-border: #6ee7b7;
+      --bad: #dc2626;
+      --bad-bg: #fef2f2;
+      --bad-border: #fca5a5;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace; font-variant-numeric: tabular-nums; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .exam-title { font-size: 16px; font-weight: 700; margin: 0; color: var(--text); }
+    .exam-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .topbar-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .timer-box {
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: #f1f5f9;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .timer-box.urgent {
+      background: var(--bad-bg);
+      color: var(--bad);
+      border: 1px solid var(--bad-border);
+    }
+    .btn {
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-secondary { background: #fff; border-color: #cbd5e1; color: #334155; }
+    .btn-secondary:hover { background: #f8fafc; }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 280px;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      .container { grid-template-columns: 1fr; }
+    }
+    .main-col { display: flex; flex-direction: column; gap: 18px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .result-card {
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-border);
+      border-radius: 12px;
+      padding: 20px;
+      display: none;
+    }
+    .result-card.visible { display: block; }
+    .result-score { font-size: 26px; font-weight: 700; color: var(--ok); margin: 4px 0; }
+    .result-sub { font-size: 13px; color: #065f46; }
+    .confirm-bar {
+      display: none;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 4px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: #92400e;
+    }
+    .confirm-bar.visible { display: flex; }
+    .context-group {
+      background: var(--surface);
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .context-header {
+      background: #f1f5f9;
+      border-bottom: 1px solid var(--border);
+      padding: 16px 20px;
+    }
+    .context-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    .context-body { font-size: 14px; color: #1e293b; }
+    .context-questions {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      background: #f8fafc;
+    }
+    .q-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      scroll-margin-top: 84px;
+    }
+    .q-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .q-num { font-size: 14px; font-weight: 700; color: var(--text); }
+    .q-status { font-weight: 600; }
+    .q-status.ok { color: var(--ok); }
+    .q-status.bad { color: var(--bad); }
+    .q-text { font-size: 15px; font-weight: 500; color: var(--text); margin-bottom: 14px; }
+    .q-figure {
+      margin: 12px 0;
+      text-align: center;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+    }
+    .q-figure img { max-width: 100%; max-height: 360px; height: auto; border-radius: 4px; }
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 640px) {
+      .options-grid { grid-template-columns: 1fr; }
+    }
+    .opt-btn {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      text-align: left;
+      padding: 11px 13px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      font-family: inherit;
+      font-size: 14px;
+      color: #1e293b;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: #94a3b8; background: #f8fafc; }
+    .opt-btn.selected { border-color: var(--accent); background: var(--accent-soft); color: #1e3a8a; font-weight: 500; }
+    .opt-btn.correct { border-color: var(--ok-border); background: var(--ok-bg); color: #064e3b; font-weight: 600; }
+    .opt-btn.wrong { border-color: var(--bad-border); background: var(--bad-bg); color: #7f1d1d; }
+    .opt-letter {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .opt-btn.selected .opt-letter { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .tf-list { display: flex; flex-direction: column; gap: 10px; }
+    .tf-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+    }
+    .tf-row.ok { border-color: var(--ok-border); background: var(--ok-bg); }
+    .tf-row.bad { border-color: var(--bad-border); background: var(--bad-bg); }
+    .tf-text { font-size: 14px; flex: 1; }
+    .tf-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .tf-choice {
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tf-choice.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .tf-choice.right-ans { border-color: var(--ok); color: var(--ok); }
+    .short-box { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .short-input {
+      width: 240px;
+      max-width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+    }
+    .short-input:focus { outline: 2px solid var(--accent); border-color: var(--accent); }
+    .short-feedback { font-size: 13px; font-weight: 600; }
+    .solution-box {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      font-size: 13px;
+      color: #334155;
+    }
+    .solution-box.visible { display: block; }
+    .sidebar {
+      position: sticky;
+      top: 76px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .palette-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+      margin: 12px 0 16px;
+    }
+    .p-btn {
+      height: 34px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      cursor: pointer;
+    }
+    .p-btn.done { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .p-btn.ok { background: var(--ok); color: #fff; border-color: var(--ok); }
+    .p-btn.bad { background: var(--bad); color: #fff; border-color: var(--bad); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <h1 class="exam-title">Trần Hưng Đạo – Hải Phòng Lần 1</h1>
+        <div class="exam-meta">Vật Lý · Khối 12 · Đề thi ĐH 2027 · 28 câu · Thang 10 điểm</div>
+      </div>
+      <div class="topbar-actions">
+        <span id="progressLabel" class="exam-meta mono">0/28</span>
+        <div id="timerBox" class="timer-box mono">00:00</div>
+        <button id="topSubmitBtn" type="button" class="btn btn-primary">Nộp bài</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <main class="main-col">
+      <div id="confirmBar" class="confirm-bar">
+        <span id="confirmMsg">Bạn vẫn còn câu chưa trả lời. Xác nhận nộp bài ngay?</span>
+        <div style="display:flex;gap:8px;">
+          <button id="confirmCancelBtn" type="button" class="btn btn-secondary">Làm tiếp</button>
+          <button id="confirmYesBtn" type="button" class="btn btn-primary">Xác nhận nộp</button>
+        </div>
+      </div>
+
+      <section id="resultScreen" class="result-card">
+        <div style="font-size:12px;font-weight:700;color:#047857;">KẾT QUẢ BÀI LÀM</div>
+        <div id="scoreText" class="result-score mono">0 / 10</div>
+        <div id="correctText" class="result-sub mono">0 / 28</div>
+        <div id="explanationsSection" class="result-sub" style="margin-top:6px;">
+          Xem lại từng câu và lời giải chi tiết ở bên dưới.
+        </div>
+      </section>
+
+      <div id="questionsRoot" class="main-col"></div>
+    </main>
+
+    <aside class="sidebar">
+      <div style="font-size:14px;font-weight:700;">Bảng câu hỏi</div>
+      <div id="sidebarCount" class="exam-meta mono">Đã làm 0/28</div>
+      <div id="paletteRoot" class="palette-grid"></div>
+      <button id="sideSubmitBtn" type="button" class="btn btn-primary" style="width:100%;">Nộp bài &amp; Chấm điểm</button>
+    </aside>
+  </div>
+
+  <script type="application/json" id="edusync-exam-json">{
+  "id": "3d11b540-1a6e-4098-8cb8-690d2c3aca60",
+  "title": "Trần Hưng Đạo – Hải Phòng Lần 1",
+  "subject": "Vật Lý",
+  "grade": "12",
+  "type": "test",
+  "category": "Đề thi ĐH 2027",
+  "durationMinutes": 50,
+  "shuffleQuestions": false,
+  "shuffleOptions": false,
+  "questionCount": 28,
+  "questions": [
+    {
+      "id": "655e8ef0-dea9-4d33-b17d-e45a84e40a4b",
+      "index": 1,
+      "type": "mcq",
+      "level": "B",
+      "text": "Theo mô hình động học phân tử về cấu tạo chất, lực tương tác giữa các phân tử chất rắn có đặc điểm nào sau đây?",
+      "options": [
+        "Rất nhỏ, các phân tử chuyển động hoàn toàn tự do",
+        "Rất lớn, giữ các phân tử ở vị trí cân bằng xác định",
+        "Chỉ xuất hiện khi các phân tử va chạm vào nhau",
+        "Nhỏ hơn lực tương tác phân tử ở thể khí"
+      ],
+      "correctAnswer": "Rất lớn, giữ các phân tử ở vị trí cân bằng xác định",
+      "solution": "Ở chất rắn, lực tương tác giữa các phân tử rất lớn nên giữ các phân tử dao động xung quanh các vị trí cân bằng xác định.",
+      "points": 0.25,
+      "chapterName": "Đề thi ĐH 2027"
+    },
+    {
+      "id": "dcc12aea-0ffc-46bc-a5ec-8fe4b4e1b084",
+      "index": 2,
+      "type": "mcq",
+      "level": "B",
+      "text": "Quá trình chuyển thể nào sau đây mô tả sự chuyển từ thể lỏng sang thể khí diễn ra ở cả bề mặt và trong lòng chất lỏng?",
+      "options": [
+        "Sự ngưng tụ",
+        "Sự bay hơi",
+        "Sự sôi",
+        "Sự nóng chảy"
+      ],
+      "correctAnswer": "Sự sôi",
+      "solution": "Sự sôi là quá trình hóa hơi xảy ra đồng thời ở cả bề mặt thoáng và trong lòng chất lỏng ở nhiệt độ sôi xác định.",
+      "points": 0.25,
+      "chapterName": "Đề thi ĐH 2027"
+    },
+    {
+      "id": "9a5bc0b8-41f6-4624-8abb-da4ac530d4e8",
+      "index": 3,
+      "type": "mcq",
+      "level": "H",
+      "text": "Chất rắn vô định hình (như thuỷ tinh, nhựa đường) có đặc điểm nào sau đây khi đun nóng?",
+      "options": [
+        "Có nhiệt độ nóng chảy xác định và cấu trúc tinh thể tuần hoàn",
+        "Mềm dần và chuyển sang thể lỏng trong một khoảng nhiệt độ rộng",
+        "Không thể chuyển sang thể lỏng dù đun nóng ở nhiệt độ cao",
+        "Luôn có hình dạng hình học đối xứng xác định"
+      ],
+      "correctAnswer": "Mềm dần và chuyển sang thể lỏng trong một khoảng nhiệt độ rộng",
+      "solution": "Chất rắn vô định hình không có nhiệt độ nóng chảy xác định; khi đun nóng chúng mềm dần và chuyển sang thể lỏng qua một khoảng nhiệt độ.",
+      "points": 0.25,
+      "chapterName": "Đề thi ĐH 2027"
+    },
+    {
+      "id": "5ebc38dd-915d-4042-8c6a-40ff7c92afa9",
+      "index": 4,
+      "type": "mcq",
+      "level": "B",
+      "text": "Đại lượng nào sau đây phụ thuộc vào cả động năng chuyển động nhiệt và thế năng tương tác của các phân tử cấu tạo nên hệ?",
+      "options": [
+        "Cơ năng toàn phần của hệ",
+        "Nội năng của hệ",
+        "Khối lượng của hệ",
+        "Trọng lực tác dụng lên hệ"
+      ],
+      "correctAnswer": "Nội năng của hệ",
+      "solution": "Nội năng của một vật là tổng động năng chuyển động nhiệt và thế năng tương tác của các phân tử cấu tạo nên vật.",
+      "points": 0.25,
+      "chapterName": "Đề thi ĐH 2027"
+    },
+    {
+      "id": "c5a50ab2-ca00-409e-95d6-b38cf6047891",
+      "index": 5,
+      "type": "mcq",
+      "level": "H",
+      "text": "Trong công thức định luật I nhiệt động lực học $\\Delta U=Q+A$, nếu hệ nhận công $A>0$ và truyền nhiệt cho môi trường ngoài thì nội năng của hệ sẽ",
+      "options": [
+        "luôn luôn tăng",
+        "luôn luôn giảm",
+        "tăng hay giảm phụ thuộc vào độ lớn so sánh giữa $|A|$ và $|Q|$",
+        "luôn giữ nguyên không đổi"
+      ],
+      "correctAnswer": "tăng hay giảm phụ thuộc vào độ lớn so sánh giữa $|A|$ và $|Q|$",
+      "solution": "Khi hệ nhận công ($A > 0$) và tỏa nhiệt ($Q < 0$), $\\Delta U = A - |Q|$, nên nội năng tăng nếu $A > |Q|$, giảm nếu $A < |Q|$, và không đổi nếu $A = |Q|$.",
+      "points": 0.25,
+      "chapterName": "Đề thi ĐH 2027"
+    },
+    {
+      "id": "0df9edb0-24fe-4bd9-881a-54d1a4c0ee4e",
+      "index": 6,
+      "type": "mcq",
+      "level": "VD",
+      "text": "Khí trong xilanh bị nén bởi một ngoại lực, khối khí nhận công $A=150$ J và đồng thời tỏa nhiệt $50$ J ra môi trường ngoài. Độ biến thiên nội năng $\\Delta U$ của khối khí là",
+      "options": [
+        "$200$ J",
+        "$100$ J",
+        "$-100$ J",
+        "$-200$ J"
+      ],
+      "correctAnswer": "$100$ J",
+      "solution": "Khí nhận công $A = +150$ J và tỏa nhiệt $Q = -50$ J, suy ra $\\Delta U = A + Q = 150 - 50 = 100$ J.",
+      "points": 0.25,
+      "chapterName": "Đề thi ĐH 2027"
+    },
+    {
+      "id": "d52cda8c-d184-4aa8-8f54-9e1898986f23",
+      "index": 7,
+      "type": "mcq",
+      "level": "B",
+      "text": "Khái niệm nào sau đây mô tả trạng thái mà hai vật tiếp xúc nhiệt với nhau không còn diễn ra sự truyền nhiệt ròng giữa chúng?",
+      "options": [
+        "Cân bằng lực",
+        "Cân bằng nhiệt",
+        "Cân bằng hoá học",
+        "Cân bằng cơ học"
+      ],
+      "correctAnswer": "Cân bằng nhiệt",
+      "solution": "Khi hai vật tiếp xúc nhiệt đạt trạng thái cân bằng nhiệt (chúng có cùng nhiệt độ), không còn sự truyền nhiệt ròng giữa hai vật.",
+      "points": 0.25,
+      "chapterName": "Đề thi ĐH 2027"
+    },
+    {
+      "id": "d8cde1e8-0662-49e8-ae99-7cedc8e300c0",
+      "index": 8,
+      "type": "mcq",
+      "level": "B",
+      "text": "Giá trị nhiệt độ ứng với điểm đóng băng của nước tinh khiết ở áp suất tiêu chuẩn trên thang Kelvin là",
+      "options": [
+        "$0$ K",
+        "$100$ K",
+        "$273,15$ K",
+        "$373,15$ K"
+      ],
+      "correctAnswer": "$273,15$ K",
+      "solution": "Điểm đóng băng của nước tinh khiết ở áp suất tiêu chuẩn là $0^{\\circ}$ C, tương ứng với $273,15$ K.",
+      "points": 0.25,
+      "chapterName": "Đề thi ĐH 2027"
+    },
+    {
+      "id": "ca5145fb-6944-452c-9cea-51d272582216",
+      "index": 9,
+      "type": "mcq",
+      "level": "B",
+      "text": "Một bệnh nhân có nhiệt độ sốt đo được là $39,5^{\\circ}$ C. Nhiệt độ này quy đổi sang thang Kelvin là",
+      "options": [
+        "$312,65$ K",
+        "$300,15$ K",
+        "$233,65$ K",
+        "$312,15$ K"
+      ],
+      "correctAnswer": "$312,65$ K",
+      "solution": "$T(K) = t(^{\\circ}C) + 273,15 = 39,5 + 273,15 = 312,65$ K.",
+      "points": 0.25,
+      "chapterName": "Đề thi ĐH 2027"
+    },
+    {
+      "id": "f0e94ba7-449d-4ada-ba2f-c076e874e321",
+      "index": 10,
+      "type": "mcq",
+      "level": "B",
+      "text": "Đại lượng cho biết nhiệt lượng cần cung cấp để làm tăng nhiệt độ của $1$ kg chất đó lên thêm $1$ K (hoặc $1^{\\circ}$ C) được gọi là",
+      "options": [
+        "nhiệt nóng chảy riêng",
+        "nhiệt hoá hơi riêng",
+        "nhiệt dung riêng",
+        "dung tích nhiệt"
+      ],
+      "correctAnswer": "nhiệt dung riêng",
+      "solution": "Định nghĩa của nhiệt dung riêng $c$ của một chất.",
+      "points": 0.25,
+      "chapterName": "Đề thi ĐH 2027"
+    },
+    {
+      "id": "51c2c2c7-4a32-4880-aa33-f126180946ee",
+      "index": 11,
+      "type": "mcq",
+      "level": "VD",
+      "text": "Cung cấp nhiệt lượng $Q=83\\,600$ J cho $0,5$ kg nước ở $20^{\\circ}$ C. Biết nhiệt dung riêng của nước $c=4180$ J/kgK. Nhiệt độ sau cùng của nước là",
+      "options": [
+        "$40^{\\circ}$ C",
+        "$60^{\\circ}$ C",
+        "$80^{\\circ}$ C",
+        "$100^{\\circ}$ C"
+      ],
+      "correctAnswer": "$60^{\\circ}$ C",
+      "solution": "Độ tăng nhiệt độ: $\\Delta t = \\frac{Q}{mc} = \\frac{83600}{0,5 \\cdot 4180} = \\frac{83600}{2090} = 40^{\\circ}$ C. Nhiệt độ sau cùng: $t = 20 + 40 = 60^{\\circ}$ C.",
+      "points": 0.25,
+      "chapterName": "Đề thi ĐH 2027"
+    },
+    {
+      "id": "fc8126c8-a4ad-4486-8397-17abee19d015",
+      "index": 12,
+      "type": "mcq",
+      "level": "H",
+      "text": "Trong thí nghiệm đo nhiệt hoá hơi riêng của nước, dụng cụ được thể hiện trên sơ đồ hình bên gồm cân điện tử và bình đun điện. Vai trò chính của cân điện tử là gì?",
+      "options": [
+        "Đo nhiệt độ của nước khi đang sôi",
+        "Xác định khối lượng nước bị hoá hơi trong khoảng thời gian xác định",
+        "Đo công suất điện tiêu thụ của bình đun",
+        "Giữ cho áp suất khí trong bình đun ổn định"
+      ],
+      "correctAnswer": "Xác định khối lượng nước bị hoá hơi trong khoảng thời gian xác định",
+      "solution": "Số chỉ của cân giảm theo thời gian cho biết khối lượng nước đã hóa hơi trong khoảng thời gian tương ứng.",
+      "points": 0.25,
+      "imageUrl": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADb/2wBDAAYEBAUEBAYFBQUGBgYHCQ4JCQgICRINDQoOFRIWFhUSFBQXGiEcFxgfGRQUHScdHyIjJSUlFhwpLCgkKyEkJST/2wBDAQYGBgkICREJCREkGBQYJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCT/wAARCACHAPADASIAAhEBAxEB/8QAHQAAAgIDAQEBAAAAAAAAAAAABQYEBwABAwIICf/EAFsQAAEDAwIDBAMJBwwPCQEAAAECAwQABREGIQcSMRNBUWEUInEVIzJCgZGhwdMIM1JysdHSFjZTYnSSlKKjsrPhFxgkJTVEVVZ1dpOVwsPxQ0VUZHOChIWW8P/EABsBAAIDAQEBAAAAAAAAAAAAAAIDAAEEBQYH/8QAOREAAQMCAwMJBgYCAwAAAAAAAQACAwQRBSGREjFRExUXQVNysdLhBxQiMjNxBiMkUmFigtFCgaH/2gAMAwEAAhEDEQA/ALHh2Sysae04U2OylyRZ4zzi3LcwtS3CjdRUpBJJpS1rLZs8xlES02JlqQnKMWiKrBHXq2fGndskad0qRj/AkP8AmUna+ipUzBklWCyo+qe8GlxRx7DfhG4dS7NZW1AqJAJHfMes8UOYlrbtrfbQbCt9wkl5dniJDSQckn3rGANqqvWPGt4Pqg6dtVgbQyopMxVliKU8odcJU0Rj5KbOJEt+Foa4SojhQS0honyU4Ar5wTXzoXebu9u/T2U18UeXwjRY311T2jtSnVHGLVynMdpYcf6v2/7Cjdh4namnyQHvcFbaU5UPcCAPyM1WMZKXHDk7kE046NhFUVb/AIqx8lKcxgHyjRRlbUk25R2p/wBp8/sgXZJBUxYcK6f3ihfY1JY4hTOYF2HYlJ7/AO8kL7Kl0tM5wPXPcB3Vi0tpdaYynnWQCB3UIYw/8RonirqBvkdqUx3bXF19MSIUKyNMFKTvYoRzt5s130vf9RagvUW3lmyIS4rK1CwwfVQOp+81zvIhRWWQ6RypQNx5VN4U6htTl8kJipJebSEqJOcpzuB4d1N5Jn7RogbX1HaO1Kuc2qz5yLDYsEAjNrj/AKFaVa7QB/gGw/7rj/oVJJySc53rydxU5Jn7RoiNbUdo7UqL7mWn/INh/wB1x/0KWOIj8ex3SLGt1osLCVx0LUPciKrKinOfWbNN5OKRuKxJ1FE84jZ/iCluiZcZBUa2o7R2pUFpM95hDvZWNBUM49xIW38lUSQbok+qbMn8WxQfrZo9DbCoTWevIK4Pxxvtn200wMt8oS/fqm/1HalLL0m8IyQ5aP8AcMD7CoT1zvqTs7aB/wDQW/7CmJ+ON/VFQXYgUfgj5qDkWftCv36p7R2pSvO1NqKOvlQ9ZCfPT8D7Cop1hqXIBcsYzt+t+B1/2FELtEBmqGNhQ5UTB+CThWR81ceeUNfYBezoad74WOLzqV0j6u1U4gqSzZXgk4JGn4H2NezrHVBHqw7N/wDnoe38jROPZ0uadTMWD7xIWORPVeUpwK3pht1F17ZRAgtkl4E8wSMbfTRhw32VGN4vZ51QVestS55R7hpUOoNggfY1tvV2plYBcsmf9X4H2FE9Qw21Xh1baAEKAKcDxGaiIhBIG29IdOGnctMNBI9ocXnUqZGuup5CAoP2AA9yrBAz/Q1Oak6nO/Pp9zy9wYI/5NdrRH5oySc9TRphkeFdmFjHRg7IXkKqomincwSO1KGxndSKxzRNPrH+hIX2VFGfdhKeZ22WFXsssP7KiURkYGc0VYb5R1yPA03kmftGizurKntHalLvpzjSsP2qyoKlYTzWWIOg3/7KnG02qz3fhzqedKslkVKjQH1NPN25htTag0sggpQMEEA58qWtUDC4K8/hkj5MUz6Rd5+G2tUbepbXjt5su/mpVTEwDIDcfBaKKtqDOwGQ/MOs8QiCP1uaV/0JE/mVX3EOcoLaY39VOcee1PpfS3p7SiSrBNjhn+JVS62n9vcnTzc3JtirY74G/ZZa0fqJO8fFZJtyNW6SnWhRC3VoKmwPwhun6QK+brhb5FulvQ5LJQ80vlVkYNXZbtRPWqch5g8xBBKT0xTRe9HaV4swg9HkNWu9ITs4rbtD4Y8Ppp4+ILG8L5nay26Ty/N0p/02ypdrjpbBHPknHtoTrLh3qDREpTN0huIQThLjYyhY8c0Vtt0ateixJSQXeZTQx3EmluaULMs15vl+TagqNFwXj1V4VC0s6t64elPrKldSSaWVvLkvLcWsqWTk5otEl+iRudR5Rjuo2ZKOejes9SKcR2LR8tjRbgBCkStUTHMEtIjnnV3Ak7fkpKs2nbzrS6CNaob0h1asZbBISPE19H6e0lB4P6M5ZT7XunOUApwHI5h4ezNGG5XUG9WHAe9IhMu4+GkKz45ruSBQi0XBsWuJzeqoNJBHhgVIVcmvGhsU+yllQz1pI4qb6jh4/wDBN/zBTOq5NeNKnE1fNqSA6ndJhMn+IKlsxdC7JErdHcXDZIbWRyDur27EWR97V81NGm5CHdNQnAkpKk4zjzNEJrIiMhxSuYbfEyRTXFAwbSrh2IrcltQHmKiuRcblJ+arMZYalHCRnp98bx9VevQY/braXHaVyj8Cl3RFpCom6MBU53BGxwfbURUQhOcb7/krrqzT3Pqu7uokPNj0lSkIQvonNDndPuqJxMlDJzuuuZNhz3u2l6ej/EsMMYjLDkm60e57unXrfPWlPM/2nKVFOcAY3A9tSXo9lMZLSAwlKSDyNLVy7eRAyd6QXdNyGWy6qbK5U+CsmuTdglPMqfROnFI39bOfkoxRy2SnY5TvJNjmmm8tNu3JSmDzNciQkgd4SKhCMrwoG1YpTqC6m4TUhPXIVUxjTVxcaLibo+QKQ7Dn3uVvh/EtOxmzYpts8ciKnI+MaLNM+Aolw2sbB0r2k7Ml5Lq/XUrBxnamhqwwnEBQgnB3zz/110Ym7LQ0rztRK2aUyNG9K8dsJAogyBimBFihJ/xM/v8A+uttWmGsJw0pGTj4dOSHBIeqPWLAHVCFn2bUc0K4V8Pddb/91rP8k9QXiBFEC+8raj2a7f6o/bFahRbQSs6A18O4WtWP9i9SqjNpP8K6IWqI+8PEL3fEj3A0s4SRyafhnr+1NUvfJq3ZDyyduark1Q4G9I6eWVYxp2Gcf+w1RdxfSXAhSvXWCr5P/wCNYonHIFaawfnP+58ShYdUp0461LVMejJR2ThbcBzkGoaByub+NafWS57BWoFwXOtmj0jXEy5Rvcy65lxwnAJO4ps0fobh7d7KYs0SE9qvtFBR+Ccd1VK1yLkAlKT63XFWNpl0obChjPSmB/FEWZpsH3P/AA1dWVi5y289AH0/k5aLW7gbw2t45n1Ozk/+adBH0AUsqmKDqRznA86k33VKdNaekzlLUlaGzyEH4xO1NaQUtzQE23jWGleH0L0aw25kSAnlbQ0AEjzPfVG6y1HcNWyFl59ThXg5T8BvHh89JErVc64vOS5z7jrrquYkq3A8BTdbpMa421L8RWE4wtAPSnNsRZLvndWjoyUmfp+K32vavsIDbhzvsMUZW0OUEZHjvVQ267P2OYmUysoQThSU/G8sVatrnMXWGh+O9zpUN/JXeK5dVG9rib5LoQljgvS2Ce81D4jnkvFs8oDA/iJosWiBsr6KEcTtrvb89fQY/wDMTQ0ri470upaBuT5oqShGnLehSgUe+c22cbmj8qcytspQ8gHOwUMVXOib3KhQXWQvLfaZCTvgcopkRqeWQD2aD8grolpWaN1kyQ5LZCe0cQVDvBrfJzSlupPMC2Pyk/XQBOp5AGFMpVnYitnVDiUq/uYAAY2NVZGHFxsFW8oouFwffHL2illZHka0i37gECtsRG48pUhKPXUOXc5GKnNvcpBDYJznrQCqiG8rU7Bas5rwu3rciuNNs8ylJ2BFY067h1BgAOJxhP4WaMtX9DLXKIoKumfCvDWoova9mWuZ7bCgM5I7vy0YqYzuKF2E1TUHNmuDjTzpip51utqSjyBH5q5twH0olBxPKe1Ow7thTU5fVKaIEV9KwrAUECoLs1CkOo9HfUtR5ieUdavl2qvcKgbwjOiGi1Y5bJ+EFk00Rkr9AbQFYUUjHzUnaXuzMFiU2+28CrBxgd9GkX+AgjAeSAMbmh35hVscmbOCINNXFtAyvKeapi0CM1lIJyoc1Bhfreeq38fjGs92ILh3de6c3wjUsoXAqvtfT3Jd6ntq2TFU2yn2EBX/ABUe4dq5tAa//wBFq/on6R73OcuEiRKcTgvPK5j+EAcD6AKduHCirQHEAn/Jiv6J+lz/ACH7IqI/qI+8PELNbp5NC6beHdYoaT5jkqh742VjtW/vqOmO8eFXXxEmLa0dpWOBs5YoR/imqYmE9orB+N9Fc+PeFqrPrP8AufEoZBkiS2eZPK4nqknesXkBaj4Vk6EjkLzfMlwjqOlelNKbgtJXutfTzrUSsLRdyhwkcziQRvT9ZPUaApOtjPM6CBkeNOtvQUN9KHaTXBTm19pKGRsOopX40TFNWWHDSv4bwKsd4AP9VM0T7/n5KQOMr3aXGAyFAp5FqI+Ufnp8bsllkVdKypG5z4US0/enLJLSASY7nwx50PcRzcqE7Zry4yttZbUDsM0zbsk2KfbtPcS0xdImHEIHKtvqOU9/tpz4e6mZiS0OoUFQpZCVpz8A+Pz9aqaw3hTDhiPnmZdGMHuFSrZc16bu5bVkwnFZGfig99E60jbFRjy1119bJiNOtBxtSFNq+CodDSfxY97v8JPhBZ+hAoXw81m6XE2uQvtUL9dlWego1xRhyZt8iLaYdcT6CzulJI+AKwxR8m4rZK/baCh+ln0hbgUvAWgADwNNKVnO24PTekiBZ7gUgpYeQcdeU0RabvkTow6seaTW/aWVqagUg+ttXl5BdbUlJ3V30Gj3W5bB6A78iDmiLE8rHvkSSk/iGruEUZsbqN7kO/hI+Y1nuS8DkFFFG3EqOML/AHpqUmK8dwwsjxwaz+6xldhuO1TUD9zJGRgDrvioTenJTT3OhScJd7ROeo67fTTeIbwGzC/mNZ6K/wDsK/mNQU0YS5MZnkzICiKlPFlKDGOQRk83WuPpLw5sxTk+CqnKiSf2FfzGvCoEgj7w58xozTNPyoRikls7IYElTy1dkUJUBso56VhHMSegzUx2K838JpYH4pqC/JDSuVLLq/xUmnNaALLJNM6Q3Wx4YqNc5QjQZCu05VcmArHTPSubtwkg+pb5SvDKDig12lTpMdyK9EdS2vl+Ag59Ug/VV2CTtIHOcUGmkqJJAyR4mrK4bIP9jXXTh+NbXB8zL356rKRGnSnOdMORhPcUHpVscP4z0fhRrPtmltlUB/HMMZ95crHUHIj+D4LVQfXj7zfEJZ4mFQ09o38H3Bh/zTVQy1e+eRzVtcTnwLFo5rv/AFPw1fxT+aqie9ZXtOaxM6v+lqrPrP8AufFcn9whHnWXI8jzbX7GnPz11it9vPbT3JIJrhOV2s1wdwPWtCwt3qVaWeUimxj1WR7KXbUn1gaYEn1QKX1p5UyH8ErqouIk30zVLyUq5ksJDQHge/8AJVtKdEeC4skJASST4VREqWq4y5M1zZTzhcPy1ojWaRSLBa3LrdEstjmSD63lVrXXhWi66Qdkwmv7thp50kDdwd4/JQrhlY0NwUS1p99kLKunQA7fkq94wRaNPc3JklB5hS5X7JRxM2gvjJ1KkLII7NSFHPl5UQWVXKMlQHM61jA8RRfiNBai6kkvttBtiYovoCegzvj6aB2p7sXwO5Jp8T9oLLKzZcrK4buu2O5W1x59LiXldic/FSr/AKVft/4jag03dPcm3vNNx48aOEhTKVEczYNfLbU5aX45ScBLqMY7t6vrW76HNYPY+PDiOfySR9dXs/EmXu1F3eMmsE5xLiZ/c6ahPcbdap6S4n8GT+al1aBjaoy2euaa5qW1HnuOmvE55ZUPH7lTUB/j5xFQfe5kMe2Iig7kUE1CfgJUaEtRgXNkUf8AulOIDKVgPxcjv9ERQ8/dQ8RO6dBHkYiM0tSIaedzIofItDDvVjfGcjaud7yQ6y9BzKCzaBToPuoOJHdPgfwRFa/tn+JA/wAfgfwNFLCdHW/3AcuDnbBfaFKEJPwthUK1aLTPlpSp94MI9Zx4dEjwp/Lrn82vaCnT+2g4kH/H4P8AA0V0Z+6g4iFwBdwt4H7kRSXd9HwoU9xmM7IcaIQtKz5gH664N2OO0chvmPmao1ICdFg73MuVZZ+6X11sEzIbyvwUQ0VJY4/cSpmCl+IynxXEQaQbRbkBayGwnbwpgjxQn5q1QnaF1zammMLrEpvb4zcSFlPLc7cc9cw0/mqQjjJxKBx6VbnPxY6R9VLDEcDGNqnstEdabspCdNO8WNbTJKo9xXGHOPenEsowk+dM1t1PetQaN14xeVNqVEtjnZlCAnPM09k7fiiq2jDbHRPlT9pyezK0PrplIHbs2lXOQOqS09y/kNZqhlgfsVtoB+dH3m+IVd8UXsRtJt/g6Xgr+fn/ADVV7qhnHf1HsqyeLuEwtHkAhStMwUlXcB6+Prqs4xD3M4dx3eQrGwblpqz+dIP7HxKlW73tUh7wSQPmqEE87vtNTTlu3ukbFahio8NPM5vTXHgsoFs0Xt7RSAe/uxRhG2CT3dKtPTmgdNrgaWS9p26zHLvHC3prLwDLCuXJKwVAjPdgGh3Eqw23RF5bi2XSU26tmAuWpaH1+9rBUN/EbdBv5VexfNUZ2qrNczRB0zJRzYW6OyBz3mqjYY7dbbAB5nSlOAPHrX1LPsGjNSOwLPN0jfFh5gSVOdusNI23SSD8Py9lZo/hXoC8SrLOTpK8wESwtTaH5SstqA2Kxk4BTn6KcwWCzvlBQDRFpQ2IsQJylCU8xA6JHU1ZSWlyRylKexPQK3FK1vuqrdcZEeLo+Qhxn0lDilqcCXUtFRQlG2/MkJHhk0Xj6wlGXGZXpqQyh5Dbzm7nvQUSCknGOZOBkdfWGM70iSEuTo6gNVQ/dE2KHbIVocjtpQsLKDj4yev1VSQUpC0rHeenTYV+gOqeCuj9dKjuXuJLeVGBCAiUpI39nWgH9qjwvV1tk4jymr/PTom7LQEiV4e4lfHVpWZs6NHCgFLWnA694r6I1jGUnXqIiElxxVuioTjybSfqqyLb9zTw6tExEyLbpiXmzlBMtZApI1vJZtPG5IzhptDDY+VnA+kimXzQAoU5aZaerCxXBUFwdUL/AHtWirtXZyWm3Q2lLYXukHvI+qo7i+xcUh6VkjB3bGDn/pTSU1rb5BVg5DWNuQ/NUdyKBsQc+yrcaiNzGitCGV78vrIxUePbIzpdS9GYKkL5cgbdM/XQoti2ZVFOQypSicHPlXMwcgkDcDAFfSP6j9Puo9a0QwfENCoj3DzTboPNBbT4hHqj5qwGhcTdd+LHIwzZsqitNrjzLKiFIj8ySsrylzlUknHl5V0madiJjBlmO40noezcHre3ben+foPS0ZJV6K6lKc/BWaEnSWmylwsvSkBs4J5jtTPdnAWtdK5xYc7qt9Qwki6LSGwG0stoAUfBsD56FGJjGEAfLVpq0PaXVFfug+nOBzLGRUhPCmE82Vs3dR9bBCk9KSaV5OYW9uMQbAaq2tEUYcO3dRcMAdBTUxw89FccbbntudDzb/mr2rR8hJPLKYV34yfD2V04WhosvN172yybTSlxpoDG1SUI8qNJ0jcc+qhCh4hQronS1zAyI+fYoU26yWKGNJKQAOqknlz0zRvhs6X9H8TXubmQqAoNn9qGX8fXQu9W6fa7ZIlqjL5WWlKGCOoGw+epnCMdnw94gtb7Wrm36jLUik1NuTd9lqoT+pj7w8QkTjZdmoc3QsVzm5XdLwe0x0CSVjP5aT0Ndmk7jbclPwVeymvj02Fs6N2AV+paDhWP/UqtrTfkhsRZIwQcJXnvrntF2i3BPrHWqJO8fFMc1Q9GbSCMHeucJHr9KyY4C20nnStWAcp6V7hK9aqIN0IcC1fV2jdQP26waNtTdqlym50NPPKaSS3HCUZyo92ela17xEk6Rv4jptbc+Mm2qmKbSD27pCinkQemABzHIO2a6aIvzsHTmk7cLZPkJmQ0ZkMthTTICR8I5GM/LXbV+rF2S9OQzAjudnbHZgeX6xUQVAtgY32GetbG7lzn/MlyXxut9vF0fRpx52LbY7Ulx5LiAklzOw2/a7mij/EcotdpuEazJDVzOEkuow0o9EkdSe8geBoexxMtUi0sN3KykibBVKdyxyNkAkBKuvXFEhru02WDYGxZX2GLiwHWEBsLSyDjZXgrBJ9gNWqQtvi6ETVCXZU+iRkJD0hDqVFLnbFvOB0TkZx1A3NGLjrwW7VyrTIYiItrcNuaqQ7sSVlQKgemE8oyT+EKByOJja5zLlptrb8dyUmLIZLXKQovFHMVY2GMK6Ham7UF/Za04i+RrYl/nCUlp1PKrkJIIGx8BtUVWQGLxQnq01fLp7nNrdtj5S20kKAWnBIByfhbYIHfTJoDV7+rIspyVDbhux1NhTaTn4bSHN/3+PkpQuHEyTbHrlHasTMmNEkNsNFpRV26isIUn4PUZJzvnFQpnGSbbTIWiwuuMNzjHdcYQQQ2htK3HMY35UKxjvKaillcp5T3jevl7jY76NxXkOgD1ERyMeIQDX0tb3XZUOO++AlbiArA7s18x8eDjihNB7mGST59mKnWiCs22SG5LjMhS0JK2Gxufl+uu0wq5kuNtMuAA83j5fXSDpLWjqLQww4yl0sDl5u875o4rVjTh98toVnv58Uw5p7CBmm2IEhlvlSlPMApQHcahRfhT1dwdJB8dhQFrU0BOMwVIOeoXXd7VtsYivBLLiARuetCrzebBMKruUggHJT18qgy76tKCc0oo1Zbgpakpk+v4o/rrnM1HFfaAQtSfIjBoxOziqdQTdTUQn354trUlJXjflz1oM3eXXi48qOoJLgQptO5PLnuqBKuoLSvR3Edrg45+lRok1cWO4pC2HX3nVOKSrpvTBM3qKQ+llbvam9c5uTFbWhtSQXOYt8vrbdRj5KmQJCyl1aSpIccxynu2FL1sfdZjsvK7LtApSlJQrxz+eirFwQxFWrbn5ufZQPX/pRGRo3oWxOBzajFpHqSHPhDAA+Y0TYZaSwlZbB9UKJIz3UOsh9KgOlPUlQ677ZH11OZkFpptpUZxWEYPKM5wKWc8wmsGZuFiHrc8rHaISruAXiuwi8odKQ5yhOQeY71jEaKvlV6G4g46lGPrqc5IbS2AEHB2qrlGkPircRH07GhArS5NdSCodAE4OD7ai8KSToriTkYxbMfyUil7iPevdLUTzbSsohtdgB8UrO+R5+tj5KP8JCFaE4jkdPcvr4+9SKXUfTd9k2hP6mPvDxSfxyZK7bo1YI201BGD7F1RUuEpp0qTkhW5A8K+guMzJcsekyBkjTULuPgqq/sNji3i2qW7HCy2oJzuKRRjayR4kbTv7x8SkS2XaRCWUBXO2PiOjb5PCmi3aqtKFATY0plWNiyOZPzkipU/RUcBXIwehx1oNC0k5MkraSHeZCCQlJKt/ZTJWBrs0unhkkYSF9laJ1e3C09om2sW24SWrrBSUSW0AtsAJz74c7ZrXELiLcNGXZceNaUT47VtVOVyqUXFK5inlSAMHpk77CtcOr0ux6P0ZZHbZcX1yICG1PtMKU2wUpH3wgYTnzxXjXnESLpbUzMCZboryDb1Sgt0YWfXUnAPQJAGTnbGag3LM9pBsVCXxPaeMiLdtMy5kEILyFJaQoBASkqBST1HP4VMuXEy2aSvkPTaLI+IynBDYTHQhCUFKSScEjAHLgAeNcNFcQ7Ve3YcEWllE64w3LmpSDlAGeU7HJAIQPI4OKAOcZrW8bBNuemWVLuZW0ELSO1RJSoJSQT0SQVefTerQp71BrSVDjWV23xIqzPlhhbMlwpUlvmwpQ5QRkDJwSPDrtSyeKt+dKGmbHDdSuX2LZDqil9BzhxG2Ry8p5goDGU+NE9NcRrdqW8i2rsqUN+kvsNOLSk9m42jmcBGM567iuVl1/bbxcLTEiQbV20tl1xyO0R2jeFY2IPqk4791d3Q1FEwaP1c7qWwxrvMgmIJLrgjo5VnmbBPIs5GU8yd/opZufFG8W26PwV2JtK09o4BzlfMyhORuMgLUQQEEg9NhmuUjjczbWn0y7GIiWX/RGkIfSoIcCFKCVAbdEGorvG+zQoE+XOsIcMVbBdUjlT2jjgSQQkjPqhQ3PhUURm68U5Vj1Ou2SLO8mEmCqYqQj1jzAoHJjuzz/RVMcbZBmcQZL6m1tlxhjKVKBI97H4JIr6ghtxbrCZmPwWgp9sKIUgE4O+CfCvmfjk0gcTJ6WmwGwxHPq7ADkGNhUUsUG0lJSFraUscp7jTQR34z4YqvC8mOUhtZSofGAxmprGo5TB2e5wO5dG0jcjH8p2A5h03z31zmJWuM6hPxhtigUXWLasCQwU/tk0Uj32DIwe3CPJQo7BFG4sNwoHocj9gNaMd1B3ZUDR5uQ0+nnZdbWn8augwTuUg+0Vidh7eorvN/EEgyLAlpSXANmFZ9nWhFuTJRMZEhLpb5SlYUTjqKel8p2ASfMV4dbQr4iBk5O3WrbQW3FVJje3vYFFNvs6nife0hSSCSsnlOOn9daasNtLaFpmhCl7YBFdvRms5KGz1GNuh7q16GxkENtjHTBFNFMR1oG4qzrautskSojSkMS3SkLUMhXXfyom3e56CMynjjplRNDWmg0nCBgZzgCu6RgZ3HtFamiwsuPM4PeXhFW9RXFOPfgcfhb15n6xnQoLjinGyG0HqPmPtzj56gBSMFXMnA6+sKW9UT0vlmI04FJKudwoxgAdx8vzVLJeaX5Tq3QVvHLjiy6fIk5qyuEoxoTiN4e5e3+ykVWL6g48V8w6HO22KtvhdE7Dhhrp/B9+tzm5HUBl389Zah1mkHgVqw9p94jP9m+IXKVc+GGqNPWNi+alkxpUS1RoTrTUV4hKkJ3GQgg7kjbbauFkt/BixIcTH1TMWHDkhyI+R/R1lZXnY8ZnjFmgaeq+wT+zzDpnl73vzN97ev8AxU9crg8vrqNf8Bf/AEKjtt8GmnO1b1G425jHMiC+P+CsrKJ2N1DsyBp6qm+zvDmizZJNW+VOtv4taEtkOPDj6sR2LCOQBVtkEkDpvy1t7i3w/kOJce1JFcOOVXNa3yVJ8Pg7VlZVc9T8Bp6oD7OMMO+STVvlWhxa0AgpUjUsVKkpKEqFqf2T4fB6Vn9lnh/lvOooZ5Tn/BL/AF8vV2rKypz1PwGnqp0bYZ2kmrfKtp4t8P0LQpGpIyVJUpWRa385IwcerWJ4tcP28Ka1HEQ4BgLFpf2/i1lZU56n4DT1U6N8M7STVvlWjxX4eHY6ii8oOeX3Kf8Ap9Wol14g8Lr3CVBuF7iyIyyCttdsf9Yjp0TtisrKnPU/AaeqnRvhnaSat8qIR+MehY7aWkapZDSMAJFtkDA8Pg0m6nlcI9W3t673HVkr0h1CEHsob6RhOMfE8qysqc9T8Bp6qdG+GdpJq3yoQqx8FlnJ1dcM/uV/7OvJsHBbOf1Wz/liP/Z1lZU56n4DT1U6N8M7STVvlW/cHgsDkatng+Poj/2de02bguOurZ5/+K/9nWVlTnuo4DT1U6N8M7STVvlXoWzg4lISNYTwB4RX/s6lNp4StJCUa2uaUjuEV/7OsrKvnyo4DT1U6N8M7STVvlXtDvChCs/q2uCvxoj5/wCXUhNw4TpH67pZPnDf/QrKypz5UcBp6qdG+GdpJq3yr17p8KP87ZH8Cf8A0K17pcKf87pH8Cf/AEKysqc+VHAaeqnRvhnaSat8q5uzOFDo/XjNSf2sR8D+ZXDm4U782trgoHuMR/8AQrKypz5UcBp6qdG+GdpJq3yrmY3B45J1hcM+Por/ANnXNVv4NlQUNWzUnGFf3I/638nWVlTnyo4DT1U6N8M7STVvlWm7VwTSffNU3BacYIEZ8f8ALpgd1pwyseir9aLDfHnXpsB5htDsd7KlltYSMlsAZKuprKylvxeZ+8D/AN/2mw+z3DoXh7ZH5EHe3q/xX//Z",
+      "chapterName": "Đề thi ĐH 2027"
+    },
+    {
+      "id": "025b743f-2bd3-426d-9db5-6d2afe898592",
+      "index": 13,
+      "type": "mcq",
+      "level": "B",
+      "text": "Đơn vị đo của nhiệt nóng chảy riêng trong hệ đo lường SI là",
+      "options": [
+        "kgK",
+        "kg",
+        "K",
+        "kg"
+      ],
+      "correctAnswer": "kg",
+      "solution": "Nhiệt nóng chảy riêng $\\lambda = \\frac{Q}{m}$ có đơn vị trong hệ SI là J/kg.",
+      "points": 0.25,
+      "chapterName": "Đề thi ĐH 2027"
+    },
+    {
+      "id": "17b805ad-5aaa-49c6-ae0c-9af56b546ab5",
+      "index": 14,
+      "type": "mcq",
+      "level": "VD",
+      "text": "Nhiệt nóng chảy riêng của Nhôm là $\\lambda=3,96.10^{5}$ J/kg. Nhiệt lượng cần thiết để làm nóng chảy hoàn toàn $2$ kg Nhôm ở nhiệt độ nóng chảy là",
+      "options": [
+        "$7,92.10^{5}$ J",
+        "$1,98.10^{5}$ J",
+        "$3,96.10^{5}$ J",
+        "$7,92.10^{4}$ J"
+      ],
+      "correctAnswer": "$7,92.10^{5}$ J",
+      "solution": "$Q = m \\lambda = 2 \\cdot 3,96 \\cdot 10^5 = 7,92 \\cdot 10^5$ J.",
+      "points": 0.25,
+      "chapterName": "Đề thi ĐH 2027"
+    },
+    {
+      "id": "2aa9059c-5e43-448c-be82-b1a3fb178d44",
+      "index": 15,
+      "type": "mcq",
+      "level": "B",
+      "text": "Phát biểu nào sau đây đúng khi nói về sự hoá hơi của chất lỏng?",
+      "options": [
+        "Sự bay hơi chỉ diễn ra ở nhiệt độ sôi của chất lỏng",
+        "Sự bay hơi diễn ra ở bề mặt chất lỏng và ở mọi nhiệt độ",
+        "Sự sôi diễn ra ở mọi nhiệt độ",
+        "Tốc độ bay hơi không phụ thuộc vào diện tích mặt thoáng của chất lỏng"
+      ],
+      "correctAnswer": "Sự bay hơi diễn ra ở bề mặt chất lỏng và ở mọi nhiệt độ",
+      "solution": "Sự bay hơi xảy ra ở bề mặt thoáng của chất lỏng ở mọi nhiệt độ.",
+      "points": 0.25,
+      "chapterName": "Đề thi ĐH 2027"
+    },
+    {
+      "id": "7f74a062-fca1-4f19-9766-9736f9296aee",
+      "index": 16,
+      "type": "mcq",
+      "level": "VD",
+      "text": "Biết nhiệt hoá hơi riêng của nước $L=2,26.10^{6}$ J/kg. Nhiệt lượng cần để hoá hơi hoàn toàn $0,5$ kg nước ở $100^{\\circ}$ C là",
+      "options": [
+        "$1,13.10^{6}$ J",
+        "$4,52.10^{6}$ J",
+        "$2,26.10^{6}$ J",
+        "$1,13.10^{5}$ J"
+      ],
+      "correctAnswer": "$1,13.10^{6}$ J",
+      "solution": "$Q = m L = 0,5 \\cdot 2,26 \\cdot 10^6 = 1,13 \\cdot 10^6$ J.",
+      "points": 0.25,
+      "chapterName": "Đề thi ĐH 2027"
+    },
+    {
+      "id": "563b7c23-6ead-4e31-85b3-4a265617282a",
+      "index": 17,
+      "type": "mcq",
+      "level": "VD",
+      "text": "Một ấm điện công suất $P=1500$ W dùng để đun sôi và hoá hơi hoàn toàn $0,5$ kg nước ở $100^{\\circ}$ C. Coi hiệu suất truyền nhiệt của ấm là $100\\%$ và nhiệt hoá hơi riêng của nước $L=2,26.10^{6}$ J/kg. Thời gian đun cần thiết là",
+      "options": [
+        "$753,3$ s",
+        "$376,7$ s",
+        "$1506,7$ s",
+        "$500$ s"
+      ],
+      "correctAnswer": "$753,3$ s",
+      "solution": "Nhiệt lượng cần hóa hơi: $Q = 0,5 \\cdot 2,26 \\cdot 10^6 = 1,13 \\cdot 10^6$ J. Thời gian: $t = \\frac{Q}{P} = \\frac{1130000}{1500} \\approx 753,3$ s.",
+      "points": 0.25,
+      "chapterName": "Đề thi ĐH 2027"
+    },
+    {
+      "id": "7e8346e9-84ec-4044-bdd8-96d89f8fd612",
+      "index": 18,
+      "type": "mcq",
+      "level": "VD",
+      "text": "Trộn $200$ g nước ở $80^{\\circ}$ C với $300$ g nước ở $20^{\\circ}$ C trong bình nhiệt lượng kế cách nhiệt. Biết nhiệt dung riêng của nước $c=4180$ J/kgK. Bỏ qua sự mất mát nhiệt. Nhiệt độ khi cân bằng nhiệt là",
+      "options": [
+        "$44^{\\circ}$ C",
+        "$50^{\\circ}$ C",
+        "$60^{\\circ}$ C",
+        "$35^{\\circ}$ C"
+      ],
+      "correctAnswer": "$44^{\\circ}$ C",
+      "solution": "Phương trình cân bằng nhiệt: $0,2(80 - t) = 0,3(t - 20) \\Rightarrow 16 - 0,2t = 0,3t - 6 \\Rightarrow 0,5t = 22 \\Rightarrow t = 44^{\\circ}$ C.",
+      "points": 0.25,
+      "chapterName": "Đề thi ĐH 2027"
+    },
+    {
+      "id": "0b77454d-3c7a-4f45-b11c-8cf7a28ecf71",
+      "index": 19,
+      "type": "group-tf",
+      "level": "H",
+      "text": "Cho các phát biểu sau, chọn phát biểu sai và phát biểu đúng.",
+      "subQuestions": [
+        {
+          "id": "8763ee1e-4dc4-46c7-85b5-7bb3de0d1402",
+          "text": "Năng lượng nhiệt được truyền từ vật lạnh hơn sang vật nóng hơn",
+          "level": "H",
+          "correctAnswer": "False"
+        },
+        {
+          "id": "681bcf9a-d944-4167-a1d3-b30eeb789e06",
+          "text": "Khi hai vật cùng nhiệt độ, không có sự truyền năng lượng nhiệt giữa chúng",
+          "level": "H",
+          "correctAnswer": "True"
+        },
+        {
+          "id": "a718a1f9-c2a5-4e32-ac0e-0d3097479c09",
+          "text": "Nhiệt độ cho biết xu hướng truyền năng lượng nhiệt giữa các vật",
+          "level": "H",
+          "correctAnswer": "True"
+        },
+        {
+          "id": "343b8913-a826-4d85-91dc-550d7b49efd6",
+          "text": "Phần năng lượng nhiệt truyền từ vật có nhiệt độ cao hơn sang vật có nhiệt độ thấp hơn được gọi là nhiệt lượng",
+          "level": "H",
+          "correctAnswer": "True"
+        }
+      ],
+      "solution": "a) Sai: Năng lượng nhiệt tự truyền từ vật nóng hơn sang vật lạnh hơn. b) Đúng: Khi cùng nhiệt độ thì đạt cân bằng nhiệt, không có truyền nhiệt ròng. c) Đúng: Nhiệt truyền từ nơi có nhiệt độ cao sang nơi có nhiệt độ thấp. d) Đúng: Nhiệt lượng là phần nội năng trao đổi trong quá trình truyền nhiệt.",
+      "points": 1,
+      "chapterName": "Đề thi ĐH 2027"
+    },
+    {
+      "id": "609ddb59-22a5-4940-9c21-bf0c7918f72c",
+      "index": 20,
+      "type": "group-tf",
+      "level": "VD",
+      "text": "Cho một khối khí trong xilanh có pít-tông di chuyển được. Người ta thực hiện hai giai đoạn biến đổi trạng thái của khối khí như sau:\nGiai đoạn 1: Nén khối khí bằng cách thực hiện một công $250$ J, đồng thời khí truyền nhiệt $100$ J ra môi trường.\nGiai đoạn 2: Cho khối khí nhận nhiệt lượng $180$ J và khí nở ra đẩy pít-tông thực hiện một công $80$ J.",
+      "subQuestions": [
+        {
+          "id": "2ce5295e-2108-45e1-a72b-603462433f6e",
+          "text": "Trong Giai đoạn 1, khí nhận công $A_{1}=+250$ J và toả nhiệt nên $Q_{1}=-100 J.$",
+          "level": "VD",
+          "correctAnswer": "True"
+        },
+        {
+          "id": "3a068bd2-4a32-4474-bbcd-21471defdab7",
+          "text": "Độ biến thiên nội năng trong Giai đoạn 1 là $\\Delta U_{1}=+150$ J (nội năng của khí tăng).",
+          "level": "VD",
+          "correctAnswer": "True"
+        },
+        {
+          "id": "684d6475-a46a-4ff5-ac99-3567ecf25f5c",
+          "text": "Trong Giai đoạn 2, khí nhận nhiệt $Q_{2}=+180$ J và thực hiện công nên $A_{2}=-80$ J, độ biến thiên nội năng $\\Delta U_{2}=+100$ J",
+          "level": "VD",
+          "correctAnswer": "False"
+        },
+        {
+          "id": "a552c84a-3000-4cab-b35a-2befe93f4ec2",
+          "text": "Tổng độ biến thiên nội năng của khối khí sau cả hai giai đoạn là $\\Delta U=+250 J.$",
+          "level": "VD",
+          "correctAnswer": "True"
+        }
+      ],
+      "solution": "a) Đúng: Khí nhận công $A_1 = +250$ J và tỏa nhiệt $Q_1 = -100$ J. b) Đúng: $\\Delta U_1 = 250 - 100 = +150$ J. c) Sai: Khí thực hiện công nên $A_2 = -80$ J (đề ghi $A_2 = +80$ là sai quy ước dấu), dù $\\Delta U_2 = 180 - 80 = +100$ J. d) Đúng: $\\Delta U = \\Delta U_1 + \\Delta U_2 = 150 + 100 = +250$ J.",
+      "points": 1,
+      "chapterName": "Đề thi ĐH 2027"
+    },
+    {
+      "id": "8f0b1a54-0c05-4c0b-b8c8-87a0832d781a",
+      "index": 21,
+      "type": "group-tf",
+      "level": "H",
+      "text": "Mối liên hệ giữa ba thang nhiệt độ phổ biến: Celsius ($^{\\circ}$ C), Kelvin (K) và Fahrenheit ($^{\\circ}$ F).",
+      "subQuestions": [
+        {
+          "id": "a7dc687e-a9cc-489a-858f-a22a595650bc",
+          "text": "Giá trị $0^{\\circ}$ C trên thang Celsius tương ứng với $273,15$ K trên thang Kelvin và $32^{\\circ}$ F trên thang Fahrenheit.",
+          "level": "H",
+          "correctAnswer": "True"
+        },
+        {
+          "id": "135c9b41-ccea-4eb3-88b4-9fa39033db9d",
+          "text": "Độ biến thiên nhiệt độ $1^{\\circ}$ C trên thang Celsius bằng với độ biến thiên $1$ K trên thang Kelvin.",
+          "level": "H",
+          "correctAnswer": "True"
+        },
+        {
+          "id": "0469edf2-c675-4e65-a3c3-dd4807b09b78",
+          "text": "Nhiệt độ bề mặt Sao Hỏa khoảng $-63^{\\circ}$ C, quy đổi tương ứng là $210,15 K.$",
+          "level": "H",
+          "correctAnswer": "True"
+        },
+        {
+          "id": "7379546c-9e47-4068-8fb1-7b78716be77f",
+          "text": "Khi nhiệt độ của một vật tăng thêm $\\Delta t=20^{\\circ}$ C thì trên thang Kelvin nhiệt độ tăng thêm $\\Delta T=293,15 K.$",
+          "level": "H",
+          "correctAnswer": "False"
+        }
+      ],
+      "solution": "a) Đúng: $0^{\\circ}C = 273,15 K = 32^{\\circ}$ F. b) Đúng: $\\Delta T(K) = \\Delta t(^{\\circ}C)$. c) Đúng: $-63 + 273,15 = 210,15$ K. d) Sai: Tăng thêm $\\Delta t = 20^{\\circ}$ C thì độ tăng trên thang Kelvin là $\\Delta T = 20$ K (không phải $293,15$ K).",
+      "points": 1,
+      "chapterName": "Đề thi ĐH 2027"
+    },
+    {
+      "id": "965fe1f0-2203-42df-86d7-12fee39354b7",
+      "index": 22,
+      "type": "group-tf",
+      "level": "VD",
+      "text": "Học sinh tiến hành thí nghiệm xác định nhiệt dung riêng của thỏi Đồng. Thả thỏi Đồng có khối lượng $m_1 = 0,4$ kg đã được đun sôi đến $100^{\\circ}$ C vào nhiệt lượng kế chứa $m_{2}=0,5$ kg nước ở $t_{2}=20^{\\circ}$ C. Bỏ qua sự thất thoát nhiệt ra môi trường và nhiệt dung của bình. Nhiệt độ khi cân bằng nhiệt là $25,5^{\\circ}$ C. Biết nhiệt dung riêng của nước $c_{2}=4180 J/kgK.$",
+      "subQuestions": [
+        {
+          "id": "43709f50-2fc4-4277-8eb3-b022fa271387",
+          "text": "Thỏi Đồng toả nhiệt lượng, nước thu nhiệt lượng.",
+          "level": "VD",
+          "correctAnswer": "True"
+        },
+        {
+          "id": "51558e84-da26-4363-8a68-94beafb3746e",
+          "text": "Nhiệt lượng nước thu vào để tăng nhiệt độ từ $20^{\\circ}$ C lên $25,5^{\\circ}$ C là $Q_{2}=1149 J.$",
+          "level": "VD",
+          "correctAnswer": "False"
+        },
+        {
+          "id": "6c479073-7f5c-4d8a-9973-9417af0a51a3",
+          "text": "Độ giảm nhiệt độ của thỏi Đồng từ lúc thả vào đến khi cân bằng là $\\Delta t_{1}=75,4^{\\circ}C.$",
+          "level": "VD",
+          "correctAnswer": "False"
+        },
+        {
+          "id": "5b8b9289-611d-4341-9674-5f36b9dbdd74",
+          "text": "Giá trị nhiệt dung riêng $c_{1}$ của Đồng thu được từ thí nghiệm xấp xỉ bằng $385,7 J/kgK.$",
+          "level": "VD",
+          "correctAnswer": "True"
+        }
+      ],
+      "solution": "a) Đúng: Đồng tỏa nhiệt, nước thu nhiệt. b) Sai: $Q_2 = 0,5 \\cdot 4180 \\cdot (25,5 - 20) = 2090 \\cdot 5,5 = 11495$ J (không phải $1149$ J). c) Sai: $\\Delta t_1 = 100 - 25,5 = 74,5^{\\circ}$ C (không phải $75,4^{\\circ}$ C). d) Đúng: $c_1 = \\frac{11495}{0,4 \\cdot 74,5} = \\frac{11495}{29,8} \\approx 385,74 J/(kg.K) \\approx 385,7 J/(kg.K)$.",
+      "points": 1,
+      "chapterName": "Đề thi ĐH 2027"
+    },
+    {
+      "id": "81019d79-ac84-4184-a297-8337b5565194",
+      "index": 23,
+      "type": "short",
+      "level": "VD",
+      "text": "Một lượng khí nhận nhiệt lượng $250$ kJ do được đun nóng, đồng thời nhận công $500$ kJ do bị nén. Độ tăng nội năng của lượng khí trên là bao nhiêu kilo jun (kJ)?",
+      "correctAnswer": "750",
+      "solution": "Khí nhận nhiệt $Q = +250$ kJ và nhận công $A = +500$ kJ, suy ra $\\Delta U = A + Q = 500 + 250 = 750$ kJ.",
+      "points": 0.25,
+      "chapterName": "Đề thi ĐH 2027"
+    },
+    {
+      "id": "562ea7b2-909b-492a-8981-fbe667c8d848",
+      "index": 24,
+      "type": "short",
+      "level": "VD",
+      "text": "Khí trong xilanh bị nén dưới áp suất không đổi $p=1,5.10^{5}$ Pa làm thể tích giảm từ $6,0 lít$ xuống $2,0 lít$. Trong quá trình nén, khí nhận nhiệt lượng $Q=350$ J từ môi trường. Độ biến thiên nội năng $\\Delta U$ của khối khí bằng bao nhiêu joule (J)?",
+      "correctAnswer": "950",
+      "solution": "Công khí nhận được: $A = p \\cdot \\Delta V = 1,5 \\cdot 10^5 \\cdot (6,0 - 2,0) \\cdot 10^{-3} = 150 \\cdot 4 = 600$ J. Độ biến thiên nội năng: $\\Delta U = A + Q = 600 + 350 = 950$ J.",
+      "points": 0.25,
+      "chapterName": "Đề thi ĐH 2027"
+    },
+    {
+      "id": "9ff8b366-4a73-4399-8098-c87072b4b634",
+      "index": 25,
+      "type": "short",
+      "level": "B",
+      "text": "Nhiệt độ bề mặt Thủy Tinh (Mercury) ban ngày có thể lên tới $700$ K. Giá trị nhiệt độ này tính theo thang Celsius ($^{\\circ}$ C) bằng bao nhiêu? (Kết quả làm tròn đến phần nguyên)",
+      "correctAnswer": "427",
+      "solution": "$t(^{\\circ}C) = 700 - 273 = 427^{\\circ}$ C (hoặc $700 - 273,15 = 426,85 \\approx 427^{\\circ}$ C).",
+      "points": 0.25,
+      "chapterName": "Đề thi ĐH 2027"
+    },
+    {
+      "id": "5a1258b0-9388-48fe-a5c7-16fb340fb35f",
+      "index": 26,
+      "type": "short",
+      "level": "VD",
+      "text": "Dùng ấm điện công suất $P=1800$ W để đun $2,0$ kg nước từ $25^{\\circ}$ C lên $100^{\\circ}$ C. Biết nhiệt dung riêng của nước $c=4180$ J/kgK và hiệu suất truyền nhiệt của ấm $H=80\\%$. Thời gian đun nước bằng bao nhiêu giây (s)? (Làm tròn đến số nguyên gần nhất).",
+      "correctAnswer": "435",
+      "solution": "Nhiệt lượng nước thu vào: $Q_i = 2,0 \\cdot 4180 \\cdot (100 - 25) = 8360 \\cdot 75 = 627000$ J. Nhiệt lượng điện cung cấp: $Q_{tp} = \\frac{627000}{0,8} = 783750$ J. Thời gian đun: $t = \\frac{783750}{1800} = 435,4167 s \\approx 435$ s",
+      "points": 0.25,
+      "chapterName": "Đề thi ĐH 2027"
+    },
+    {
+      "id": "09c7c3f0-8a7a-4a4d-8a37-30204fe8a0b3",
+      "index": 27,
+      "type": "short",
+      "level": "VD",
+      "text": "Cung cấp nhiệt lượng $Q=132$ kJ cho một khối nước đá ở $0^{\\circ}$ C. Biết nhiệt nóng chảy riêng của nước đá $\\lambda=3,3.10^{5}$ J/kg. Khối lượng nước đá bị nóng chảy hoàn toàn thành nước ở $0^{\\circ}$ C bằng bao nhiêu gam (g)?",
+      "correctAnswer": "400",
+      "solution": "Khối lượng nước đá nóng chảy: $m = \\frac{Q}{\\lambda} = \\frac{132000}{3,3 \\cdot 10^5} = 0,4 kg = 400$ g.",
+      "points": 0.25,
+      "chapterName": "Đề thi ĐH 2027"
+    },
+    {
+      "id": "79bef33d-f0e8-4881-b629-ee9ca8a32282",
+      "index": 28,
+      "type": "short",
+      "level": "VDC",
+      "text": "Hình bên dưới là sơ đồ cấu tạo một máy hút ẩm dạng ngưng tụ. Không khí ẩm (chứa nhiều hơi nước) đi vào bên trong máy hút, khi qua dàn lạnh được làm lạnh để hơi nước ngưng tụ, hơi nước hóa lỏng sẽ chảy vào một cái khay hứng đặt bên trong máy, tiếp theo đó không khí đi qua dàn nóng để trở lại nhiệt độ gần với nhiệt độ môi trường trước khi được quạt thổi ra.\nXét một khối không khí có khối lượng $20$ g trong đó khối lượng hơi nước chiếm $80\\%$ khối lượng không khí. Khối lượng không khí nhiệt độ $30^{\\circ}$ C đi qua dàn lạnh, nó được làm lạnh xuống nhiệt độ $5^{\\circ}$ C trong khoảng thời gian $5$ s với công suất làm lạnh $400$ W.\nBiết nhiệt dung riêng của không khí khô là $900 J/(kg.K)$ và của hơi nước là $1860 J/(kg.K)$. Trong điều kiện hoạt động của máy, để $1$ kg nước chuyển từ thể hơi sang thể lỏng cần trao đổi nhiệt lượng $2,4.10^{6}$ J. Bỏ qua sự trao đổi nhiệt với môi trường xung quanh. Khối lượng hơi nước ngưng tụ ở dàn lạnh bao nhiêu gam (làm tròn kết quả đến chữ số hàng phần trăm)?",
+      "correctAnswer": "0.49",
+      "solution": "Tổng nhiệt lượng tỏa ra trong $5$ s: $Q = P t .$ <br>\nKhối lượng không khí khô: $m_k = 0,2.m$; khối lượng hơi nước ban đầu: $m_h = 0,8.m.$ <br>\nKhông khí : toả nhiệt giảm về $5^0C.$\nHơi nước : Toả nhiệt giảm về $5^0C$, 1 phần $\\Delta m$ ngưng tụ. <br>\nĐLBTNL : $Q = (m_k.C_k+m_h.C_h)\\times25+\\Delta m\\times L \\Rightarrow \\Delta m \\approx  0,49.10^{-3}kg$",
+      "points": 0.25,
+      "imageUrl": "data:image/jpeg;base64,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",
+      "chapterName": "Đề thi ĐH 2027"
+    }
+  ]
+}</script>
+  <script id="edusync-runtime-data" type="application/json">{"examId":"3d11b540-1a6e-4098-8cb8-690d2c3aca60","title":"Trần Hưng Đạo – Hải Phòng Lần 1","subject":"Vật Lý","grade":"12","category":"Đề thi ĐH 2027","durationMinutes":50,"maxScore":10,"shuffleQuestions":false,"shuffleOptions":false,"blocks":[{"blockId":"single_655e8ef0-dea9-4d33-b17d-e45a84e40a4b_0","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"655e8ef0-dea9-4d33-b17d-e45a84e40a4b","type":"mcq","level":"B","chapterName":"Đề thi ĐH 2027","points":0.25,"textHtml":"Theo mô hình động học phân tử về cấu tạo chất, lực tương tác giữa các phân tử chất rắn có đặc điểm nào sau đây?","rawText":"Theo mô hình động học phân tử về cấu tạo chất, lực tương tác giữa các phân tử chất rắn có đặc điểm nào sau đây?","ownImageUrl":"","optionsHtml":["Rất nhỏ, các phân tử chuyển động hoàn toàn tự do","Rất lớn, giữ các phân tử ở vị trí cân bằng xác định","Chỉ xuất hiện khi các phân tử va chạm vào nhau","Nhỏ hơn lực tương tác phân tử ở thể khí"],"optionsRaw":["Rất nhỏ, các phân tử chuyển động hoàn toàn tự do","Rất lớn, giữ các phân tử ở vị trí cân bằng xác định","Chỉ xuất hiện khi các phân tử va chạm vào nhau","Nhỏ hơn lực tương tác phân tử ở thể khí"],"correctIndex":1,"correctAnswer":"Rất lớn, giữ các phân tử ở vị trí cân bằng xác định","subQuestions":[],"solutionHtml":"Ở chất rắn, lực tương tác giữa các phân tử rất lớn nên giữ các phân tử dao động xung quanh các vị trí cân bằng xác định.","rawSolution":"Ở chất rắn, lực tương tác giữa các phân tử rất lớn nên giữ các phân tử dao động xung quanh các vị trí cân bằng xác định."}]},{"blockId":"single_dcc12aea-0ffc-46bc-a5ec-8fe4b4e1b084_1","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"dcc12aea-0ffc-46bc-a5ec-8fe4b4e1b084","type":"mcq","level":"B","chapterName":"Đề thi ĐH 2027","points":0.25,"textHtml":"Quá trình chuyển thể nào sau đây mô tả sự chuyển từ thể lỏng sang thể khí diễn ra ở cả bề mặt và trong lòng chất lỏng?","rawText":"Quá trình chuyển thể nào sau đây mô tả sự chuyển từ thể lỏng sang thể khí diễn ra ở cả bề mặt và trong lòng chất lỏng?","ownImageUrl":"","optionsHtml":["Sự ngưng tụ","Sự bay hơi","Sự sôi","Sự nóng chảy"],"optionsRaw":["Sự ngưng tụ","Sự bay hơi","Sự sôi","Sự nóng chảy"],"correctIndex":2,"correctAnswer":"Sự sôi","subQuestions":[],"solutionHtml":"Sự sôi là quá trình hóa hơi xảy ra đồng thời ở cả bề mặt thoáng và trong lòng chất lỏng ở nhiệt độ sôi xác định.","rawSolution":"Sự sôi là quá trình hóa hơi xảy ra đồng thời ở cả bề mặt thoáng và trong lòng chất lỏng ở nhiệt độ sôi xác định."}]},{"blockId":"single_9a5bc0b8-41f6-4624-8abb-da4ac530d4e8_2","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"9a5bc0b8-41f6-4624-8abb-da4ac530d4e8","type":"mcq","level":"H","chapterName":"Đề thi ĐH 2027","points":0.25,"textHtml":"Chất rắn vô định hình (như thuỷ tinh, nhựa đường) có đặc điểm nào sau đây khi đun nóng?","rawText":"Chất rắn vô định hình (như thuỷ tinh, nhựa đường) có đặc điểm nào sau đây khi đun nóng?","ownImageUrl":"","optionsHtml":["Có nhiệt độ nóng chảy xác định và cấu trúc tinh thể tuần hoàn","Mềm dần và chuyển sang thể lỏng trong một khoảng nhiệt độ rộng","Không thể chuyển sang thể lỏng dù đun nóng ở nhiệt độ cao","Luôn có hình dạng hình học đối xứng xác định"],"optionsRaw":["Có nhiệt độ nóng chảy xác định và cấu trúc tinh thể tuần hoàn","Mềm dần và chuyển sang thể lỏng trong một khoảng nhiệt độ rộng","Không thể chuyển sang thể lỏng dù đun nóng ở nhiệt độ cao","Luôn có hình dạng hình học đối xứng xác định"],"correctIndex":1,"correctAnswer":"Mềm dần và chuyển sang thể lỏng trong một khoảng nhiệt độ rộng","subQuestions":[],"solutionHtml":"Chất rắn vô định hình không có nhiệt độ nóng chảy xác định; khi đun nóng chúng mềm dần và chuyển sang thể lỏng qua một khoảng nhiệt độ.","rawSolution":"Chất rắn vô định hình không có nhiệt độ nóng chảy xác định; khi đun nóng chúng mềm dần và chuyển sang thể lỏng qua một khoảng nhiệt độ."}]},{"blockId":"single_5ebc38dd-915d-4042-8c6a-40ff7c92afa9_3","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"5ebc38dd-915d-4042-8c6a-40ff7c92afa9","type":"mcq","level":"B","chapterName":"Đề thi ĐH 2027","points":0.25,"textHtml":"Đại lượng nào sau đây phụ thuộc vào cả động năng chuyển động nhiệt và thế năng tương tác của các phân tử cấu tạo nên hệ?","rawText":"Đại lượng nào sau đây phụ thuộc vào cả động năng chuyển động nhiệt và thế năng tương tác của các phân tử cấu tạo nên hệ?","ownImageUrl":"","optionsHtml":["Cơ năng toàn phần của hệ","Nội năng của hệ","Khối lượng của hệ","Trọng lực tác dụng lên hệ"],"optionsRaw":["Cơ năng toàn phần của hệ","Nội năng của hệ","Khối lượng của hệ","Trọng lực tác dụng lên hệ"],"correctIndex":1,"correctAnswer":"Nội năng của hệ","subQuestions":[],"solutionHtml":"Nội năng của một vật là tổng động năng chuyển động nhiệt và thế năng tương tác của các phân tử cấu tạo nên vật.","rawSolution":"Nội năng của một vật là tổng động năng chuyển động nhiệt và thế năng tương tác của các phân tử cấu tạo nên vật."}]},{"blockId":"single_c5a50ab2-ca00-409e-95d6-b38cf6047891_4","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"c5a50ab2-ca00-409e-95d6-b38cf6047891","type":"mcq","level":"H","chapterName":"Đề thi ĐH 2027","points":0.25,"textHtml":"Trong công thức định luật I nhiệt động lực học $\\Delta U=Q+A$, nếu hệ nhận công $A&gt;0$ và truyền nhiệt cho môi trường ngoài thì nội năng của hệ sẽ","rawText":"Trong công thức định luật I nhiệt động lực học $\\Delta U=Q+A$, nếu hệ nhận công $A>0$ và truyền nhiệt cho môi trường ngoài thì nội năng của hệ sẽ","ownImageUrl":"","optionsHtml":["luôn luôn tăng","luôn luôn giảm","tăng hay giảm phụ thuộc vào độ lớn so sánh giữa $|A|$ và $|Q|$","luôn giữ nguyên không đổi"],"optionsRaw":["luôn luôn tăng","luôn luôn giảm","tăng hay giảm phụ thuộc vào độ lớn so sánh giữa $|A|$ và $|Q|$","luôn giữ nguyên không đổi"],"correctIndex":2,"correctAnswer":"tăng hay giảm phụ thuộc vào độ lớn so sánh giữa $|A|$ và $|Q|$","subQuestions":[],"solutionHtml":"Khi hệ nhận công ($A &gt; 0$) và tỏa nhiệt ($Q &lt; 0$), $\\Delta U = A - |Q|$, nên nội năng tăng nếu $A &gt; |Q|$, giảm nếu $A &lt; |Q|$, và không đổi nếu $A = |Q|$.","rawSolution":"Khi hệ nhận công ($A > 0$) và tỏa nhiệt ($Q < 0$), $\\Delta U = A - |Q|$, nên nội năng tăng nếu $A > |Q|$, giảm nếu $A < |Q|$, và không đổi nếu $A = |Q|$."}]},{"blockId":"single_0df9edb0-24fe-4bd9-881a-54d1a4c0ee4e_5","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"0df9edb0-24fe-4bd9-881a-54d1a4c0ee4e","type":"mcq","level":"VD","chapterName":"Đề thi ĐH 2027","points":0.25,"textHtml":"Khí trong xilanh bị nén bởi một ngoại lực, khối khí nhận công $A=150$ J và đồng thời tỏa nhiệt $50$ J ra môi trường ngoài. Độ biến thiên nội năng $\\Delta U$ của khối khí là","rawText":"Khí trong xilanh bị nén bởi một ngoại lực, khối khí nhận công $A=150$ J và đồng thời tỏa nhiệt $50$ J ra môi trường ngoài. Độ biến thiên nội năng $\\Delta U$ của khối khí là","ownImageUrl":"","optionsHtml":["$200$ J","$100$ J","$-100$ J","$-200$ J"],"optionsRaw":["$200$ J","$100$ J","$-100$ J","$-200$ J"],"correctIndex":1,"correctAnswer":"$100$ J","subQuestions":[],"solutionHtml":"Khí nhận công $A = +150$ J và tỏa nhiệt $Q = -50$ J, suy ra $\\Delta U = A + Q = 150 - 50 = 100$ J.","rawSolution":"Khí nhận công $A = +150$ J và tỏa nhiệt $Q = -50$ J, suy ra $\\Delta U = A + Q = 150 - 50 = 100$ J."}]},{"blockId":"single_d52cda8c-d184-4aa8-8f54-9e1898986f23_6","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"d52cda8c-d184-4aa8-8f54-9e1898986f23","type":"mcq","level":"B","chapterName":"Đề thi ĐH 2027","points":0.25,"textHtml":"Khái niệm nào sau đây mô tả trạng thái mà hai vật tiếp xúc nhiệt với nhau không còn diễn ra sự truyền nhiệt ròng giữa chúng?","rawText":"Khái niệm nào sau đây mô tả trạng thái mà hai vật tiếp xúc nhiệt với nhau không còn diễn ra sự truyền nhiệt ròng giữa chúng?","ownImageUrl":"","optionsHtml":["Cân bằng lực","Cân bằng nhiệt","Cân bằng hoá học","Cân bằng cơ học"],"optionsRaw":["Cân bằng lực","Cân bằng nhiệt","Cân bằng hoá học","Cân bằng cơ học"],"correctIndex":1,"correctAnswer":"Cân bằng nhiệt","subQuestions":[],"solutionHtml":"Khi hai vật tiếp xúc nhiệt đạt trạng thái cân bằng nhiệt (chúng có cùng nhiệt độ), không còn sự truyền nhiệt ròng giữa hai vật.","rawSolution":"Khi hai vật tiếp xúc nhiệt đạt trạng thái cân bằng nhiệt (chúng có cùng nhiệt độ), không còn sự truyền nhiệt ròng giữa hai vật."}]},{"blockId":"single_d8cde1e8-0662-49e8-ae99-7cedc8e300c0_7","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"d8cde1e8-0662-49e8-ae99-7cedc8e300c0","type":"mcq","level":"B","chapterName":"Đề thi ĐH 2027","points":0.25,"textHtml":"Giá trị nhiệt độ ứng với điểm đóng băng của nước tinh khiết ở áp suất tiêu chuẩn trên thang Kelvin là","rawText":"Giá trị nhiệt độ ứng với điểm đóng băng của nước tinh khiết ở áp suất tiêu chuẩn trên thang Kelvin là","ownImageUrl":"","optionsHtml":["$0$ K","$100$ K","$273,15$ K","$373,15$ K"],"optionsRaw":["$0$ K","$100$ K","$273,15$ K","$373,15$ K"],"correctIndex":2,"correctAnswer":"$273,15$ K","subQuestions":[],"solutionHtml":"Điểm đóng băng của nước tinh khiết ở áp suất tiêu chuẩn là $0^{\\circ}$ C, tương ứng với $273,15$ K.","rawSolution":"Điểm đóng băng của nước tinh khiết ở áp suất tiêu chuẩn là $0^{\\circ}$ C, tương ứng với $273,15$ K."}]},{"blockId":"single_ca5145fb-6944-452c-9cea-51d272582216_8","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"ca5145fb-6944-452c-9cea-51d272582216","type":"mcq","level":"B","chapterName":"Đề thi ĐH 2027","points":0.25,"textHtml":"Một bệnh nhân có nhiệt độ sốt đo được là $39,5^{\\circ}$ C. Nhiệt độ này quy đổi sang thang Kelvin là","rawText":"Một bệnh nhân có nhiệt độ sốt đo được là $39,5^{\\circ}$ C. Nhiệt độ này quy đổi sang thang Kelvin là","ownImageUrl":"","optionsHtml":["$312,65$ K","$300,15$ K","$233,65$ K","$312,15$ K"],"optionsRaw":["$312,65$ K","$300,15$ K","$233,65$ K","$312,15$ K"],"correctIndex":0,"correctAnswer":"$312,65$ K","subQuestions":[],"solutionHtml":"$T(K) = t(^{\\circ}C) + 273,15 = 39,5 + 273,15 = 312,65$ K.","rawSolution":"$T(K) = t(^{\\circ}C) + 273,15 = 39,5 + 273,15 = 312,65$ K."}]},{"blockId":"single_f0e94ba7-449d-4ada-ba2f-c076e874e321_9","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"f0e94ba7-449d-4ada-ba2f-c076e874e321","type":"mcq","level":"B","chapterName":"Đề thi ĐH 2027","points":0.25,"textHtml":"Đại lượng cho biết nhiệt lượng cần cung cấp để làm tăng nhiệt độ của $1$ kg chất đó lên thêm $1$ K (hoặc $1^{\\circ}$ C) được gọi là","rawText":"Đại lượng cho biết nhiệt lượng cần cung cấp để làm tăng nhiệt độ của $1$ kg chất đó lên thêm $1$ K (hoặc $1^{\\circ}$ C) được gọi là","ownImageUrl":"","optionsHtml":["nhiệt nóng chảy riêng","nhiệt hoá hơi riêng","nhiệt dung riêng","dung tích nhiệt"],"optionsRaw":["nhiệt nóng chảy riêng","nhiệt hoá hơi riêng","nhiệt dung riêng","dung tích nhiệt"],"correctIndex":2,"correctAnswer":"nhiệt dung riêng","subQuestions":[],"solutionHtml":"Định nghĩa của nhiệt dung riêng $c$ của một chất.","rawSolution":"Định nghĩa của nhiệt dung riêng $c$ của một chất."}]},{"blockId":"single_51c2c2c7-4a32-4880-aa33-f126180946ee_10","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"51c2c2c7-4a32-4880-aa33-f126180946ee","type":"mcq","level":"VD","chapterName":"Đề thi ĐH 2027","points":0.25,"textHtml":"Cung cấp nhiệt lượng $Q=83\\,600$ J cho $0,5$ kg nước ở $20^{\\circ}$ C. Biết nhiệt dung riêng của nước $c=4180$ J/kgK. Nhiệt độ sau cùng của nước là","rawText":"Cung cấp nhiệt lượng $Q=83\\,600$ J cho $0,5$ kg nước ở $20^{\\circ}$ C. Biết nhiệt dung riêng của nước $c=4180$ J/kgK. Nhiệt độ sau cùng của nước là","ownImageUrl":"","optionsHtml":["$40^{\\circ}$ C","$60^{\\circ}$ C","$80^{\\circ}$ C","$100^{\\circ}$ C"],"optionsRaw":["$40^{\\circ}$ C","$60^{\\circ}$ C","$80^{\\circ}$ C","$100^{\\circ}$ C"],"correctIndex":1,"correctAnswer":"$60^{\\circ}$ C","subQuestions":[],"solutionHtml":"Độ tăng nhiệt độ: $\\Delta t = \\frac{Q}{mc} = \\frac{83600}{0,5 \\cdot 4180} = \\frac{83600}{2090} = 40^{\\circ}$ C. Nhiệt độ sau cùng: $t = 20 + 40 = 60^{\\circ}$ C.","rawSolution":"Độ tăng nhiệt độ: $\\Delta t = \\frac{Q}{mc} = \\frac{83600}{0,5 \\cdot 4180} = \\frac{83600}{2090} = 40^{\\circ}$ C. Nhiệt độ sau cùng: $t = 20 + 40 = 60^{\\circ}$ C."}]},{"blockId":"single_fc8126c8-a4ad-4486-8397-17abee19d015_11","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"fc8126c8-a4ad-4486-8397-17abee19d015","type":"mcq","level":"H","chapterName":"Đề thi ĐH 2027","points":0.25,"textHtml":"Trong thí nghiệm đo nhiệt hoá hơi riêng của nước, dụng cụ được thể hiện trên sơ đồ hình bên gồm cân điện tử và bình đun điện. Vai trò chính của cân điện tử là gì?","rawText":"Trong thí nghiệm đo nhiệt hoá hơi riêng của nước, dụng cụ được thể hiện trên sơ đồ hình bên gồm cân điện tử và bình đun điện. Vai trò chính của cân điện tử là gì?","ownImageUrl":"data:image/jpeg;base64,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","optionsHtml":["Đo nhiệt độ của nước khi đang sôi","Xác định khối lượng nước bị hoá hơi trong khoảng thời gian xác định","Đo công suất điện tiêu thụ của bình đun","Giữ cho áp suất khí trong bình đun ổn định"],"optionsRaw":["Đo nhiệt độ của nước khi đang sôi","Xác định khối lượng nước bị hoá hơi trong khoảng thời gian xác định","Đo công suất điện tiêu thụ của bình đun","Giữ cho áp suất khí trong bình đun ổn định"],"correctIndex":1,"correctAnswer":"Xác định khối lượng nước bị hoá hơi trong khoảng thời gian xác định","subQuestions":[],"solutionHtml":"Số chỉ của cân giảm theo thời gian cho biết khối lượng nước đã hóa hơi trong khoảng thời gian tương ứng.","rawSolution":"Số chỉ của cân giảm theo thời gian cho biết khối lượng nước đã hóa hơi trong khoảng thời gian tương ứng."}]},{"blockId":"single_025b743f-2bd3-426d-9db5-6d2afe898592_12","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"025b743f-2bd3-426d-9db5-6d2afe898592","type":"mcq","level":"B","chapterName":"Đề thi ĐH 2027","points":0.25,"textHtml":"Đơn vị đo của nhiệt nóng chảy riêng trong hệ đo lường SI là","rawText":"Đơn vị đo của nhiệt nóng chảy riêng trong hệ đo lường SI là","ownImageUrl":"","optionsHtml":["kgK","kg","K","kg"],"optionsRaw":["kgK","kg","K","kg"],"correctIndex":1,"correctAnswer":"kg","subQuestions":[],"solutionHtml":"Nhiệt nóng chảy riêng $\\lambda = \\frac{Q}{m}$ có đơn vị trong hệ SI là J/kg.","rawSolution":"Nhiệt nóng chảy riêng $\\lambda = \\frac{Q}{m}$ có đơn vị trong hệ SI là J/kg."}]},{"blockId":"single_17b805ad-5aaa-49c6-ae0c-9af56b546ab5_13","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"17b805ad-5aaa-49c6-ae0c-9af56b546ab5","type":"mcq","level":"VD","chapterName":"Đề thi ĐH 2027","points":0.25,"textHtml":"Nhiệt nóng chảy riêng của Nhôm là $\\lambda=3,96.10^{5}$ J/kg. Nhiệt lượng cần thiết để làm nóng chảy hoàn toàn $2$ kg Nhôm ở nhiệt độ nóng chảy là","rawText":"Nhiệt nóng chảy riêng của Nhôm là $\\lambda=3,96.10^{5}$ J/kg. Nhiệt lượng cần thiết để làm nóng chảy hoàn toàn $2$ kg Nhôm ở nhiệt độ nóng chảy là","ownImageUrl":"","optionsHtml":["$7,92.10^{5}$ J","$1,98.10^{5}$ J","$3,96.10^{5}$ J","$7,92.10^{4}$ J"],"optionsRaw":["$7,92.10^{5}$ J","$1,98.10^{5}$ J","$3,96.10^{5}$ J","$7,92.10^{4}$ J"],"correctIndex":0,"correctAnswer":"$7,92.10^{5}$ J","subQuestions":[],"solutionHtml":"$Q = m \\lambda = 2 \\cdot 3,96 \\cdot 10^5 = 7,92 \\cdot 10^5$ J.","rawSolution":"$Q = m \\lambda = 2 \\cdot 3,96 \\cdot 10^5 = 7,92 \\cdot 10^5$ J."}]},{"blockId":"single_2aa9059c-5e43-448c-be82-b1a3fb178d44_14","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"2aa9059c-5e43-448c-be82-b1a3fb178d44","type":"mcq","level":"B","chapterName":"Đề thi ĐH 2027","points":0.25,"textHtml":"Phát biểu nào sau đây đúng khi nói về sự hoá hơi của chất lỏng?","rawText":"Phát biểu nào sau đây đúng khi nói về sự hoá hơi của chất lỏng?","ownImageUrl":"","optionsHtml":["Sự bay hơi chỉ diễn ra ở nhiệt độ sôi của chất lỏng","Sự bay hơi diễn ra ở bề mặt chất lỏng và ở mọi nhiệt độ","Sự sôi diễn ra ở mọi nhiệt độ","Tốc độ bay hơi không phụ thuộc vào diện tích mặt thoáng của chất lỏng"],"optionsRaw":["Sự bay hơi chỉ diễn ra ở nhiệt độ sôi của chất lỏng","Sự bay hơi diễn ra ở bề mặt chất lỏng và ở mọi nhiệt độ","Sự sôi diễn ra ở mọi nhiệt độ","Tốc độ bay hơi không phụ thuộc vào diện tích mặt thoáng của chất lỏng"],"correctIndex":1,"correctAnswer":"Sự bay hơi diễn ra ở bề mặt chất lỏng và ở mọi nhiệt độ","subQuestions":[],"solutionHtml":"Sự bay hơi xảy ra ở bề mặt thoáng của chất lỏng ở mọi nhiệt độ.","rawSolution":"Sự bay hơi xảy ra ở bề mặt thoáng của chất lỏng ở mọi nhiệt độ."}]},{"blockId":"single_7f74a062-fca1-4f19-9766-9736f9296aee_15","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"7f74a062-fca1-4f19-9766-9736f9296aee","type":"mcq","level":"VD","chapterName":"Đề thi ĐH 2027","points":0.25,"textHtml":"Biết nhiệt hoá hơi riêng của nước $L=2,26.10^{6}$ J/kg. Nhiệt lượng cần để hoá hơi hoàn toàn $0,5$ kg nước ở $100^{\\circ}$ C là","rawText":"Biết nhiệt hoá hơi riêng của nước $L=2,26.10^{6}$ J/kg. Nhiệt lượng cần để hoá hơi hoàn toàn $0,5$ kg nước ở $100^{\\circ}$ C là","ownImageUrl":"","optionsHtml":["$1,13.10^{6}$ J","$4,52.10^{6}$ J","$2,26.10^{6}$ J","$1,13.10^{5}$ J"],"optionsRaw":["$1,13.10^{6}$ J","$4,52.10^{6}$ J","$2,26.10^{6}$ J","$1,13.10^{5}$ J"],"correctIndex":0,"correctAnswer":"$1,13.10^{6}$ J","subQuestions":[],"solutionHtml":"$Q = m L = 0,5 \\cdot 2,26 \\cdot 10^6 = 1,13 \\cdot 10^6$ J.","rawSolution":"$Q = m L = 0,5 \\cdot 2,26 \\cdot 10^6 = 1,13 \\cdot 10^6$ J."}]},{"blockId":"single_563b7c23-6ead-4e31-85b3-4a265617282a_16","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"563b7c23-6ead-4e31-85b3-4a265617282a","type":"mcq","level":"VD","chapterName":"Đề thi ĐH 2027","points":0.25,"textHtml":"Một ấm điện công suất $P=1500$ W dùng để đun sôi và hoá hơi hoàn toàn $0,5$ kg nước ở $100^{\\circ}$ C. Coi hiệu suất truyền nhiệt của ấm là $100\\%$ và nhiệt hoá hơi riêng của nước $L=2,26.10^{6}$ J/kg. Thời gian đun cần thiết là","rawText":"Một ấm điện công suất $P=1500$ W dùng để đun sôi và hoá hơi hoàn toàn $0,5$ kg nước ở $100^{\\circ}$ C. Coi hiệu suất truyền nhiệt của ấm là $100\\%$ và nhiệt hoá hơi riêng của nước $L=2,26.10^{6}$ J/kg. Thời gian đun cần thiết là","ownImageUrl":"","optionsHtml":["$753,3$ s","$376,7$ s","$1506,7$ s","$500$ s"],"optionsRaw":["$753,3$ s","$376,7$ s","$1506,7$ s","$500$ s"],"correctIndex":0,"correctAnswer":"$753,3$ s","subQuestions":[],"solutionHtml":"Nhiệt lượng cần hóa hơi: $Q = 0,5 \\cdot 2,26 \\cdot 10^6 = 1,13 \\cdot 10^6$ J. Thời gian: $t = \\frac{Q}{P} = \\frac{1130000}{1500} \\approx 753,3$ s.","rawSolution":"Nhiệt lượng cần hóa hơi: $Q = 0,5 \\cdot 2,26 \\cdot 10^6 = 1,13 \\cdot 10^6$ J. Thời gian: $t = \\frac{Q}{P} = \\frac{1130000}{1500} \\approx 753,3$ s."}]},{"blockId":"single_7e8346e9-84ec-4044-bdd8-96d89f8fd612_17","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"7e8346e9-84ec-4044-bdd8-96d89f8fd612","type":"mcq","level":"VD","chapterName":"Đề thi ĐH 2027","points":0.25,"textHtml":"Trộn $200$ g nước ở $80^{\\circ}$ C với $300$ g nước ở $20^{\\circ}$ C trong bình nhiệt lượng kế cách nhiệt. Biết nhiệt dung riêng của nước $c=4180$ J/kgK. Bỏ qua sự mất mát nhiệt. Nhiệt độ khi cân bằng nhiệt là","rawText":"Trộn $200$ g nước ở $80^{\\circ}$ C với $300$ g nước ở $20^{\\circ}$ C trong bình nhiệt lượng kế cách nhiệt. Biết nhiệt dung riêng của nước $c=4180$ J/kgK. Bỏ qua sự mất mát nhiệt. Nhiệt độ khi cân bằng nhiệt là","ownImageUrl":"","optionsHtml":["$44^{\\circ}$ C","$50^{\\circ}$ C","$60^{\\circ}$ C","$35^{\\circ}$ C"],"optionsRaw":["$44^{\\circ}$ C","$50^{\\circ}$ C","$60^{\\circ}$ C","$35^{\\circ}$ C"],"correctIndex":0,"correctAnswer":"$44^{\\circ}$ C","subQuestions":[],"solutionHtml":"Phương trình cân bằng nhiệt: $0,2(80 - t) = 0,3(t - 20) \\Rightarrow 16 - 0,2t = 0,3t - 6 \\Rightarrow 0,5t = 22 \\Rightarrow t = 44^{\\circ}$ C.","rawSolution":"Phương trình cân bằng nhiệt: $0,2(80 - t) = 0,3(t - 20) \\Rightarrow 16 - 0,2t = 0,3t - 6 \\Rightarrow 0,5t = 22 \\Rightarrow t = 44^{\\circ}$ C."}]},{"blockId":"single_0b77454d-3c7a-4f45-b11c-8cf7a28ecf71_18","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"0b77454d-3c7a-4f45-b11c-8cf7a28ecf71","type":"group-tf","level":"H","chapterName":"Đề thi ĐH 2027","points":1,"textHtml":"Cho các phát biểu sau, chọn phát biểu sai và phát biểu đúng.","rawText":"Cho các phát biểu sau, chọn phát biểu sai và phát biểu đúng.","ownImageUrl":"","optionsHtml":[],"optionsRaw":[],"correctIndex":0,"correctAnswer":"","subQuestions":[{"id":"8763ee1e-4dc4-46c7-85b5-7bb3de0d1402","level":"H","textHtml":"Năng lượng nhiệt được truyền từ vật lạnh hơn sang vật nóng hơn","rawText":"Năng lượng nhiệt được truyền từ vật lạnh hơn sang vật nóng hơn","correctAnswer":"False"},{"id":"681bcf9a-d944-4167-a1d3-b30eeb789e06","level":"H","textHtml":"Khi hai vật cùng nhiệt độ, không có sự truyền năng lượng nhiệt giữa chúng","rawText":"Khi hai vật cùng nhiệt độ, không có sự truyền năng lượng nhiệt giữa chúng","correctAnswer":"True"},{"id":"a718a1f9-c2a5-4e32-ac0e-0d3097479c09","level":"H","textHtml":"Nhiệt độ cho biết xu hướng truyền năng lượng nhiệt giữa các vật","rawText":"Nhiệt độ cho biết xu hướng truyền năng lượng nhiệt giữa các vật","correctAnswer":"True"},{"id":"343b8913-a826-4d85-91dc-550d7b49efd6","level":"H","textHtml":"Phần năng lượng nhiệt truyền từ vật có nhiệt độ cao hơn sang vật có nhiệt độ thấp hơn được gọi là nhiệt lượng","rawText":"Phần năng lượng nhiệt truyền từ vật có nhiệt độ cao hơn sang vật có nhiệt độ thấp hơn được gọi là nhiệt lượng","correctAnswer":"True"}],"solutionHtml":"a) Sai: Năng lượng nhiệt tự truyền từ vật nóng hơn sang vật lạnh hơn. b) Đúng: Khi cùng nhiệt độ thì đạt cân bằng nhiệt, không có truyền nhiệt ròng. c) Đúng: Nhiệt truyền từ nơi có nhiệt độ cao sang nơi có nhiệt độ thấp. d) Đúng: Nhiệt lượng là phần nội năng trao đổi trong quá trình truyền nhiệt.","rawSolution":"a) Sai: Năng lượng nhiệt tự truyền từ vật nóng hơn sang vật lạnh hơn. b) Đúng: Khi cùng nhiệt độ thì đạt cân bằng nhiệt, không có truyền nhiệt ròng. c) Đúng: Nhiệt truyền từ nơi có nhiệt độ cao sang nơi có nhiệt độ thấp. d) Đúng: Nhiệt lượng là phần nội năng trao đổi trong quá trình truyền nhiệt."}]},{"blockId":"single_609ddb59-22a5-4940-9c21-bf0c7918f72c_19","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"609ddb59-22a5-4940-9c21-bf0c7918f72c","type":"group-tf","level":"VD","chapterName":"Đề thi ĐH 2027","points":1,"textHtml":"Cho một khối khí trong xilanh có pít-tông di chuyển được. Người ta thực hiện hai giai đoạn biến đổi trạng thái của khối khí như sau:<br>Giai đoạn 1: Nén khối khí bằng cách thực hiện một công $250$ J, đồng thời khí truyền nhiệt $100$ J ra môi trường.<br>Giai đoạn 2: Cho khối khí nhận nhiệt lượng $180$ J và khí nở ra đẩy pít-tông thực hiện một công $80$ J.","rawText":"Cho một khối khí trong xilanh có pít-tông di chuyển được. Người ta thực hiện hai giai đoạn biến đổi trạng thái của khối khí như sau:\nGiai đoạn 1: Nén khối khí bằng cách thực hiện một công $250$ J, đồng thời khí truyền nhiệt $100$ J ra môi trường.\nGiai đoạn 2: Cho khối khí nhận nhiệt lượng $180$ J và khí nở ra đẩy pít-tông thực hiện một công $80$ J.","ownImageUrl":"","optionsHtml":[],"optionsRaw":[],"correctIndex":0,"correctAnswer":"","subQuestions":[{"id":"2ce5295e-2108-45e1-a72b-603462433f6e","level":"VD","textHtml":"Trong Giai đoạn 1, khí nhận công $A_{1}=+250$ J và toả nhiệt nên $Q_{1}=-100 J.$","rawText":"Trong Giai đoạn 1, khí nhận công $A_{1}=+250$ J và toả nhiệt nên $Q_{1}=-100 J.$","correctAnswer":"True"},{"id":"3a068bd2-4a32-4474-bbcd-21471defdab7","level":"VD","textHtml":"Độ biến thiên nội năng trong Giai đoạn 1 là $\\Delta U_{1}=+150$ J (nội năng của khí tăng).","rawText":"Độ biến thiên nội năng trong Giai đoạn 1 là $\\Delta U_{1}=+150$ J (nội năng của khí tăng).","correctAnswer":"True"},{"id":"684d6475-a46a-4ff5-ac99-3567ecf25f5c","level":"VD","textHtml":"Trong Giai đoạn 2, khí nhận nhiệt $Q_{2}=+180$ J và thực hiện công nên $A_{2}=-80$ J, độ biến thiên nội năng $\\Delta U_{2}=+100$ J","rawText":"Trong Giai đoạn 2, khí nhận nhiệt $Q_{2}=+180$ J và thực hiện công nên $A_{2}=-80$ J, độ biến thiên nội năng $\\Delta U_{2}=+100$ J","correctAnswer":"False"},{"id":"a552c84a-3000-4cab-b35a-2befe93f4ec2","level":"VD","textHtml":"Tổng độ biến thiên nội năng của khối khí sau cả hai giai đoạn là $\\Delta U=+250 J.$","rawText":"Tổng độ biến thiên nội năng của khối khí sau cả hai giai đoạn là $\\Delta U=+250 J.$","correctAnswer":"True"}],"solutionHtml":"a) Đúng: Khí nhận công $A_1 = +250$ J và tỏa nhiệt $Q_1 = -100$ J. b) Đúng: $\\Delta U_1 = 250 - 100 = +150$ J. c) Sai: Khí thực hiện công nên $A_2 = -80$ J (đề ghi $A_2 = +80$ là sai quy ước dấu), dù $\\Delta U_2 = 180 - 80 = +100$ J. d) Đúng: $\\Delta U = \\Delta U_1 + \\Delta U_2 = 150 + 100 = +250$ J.","rawSolution":"a) Đúng: Khí nhận công $A_1 = +250$ J và tỏa nhiệt $Q_1 = -100$ J. b) Đúng: $\\Delta U_1 = 250 - 100 = +150$ J. c) Sai: Khí thực hiện công nên $A_2 = -80$ J (đề ghi $A_2 = +80$ là sai quy ước dấu), dù $\\Delta U_2 = 180 - 80 = +100$ J. d) Đúng: $\\Delta U = \\Delta U_1 + \\Delta U_2 = 150 + 100 = +250$ J."}]},{"blockId":"single_8f0b1a54-0c05-4c0b-b8c8-87a0832d781a_20","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"8f0b1a54-0c05-4c0b-b8c8-87a0832d781a","type":"group-tf","level":"H","chapterName":"Đề thi ĐH 2027","points":1,"textHtml":"Mối liên hệ giữa ba thang nhiệt độ phổ biến: Celsius ($^{\\circ}$ C), Kelvin (K) và Fahrenheit ($^{\\circ}$ F).","rawText":"Mối liên hệ giữa ba thang nhiệt độ phổ biến: Celsius ($^{\\circ}$ C), Kelvin (K) và Fahrenheit ($^{\\circ}$ F).","ownImageUrl":"","optionsHtml":[],"optionsRaw":[],"correctIndex":0,"correctAnswer":"","subQuestions":[{"id":"a7dc687e-a9cc-489a-858f-a22a595650bc","level":"H","textHtml":"Giá trị $0^{\\circ}$ C trên thang Celsius tương ứng với $273,15$ K trên thang Kelvin và $32^{\\circ}$ F trên thang Fahrenheit.","rawText":"Giá trị $0^{\\circ}$ C trên thang Celsius tương ứng với $273,15$ K trên thang Kelvin và $32^{\\circ}$ F trên thang Fahrenheit.","correctAnswer":"True"},{"id":"135c9b41-ccea-4eb3-88b4-9fa39033db9d","level":"H","textHtml":"Độ biến thiên nhiệt độ $1^{\\circ}$ C trên thang Celsius bằng với độ biến thiên $1$ K trên thang Kelvin.","rawText":"Độ biến thiên nhiệt độ $1^{\\circ}$ C trên thang Celsius bằng với độ biến thiên $1$ K trên thang Kelvin.","correctAnswer":"True"},{"id":"0469edf2-c675-4e65-a3c3-dd4807b09b78","level":"H","textHtml":"Nhiệt độ bề mặt Sao Hỏa khoảng $-63^{\\circ}$ C, quy đổi tương ứng là $210,15 K.$","rawText":"Nhiệt độ bề mặt Sao Hỏa khoảng $-63^{\\circ}$ C, quy đổi tương ứng là $210,15 K.$","correctAnswer":"True"},{"id":"7379546c-9e47-4068-8fb1-7b78716be77f","level":"H","textHtml":"Khi nhiệt độ của một vật tăng thêm $\\Delta t=20^{\\circ}$ C thì trên thang Kelvin nhiệt độ tăng thêm $\\Delta T=293,15 K.$","rawText":"Khi nhiệt độ của một vật tăng thêm $\\Delta t=20^{\\circ}$ C thì trên thang Kelvin nhiệt độ tăng thêm $\\Delta T=293,15 K.$","correctAnswer":"False"}],"solutionHtml":"a) Đúng: $0^{\\circ}C = 273,15 K = 32^{\\circ}$ F. b) Đúng: $\\Delta T(K) = \\Delta t(^{\\circ}C)$. c) Đúng: $-63 + 273,15 = 210,15$ K. d) Sai: Tăng thêm $\\Delta t = 20^{\\circ}$ C thì độ tăng trên thang Kelvin là $\\Delta T = 20$ K (không phải $293,15$ K).","rawSolution":"a) Đúng: $0^{\\circ}C = 273,15 K = 32^{\\circ}$ F. b) Đúng: $\\Delta T(K) = \\Delta t(^{\\circ}C)$. c) Đúng: $-63 + 273,15 = 210,15$ K. d) Sai: Tăng thêm $\\Delta t = 20^{\\circ}$ C thì độ tăng trên thang Kelvin là $\\Delta T = 20$ K (không phải $293,15$ K)."}]},{"blockId":"single_965fe1f0-2203-42df-86d7-12fee39354b7_21","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"965fe1f0-2203-42df-86d7-12fee39354b7","type":"group-tf","level":"VD","chapterName":"Đề thi ĐH 2027","points":1,"textHtml":"Học sinh tiến hành thí nghiệm xác định nhiệt dung riêng của thỏi Đồng. Thả thỏi Đồng có khối lượng $m_1 = 0,4$ kg đã được đun sôi đến $100^{\\circ}$ C vào nhiệt lượng kế chứa $m_{2}=0,5$ kg nước ở $t_{2}=20^{\\circ}$ C. Bỏ qua sự thất thoát nhiệt ra môi trường và nhiệt dung của bình. Nhiệt độ khi cân bằng nhiệt là $25,5^{\\circ}$ C. Biết nhiệt dung riêng của nước $c_{2}=4180 J/kgK.$","rawText":"Học sinh tiến hành thí nghiệm xác định nhiệt dung riêng của thỏi Đồng. Thả thỏi Đồng có khối lượng $m_1 = 0,4$ kg đã được đun sôi đến $100^{\\circ}$ C vào nhiệt lượng kế chứa $m_{2}=0,5$ kg nước ở $t_{2}=20^{\\circ}$ C. Bỏ qua sự thất thoát nhiệt ra môi trường và nhiệt dung của bình. Nhiệt độ khi cân bằng nhiệt là $25,5^{\\circ}$ C. Biết nhiệt dung riêng của nước $c_{2}=4180 J/kgK.$","ownImageUrl":"","optionsHtml":[],"optionsRaw":[],"correctIndex":0,"correctAnswer":"","subQuestions":[{"id":"43709f50-2fc4-4277-8eb3-b022fa271387","level":"VD","textHtml":"Thỏi Đồng toả nhiệt lượng, nước thu nhiệt lượng.","rawText":"Thỏi Đồng toả nhiệt lượng, nước thu nhiệt lượng.","correctAnswer":"True"},{"id":"51558e84-da26-4363-8a68-94beafb3746e","level":"VD","textHtml":"Nhiệt lượng nước thu vào để tăng nhiệt độ từ $20^{\\circ}$ C lên $25,5^{\\circ}$ C là $Q_{2}=1149 J.$","rawText":"Nhiệt lượng nước thu vào để tăng nhiệt độ từ $20^{\\circ}$ C lên $25,5^{\\circ}$ C là $Q_{2}=1149 J.$","correctAnswer":"False"},{"id":"6c479073-7f5c-4d8a-9973-9417af0a51a3","level":"VD","textHtml":"Độ giảm nhiệt độ của thỏi Đồng từ lúc thả vào đến khi cân bằng là $\\Delta t_{1}=75,4^{\\circ}C.$","rawText":"Độ giảm nhiệt độ của thỏi Đồng từ lúc thả vào đến khi cân bằng là $\\Delta t_{1}=75,4^{\\circ}C.$","correctAnswer":"False"},{"id":"5b8b9289-611d-4341-9674-5f36b9dbdd74","level":"VD","textHtml":"Giá trị nhiệt dung riêng $c_{1}$ của Đồng thu được từ thí nghiệm xấp xỉ bằng $385,7 J/kgK.$","rawText":"Giá trị nhiệt dung riêng $c_{1}$ của Đồng thu được từ thí nghiệm xấp xỉ bằng $385,7 J/kgK.$","correctAnswer":"True"}],"solutionHtml":"a) Đúng: Đồng tỏa nhiệt, nước thu nhiệt. b) Sai: $Q_2 = 0,5 \\cdot 4180 \\cdot (25,5 - 20) = 2090 \\cdot 5,5 = 11495$ J (không phải $1149$ J). c) Sai: $\\Delta t_1 = 100 - 25,5 = 74,5^{\\circ}$ C (không phải $75,4^{\\circ}$ C). d) Đúng: $c_1 = \\frac{11495}{0,4 \\cdot 74,5} = \\frac{11495}{29,8} \\approx 385,74 J/(kg.K) \\approx 385,7 J/(kg.K)$.","rawSolution":"a) Đúng: Đồng tỏa nhiệt, nước thu nhiệt. b) Sai: $Q_2 = 0,5 \\cdot 4180 \\cdot (25,5 - 20) = 2090 \\cdot 5,5 = 11495$ J (không phải $1149$ J). c) Sai: $\\Delta t_1 = 100 - 25,5 = 74,5^{\\circ}$ C (không phải $75,4^{\\circ}$ C). d) Đúng: $c_1 = \\frac{11495}{0,4 \\cdot 74,5} = \\frac{11495}{29,8} \\approx 385,74 J/(kg.K) \\approx 385,7 J/(kg.K)$."}]},{"blockId":"single_81019d79-ac84-4184-a297-8337b5565194_22","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"81019d79-ac84-4184-a297-8337b5565194","type":"short","level":"VD","chapterName":"Đề thi ĐH 2027","points":0.25,"textHtml":"Một lượng khí nhận nhiệt lượng $250$ kJ do được đun nóng, đồng thời nhận công $500$ kJ do bị nén. Độ tăng nội năng của lượng khí trên là bao nhiêu kilo jun (kJ)?","rawText":"Một lượng khí nhận nhiệt lượng $250$ kJ do được đun nóng, đồng thời nhận công $500$ kJ do bị nén. Độ tăng nội năng của lượng khí trên là bao nhiêu kilo jun (kJ)?","ownImageUrl":"","optionsHtml":[],"optionsRaw":[],"correctIndex":0,"correctAnswer":"750","subQuestions":[],"solutionHtml":"Khí nhận nhiệt $Q = +250$ kJ và nhận công $A = +500$ kJ, suy ra $\\Delta U = A + Q = 500 + 250 = 750$ kJ.","rawSolution":"Khí nhận nhiệt $Q = +250$ kJ và nhận công $A = +500$ kJ, suy ra $\\Delta U = A + Q = 500 + 250 = 750$ kJ."}]},{"blockId":"single_562ea7b2-909b-492a-8981-fbe667c8d848_23","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"562ea7b2-909b-492a-8981-fbe667c8d848","type":"short","level":"VD","chapterName":"Đề thi ĐH 2027","points":0.25,"textHtml":"Khí trong xilanh bị nén dưới áp suất không đổi $p=1,5.10^{5}$ Pa làm thể tích giảm từ $6,0 lít$ xuống $2,0 lít$. Trong quá trình nén, khí nhận nhiệt lượng $Q=350$ J từ môi trường. Độ biến thiên nội năng $\\Delta U$ của khối khí bằng bao nhiêu joule (J)?","rawText":"Khí trong xilanh bị nén dưới áp suất không đổi $p=1,5.10^{5}$ Pa làm thể tích giảm từ $6,0 lít$ xuống $2,0 lít$. Trong quá trình nén, khí nhận nhiệt lượng $Q=350$ J từ môi trường. Độ biến thiên nội năng $\\Delta U$ của khối khí bằng bao nhiêu joule (J)?","ownImageUrl":"","optionsHtml":[],"optionsRaw":[],"correctIndex":0,"correctAnswer":"950","subQuestions":[],"solutionHtml":"Công khí nhận được: $A = p \\cdot \\Delta V = 1,5 \\cdot 10^5 \\cdot (6,0 - 2,0) \\cdot 10^{-3} = 150 \\cdot 4 = 600$ J. Độ biến thiên nội năng: $\\Delta U = A + Q = 600 + 350 = 950$ J.","rawSolution":"Công khí nhận được: $A = p \\cdot \\Delta V = 1,5 \\cdot 10^5 \\cdot (6,0 - 2,0) \\cdot 10^{-3} = 150 \\cdot 4 = 600$ J. Độ biến thiên nội năng: $\\Delta U = A + Q = 600 + 350 = 950$ J."}]},{"blockId":"single_9ff8b366-4a73-4399-8098-c87072b4b634_24","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"9ff8b366-4a73-4399-8098-c87072b4b634","type":"short","level":"B","chapterName":"Đề thi ĐH 2027","points":0.25,"textHtml":"Nhiệt độ bề mặt Thủy Tinh (Mercury) ban ngày có thể lên tới $700$ K. Giá trị nhiệt độ này tính theo thang Celsius ($^{\\circ}$ C) bằng bao nhiêu? (Kết quả làm tròn đến phần nguyên)","rawText":"Nhiệt độ bề mặt Thủy Tinh (Mercury) ban ngày có thể lên tới $700$ K. Giá trị nhiệt độ này tính theo thang Celsius ($^{\\circ}$ C) bằng bao nhiêu? (Kết quả làm tròn đến phần nguyên)","ownImageUrl":"","optionsHtml":[],"optionsRaw":[],"correctIndex":0,"correctAnswer":"427","subQuestions":[],"solutionHtml":"$t(^{\\circ}C) = 700 - 273 = 427^{\\circ}$ C (hoặc $700 - 273,15 = 426,85 \\approx 427^{\\circ}$ C).","rawSolution":"$t(^{\\circ}C) = 700 - 273 = 427^{\\circ}$ C (hoặc $700 - 273,15 = 426,85 \\approx 427^{\\circ}$ C)."}]},{"blockId":"single_5a1258b0-9388-48fe-a5c7-16fb340fb35f_25","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"5a1258b0-9388-48fe-a5c7-16fb340fb35f","type":"short","level":"VD","chapterName":"Đề thi ĐH 2027","points":0.25,"textHtml":"Dùng ấm điện công suất $P=1800$ W để đun $2,0$ kg nước từ $25^{\\circ}$ C lên $100^{\\circ}$ C. Biết nhiệt dung riêng của nước $c=4180$ J/kgK và hiệu suất truyền nhiệt của ấm $H=80\\%$. Thời gian đun nước bằng bao nhiêu giây (s)? (Làm tròn đến số nguyên gần nhất).","rawText":"Dùng ấm điện công suất $P=1800$ W để đun $2,0$ kg nước từ $25^{\\circ}$ C lên $100^{\\circ}$ C. Biết nhiệt dung riêng của nước $c=4180$ J/kgK và hiệu suất truyền nhiệt của ấm $H=80\\%$. Thời gian đun nước bằng bao nhiêu giây (s)? (Làm tròn đến số nguyên gần nhất).","ownImageUrl":"","optionsHtml":[],"optionsRaw":[],"correctIndex":0,"correctAnswer":"435","subQuestions":[],"solutionHtml":"Nhiệt lượng nước thu vào: $Q_i = 2,0 \\cdot 4180 \\cdot (100 - 25) = 8360 \\cdot 75 = 627000$ J. Nhiệt lượng điện cung cấp: $Q_{tp} = \\frac{627000}{0,8} = 783750$ J. Thời gian đun: $t = \\frac{783750}{1800} = 435,4167 s \\approx 435$ s","rawSolution":"Nhiệt lượng nước thu vào: $Q_i = 2,0 \\cdot 4180 \\cdot (100 - 25) = 8360 \\cdot 75 = 627000$ J. Nhiệt lượng điện cung cấp: $Q_{tp} = \\frac{627000}{0,8} = 783750$ J. Thời gian đun: $t = \\frac{783750}{1800} = 435,4167 s \\approx 435$ s"}]},{"blockId":"single_09c7c3f0-8a7a-4a4d-8a37-30204fe8a0b3_26","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"09c7c3f0-8a7a-4a4d-8a37-30204fe8a0b3","type":"short","level":"VD","chapterName":"Đề thi ĐH 2027","points":0.25,"textHtml":"Cung cấp nhiệt lượng $Q=132$ kJ cho một khối nước đá ở $0^{\\circ}$ C. Biết nhiệt nóng chảy riêng của nước đá $\\lambda=3,3.10^{5}$ J/kg. Khối lượng nước đá bị nóng chảy hoàn toàn thành nước ở $0^{\\circ}$ C bằng bao nhiêu gam (g)?","rawText":"Cung cấp nhiệt lượng $Q=132$ kJ cho một khối nước đá ở $0^{\\circ}$ C. Biết nhiệt nóng chảy riêng của nước đá $\\lambda=3,3.10^{5}$ J/kg. Khối lượng nước đá bị nóng chảy hoàn toàn thành nước ở $0^{\\circ}$ C bằng bao nhiêu gam (g)?","ownImageUrl":"","optionsHtml":[],"optionsRaw":[],"correctIndex":0,"correctAnswer":"400","subQuestions":[],"solutionHtml":"Khối lượng nước đá nóng chảy: $m = \\frac{Q}{\\lambda} = \\frac{132000}{3,3 \\cdot 10^5} = 0,4 kg = 400$ g.","rawSolution":"Khối lượng nước đá nóng chảy: $m = \\frac{Q}{\\lambda} = \\frac{132000}{3,3 \\cdot 10^5} = 0,4 kg = 400$ g."}]},{"blockId":"single_79bef33d-f0e8-4881-b629-ee9ca8a32282_27","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"79bef33d-f0e8-4881-b629-ee9ca8a32282","type":"short","level":"VDC","chapterName":"Đề thi ĐH 2027","points":0.25,"textHtml":"Hình bên dưới là sơ đồ cấu tạo một máy hút ẩm dạng ngưng tụ. Không khí ẩm (chứa nhiều hơi nước) đi vào bên trong máy hút, khi qua dàn lạnh được làm lạnh để hơi nước ngưng tụ, hơi nước hóa lỏng sẽ chảy vào một cái khay hứng đặt bên trong máy, tiếp theo đó không khí đi qua dàn nóng để trở lại nhiệt độ gần với nhiệt độ môi trường trước khi được quạt thổi ra.<br>Xét một khối không khí có khối lượng $20$ g trong đó khối lượng hơi nước chiếm $80\\%$ khối lượng không khí. Khối lượng không khí nhiệt độ $30^{\\circ}$ C đi qua dàn lạnh, nó được làm lạnh xuống nhiệt độ $5^{\\circ}$ C trong khoảng thời gian $5$ s với công suất làm lạnh $400$ W.<br>Biết nhiệt dung riêng của không khí khô là $900 J/(kg.K)$ và của hơi nước là $1860 J/(kg.K)$. Trong điều kiện hoạt động của máy, để $1$ kg nước chuyển từ thể hơi sang thể lỏng cần trao đổi nhiệt lượng $2,4.10^{6}$ J. Bỏ qua sự trao đổi nhiệt với môi trường xung quanh. Khối lượng hơi nước ngưng tụ ở dàn lạnh bao nhiêu gam (làm tròn kết quả đến chữ số hàng phần trăm)?","rawText":"Hình bên dưới là sơ đồ cấu tạo một máy hút ẩm dạng ngưng tụ. Không khí ẩm (chứa nhiều hơi nước) đi vào bên trong máy hút, khi qua dàn lạnh được làm lạnh để hơi nước ngưng tụ, hơi nước hóa lỏng sẽ chảy vào một cái khay hứng đặt bên trong máy, tiếp theo đó không khí đi qua dàn nóng để trở lại nhiệt độ gần với nhiệt độ môi trường trước khi được quạt thổi ra.\nXét một khối không khí có khối lượng $20$ g trong đó khối lượng hơi nước chiếm $80\\%$ khối lượng không khí. Khối lượng không khí nhiệt độ $30^{\\circ}$ C đi qua dàn lạnh, nó được làm lạnh xuống nhiệt độ $5^{\\circ}$ C trong khoảng thời gian $5$ s với công suất làm lạnh $400$ W.\nBiết nhiệt dung riêng của không khí khô là $900 J/(kg.K)$ và của hơi nước là $1860 J/(kg.K)$. Trong điều kiện hoạt động của máy, để $1$ kg nước chuyển từ thể hơi sang thể lỏng cần trao đổi nhiệt lượng $2,4.10^{6}$ J. Bỏ qua sự trao đổi nhiệt với môi trường xung quanh. Khối lượng hơi nước ngưng tụ ở dàn lạnh bao nhiêu gam (làm tròn kết quả đến chữ số hàng phần trăm)?","ownImageUrl":"data:image/jpeg;base64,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","optionsHtml":[],"optionsRaw":[],"correctIndex":0,"correctAnswer":"0.49","subQuestions":[],"solutionHtml":"Tổng nhiệt lượng tỏa ra trong $5$ s: $Q = P t .$ <br><br>Khối lượng không khí khô: $m_k = 0,2.m$; khối lượng hơi nước ban đầu: $m_h = 0,8.m.$ <br><br>Không khí : toả nhiệt giảm về $5^0C.$<br>Hơi nước : Toả nhiệt giảm về $5^0C$, 1 phần $\\Delta m$ ngưng tụ. <br><br>ĐLBTNL : $Q = (m_k.C_k+m_h.C_h)\\times25+\\Delta m\\times L \\Rightarrow \\Delta m \\approx  0,49.10^{-3}kg$","rawSolution":"Tổng nhiệt lượng tỏa ra trong $5$ s: $Q = P t .$ <br>\nKhối lượng không khí khô: $m_k = 0,2.m$; khối lượng hơi nước ban đầu: $m_h = 0,8.m.$ <br>\nKhông khí : toả nhiệt giảm về $5^0C.$\nHơi nước : Toả nhiệt giảm về $5^0C$, 1 phần $\\Delta m$ ngưng tụ. <br>\nĐLBTNL : $Q = (m_k.C_k+m_h.C_h)\\times25+\\Delta m\\times L \\Rightarrow \\Delta m \\approx  0,49.10^{-3}kg$"}]}]}</script>
+  <script>
+    (function() {
+      var dataEl = document.getElementById('edusync-runtime-data');
+      var EXAM = JSON.parse(dataEl.textContent || '{}');
+      var LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+      var TF_LABELS = ['a', 'b', 'c', 'd', 'e', 'f'];
+
+      function shuffle(arr) {
+        var copy = arr.slice();
+        for (var i = copy.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var tmp = copy[i]; copy[i] = copy[j]; copy[j] = tmp;
+        }
+        return copy;
+      }
+
+      var blocks = EXAM.shuffleQuestions ? shuffle(EXAM.blocks || []) : (EXAM.blocks || []);
+      var flatQuestions = [];
+      blocks.forEach(function(block) {
+        block.questions.forEach(function(q) {
+          if (q.type === 'mcq' && EXAM.shuffleOptions && Array.isArray(q.optionsHtml)) {
+            var tagged = q.optionsHtml.map(function(html, idx) {
+              return { html: html, raw: q.optionsRaw[idx], isCorrect: idx === q.correctIndex };
+            });
+            var mixed = shuffle(tagged);
+            q.optionsHtml = mixed.map(function(m) { return m.html; });
+            q.optionsRaw = mixed.map(function(m) { return m.raw; });
+            q.correctIndex = Math.max(0, mixed.findIndex(function(m) { return m.isCorrect; }));
+          }
+          q.displayNumber = flatQuestions.length + 1;
+          flatQuestions.push(q);
+        });
+      });
+
+      var userAnswers = {};
+      var submitted = false;
+      var durationLimit = (EXAM.durationMinutes || 0) > 0 ? EXAM.durationMinutes * 60 : 0;
+      var startTime = Date.now();
+      var timerHandle = null;
+
+      function fmtTime(sec) {
+        var s = Math.max(0, Math.floor(sec));
+        var m = Math.floor(s / 60);
+        var r = s % 60;
+        return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
+      }
+
+      function isQuestionAnswered(q) {
+        var ans = userAnswers[q.id];
+        if (q.type === 'mcq') return typeof ans === 'number';
+        if (q.type === 'short') return typeof ans === 'string' && ans.trim().length > 0;
+        if (q.type === 'group-tf') {
+          if (!ans || typeof ans !== 'object') return false;
+          return q.subQuestions.some(function(sq) { return ans[sq.id] === 'True' || ans[sq.id] === 'False'; });
+        }
+        return false;
+      }
+
+      function updateProgress() {
+        var done = flatQuestions.filter(isQuestionAnswered).length;
+        document.getElementById('progressLabel').textContent = done + '/' + flatQuestions.length;
+        document.getElementById('sidebarCount').textContent = 'Đã làm ' + done + '/' + flatQuestions.length;
+        flatQuestions.forEach(function(q) {
+          var pBtn = document.getElementById('pbtn_' + q.displayNumber);
+          if (!pBtn || submitted) return;
+          pBtn.className = 'p-btn mono' + (isQuestionAnswered(q) ? ' done' : '');
+        });
+      }
+
+      function buildQuestionEl(q) {
+        var card = document.createElement('article');
+        card.className = 'q-card';
+        card.id = 'qcard_' + q.displayNumber;
+
+        var header = document.createElement('div');
+        header.className = 'q-header';
+        var leftMeta = '<span class="q-num">Câu ' + q.displayNumber + '</span>';
+        var tags = [q.level ? ('Mức ' + q.level) : '', q.points + ' đ', q.chapterName || ''].filter(Boolean).join(' · ');
+        header.innerHTML = leftMeta + '<span id="qstatus_' + q.displayNumber + '" class="q-status">' + tags + '</span>';
+        card.appendChild(header);
+
+        var qTextEl = document.createElement('div');
+        qTextEl.className = 'q-text';
+        qTextEl.innerHTML = q.textHtml;
+        card.appendChild(qTextEl);
+
+        if (q.ownImageUrl) {
+          var fig = document.createElement('div');
+          fig.className = 'q-figure';
+          var img = document.createElement('img');
+          img.src = q.ownImageUrl;
+          img.alt = 'Hình minh họa câu ' + q.displayNumber;
+          fig.appendChild(img);
+          card.appendChild(fig);
+        }
+
+        if (q.type === 'mcq') {
+          var grid = document.createElement('div');
+          grid.className = 'options-grid';
+          q.optionsHtml.forEach(function(optHtml, optIdx) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'opt-btn';
+            btn.id = 'opt_' + q.id + '_' + optIdx;
+            btn.innerHTML = '<span class="opt-letter mono">' + (LETTERS[optIdx] || optIdx + 1) + '</span><span style="flex:1;">' + optHtml + '</span>';
+            btn.addEventListener('click', function() {
+              if (submitted) return;
+              userAnswers[q.id] = optIdx;
+              q.optionsHtml.forEach(function(_, i2) {
+                var el = document.getElementById('opt_' + q.id + '_' + i2);
+                if (el) el.classList.toggle('selected', i2 === optIdx);
+              });
+              updateProgress();
+            });
+            grid.appendChild(btn);
+          });
+          card.appendChild(grid);
+        } else if (q.type === 'group-tf') {
+          var list = document.createElement('div');
+          list.className = 'tf-list';
+          q.subQuestions.forEach(function(sq, sIdx) {
+            var row = document.createElement('div');
+            row.className = 'tf-row';
+            row.id = 'tfrow_' + sq.id;
+
+            var txt = document.createElement('div');
+            txt.className = 'tf-text';
+            txt.innerHTML = '<strong>' + (TF_LABELS[sIdx] || (sIdx + 1)) + ')</strong> ' + sq.textHtml;
+            row.appendChild(txt);
+
+            var actions = document.createElement('div');
+            actions.className = 'tf-actions';
+            ['True', 'False'].forEach(function(val) {
+              var b = document.createElement('button');
+              b.type = 'button';
+              b.className = 'tf-choice';
+              b.id = 'tfbtn_' + sq.id + '_' + val;
+              b.textContent = val === 'True' ? 'Đúng' : 'Sai';
+              b.addEventListener('click', function() {
+                if (submitted) return;
+                if (!userAnswers[q.id] || typeof userAnswers[q.id] !== 'object') userAnswers[q.id] = {};
+                userAnswers[q.id][sq.id] = val;
+                var bt = document.getElementById('tfbtn_' + sq.id + '_True');
+                var bf = document.getElementById('tfbtn_' + sq.id + '_False');
+                if (bt) bt.classList.toggle('active', val === 'True');
+                if (bf) bf.classList.toggle('active', val === 'False');
+                updateProgress();
+              });
+              actions.appendChild(b);
+            });
+            row.appendChild(actions);
+            list.appendChild(row);
+          });
+          card.appendChild(list);
+        } else {
+          var sBox = document.createElement('div');
+          sBox.className = 'short-box';
+          var inp = document.createElement('input');
+          inp.type = 'text';
+          inp.className = 'short-input';
+          inp.id = 'short_' + q.id;
+          inp.placeholder = 'Nhập đáp số (vd: 2.6 hoặc 36)';
+          inp.addEventListener('input', function() {
+            if (submitted) return;
+            userAnswers[q.id] = inp.value;
+            updateProgress();
+          });
+          var fb = document.createElement('span');
+          fb.id = 'shortfb_' + q.id;
+          fb.className = 'short-feedback';
+          sBox.appendChild(inp);
+          sBox.appendChild(fb);
+          card.appendChild(sBox);
+        }
+
+        if (q.solutionHtml) {
+          var sol = document.createElement('div');
+          sol.className = 'solution-box';
+          sol.id = 'sol_' + q.id;
+          sol.innerHTML = '<strong>Lời giải chi tiết:</strong><div style="margin-top:4px;">' + q.solutionHtml + '</div>';
+          card.appendChild(sol);
+        }
+
+        return card;
+      }
+
+      function renderExam() {
+        var root = document.getElementById('questionsRoot');
+        var pal = document.getElementById('paletteRoot');
+        root.innerHTML = '';
+        pal.innerHTML = '';
+
+        blocks.forEach(function(block) {
+          if (block.contextHtml || block.sharedImageUrl) {
+            var groupEl = document.createElement('section');
+            groupEl.className = 'context-group';
+
+            var head = document.createElement('div');
+            head.className = 'context-header';
+            var firstNum = block.questions[0].displayNumber;
+            var lastNum = block.questions[block.questions.length - 1].displayNumber;
+            var labelText = block.questions.length > 1
+              ? 'Dữ liệu dùng chung cho Câu ' + firstNum + ' – Câu ' + lastNum
+              : 'Dữ liệu đề bài (Câu ' + firstNum + ')';
+            var html = '<div class="context-label">' + labelText + '</div>';
+            if (block.contextHtml) {
+              html += '<div class="context-body">' + block.contextHtml + '</div>';
+            }
+            head.innerHTML = html;
+            if (block.sharedImageUrl) {
+              var fig = document.createElement('div');
+              fig.className = 'q-figure';
+              var img = document.createElement('img');
+              img.src = block.sharedImageUrl;
+              img.alt = labelText;
+              fig.appendChild(img);
+              head.appendChild(fig);
+            }
+            groupEl.appendChild(head);
+
+            var inner = document.createElement('div');
+            inner.className = 'context-questions';
+            block.questions.forEach(function(q) {
+              inner.appendChild(buildQuestionEl(q));
+            });
+            groupEl.appendChild(inner);
+            root.appendChild(groupEl);
+          } else {
+            block.questions.forEach(function(q) {
+              root.appendChild(buildQuestionEl(q));
+            });
+          }
+        });
+
+        flatQuestions.forEach(function(q) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'p-btn mono';
+          b.id = 'pbtn_' + q.displayNumber;
+          b.textContent = String(q.displayNumber);
+          b.addEventListener('click', function() {
+            var target = document.getElementById('qcard_' + q.displayNumber);
+            if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+          pal.appendChild(b);
+        });
+
+        updateProgress();
+        if (window.MathJax && window.MathJax.typesetPromise) {
+          window.MathJax.typesetPromise().catch(function() {});
+        }
+      }
+
+      function normalizeShort(val) {
+        return String(val || '').trim().replace(/,/g, '.').replace(/\s+/g, '').toLowerCase();
+      }
+
+      function isShortMatch(userVal, expectedVal) {
+        var u = normalizeShort(userVal);
+        var e = normalizeShort(expectedVal);
+        if (!u) return false;
+        if (u === e) return true;
+        var nu = parseFloat(u);
+        var ne = parseFloat(e);
+        if (!isNaN(nu) && !isNaN(ne) && String(nu) === u || !isNaN(nu) && !isNaN(ne)) {
+          if (/^-?\d+(?:\.\d+)?$/.test(u) && /^-?\d+(?:\.\d+)?$/.test(e)) {
+            return Math.abs(nu - ne) < 1e-6;
+          }
+        }
+        return false;
+      }
+
+      function gradeAndSubmit(force) {
+        if (submitted) return;
+        var answered = flatQuestions.filter(isQuestionAnswered).length;
+        if (!force && answered < flatQuestions.length) {
+          document.getElementById('confirmMsg').textContent =
+            'Bạn mới làm ' + answered + '/' + flatQuestions.length + ' câu. Bạn có chắc muốn nộp bài ngay?';
+          document.getElementById('confirmBar').classList.add('visible');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
+        document.getElementById('confirmBar').classList.remove('visible');
+        submitted = true;
+        if (timerHandle) clearInterval(timerHandle);
+
+        var totalScore = 0;
+        var maxScore = EXAM.maxScore || 10;
+        var correctQuestions = 0;
+        var answerDetails = [];
+
+        flatQuestions.forEach(function(q) {
+          var qCorrect = false;
+          var pBtn = document.getElementById('pbtn_' + q.displayNumber);
+          var stEl = document.getElementById('qstatus_' + q.displayNumber);
+          var solEl = document.getElementById('sol_' + q.id);
+          if (solEl) solEl.classList.add('visible');
+
+          if (q.type === 'mcq') {
+            var chosen = typeof userAnswers[q.id] === 'number' ? userAnswers[q.id] : -1;
+            qCorrect = chosen === q.correctIndex;
+            if (qCorrect) {
+              totalScore += q.points;
+              correctQuestions++;
+            }
+            q.optionsHtml.forEach(function(_, i) {
+              var ob = document.getElementById('opt_' + q.id + '_' + i);
+              if (!ob) return;
+              ob.disabled = true;
+              ob.classList.remove('selected');
+              if (i === q.correctIndex) ob.classList.add('correct');
+              else if (i === chosen) ob.classList.add('wrong');
+            });
+            if (stEl) {
+              stEl.textContent = qCorrect ? ('Đúng (+' + q.points + 'đ)') : 'Sai (0đ)';
+              stEl.className = 'q-status ' + (qCorrect ? 'ok' : 'bad');
+            }
+            answerDetails.push({
+              orderIndex: answerDetails.length,
+              questionText: 'Câu ' + q.displayNumber + ': ' + q.rawText,
+              options: q.optionsRaw,
+              selectedIndex: chosen,
+              correctIndex: q.correctIndex,
+              isCorrect: qCorrect,
+              explanation: q.rawSolution
+            });
+          } else if (q.type === 'group-tf') {
+            var tfMap = (userAnswers[q.id] && typeof userAnswers[q.id] === 'object') ? userAnswers[q.id] : {};
+            var rightSubs = 0;
+            q.subQuestions.forEach(function(sq, sIdx) {
+              var picked = tfMap[sq.id] || '';
+              var subOk = picked === sq.correctAnswer;
+              if (subOk) rightSubs++;
+              var row = document.getElementById('tfrow_' + sq.id);
+              if (row) row.classList.add(subOk ? 'ok' : 'bad');
+              ['True', 'False'].forEach(function(v) {
+                var btn = document.getElementById('tfbtn_' + sq.id + '_' + v);
+                if (!btn) return;
+                btn.disabled = true;
+                if (v === sq.correctAnswer) btn.classList.add('right-ans');
+              });
+              answerDetails.push({
+                orderIndex: answerDetails.length,
+                questionText: 'Câu ' + q.displayNumber + (TF_LABELS[sIdx] || '') + ': ' + sq.rawText,
+                options: ['Đúng', 'Sai'],
+                selectedIndex: picked === 'True' ? 0 : (picked === 'False' ? 1 : -1),
+                correctIndex: sq.correctAnswer === 'True' ? 0 : 1,
+                isCorrect: subOk,
+                explanation: sIdx === q.subQuestions.length - 1 ? q.rawSolution : ''
+              });
+            });
+            var earnedRatio = 0;
+            if (q.subQuestions.length === 4) {
+              earnedRatio = rightSubs === 1 ? 0.1 : rightSubs === 2 ? 0.25 : rightSubs === 3 ? 0.5 : rightSubs === 4 ? 1 : 0;
+            } else if (q.subQuestions.length > 0) {
+              earnedRatio = rightSubs / q.subQuestions.length;
+            }
+            var earned = Math.round(q.points * earnedRatio * 100) / 100;
+            totalScore += earned;
+            qCorrect = rightSubs === q.subQuestions.length;
+            if (qCorrect) correctQuestions++;
+            if (stEl) {
+              stEl.textContent = 'Đúng ' + rightSubs + '/' + q.subQuestions.length + ' ý (+' + earned + 'đ)';
+              stEl.className = 'q-status ' + (qCorrect ? 'ok' : 'bad');
+            }
+          } else {
+            var rawInput = document.getElementById('short_' + q.id);
+            var typed = rawInput ? rawInput.value.trim() : '';
+            if (rawInput) rawInput.disabled = true;
+            qCorrect = isShortMatch(typed, q.correctAnswer);
+            if (qCorrect) {
+              totalScore += q.points;
+              correctQuestions++;
+            }
+            var fbEl = document.getElementById('shortfb_' + q.id);
+            if (fbEl) {
+              fbEl.textContent = qCorrect
+                ? ('Chính xác (+' + q.points + 'đ)')
+                : ('Đáp án đúng: ' + q.correctAnswer);
+              fbEl.style.color = qCorrect ? 'var(--ok)' : 'var(--bad)';
+            }
+            if (stEl) {
+              stEl.textContent = qCorrect ? ('Đúng (+' + q.points + 'đ)') : 'Sai (0đ)';
+              stEl.className = 'q-status ' + (qCorrect ? 'ok' : 'bad');
+            }
+            answerDetails.push({
+              orderIndex: answerDetails.length,
+              questionText: 'Câu ' + q.displayNumber + ': ' + q.rawText,
+              options: ['Bài làm: ' + (typed || '(bỏ trống)'), 'Đáp án chuẩn: ' + q.correctAnswer],
+              selectedIndex: qCorrect ? 1 : 0,
+              correctIndex: 1,
+              isCorrect: qCorrect,
+              explanation: q.rawSolution
+            });
+          }
+
+          if (pBtn) {
+            pBtn.className = 'p-btn mono ' + (qCorrect ? 'ok' : 'bad');
+          }
+        });
+
+        totalScore = Math.round(totalScore * 100) / 100;
+        var pct = maxScore > 0 ? Math.round((totalScore / maxScore) * 1000) / 10 : 0;
+
+        document.getElementById('scoreText').textContent = totalScore + ' / ' + maxScore + ' điểm';
+        document.getElementById('correctText').textContent =
+          'Đúng hoàn toàn ' + correctQuestions + ' / ' + flatQuestions.length + ' câu (' + pct + '%)';
+        document.getElementById('resultScreen').classList.add('visible');
+        document.getElementById('topSubmitBtn').style.display = 'none';
+        document.getElementById('sideSubmitBtn').style.display = 'none';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+
+        if (window.MathJax && window.MathJax.typesetPromise) {
+          window.MathJax.typesetPromise().catch(function() {});
+        }
+
+        if (typeof window.EduSyncSubmitScore === 'function') {
+          window.EduSyncSubmitScore(totalScore, maxScore, correctQuestions, flatQuestions.length, answerDetails);
+        } else if (window.parent && window.parent !== window) {
+          window.parent.postMessage({
+            type: 'QUIZ_RESULT',
+            score: totalScore,
+            maxScore: maxScore,
+            correctCount: correctQuestions,
+            totalQuestions: flatQuestions.length,
+            answerDetails: answerDetails
+          }, '*');
+        }
+      }
+
+      document.getElementById('topSubmitBtn').addEventListener('click', function() { gradeAndSubmit(false); });
+      document.getElementById('sideSubmitBtn').addEventListener('click', function() { gradeAndSubmit(false); });
+      document.getElementById('confirmYesBtn').addEventListener('click', function() { gradeAndSubmit(true); });
+      document.getElementById('confirmCancelBtn').addEventListener('click', function() {
+        document.getElementById('confirmBar').classList.remove('visible');
+      });
+
+      function tickTimer() {
+        if (submitted) return;
+        var elapsed = Math.floor((Date.now() - startTime) / 1000);
+        var box = document.getElementById('timerBox');
+        if (durationLimit > 0) {
+          var rem = Math.max(0, durationLimit - elapsed);
+          box.textContent = fmtTime(rem);
+          box.classList.toggle('urgent', rem <= 60);
+          if (rem <= 0) gradeAndSubmit(true);
+        } else {
+          box.textContent = fmtTime(elapsed);
+        }
+      }
+
+      renderExam();
+      tickTimer();
+      timerHandle = setInterval(tickTimer, 1000);
+    })();
+  </script>
+</body>
+</html>

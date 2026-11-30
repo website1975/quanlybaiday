@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SỰCHUYỂNTHỂ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true
+      },
+      options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre'] }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --accent-soft: #eff6ff;
+      --ok: #047857;
+      --ok-bg: #ecfdf5;
+      --ok-border: #6ee7b7;
+      --bad: #dc2626;
+      --bad-bg: #fef2f2;
+      --bad-border: #fca5a5;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace; font-variant-numeric: tabular-nums; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .exam-title { font-size: 16px; font-weight: 700; margin: 0; color: var(--text); }
+    .exam-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .topbar-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .timer-box {
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: #f1f5f9;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .timer-box.urgent {
+      background: var(--bad-bg);
+      color: var(--bad);
+      border: 1px solid var(--bad-border);
+    }
+    .btn {
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-secondary { background: #fff; border-color: #cbd5e1; color: #334155; }
+    .btn-secondary:hover { background: #f8fafc; }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 280px;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      .container { grid-template-columns: 1fr; }
+    }
+    .main-col { display: flex; flex-direction: column; gap: 18px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .result-card {
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-border);
+      border-radius: 12px;
+      padding: 20px;
+      display: none;
+    }
+    .result-card.visible { display: block; }
+    .result-score { font-size: 26px; font-weight: 700; color: var(--ok); margin: 4px 0; }
+    .result-sub { font-size: 13px; color: #065f46; }
+    .confirm-bar {
+      display: none;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 4px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: #92400e;
+    }
+    .confirm-bar.visible { display: flex; }
+    .context-group {
+      background: var(--surface);
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .context-header {
+      background: #f1f5f9;
+      border-bottom: 1px solid var(--border);
+      padding: 16px 20px;
+    }
+    .context-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    .context-body { font-size: 14px; color: #1e293b; }
+    .context-questions {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      background: #f8fafc;
+    }
+    .q-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      scroll-margin-top: 84px;
+    }
+    .q-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .q-num { font-size: 14px; font-weight: 700; color: var(--text); }
+    .q-status { font-weight: 600; }
+    .q-status.ok { color: var(--ok); }
+    .q-status.bad { color: var(--bad); }
+    .q-text { font-size: 15px; font-weight: 500; color: var(--text); margin-bottom: 14px; }
+    .q-figure {
+      margin: 12px 0;
+      text-align: center;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+    }
+    .q-figure img { max-width: 100%; max-height: 360px; height: auto; border-radius: 4px; }
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 640px) {
+      .options-grid { grid-template-columns: 1fr; }
+    }
+    .opt-btn {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      text-align: left;
+      padding: 11px 13px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      font-family: inherit;
+      font-size: 14px;
+      color: #1e293b;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: #94a3b8; background: #f8fafc; }
+    .opt-btn.selected { border-color: var(--accent); background: var(--accent-soft); color: #1e3a8a; font-weight: 500; }
+    .opt-btn.correct { border-color: var(--ok-border); background: var(--ok-bg); color: #064e3b; font-weight: 600; }
+    .opt-btn.wrong { border-color: var(--bad-border); background: var(--bad-bg); color: #7f1d1d; }
+    .opt-letter {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .opt-btn.selected .opt-letter { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .tf-list { display: flex; flex-direction: column; gap: 10px; }
+    .tf-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+    }
+    .tf-row.ok { border-color: var(--ok-border); background: var(--ok-bg); }
+    .tf-row.bad { border-color: var(--bad-border); background: var(--bad-bg); }
+    .tf-text { font-size: 14px; flex: 1; }
+    .tf-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .tf-choice {
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tf-choice.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .tf-choice.right-ans { border-color: var(--ok); color: var(--ok); }
+    .short-box { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .short-input {
+      width: 240px;
+      max-width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+    }
+    .short-input:focus { outline: 2px solid var(--accent); border-color: var(--accent); }
+    .short-feedback { font-size: 13px; font-weight: 600; }
+    .solution-box {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      font-size: 13px;
+      color: #334155;
+    }
+    .solution-box.visible { display: block; }
+    .sidebar {
+      position: sticky;
+      top: 76px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .palette-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+      margin: 12px 0 16px;
+    }
+    .p-btn {
+      height: 34px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      cursor: pointer;
+    }
+    .p-btn.done { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .p-btn.ok { background: var(--ok); color: #fff; border-color: var(--ok); }
+    .p-btn.bad { background: var(--bad); color: #fff; border-color: var(--bad); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <h1 class="exam-title">SỰCHUYỂNTHỂ</h1>
+        <div class="exam-meta">Vật Lý · Khối 12 · Chương 1: vật lý nhiệt · 20 câu · Thang 10 điểm</div>
+      </div>
+      <div class="topbar-actions">
+        <span id="progressLabel" class="exam-meta mono">0/20</span>
+        <div id="timerBox" class="timer-box mono">00:00</div>
+        <button id="topSubmitBtn" type="button" class="btn btn-primary">Nộp bài</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <main class="main-col">
+      <div id="confirmBar" class="confirm-bar">
+        <span id="confirmMsg">Bạn vẫn còn câu chưa trả lời. Xác nhận nộp bài ngay?</span>
+        <div style="display:flex;gap:8px;">
+          <button id="confirmCancelBtn" type="button" class="btn btn-secondary">Làm tiếp</button>
+          <button id="confirmYesBtn" type="button" class="btn btn-primary">Xác nhận nộp</button>
+        </div>
+      </div>
+
+      <section id="resultScreen" class="result-card">
+        <div style="font-size:12px;font-weight:700;color:#047857;">KẾT QUẢ BÀI LÀM</div>
+        <div id="scoreText" class="result-score mono">0 / 10</div>
+        <div id="correctText" class="result-sub mono">0 / 20</div>
+        <div id="explanationsSection" class="result-sub" style="margin-top:6px;">
+          Xem lại từng câu và lời giải chi tiết ở bên dưới.
+        </div>
+      </section>
+
+      <div id="questionsRoot" class="main-col"></div>
+    </main>
+
+    <aside class="sidebar">
+      <div style="font-size:14px;font-weight:700;">Bảng câu hỏi</div>
+      <div id="sidebarCount" class="exam-meta mono">Đã làm 0/20</div>
+      <div id="paletteRoot" class="palette-grid"></div>
+      <button id="sideSubmitBtn" type="button" class="btn btn-primary" style="width:100%;">Nộp bài &amp; Chấm điểm</button>
+    </aside>
+  </div>
+
+  <script type="application/json" id="edusync-exam-json">{
+  "id": "9ef1d7fc-4ab6-41a1-8897-68f4b5ddd311",
+  "title": "SỰCHUYỂNTHỂ",
+  "subject": "Vật Lý",
+  "grade": "12",
+  "type": "test",
+  "category": "Chương 1: vật lý nhiệt",
+  "durationMinutes": 25,
+  "shuffleQuestions": false,
+  "shuffleOptions": false,
+  "questionCount": 20,
+  "questions": [
+    {
+      "id": "099fcf90-5e3d-4809-9b2e-298f2f3204e1",
+      "index": 1,
+      "type": "mcq",
+      "level": "B",
+      "text": "Trong mô hình động học phân tử về cấu tạo chất, phát biểu nào sau đây là <strong>SAI</strong>?",
+      "options": [
+        "Các chất được cấu tạo từ các hạt riêng biệt gọi chung là phân tử.",
+        "Các phân tử chuyển động không ngừng; nhiệt độ vật càng cao thì tốc độ chuyển động càng lớn.",
+        "Giữa các phân tử chỉ tồn tại lực hút tĩnh điện, không có lực đẩy.",
+        "Giữa các phân tử có cả lực hút và lực đẩy gọi chung là lực liên kết phân tử."
+      ],
+      "correctAnswer": "Giữa các phân tử chỉ tồn tại lực hút tĩnh điện, không có lực đẩy.",
+      "solution": "Theo mô hình động học phân tử , giữa các phân tử luôn tồn tại đồng thời cả <strong>lực hút và lực đẩy</strong> (gọi chung là lực liên kết phân tử). Phát biểu C nóíchỉ tồn tại lực hút' là sai.",
+      "points": 0.5,
+      "chapterName": "Chương 1: vật lý nhiệt"
+    },
+    {
+      "id": "8459f624-d644-47f9-b7a1-3e6494b25d3a",
+      "index": 2,
+      "type": "mcq",
+      "level": "B",
+      "text": "Năm 1827, hiện tượng quan sát các hạt phấn hoa rất nhỏ chuyển động hỗn loạn, không ngừng trong nước bằng kính hiển vi được gọi là gì?",
+      "options": [
+        "Chuyển động Newton",
+        "Chuyển động Brown",
+        "Chuyển động nhiệt Planck",
+        "Chuyển động hỗn loạn Boyle"
+      ],
+      "correctAnswer": "Chuyển động Brown",
+      "solution": "Năm 1827, nhà thực vật học Brown quan sát các hạt phấn hoa trong nước chuyển động hỗn loạn không ngừng. Người ta gọi chuyển động này là <strong>chuyển động Brown</strong>.",
+      "points": 0.5,
+      "chapterName": "Chương 1: vật lý nhiệt"
+    },
+    {
+      "id": "31bd0640-40e5-4a6e-9d2b-8226383d215b",
+      "index": 3,
+      "type": "mcq",
+      "level": "B",
+      "text": "Ở thể khí, các phân tử có đặc điểm cấu trúc nào sau đây?",
+      "options": [
+        "Các phân tử ở rất gần nhau, sắp xếp trật tự theo mạng tinh thể.",
+        "Khoảng cách giữa các phân tử rất lớn, lực liên kết phân tử rất yếu.",
+        "Khoảng cách giữa các phân tử nhỏ, lực liên kết rất mạnh giữ chúng ở vị trí cố định.",
+        "Các phân tử không chuyển động, chỉ đứng yên tại các nút mạng."
+      ],
+      "correctAnswer": "Khoảng cách giữa các phân tử rất lớn, lực liên kết phân tử rất yếu.",
+      "solution": "Ở thể khí, khoảng cách giữa các phân tử rất lớn so với kích thước của chúng, nên lực liên kết giữa các phân tử rất yếu.",
+      "points": 0.5,
+      "chapterName": "Chương 1: vật lý nhiệt"
+    },
+    {
+      "id": "01bf63fd-e75e-4736-ad50-f42cce1b1148",
+      "index": 4,
+      "type": "mcq",
+      "level": "B",
+      "text": "Quá trình chuyển trực tiếp từ thể rắn sang thể khí mà không qua thể lỏng được gọi là quá trình nào?",
+      "options": [
+        "Sự hoá lỏng",
+        "Sự ngưng kết",
+        "Sự thăng hoa",
+        "Sự đông đặc"
+      ],
+      "correctAnswer": "Sự thăng hoa",
+      "solution": "Quá trình chuyển trực tiếp từ thể <strong>Rắn → Khí</strong> được gọi là <strong>Thăng hoa</strong>.",
+      "points": 0.5,
+      "chapterName": "Chương 1: vật lý nhiệt"
+    },
+    {
+      "id": "7edf3aab-2920-44ba-b098-20a91d62738b",
+      "index": 5,
+      "type": "mcq",
+      "level": "B",
+      "text": "Sự hoá hơi xảy ra đồng thời ở cả bên trong lòng chất lỏng và trên mặt thoáng của chất lỏng được gọi là gì?",
+      "options": [
+        "Sự bay hơi",
+        "Sự ngưng tụ",
+        "Sự sôi",
+        "Sự thăng hoa"
+      ],
+      "correctAnswer": "Sự sôi",
+      "solution": "Sự hoá hơi xảy ra đồng thời ở bên trong và trên mặt thoáng của chất lỏng được gọi là <strong>sự sôi</strong>.",
+      "points": 0.5,
+      "chapterName": "Chương 1: vật lý nhiệt"
+    },
+    {
+      "id": "e6decba9-4781-4d1e-abcd-091e3e9b63a3",
+      "index": 6,
+      "type": "mcq",
+      "level": "B",
+      "text": "Đặc điểm nổi bật của các chất rắn kết tinh là gì?",
+      "options": [
+        "Các hạt tạo nên nó không tạo thành mạng tinh thể.",
+        "Các hạt sắp xếp có trật tự tuần hoàn tạo thành mạng tinh thể và có nhiệt độ nóng chảy xác định.",
+        "Không có nhiệt độ nóng chảy xác định, khi đun nóng sẽ mềm dần.",
+        "Luôn luôn tồn tại dưới dạng khí ở nhiệt độ phòng."
+      ],
+      "correctAnswer": "Các hạt sắp xếp có trật tự tuần hoàn tạo thành mạng tinh thể và có nhiệt độ nóng chảy xác định.",
+      "solution": "Chất rắn kết tinh cấu tạo từ các hạt liên kết chặt chẽ, sắp xếp theo trật tự hình học tuần hoàn tạo thành mạng tinh thể và có <strong>nhiệt độ nóng chảy xác định</strong>.",
+      "points": 0.5,
+      "chapterName": "Chương 1: vật lý nhiệt"
+    },
+    {
+      "id": "0f5d494e-bb47-4b59-aa36-8783d487ced0",
+      "index": 7,
+      "type": "mcq",
+      "level": "B",
+      "text": "Ở nhiệt độ hàng triệu độ (như ở Mặt Trời), chất tồn tại ở thể đặc biệt nào mà các phân tử/nguyên tử bị ion hóa?",
+      "options": [
+        "Thể rắn",
+        "Thể lỏng",
+        "Thể khí",
+        "Thể Plasma"
+      ],
+      "correctAnswer": "Thể Plasma",
+      "solution": "Ở nhiệt độ hàng triệu độ, chất tồn tại ở thể đặc biệt gọi là <strong>Plasma</strong> dưới dạng các ion.",
+      "points": 0.5,
+      "chapterName": "Chương 1: vật lý nhiệt"
+    },
+    {
+      "id": "f3857be0-f310-4c28-ab33-b519406cd414",
+      "index": 8,
+      "type": "mcq",
+      "level": "B",
+      "text": "Quá trình chuyển thể từ thể khí sang thể lỏng được gọi là quá trình nào?",
+      "options": [
+        "Hoá lỏng",
+        "Nóng chảy",
+        "Đông đặc",
+        "Thăng hoa"
+      ],
+      "correctAnswer": "Hoá lỏng",
+      "solution": "Quá trình biến đổi từ thể <strong>Khí → Lỏng</strong> chính là sự <strong>Hoá lỏng</strong>.",
+      "points": 0.5,
+      "chapterName": "Chương 1: vật lý nhiệt"
+    },
+    {
+      "id": "f977938c-668c-4a80-b54d-2b28df033e7b",
+      "index": 9,
+      "type": "mcq",
+      "level": "H",
+      "text": "Trong thí nghiệm của Brown, tại sao khi nhiệt độ của nước càng cao thì các hạt phấn hoa lại chuyển động càng nhanh?",
+      "options": [
+        "Vì hạt phấn hoa tự sinh ra năng lượng nhiệt để đẩy nước.",
+        "Vì nhiệt độ cao khiến các phân tử nước chuyển động nhanh hơn, va chạm mạnh hơn và không đều vào hạt phấn hoa.",
+        "Vì lực hấp dẫn giữa nước và hạt phấn hoa tăng lên đột ngột.",
+        "Vì hạt phấn hoa bị tan chảy trong nước nóng."
+      ],
+      "correctAnswer": "Vì nhiệt độ cao khiến các phân tử nước chuyển động nhanh hơn, va chạm mạnh hơn và không đều vào hạt phấn hoa.",
+      "solution": "Theo mô hình động học phân tử: Khi nhiệt độ nước tăng, các phân tử nước chuyển động nhiệt càng nhanh. Do đó, sự va chạm của các phân tử nước vào các hạt phấn hoa càng mạnh và bất cân bằng, làm hạt phấn hoa chuyển động nhanh hơn.",
+      "points": 0.5,
+      "chapterName": "Chương 1: vật lý nhiệt"
+    },
+    {
+      "id": "9fe1dfeb-bc3e-465c-91e1-3f42fdbaa6c5",
+      "index": 10,
+      "type": "mcq",
+      "level": "H",
+      "text": "Vì sao chất khí không có hình dạng và thể tích riêng, luôn chiếm toàn bộ thể tích bình chứa và dễ bị nén?",
+      "options": [
+        "Vì các phân tử khí dao động quanh các vị trí cân bằng cố định.",
+        "Vì khoảng cách giữa các phân tử khí rất lớn nên lực liên kết rất yếu, các phân tử chuyển động hoàn toàn tự do.",
+        "Vì các phân tử khí có kích thước lớn hơn phân tử chất rắn.",
+        "Vì giữa các phân tử khí không có không gian trống."
+      ],
+      "correctAnswer": "Vì khoảng cách giữa các phân tử khí rất lớn nên lực liên kết rất yếu, các phân tử chuyển động hoàn toàn tự do.",
+      "solution": "Do khoảng cách phân tử khí rất lớn, lực liên kết phân tử rất yếu nên các phân tử khí chuyển động hỗn loạn về mọi phía, làm cho chất khí không có hình dạng, thể tích riêng và rất dễ bị nén.",
+      "points": 0.5,
+      "chapterName": "Chương 1: vật lý nhiệt"
+    },
+    {
+      "id": "ec80e0b5-cd26-44f5-b14b-688d9ded8c4b",
+      "index": 11,
+      "type": "mcq",
+      "level": "H",
+      "text": "Tại sao khi một chất lỏng đang bay hơi trên mặt thoáng thì nhiệt độ của phần chất lỏng còn lại thường bị giảm đi?",
+      "options": [
+        "Vì chất lỏng truyền nhiệt năng trực tiếp ra môi trường xung quanh.",
+        "Vì các phân tử thoát ra khỏi mặt thoáng là những phân tử có động năng lớn nhất, làm động năng trung bình của các phân tử còn lại giảm.",
+        "Vì các phân tử thoát ra làm giảm khối lượng của chất lỏng.",
+        "Vì phản ứng hóa học thu nhiệt diễn ra trên mặt thoáng."
+      ],
+      "correctAnswer": "Vì các phân tử thoát ra khỏi mặt thoáng là những phân tử có động năng lớn nhất, làm động năng trung bình của các phân tử còn lại giảm.",
+      "solution": "Những phân tử ở gần mặt thoáng có động năng đủ lớn mới thắng được lực hút của các phân tử xung quanh để thoát ra ngoài. Khi các phân tử động năng lớn thoát đi, động năng trung bình của các phân tử còn lại giảm down (\\Rightarrow) nhiệt độ chất lỏng giảm.",
+      "points": 0.5,
+      "chapterName": "Chương 1: vật lý nhiệt"
+    },
+    {
+      "id": "853c528b-4756-4f28-8200-488804246c28",
+      "index": 12,
+      "type": "mcq",
+      "level": "H",
+      "text": "Trong đồ thị đun sôi nước (Hình 1.5 - SGK trang 8), trong khoảng thời gian từ $t_1$ đến $t_2$ (đoạn B-C ở $100^\\circ C$), nhiệt độ của nước không đổi dù vẫn tiếp tục đun. Điều này được giải thích là do:",
+      "options": [
+        "Bếp đun đã ngừng cung cấp nhiệt lượng cho nước.",
+        "Năng lượng nước nhận được dùng để phá vỡ liên kết giữa các phân tử nước để chuyển thành thể hơi chứ không làm tăng động năng phân tử.",
+        "Tốc độ chuyển động của các phân tử nước giảm xuống bằng 0.",
+        "Nhiệt lượng tỏa ra môi trường lớn hơn nhiệt lượng bếp cung cấp."
+      ],
+      "correctAnswer": "Năng lượng nước nhận được dùng để phá vỡ liên kết giữa các phân tử nước để chuyển thành thể hơi chứ không làm tăng động năng phân tử.",
+      "solution": "Khi nước đang sôi ở $100^\\circ C$, toàn bộ nhiệt năng nhận được từ bếp được dùng để thắng lực liên kết phân tử và thực hiện công chuyển thể (từ lỏng sang hơi), do đó động năng trung bình không tăng (\\Rightarrow) nhiệt độ giữ nguyên không đổi.",
+      "points": 0.5,
+      "imageUrl": "data:image/jpeg;base64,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",
+      "chapterName": "Chương 1: vật lý nhiệt"
+    },
+    {
+      "id": "6cd7f284-6670-4d2e-a76f-ad32aa6806b2",
+      "index": 13,
+      "type": "mcq",
+      "level": "H",
+      "text": "Điểm khác biệt căn bản về quá trình nóng chảy giữa chất rắn kết tinh (như kim loại, muối ăn) và chất rắn vô định hình (như thủy tinh, nhựa đường) là gì?",
+      "options": [
+        "Chất rắn kết tinh không nóng chảy, còn chất rắn vô định hình nóng chảy ở $0^\\circ C$.",
+        "Chất rắn kết tinh có nhiệt độ nóng chảy xác định, còn chất rắn vô định hình mềm dần và không có nhiệt độ nóng chảy xác định.",
+        "Chất rắn vô định hình hóa hơi ngay lập tức mà không qua thể lỏng.",
+        "Chất rắn kết tinh tỏa nhiệt khi nóng chảy, còn chất rắn vô định hình thu nhiệt."
+      ],
+      "correctAnswer": "Chất rắn kết tinh có nhiệt độ nóng chảy xác định, còn chất rắn vô định hình mềm dần và không có nhiệt độ nóng chảy xác định.",
+      "solution": "Mỗi chất rắn kết tinh có một nhiệt độ nóng chảy xác định. Trái lại, chất rắn vô định hình khi đun nóng sẽ mềm dần và chuyển sang thể lỏng một cách liên tục mà không có nhiệt độ nóng chảy xác định.",
+      "points": 0.5,
+      "chapterName": "Chương 1: vật lý nhiệt"
+    },
+    {
+      "id": "e98982e3-a992-4298-92ea-184c95371f05",
+      "index": 14,
+      "type": "mcq",
+      "level": "H",
+      "text": "Tại sao vật ở thể rắn có thể tích và hình dạng riêng xác định, rất khó nén?",
+      "options": [
+        "Vì khoảng cách giữa các phân tử rất lớn.",
+        "Vì các phân tử rắn ở rất gần nhau, lực liên kết rất mạnh giữ các phân tử dao động quanh vị trí cân bằng cố định.",
+        "Vì các phân tử thể rắn hoàn toàn không chuyển động.",
+        "Vì giữa các phân tử thể rắn không có lực đẩy."
+      ],
+      "correctAnswer": "Vì các phân tử rắn ở rất gần nhau, lực liên kết rất mạnh giữ các phân tử dao động quanh vị trí cân bằng cố định.",
+      "solution": "Phân tử ở thể rắn ở rất gần nhau, lực liên kết phân tử rất mạnh giữ chúng ở các vị trí cân bằng xác định và chỉ có thể dao động quanh các vị trí đó, tạo nên thể tích và hình dạng xác định.",
+      "points": 0.5,
+      "chapterName": "Chương 1: vật lý nhiệt"
+    },
+    {
+      "id": "c1994505-f26b-4fc9-81d9-c23bc188ef15",
+      "index": 15,
+      "type": "mcq",
+      "level": "H",
+      "text": "Hiện tượng nào sau đây là một ví dụ thực tế về sự ngưng kết?",
+      "options": [
+        "Nước đá tan thành nước lỏng khi để ra ngoài không khí.",
+        "Hơi nước trong khí quyển gặp lạnh đóng trực tiếp thành tuyết hoặc băng giá trên bề mặt lá cây.",
+        "Cồn y tế thoa lên da tự khô nhanh chóng.",
+        "Đun cạn cốc nước đựng trên bếp."
+      ],
+      "correctAnswer": "Hơi nước trong khí quyển gặp lạnh đóng trực tiếp thành tuyết hoặc băng giá trên bề mặt lá cây.",
+      "solution": "Sự ngưng kết là quá trình chuyển thể trực tiếp từ <strong>Khí → Rắn</strong> (Sơ đồ Hình 1.4). Hiện tượng hơi nước đóng trực tiếp thành băng giá/tuyết khi gặp lạnh chính là sự ngưng kết.",
+      "points": 0.5,
+      "chapterName": "Chương 1: vật lý nhiệt"
+    },
+    {
+      "id": "eb1f29c3-bbda-46cb-9118-11ba6a5cd380",
+      "index": 16,
+      "type": "mcq",
+      "level": "B",
+      "text": "Dựa vào đồ thị sự thay đổi nhiệt độ chất rắn kết tinh khi làm nóng chảy (Hình 1.7 - SGK trang 9), ở <strong>giai đoạn b</strong> (chất rắn đang nóng chảy tại nhiệt độ $t_c$), năng lượng mà chất rắn nhận được từ nguồn nhiệt được chuyển hóa như thế nào?",
+      "options": [
+        "Làm tăng động năng trung bình của các phân tử chất rắn.",
+        "Làm tăng thế năng tương tác phân tử để phá hủy mạng tinh thể, động năng trung bình phân tử không đổi.",
+        "Làm giảm tốc độ chuyển động nhiệt của phân tử.",
+        "Chuyển hóa hoàn toàn thành quang năng phát sáng."
+      ],
+      "correctAnswer": "Làm tăng thế năng tương tác phân tử để phá hủy mạng tinh thể, động năng trung bình phân tử không đổi.",
+      "solution": "Ở giai đoạn b, nhiệt độ chất rắn không đổi ở $t_c$ nên động năng trung bình của phân tử không đổi. Năng lượng nhận được hoàn toàn dùng để thắng lực liên kết, phá vỡ trật tự mạng tinh thể (tức làm tăng thế năng tương tác giữa các phân tử).",
+      "points": 0.5,
+      "imageUrl": "data:image/jpeg;base64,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pLc8DxDgOYXC/KXvEtd0XWuS0xTzW24SRVElSxh2I4sAt28csuc0jPaF3FBqC8bvahv+oqB1utrInSUVFI3FQ2JsZJMnMBzncm9mOK4PpCtlTaPkvUlJWjZqYqek229rSZWHB+8Zx/hBcWiausrdI2ioudNPS176ZnpEM7cPbIBh2R+IKm14AAHBeUBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQFhJbtWElTXW7HruaTye959n2bP0EAdCacz/AOm03wmqd2R7lBaB+gunP02m+E1TytqPoQ8Gf13rFJ5o/LxshNkZzjivKKbmfCbTQm8C6GnYbgIDTCbJz1RcHFvuxkAr7Axo5BeyIPBAPMZXjq2/8QvZEHxWq1UVpp3QW6nbBE6R8xa0k5e9xc48feSSva6W+ludBPR18DJ6aZhZJG8ZDgvrRB+NJCKemjh2pHhjQ3akcXOOBjJJ5lfpsN9y9kQR94tVLdaaOmrYutp2yNkMRPqvLTkBw7RnBweGQFX3ylBjoeuw90lP8VitFVd8pb6n7v8AmU/xmILRREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAWElu1YSVNdbseu5pPJ73n2fZs/QP0F05+m03wmqeUDoH6C6c/Tab4TVPK2o+hDwZ/XesUnmj8iIim5hERAREQEREBERAVXfKW+p+7/AJlP8ZitFVd8pb6n7v8AmU/xmILRREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAWElu1YSVNdbseu5pPJ73n2fZs/QP0F05+m03wmqeUDoH6C6c/Tab4TVPK2o+hDwZ/XesUnmj8iIim5hERAREQEREBERAVXfKW+p+7/AJlP8ZitFVd8pb6n7v8AmU/xmILRREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAWElu1YSVNdbseu5pPJ73n2fZs/QP0F05+m03wmqeUDoH6C6c/Tab4TVPK2o+hDwZ/XesUnmj8iIim5hERAREQEREBERAVXfKW+p+7/AJlP8ZitFVd8pb6n7v8AmU/xmILKrquCgoaisrJBFTU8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",
+      "chapterName": "Chương 1: vật lý nhiệt"
+    },
+    {
+      "id": "b07c03fa-9d2c-459d-ba3a-6cdc16e788bf",
+      "index": 17,
+      "type": "mcq",
+      "level": "B",
+      "text": "Cho các chất sau: Thủy tinh, Muối ăn (NaCl), Nhựa đường, Thạch anh. Hãy xếp đúng các chất này vào hai nhóm chất rắn kết tinh và chất rắn vô định hình:",
+      "options": [
+        "Chất rắn kết tinh: Muối ăn, Thạch anh; Chất rắn vô định hình: Thủy tinh, Nhựa đường.",
+        "Chất rắn kết tinh: Thủy tinh, Nhựa đường; Chất rắn vô định hình: Muối ăn, Thạch anh.",
+        "Chất rắn kết tinh: Muối ăn, Thủy tinh; Chất rắn vô định hình: Thạch anh, Nhựa đường.",
+        "Chất rắn kết tinh: Nhựa đường, Thạch anh; Chất rắn vô định hình: Muối ăn, Thủy tinh."
+      ],
+      "correctAnswer": "Chất rắn kết tinh: Muối ăn, Thạch anh; Chất rắn vô định hình: Thủy tinh, Nhựa đường.",
+      "solution": "Hầu hết các kim loại, muối ăn, thạch anh... có cấu trúc mạng tinh thể nên là <strong>chất rắn kết tinh</strong>. Thủy tinh, nhựa đường, chất dẻo... không có mạng tinh thể nên là <strong>chất rắn vô định hình</strong>.",
+      "points": 0.5,
+      "chapterName": "Chương 1: vật lý nhiệt"
+    },
+    {
+      "id": "11e96b02-49b1-4feb-9ebd-5c4dfe571e87",
+      "index": 18,
+      "type": "mcq",
+      "level": "B",
+      "text": "Một lượng chất khí chứa trong bình kín. Nếu ta nén khí sao cho thể tích giảm đi một nửa nhưng giữ cho nhiệt độ của khí không đổi, giải thích theo mô hình động học phân tử thì mật độ phân tử khí và số va chạm của phân tử vào thành bình trong một đơn vị thời gian thay đổi thế nào?",
+      "options": [
+        "Mật độ phân tử giảm 2 lần, số va chạm giảm 2 lần.",
+        "Mật độ phân tử tăng 2 lần, số va chạm vào thành bình trong một đơn vị thời gian tăng lên.",
+        "Mật độ phân tử không đổi, số va chạm tăng lên 4 lần.",
+        "Mật độ phân tử tăng 2 lần, số va chạm giảm đi một nửa."
+      ],
+      "correctAnswer": "Mật độ phân tử tăng 2 lần, số va chạm vào thành bình trong một đơn vị thời gian tăng lên.",
+      "solution": "Khi thể tích giảm 2 lần ở nhiệt độ không đổi, số phân tử trong một đơn vị thể tích (mật độ) tăng gấp 2 lần. Do đó, tần suất các phân tử đến va chạm vào thành bình trong một đơn vị thời gian tăng lên làm áp suất khí tăng.",
+      "points": 0.5,
+      "chapterName": "Chương 1: vật lý nhiệt"
+    },
+    {
+      "id": "5fd1ca0d-1337-40f1-a319-c14683ed9f39",
+      "index": 19,
+      "type": "mcq",
+      "level": "B",
+      "text": "Xét hai giai đoạn trên đồ thị nóng chảy chất rắn kết tinh (Hình 1.7 - SGK trang 9): <strong>Giai đoạn a</strong> (chưa nóng chảy, nhiệt độ tăng dần đến $t_c$) và <strong>Giai đoạn b</strong> (đang nóng chảy ở $t_c$). So sánh sự biến thiên Động năng trung bình ($E_d$) và Thế năng tương tác phân tử ($E_t$) giữa hai giai đoạn:",
+      "options": [
+        "Giai đoạn a: $E_d$ tăng, $E_t$ tăng ít; Giai đoạn b: $E_d$ không đổi, $E_t$ tăng mạnh.",
+        "Giai đoạn a: $E_d$ không đổi, $E_t$ tăng; Giai đoạn b: $E_d$ tăng, $E_t$ không đổi.",
+        "Cả hai giai đoạn $E_d$ và $E_t$ đều không đổi.",
+        "Giai đoạn a: $E_d$ giảm, $E_t$ tăng; Giai đoạn b: $E_d$ tăng, $E_t$ giảm."
+      ],
+      "correctAnswer": "Giai đoạn a: $E_d$ tăng, $E_t$ tăng ít; Giai đoạn b: $E_d$ không đổi, $E_t$ tăng mạnh.",
+      "solution": "<strong>Giai đoạn a:</strong> Nhiệt độ tăng nên tốc độ phân tử tăng (\\Rightarrow E_d) tăng. <strong>Giai đoạn b:</strong> Nhiệt độ không đổi ở $t_c$ nên $E_d$ không đổi; nhiệt năng nhận được dùng để tách các phân tử khỏi mạng tinh thể nên thế năng tương tác $E_t$ tăng mạnh.",
+      "points": 0.5,
+      "imageUrl": "data:image/jpeg;base64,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pLc8DxDgOYXC/KXvEtd0XWuS0xTzW24SRVElSxh2I4sAt28csuc0jPaF3FBqC8bvahv+oqB1utrInSUVFI3FQ2JsZJMnMBzncm9mOK4PpCtlTaPkvUlJWjZqYqek229rSZWHB+8Zx/hBcWiausrdI2ioudNPS176ZnpEM7cPbIBh2R+IKm14AAHBeUBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQFhJbtWElTXW7HruaTye959n2bP0EAdCacz/AOm03wmqd2R7lBaB+gunP02m+E1TytqPoQ8Gf13rFJ5o/LxshNkZzjivKKbmfCbTQm8C6GnYbgIDTCbJz1RcHFvuxkAr7Axo5BeyIPBAPMZXjq2/8QvZEHxWq1UVpp3QW6nbBE6R8xa0k5e9xc48feSSva6W+ludBPR18DJ6aZhZJG8ZDgvrRB+NJCKemjh2pHhjQ3akcXOOBjJJ5lfpsN9y9kQR94tVLdaaOmrYutp2yNkMRPqvLTkBw7RnBweGQFX3ylBjoeuw90lP8VitFVd8pb6n7v8AmU/xmILRREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAWElu1YSVNdbseu5pPJ73n2fZs/QP0F05+m03wmqeUDoH6C6c/Tab4TVPK2o+hDwZ/XesUnmj8iIim5hERAREQEREBERAVXfKW+p+7/AJlP8ZitFVd8pb6n7v8AmU/xmILRREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAWElu1YSVNdbseu5pPJ73n2fZs/QP0F05+m03wmqeUDoH6C6c/Tab4TVPK2o+hDwZ/XesUnmj8iIim5hERAREQEREBERAVXfKW+p+7/AJlP8ZitFVd8pb6n7v8AmU/xmILRREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAWElu1YSVNdbseu5pPJ73n2fZs/QP0F05+m03wmqeUDoH6C6c/Tab4TVPK2o+hDwZ/XesUnmj8iIim5hERAREQEREBERAVXfKW+p+7/AJlP8ZitFVd8pb6n7v8AmU/xmILKrquCgoaisrJBFTU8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",
+      "chapterName": "Chương 1: vật lý nhiệt"
+    },
+    {
+      "id": "b7009175-48f1-420f-bafd-e59faffcef22",
+      "index": 20,
+      "type": "mcq",
+      "level": "B",
+      "text": "Khi đun nước đến khi sôi ở $100^\\circ C$ dưới áp suất chuẩn $1,01.10^5$ Pa, các bọt khí chứa không khí và hơi nước hình thành ở đáy nồi rồi nổi lên mặt thoáng. Trong quá trình nổi lên, thể tích của các bọt khí này tăng dần. Nguyên nhân vật lý cốt lõi của sự tăng thể tích này là gì?",
+      "options": [
+        "Do nhiệt độ ở mặt thoáng cao hơn đáy nồi rất nhiều.",
+        "Do áp suất chất lỏng đè lên bọt khí giảm dần khi độ sâu giảm, đồng thời hơi nước trên thành bọt khí tiếp tục hoá hơi vào bên trong bọt.",
+        "Do lực đẩy Archimedes làm phân tử khí tự nhân đôi số lượng.",
+        "Do trọng lực hút bọt khí dãn nở ra."
+      ],
+      "correctAnswer": "Do áp suất chất lỏng đè lên bọt khí giảm dần khi độ sâu giảm, đồng thời hơi nước trên thành bọt khí tiếp tục hoá hơi vào bên trong bọt.",
+      "solution": "Khi bọt khí nổi lên, áp suất thủy tĩnh của cột nước đè lên bọt khí giảm dần (độ sâu giảm), đồng thời nước xung quanh thành bọt khí tiếp tục hoá hơi đi vào trong bọt, làm áp suất trong bọt khí lớn hơn áp suất ngoài, khiến thể tích bọt khí tăng lên liên tục tới mặt thoáng thì vỡ.",
+      "points": 0.5,
+      "chapterName": "Chương 1: vật lý nhiệt"
+    }
+  ]
+}</script>
+  <script id="edusync-runtime-data" type="application/json">{"examId":"9ef1d7fc-4ab6-41a1-8897-68f4b5ddd311","title":"SỰCHUYỂNTHỂ","subject":"Vật Lý","grade":"12","category":"Chương 1: vật lý nhiệt","durationMinutes":25,"maxScore":10,"shuffleQuestions":false,"shuffleOptions":false,"blocks":[{"blockId":"single_099fcf90-5e3d-4809-9b2e-298f2f3204e1_0","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"099fcf90-5e3d-4809-9b2e-298f2f3204e1","type":"mcq","level":"B","chapterName":"Chương 1: vật lý nhiệt","points":0.5,"textHtml":"Trong mô hình động học phân tử về cấu tạo chất, phát biểu nào sau đây là <strong>SAI</strong>?","rawText":"Trong mô hình động học phân tử về cấu tạo chất, phát biểu nào sau đây là <strong>SAI</strong>?","ownImageUrl":"","optionsHtml":["Các chất được cấu tạo từ các hạt riêng biệt gọi chung là phân tử.","Các phân tử chuyển động không ngừng; nhiệt độ vật càng cao thì tốc độ chuyển động càng lớn.","Giữa các phân tử chỉ tồn tại lực hút tĩnh điện, không có lực đẩy.","Giữa các phân tử có cả lực hút và lực đẩy gọi chung là lực liên kết phân tử."],"optionsRaw":["Các chất được cấu tạo từ các hạt riêng biệt gọi chung là phân tử.","Các phân tử chuyển động không ngừng; nhiệt độ vật càng cao thì tốc độ chuyển động càng lớn.","Giữa các phân tử chỉ tồn tại lực hút tĩnh điện, không có lực đẩy.","Giữa các phân tử có cả lực hút và lực đẩy gọi chung là lực liên kết phân tử."],"correctIndex":2,"correctAnswer":"Giữa các phân tử chỉ tồn tại lực hút tĩnh điện, không có lực đẩy.","subQuestions":[],"solutionHtml":"Theo mô hình động học phân tử , giữa các phân tử luôn tồn tại đồng thời cả <strong>lực hút và lực đẩy</strong> (gọi chung là lực liên kết phân tử). Phát biểu C nóíchỉ tồn tại lực hút&#39; là sai.","rawSolution":"Theo mô hình động học phân tử , giữa các phân tử luôn tồn tại đồng thời cả <strong>lực hút và lực đẩy</strong> (gọi chung là lực liên kết phân tử). Phát biểu C nóíchỉ tồn tại lực hút' là sai."}]},{"blockId":"single_8459f624-d644-47f9-b7a1-3e6494b25d3a_1","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"8459f624-d644-47f9-b7a1-3e6494b25d3a","type":"mcq","level":"B","chapterName":"Chương 1: vật lý nhiệt","points":0.5,"textHtml":"Năm 1827, hiện tượng quan sát các hạt phấn hoa rất nhỏ chuyển động hỗn loạn, không ngừng trong nước bằng kính hiển vi được gọi là gì?","rawText":"Năm 1827, hiện tượng quan sát các hạt phấn hoa rất nhỏ chuyển động hỗn loạn, không ngừng trong nước bằng kính hiển vi được gọi là gì?","ownImageUrl":"","optionsHtml":["Chuyển động Newton","Chuyển động Brown","Chuyển động nhiệt Planck","Chuyển động hỗn loạn Boyle"],"optionsRaw":["Chuyển động Newton","Chuyển động Brown","Chuyển động nhiệt Planck","Chuyển động hỗn loạn Boyle"],"correctIndex":1,"correctAnswer":"Chuyển động Brown","subQuestions":[],"solutionHtml":"Năm 1827, nhà thực vật học Brown quan sát các hạt phấn hoa trong nước chuyển động hỗn loạn không ngừng. Người ta gọi chuyển động này là <strong>chuyển động Brown</strong>.","rawSolution":"Năm 1827, nhà thực vật học Brown quan sát các hạt phấn hoa trong nước chuyển động hỗn loạn không ngừng. Người ta gọi chuyển động này là <strong>chuyển động Brown</strong>."}]},{"blockId":"single_31bd0640-40e5-4a6e-9d2b-8226383d215b_2","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"31bd0640-40e5-4a6e-9d2b-8226383d215b","type":"mcq","level":"B","chapterName":"Chương 1: vật lý nhiệt","points":0.5,"textHtml":"Ở thể khí, các phân tử có đặc điểm cấu trúc nào sau đây?","rawText":"Ở thể khí, các phân tử có đặc điểm cấu trúc nào sau đây?","ownImageUrl":"","optionsHtml":["Các phân tử ở rất gần nhau, sắp xếp trật tự theo mạng tinh thể.","Khoảng cách giữa các phân tử rất lớn, lực liên kết phân tử rất yếu.","Khoảng cách giữa các phân tử nhỏ, lực liên kết rất mạnh giữ chúng ở vị trí cố định.","Các phân tử không chuyển động, chỉ đứng yên tại các nút mạng."],"optionsRaw":["Các phân tử ở rất gần nhau, sắp xếp trật tự theo mạng tinh thể.","Khoảng cách giữa các phân tử rất lớn, lực liên kết phân tử rất yếu.","Khoảng cách giữa các phân tử nhỏ, lực liên kết rất mạnh giữ chúng ở vị trí cố định.","Các phân tử không chuyển động, chỉ đứng yên tại các nút mạng."],"correctIndex":1,"correctAnswer":"Khoảng cách giữa các phân tử rất lớn, lực liên kết phân tử rất yếu.","subQuestions":[],"solutionHtml":"Ở thể khí, khoảng cách giữa các phân tử rất lớn so với kích thước của chúng, nên lực liên kết giữa các phân tử rất yếu.","rawSolution":"Ở thể khí, khoảng cách giữa các phân tử rất lớn so với kích thước của chúng, nên lực liên kết giữa các phân tử rất yếu."}]},{"blockId":"single_01bf63fd-e75e-4736-ad50-f42cce1b1148_3","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"01bf63fd-e75e-4736-ad50-f42cce1b1148","type":"mcq","level":"B","chapterName":"Chương 1: vật lý nhiệt","points":0.5,"textHtml":"Quá trình chuyển trực tiếp từ thể rắn sang thể khí mà không qua thể lỏng được gọi là quá trình nào?","rawText":"Quá trình chuyển trực tiếp từ thể rắn sang thể khí mà không qua thể lỏng được gọi là quá trình nào?","ownImageUrl":"","optionsHtml":["Sự hoá lỏng","Sự ngưng kết","Sự thăng hoa","Sự đông đặc"],"optionsRaw":["Sự hoá lỏng","Sự ngưng kết","Sự thăng hoa","Sự đông đặc"],"correctIndex":2,"correctAnswer":"Sự thăng hoa","subQuestions":[],"solutionHtml":"Quá trình chuyển trực tiếp từ thể <strong>Rắn → Khí</strong> được gọi là <strong>Thăng hoa</strong>.","rawSolution":"Quá trình chuyển trực tiếp từ thể <strong>Rắn → Khí</strong> được gọi là <strong>Thăng hoa</strong>."}]},{"blockId":"single_7edf3aab-2920-44ba-b098-20a91d62738b_4","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"7edf3aab-2920-44ba-b098-20a91d62738b","type":"mcq","level":"B","chapterName":"Chương 1: vật lý nhiệt","points":0.5,"textHtml":"Sự hoá hơi xảy ra đồng thời ở cả bên trong lòng chất lỏng và trên mặt thoáng của chất lỏng được gọi là gì?","rawText":"Sự hoá hơi xảy ra đồng thời ở cả bên trong lòng chất lỏng và trên mặt thoáng của chất lỏng được gọi là gì?","ownImageUrl":"","optionsHtml":["Sự bay hơi","Sự ngưng tụ","Sự sôi","Sự thăng hoa"],"optionsRaw":["Sự bay hơi","Sự ngưng tụ","Sự sôi","Sự thăng hoa"],"correctIndex":2,"correctAnswer":"Sự sôi","subQuestions":[],"solutionHtml":"Sự hoá hơi xảy ra đồng thời ở bên trong và trên mặt thoáng của chất lỏng được gọi là <strong>sự sôi</strong>.","rawSolution":"Sự hoá hơi xảy ra đồng thời ở bên trong và trên mặt thoáng của chất lỏng được gọi là <strong>sự sôi</strong>."}]},{"blockId":"single_e6decba9-4781-4d1e-abcd-091e3e9b63a3_5","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"e6decba9-4781-4d1e-abcd-091e3e9b63a3","type":"mcq","level":"B","chapterName":"Chương 1: vật lý nhiệt","points":0.5,"textHtml":"Đặc điểm nổi bật của các chất rắn kết tinh là gì?","rawText":"Đặc điểm nổi bật của các chất rắn kết tinh là gì?","ownImageUrl":"","optionsHtml":["Các hạt tạo nên nó không tạo thành mạng tinh thể.","Các hạt sắp xếp có trật tự tuần hoàn tạo thành mạng tinh thể và có nhiệt độ nóng chảy xác định.","Không có nhiệt độ nóng chảy xác định, khi đun nóng sẽ mềm dần.","Luôn luôn tồn tại dưới dạng khí ở nhiệt độ phòng."],"optionsRaw":["Các hạt tạo nên nó không tạo thành mạng tinh thể.","Các hạt sắp xếp có trật tự tuần hoàn tạo thành mạng tinh thể và có nhiệt độ nóng chảy xác định.","Không có nhiệt độ nóng chảy xác định, khi đun nóng sẽ mềm dần.","Luôn luôn tồn tại dưới dạng khí ở nhiệt độ phòng."],"correctIndex":1,"correctAnswer":"Các hạt sắp xếp có trật tự tuần hoàn tạo thành mạng tinh thể và có nhiệt độ nóng chảy xác định.","subQuestions":[],"solutionHtml":"Chất rắn kết tinh cấu tạo từ các hạt liên kết chặt chẽ, sắp xếp theo trật tự hình học tuần hoàn tạo thành mạng tinh thể và có <strong>nhiệt độ nóng chảy xác định</strong>.","rawSolution":"Chất rắn kết tinh cấu tạo từ các hạt liên kết chặt chẽ, sắp xếp theo trật tự hình học tuần hoàn tạo thành mạng tinh thể và có <strong>nhiệt độ nóng chảy xác định</strong>."}]},{"blockId":"single_0f5d494e-bb47-4b59-aa36-8783d487ced0_6","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"0f5d494e-bb47-4b59-aa36-8783d487ced0","type":"mcq","level":"B","chapterName":"Chương 1: vật lý nhiệt","points":0.5,"textHtml":"Ở nhiệt độ hàng triệu độ (như ở Mặt Trời), chất tồn tại ở thể đặc biệt nào mà các phân tử/nguyên tử bị ion hóa?","rawText":"Ở nhiệt độ hàng triệu độ (như ở Mặt Trời), chất tồn tại ở thể đặc biệt nào mà các phân tử/nguyên tử bị ion hóa?","ownImageUrl":"","optionsHtml":["Thể rắn","Thể lỏng","Thể khí","Thể Plasma"],"optionsRaw":["Thể rắn","Thể lỏng","Thể khí","Thể Plasma"],"correctIndex":3,"correctAnswer":"Thể Plasma","subQuestions":[],"solutionHtml":"Ở nhiệt độ hàng triệu độ, chất tồn tại ở thể đặc biệt gọi là <strong>Plasma</strong> dưới dạng các ion.","rawSolution":"Ở nhiệt độ hàng triệu độ, chất tồn tại ở thể đặc biệt gọi là <strong>Plasma</strong> dưới dạng các ion."}]},{"blockId":"single_f3857be0-f310-4c28-ab33-b519406cd414_7","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"f3857be0-f310-4c28-ab33-b519406cd414","type":"mcq","level":"B","chapterName":"Chương 1: vật lý nhiệt","points":0.5,"textHtml":"Quá trình chuyển thể từ thể khí sang thể lỏng được gọi là quá trình nào?","rawText":"Quá trình chuyển thể từ thể khí sang thể lỏng được gọi là quá trình nào?","ownImageUrl":"","optionsHtml":["Hoá lỏng","Nóng chảy","Đông đặc","Thăng hoa"],"optionsRaw":["Hoá lỏng","Nóng chảy","Đông đặc","Thăng hoa"],"correctIndex":0,"correctAnswer":"Hoá lỏng","subQuestions":[],"solutionHtml":"Quá trình biến đổi từ thể <strong>Khí → Lỏng</strong> chính là sự <strong>Hoá lỏng</strong>.","rawSolution":"Quá trình biến đổi từ thể <strong>Khí → Lỏng</strong> chính là sự <strong>Hoá lỏng</strong>."}]},{"blockId":"single_f977938c-668c-4a80-b54d-2b28df033e7b_8","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"f977938c-668c-4a80-b54d-2b28df033e7b","type":"mcq","level":"H","chapterName":"Chương 1: vật lý nhiệt","points":0.5,"textHtml":"Trong thí nghiệm của Brown, tại sao khi nhiệt độ của nước càng cao thì các hạt phấn hoa lại chuyển động càng nhanh?","rawText":"Trong thí nghiệm của Brown, tại sao khi nhiệt độ của nước càng cao thì các hạt phấn hoa lại chuyển động càng nhanh?","ownImageUrl":"","optionsHtml":["Vì hạt phấn hoa tự sinh ra năng lượng nhiệt để đẩy nước.","Vì nhiệt độ cao khiến các phân tử nước chuyển động nhanh hơn, va chạm mạnh hơn và không đều vào hạt phấn hoa.","Vì lực hấp dẫn giữa nước và hạt phấn hoa tăng lên đột ngột.","Vì hạt phấn hoa bị tan chảy trong nước nóng."],"optionsRaw":["Vì hạt phấn hoa tự sinh ra năng lượng nhiệt để đẩy nước.","Vì nhiệt độ cao khiến các phân tử nước chuyển động nhanh hơn, va chạm mạnh hơn và không đều vào hạt phấn hoa.","Vì lực hấp dẫn giữa nước và hạt phấn hoa tăng lên đột ngột.","Vì hạt phấn hoa bị tan chảy trong nước nóng."],"correctIndex":1,"correctAnswer":"Vì nhiệt độ cao khiến các phân tử nước chuyển động nhanh hơn, va chạm mạnh hơn và không đều vào hạt phấn hoa.","subQuestions":[],"solutionHtml":"Theo mô hình động học phân tử: Khi nhiệt độ nước tăng, các phân tử nước chuyển động nhiệt càng nhanh. Do đó, sự va chạm của các phân tử nước vào các hạt phấn hoa càng mạnh và bất cân bằng, làm hạt phấn hoa chuyển động nhanh hơn.","rawSolution":"Theo mô hình động học phân tử: Khi nhiệt độ nước tăng, các phân tử nước chuyển động nhiệt càng nhanh. Do đó, sự va chạm của các phân tử nước vào các hạt phấn hoa càng mạnh và bất cân bằng, làm hạt phấn hoa chuyển động nhanh hơn."}]},{"blockId":"single_9fe1dfeb-bc3e-465c-91e1-3f42fdbaa6c5_9","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"9fe1dfeb-bc3e-465c-91e1-3f42fdbaa6c5","type":"mcq","level":"H","chapterName":"Chương 1: vật lý nhiệt","points":0.5,"textHtml":"Vì sao chất khí không có hình dạng và thể tích riêng, luôn chiếm toàn bộ thể tích bình chứa và dễ bị nén?","rawText":"Vì sao chất khí không có hình dạng và thể tích riêng, luôn chiếm toàn bộ thể tích bình chứa và dễ bị nén?","ownImageUrl":"","optionsHtml":["Vì các phân tử khí dao động quanh các vị trí cân bằng cố định.","Vì khoảng cách giữa các phân tử khí rất lớn nên lực liên kết rất yếu, các phân tử chuyển động hoàn toàn tự do.","Vì các phân tử khí có kích thước lớn hơn phân tử chất rắn.","Vì giữa các phân tử khí không có không gian trống."],"optionsRaw":["Vì các phân tử khí dao động quanh các vị trí cân bằng cố định.","Vì khoảng cách giữa các phân tử khí rất lớn nên lực liên kết rất yếu, các phân tử chuyển động hoàn toàn tự do.","Vì các phân tử khí có kích thước lớn hơn phân tử chất rắn.","Vì giữa các phân tử khí không có không gian trống."],"correctIndex":1,"correctAnswer":"Vì khoảng cách giữa các phân tử khí rất lớn nên lực liên kết rất yếu, các phân tử chuyển động hoàn toàn tự do.","subQuestions":[],"solutionHtml":"Do khoảng cách phân tử khí rất lớn, lực liên kết phân tử rất yếu nên các phân tử khí chuyển động hỗn loạn về mọi phía, làm cho chất khí không có hình dạng, thể tích riêng và rất dễ bị nén.","rawSolution":"Do khoảng cách phân tử khí rất lớn, lực liên kết phân tử rất yếu nên các phân tử khí chuyển động hỗn loạn về mọi phía, làm cho chất khí không có hình dạng, thể tích riêng và rất dễ bị nén."}]},{"blockId":"single_ec80e0b5-cd26-44f5-b14b-688d9ded8c4b_10","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"ec80e0b5-cd26-44f5-b14b-688d9ded8c4b","type":"mcq","level":"H","chapterName":"Chương 1: vật lý nhiệt","points":0.5,"textHtml":"Tại sao khi một chất lỏng đang bay hơi trên mặt thoáng thì nhiệt độ của phần chất lỏng còn lại thường bị giảm đi?","rawText":"Tại sao khi một chất lỏng đang bay hơi trên mặt thoáng thì nhiệt độ của phần chất lỏng còn lại thường bị giảm đi?","ownImageUrl":"","optionsHtml":["Vì chất lỏng truyền nhiệt năng trực tiếp ra môi trường xung quanh.","Vì các phân tử thoát ra khỏi mặt thoáng là những phân tử có động năng lớn nhất, làm động năng trung bình của các phân tử còn lại giảm.","Vì các phân tử thoát ra làm giảm khối lượng của chất lỏng.","Vì phản ứng hóa học thu nhiệt diễn ra trên mặt thoáng."],"optionsRaw":["Vì chất lỏng truyền nhiệt năng trực tiếp ra môi trường xung quanh.","Vì các phân tử thoát ra khỏi mặt thoáng là những phân tử có động năng lớn nhất, làm động năng trung bình của các phân tử còn lại giảm.","Vì các phân tử thoát ra làm giảm khối lượng của chất lỏng.","Vì phản ứng hóa học thu nhiệt diễn ra trên mặt thoáng."],"correctIndex":1,"correctAnswer":"Vì các phân tử thoát ra khỏi mặt thoáng là những phân tử có động năng lớn nhất, làm động năng trung bình của các phân tử còn lại giảm.","subQuestions":[],"solutionHtml":"Những phân tử ở gần mặt thoáng có động năng đủ lớn mới thắng được lực hút của các phân tử xung quanh để thoát ra ngoài. Khi các phân tử động năng lớn thoát đi, động năng trung bình của các phân tử còn lại giảm down (\\Rightarrow) nhiệt độ chất lỏng giảm.","rawSolution":"Những phân tử ở gần mặt thoáng có động năng đủ lớn mới thắng được lực hút của các phân tử xung quanh để thoát ra ngoài. Khi các phân tử động năng lớn thoát đi, động năng trung bình của các phân tử còn lại giảm down (\\Rightarrow) nhiệt độ chất lỏng giảm."}]},{"blockId":"single_853c528b-4756-4f28-8200-488804246c28_11","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"853c528b-4756-4f28-8200-488804246c28","type":"mcq","level":"H","chapterName":"Chương 1: vật lý nhiệt","points":0.5,"textHtml":"Trong đồ thị đun sôi nước (Hình 1.5 - SGK trang 8), trong khoảng thời gian từ $t_1$ đến $t_2$ (đoạn B-C ở $100^\\circ C$), nhiệt độ của nước không đổi dù vẫn tiếp tục đun. Điều này được giải thích là do:","rawText":"Trong đồ thị đun sôi nước (Hình 1.5 - SGK trang 8), trong khoảng thời gian từ $t_1$ đến $t_2$ (đoạn B-C ở $100^\\circ C$), nhiệt độ của nước không đổi dù vẫn tiếp tục đun. Điều này được giải thích là do:","ownImageUrl":"data:image/jpeg;base64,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","optionsHtml":["Bếp đun đã ngừng cung cấp nhiệt lượng cho nước.","Năng lượng nước nhận được dùng để phá vỡ liên kết giữa các phân tử nước để chuyển thành thể hơi chứ không làm tăng động năng phân tử.","Tốc độ chuyển động của các phân tử nước giảm xuống bằng 0.","Nhiệt lượng tỏa ra môi trường lớn hơn nhiệt lượng bếp cung cấp."],"optionsRaw":["Bếp đun đã ngừng cung cấp nhiệt lượng cho nước.","Năng lượng nước nhận được dùng để phá vỡ liên kết giữa các phân tử nước để chuyển thành thể hơi chứ không làm tăng động năng phân tử.","Tốc độ chuyển động của các phân tử nước giảm xuống bằng 0.","Nhiệt lượng tỏa ra môi trường lớn hơn nhiệt lượng bếp cung cấp."],"correctIndex":1,"correctAnswer":"Năng lượng nước nhận được dùng để phá vỡ liên kết giữa các phân tử nước để chuyển thành thể hơi chứ không làm tăng động năng phân tử.","subQuestions":[],"solutionHtml":"Khi nước đang sôi ở $100^\\circ C$, toàn bộ nhiệt năng nhận được từ bếp được dùng để thắng lực liên kết phân tử và thực hiện công chuyển thể (từ lỏng sang hơi), do đó động năng trung bình không tăng (\\Rightarrow) nhiệt độ giữ nguyên không đổi.","rawSolution":"Khi nước đang sôi ở $100^\\circ C$, toàn bộ nhiệt năng nhận được từ bếp được dùng để thắng lực liên kết phân tử và thực hiện công chuyển thể (từ lỏng sang hơi), do đó động năng trung bình không tăng (\\Rightarrow) nhiệt độ giữ nguyên không đổi."}]},{"blockId":"single_6cd7f284-6670-4d2e-a76f-ad32aa6806b2_12","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"6cd7f284-6670-4d2e-a76f-ad32aa6806b2","type":"mcq","level":"H","chapterName":"Chương 1: vật lý nhiệt","points":0.5,"textHtml":"Điểm khác biệt căn bản về quá trình nóng chảy giữa chất rắn kết tinh (như kim loại, muối ăn) và chất rắn vô định hình (như thủy tinh, nhựa đường) là gì?","rawText":"Điểm khác biệt căn bản về quá trình nóng chảy giữa chất rắn kết tinh (như kim loại, muối ăn) và chất rắn vô định hình (như thủy tinh, nhựa đường) là gì?","ownImageUrl":"","optionsHtml":["Chất rắn kết tinh không nóng chảy, còn chất rắn vô định hình nóng chảy ở $0^\\circ C$.","Chất rắn kết tinh có nhiệt độ nóng chảy xác định, còn chất rắn vô định hình mềm dần và không có nhiệt độ nóng chảy xác định.","Chất rắn vô định hình hóa hơi ngay lập tức mà không qua thể lỏng.","Chất rắn kết tinh tỏa nhiệt khi nóng chảy, còn chất rắn vô định hình thu nhiệt."],"optionsRaw":["Chất rắn kết tinh không nóng chảy, còn chất rắn vô định hình nóng chảy ở $0^\\circ C$.","Chất rắn kết tinh có nhiệt độ nóng chảy xác định, còn chất rắn vô định hình mềm dần và không có nhiệt độ nóng chảy xác định.","Chất rắn vô định hình hóa hơi ngay lập tức mà không qua thể lỏng.","Chất rắn kết tinh tỏa nhiệt khi nóng chảy, còn chất rắn vô định hình thu nhiệt."],"correctIndex":1,"correctAnswer":"Chất rắn kết tinh có nhiệt độ nóng chảy xác định, còn chất rắn vô định hình mềm dần và không có nhiệt độ nóng chảy xác định.","subQuestions":[],"solutionHtml":"Mỗi chất rắn kết tinh có một nhiệt độ nóng chảy xác định. Trái lại, chất rắn vô định hình khi đun nóng sẽ mềm dần và chuyển sang thể lỏng một cách liên tục mà không có nhiệt độ nóng chảy xác định.","rawSolution":"Mỗi chất rắn kết tinh có một nhiệt độ nóng chảy xác định. Trái lại, chất rắn vô định hình khi đun nóng sẽ mềm dần và chuyển sang thể lỏng một cách liên tục mà không có nhiệt độ nóng chảy xác định."}]},{"blockId":"single_e98982e3-a992-4298-92ea-184c95371f05_13","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"e98982e3-a992-4298-92ea-184c95371f05","type":"mcq","level":"H","chapterName":"Chương 1: vật lý nhiệt","points":0.5,"textHtml":"Tại sao vật ở thể rắn có thể tích và hình dạng riêng xác định, rất khó nén?","rawText":"Tại sao vật ở thể rắn có thể tích và hình dạng riêng xác định, rất khó nén?","ownImageUrl":"","optionsHtml":["Vì khoảng cách giữa các phân tử rất lớn.","Vì các phân tử rắn ở rất gần nhau, lực liên kết rất mạnh giữ các phân tử dao động quanh vị trí cân bằng cố định.","Vì các phân tử thể rắn hoàn toàn không chuyển động.","Vì giữa các phân tử thể rắn không có lực đẩy."],"optionsRaw":["Vì khoảng cách giữa các phân tử rất lớn.","Vì các phân tử rắn ở rất gần nhau, lực liên kết rất mạnh giữ các phân tử dao động quanh vị trí cân bằng cố định.","Vì các phân tử thể rắn hoàn toàn không chuyển động.","Vì giữa các phân tử thể rắn không có lực đẩy."],"correctIndex":1,"correctAnswer":"Vì các phân tử rắn ở rất gần nhau, lực liên kết rất mạnh giữ các phân tử dao động quanh vị trí cân bằng cố định.","subQuestions":[],"solutionHtml":"Phân tử ở thể rắn ở rất gần nhau, lực liên kết phân tử rất mạnh giữ chúng ở các vị trí cân bằng xác định và chỉ có thể dao động quanh các vị trí đó, tạo nên thể tích và hình dạng xác định.","rawSolution":"Phân tử ở thể rắn ở rất gần nhau, lực liên kết phân tử rất mạnh giữ chúng ở các vị trí cân bằng xác định và chỉ có thể dao động quanh các vị trí đó, tạo nên thể tích và hình dạng xác định."}]},{"blockId":"single_c1994505-f26b-4fc9-81d9-c23bc188ef15_14","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"c1994505-f26b-4fc9-81d9-c23bc188ef15","type":"mcq","level":"H","chapterName":"Chương 1: vật lý nhiệt","points":0.5,"textHtml":"Hiện tượng nào sau đây là một ví dụ thực tế về sự ngưng kết?","rawText":"Hiện tượng nào sau đây là một ví dụ thực tế về sự ngưng kết?","ownImageUrl":"","optionsHtml":["Nước đá tan thành nước lỏng khi để ra ngoài không khí.","Hơi nước trong khí quyển gặp lạnh đóng trực tiếp thành tuyết hoặc băng giá trên bề mặt lá cây.","Cồn y tế thoa lên da tự khô nhanh chóng.","Đun cạn cốc nước đựng trên bếp."],"optionsRaw":["Nước đá tan thành nước lỏng khi để ra ngoài không khí.","Hơi nước trong khí quyển gặp lạnh đóng trực tiếp thành tuyết hoặc băng giá trên bề mặt lá cây.","Cồn y tế thoa lên da tự khô nhanh chóng.","Đun cạn cốc nước đựng trên bếp."],"correctIndex":1,"correctAnswer":"Hơi nước trong khí quyển gặp lạnh đóng trực tiếp thành tuyết hoặc băng giá trên bề mặt lá cây.","subQuestions":[],"solutionHtml":"Sự ngưng kết là quá trình chuyển thể trực tiếp từ <strong>Khí → Rắn</strong> (Sơ đồ Hình 1.4). Hiện tượng hơi nước đóng trực tiếp thành băng giá/tuyết khi gặp lạnh chính là sự ngưng kết.","rawSolution":"Sự ngưng kết là quá trình chuyển thể trực tiếp từ <strong>Khí → Rắn</strong> (Sơ đồ Hình 1.4). Hiện tượng hơi nước đóng trực tiếp thành băng giá/tuyết khi gặp lạnh chính là sự ngưng kết."}]},{"blockId":"single_eb1f29c3-bbda-46cb-9118-11ba6a5cd380_15","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"eb1f29c3-bbda-46cb-9118-11ba6a5cd380","type":"mcq","level":"B","chapterName":"Chương 1: vật lý nhiệt","points":0.5,"textHtml":"Dựa vào đồ thị sự thay đổi nhiệt độ chất rắn kết tinh khi làm nóng chảy (Hình 1.7 - SGK trang 9), ở <strong>giai đoạn b</strong> (chất rắn đang nóng chảy tại nhiệt độ $t_c$), năng lượng mà chất rắn nhận được từ nguồn nhiệt được chuyển hóa như thế nào?","rawText":"Dựa vào đồ thị sự thay đổi nhiệt độ chất rắn kết tinh khi làm nóng chảy (Hình 1.7 - SGK trang 9), ở <strong>giai đoạn b</strong> (chất rắn đang nóng chảy tại nhiệt độ $t_c$), năng lượng mà chất rắn nhận được từ nguồn nhiệt được chuyển hóa như thế nào?","ownImageUrl":"data:image/jpeg;base64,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pLc8DxDgOYXC/KXvEtd0XWuS0xTzW24SRVElSxh2I4sAt28csuc0jPaF3FBqC8bvahv+oqB1utrInSUVFI3FQ2JsZJMnMBzncm9mOK4PpCtlTaPkvUlJWjZqYqek229rSZWHB+8Zx/hBcWiausrdI2ioudNPS176ZnpEM7cPbIBh2R+IKm14AAHBeUBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQFhJbtWElTXW7HruaTye959n2bP0EAdCacz/AOm03wmqd2R7lBaB+gunP02m+E1TytqPoQ8Gf13rFJ5o/LxshNkZzjivKKbmfCbTQm8C6GnYbgIDTCbJz1RcHFvuxkAr7Axo5BeyIPBAPMZXjq2/8QvZEHxWq1UVpp3QW6nbBE6R8xa0k5e9xc48feSSva6W+ludBPR18DJ6aZhZJG8ZDgvrRB+NJCKemjh2pHhjQ3akcXOOBjJJ5lfpsN9y9kQR94tVLdaaOmrYutp2yNkMRPqvLTkBw7RnBweGQFX3ylBjoeuw90lP8VitFVd8pb6n7v8AmU/xmILRREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAWElu1YSVNdbseu5pPJ73n2fZs/QP0F05+m03wmqeUDoH6C6c/Tab4TVPK2o+hDwZ/XesUnmj8iIim5hERAREQEREBERAVXfKW+p+7/AJlP8ZitFVd8pb6n7v8AmU/xmILRREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAWElu1YSVNdbseu5pPJ73n2fZs/QP0F05+m03wmqeUDoH6C6c/Tab4TVPK2o+hDwZ/XesUnmj8iIim5hERAREQEREBERAVXfKW+p+7/AJlP8ZitFVd8pb6n7v8AmU/xmILRREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAWElu1YSVNdbseu5pPJ73n2fZs/QP0F05+m03wmqeUDoH6C6c/Tab4TVPK2o+hDwZ/XesUnmj8iIim5hERAREQEREBERAVXfKW+p+7/AJlP8ZitFVd8pb6n7v8AmU/xmILKrquCgoaisrJBFTU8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","optionsHtml":["Làm tăng động năng trung bình của các phân tử chất rắn.","Làm tăng thế năng tương tác phân tử để phá hủy mạng tinh thể, động năng trung bình phân tử không đổi.","Làm giảm tốc độ chuyển động nhiệt của phân tử.","Chuyển hóa hoàn toàn thành quang năng phát sáng."],"optionsRaw":["Làm tăng động năng trung bình của các phân tử chất rắn.","Làm tăng thế năng tương tác phân tử để phá hủy mạng tinh thể, động năng trung bình phân tử không đổi.","Làm giảm tốc độ chuyển động nhiệt của phân tử.","Chuyển hóa hoàn toàn thành quang năng phát sáng."],"correctIndex":1,"correctAnswer":"Làm tăng thế năng tương tác phân tử để phá hủy mạng tinh thể, động năng trung bình phân tử không đổi.","subQuestions":[],"solutionHtml":"Ở giai đoạn b, nhiệt độ chất rắn không đổi ở $t_c$ nên động năng trung bình của phân tử không đổi. Năng lượng nhận được hoàn toàn dùng để thắng lực liên kết, phá vỡ trật tự mạng tinh thể (tức làm tăng thế năng tương tác giữa các phân tử).","rawSolution":"Ở giai đoạn b, nhiệt độ chất rắn không đổi ở $t_c$ nên động năng trung bình của phân tử không đổi. Năng lượng nhận được hoàn toàn dùng để thắng lực liên kết, phá vỡ trật tự mạng tinh thể (tức làm tăng thế năng tương tác giữa các phân tử)."}]},{"blockId":"single_b07c03fa-9d2c-459d-ba3a-6cdc16e788bf_16","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"b07c03fa-9d2c-459d-ba3a-6cdc16e788bf","type":"mcq","level":"B","chapterName":"Chương 1: vật lý nhiệt","points":0.5,"textHtml":"Cho các chất sau: Thủy tinh, Muối ăn (NaCl), Nhựa đường, Thạch anh. Hãy xếp đúng các chất này vào hai nhóm chất rắn kết tinh và chất rắn vô định hình:","rawText":"Cho các chất sau: Thủy tinh, Muối ăn (NaCl), Nhựa đường, Thạch anh. Hãy xếp đúng các chất này vào hai nhóm chất rắn kết tinh và chất rắn vô định hình:","ownImageUrl":"","optionsHtml":["Chất rắn kết tinh: Muối ăn, Thạch anh; Chất rắn vô định hình: Thủy tinh, Nhựa đường.","Chất rắn kết tinh: Thủy tinh, Nhựa đường; Chất rắn vô định hình: Muối ăn, Thạch anh.","Chất rắn kết tinh: Muối ăn, Thủy tinh; Chất rắn vô định hình: Thạch anh, Nhựa đường.","Chất rắn kết tinh: Nhựa đường, Thạch anh; Chất rắn vô định hình: Muối ăn, Thủy tinh."],"optionsRaw":["Chất rắn kết tinh: Muối ăn, Thạch anh; Chất rắn vô định hình: Thủy tinh, Nhựa đường.","Chất rắn kết tinh: Thủy tinh, Nhựa đường; Chất rắn vô định hình: Muối ăn, Thạch anh.","Chất rắn kết tinh: Muối ăn, Thủy tinh; Chất rắn vô định hình: Thạch anh, Nhựa đường.","Chất rắn kết tinh: Nhựa đường, Thạch anh; Chất rắn vô định hình: Muối ăn, Thủy tinh."],"correctIndex":0,"correctAnswer":"Chất rắn kết tinh: Muối ăn, Thạch anh; Chất rắn vô định hình: Thủy tinh, Nhựa đường.","subQuestions":[],"solutionHtml":"Hầu hết các kim loại, muối ăn, thạch anh... có cấu trúc mạng tinh thể nên là <strong>chất rắn kết tinh</strong>. Thủy tinh, nhựa đường, chất dẻo... không có mạng tinh thể nên là <strong>chất rắn vô định hình</strong>.","rawSolution":"Hầu hết các kim loại, muối ăn, thạch anh... có cấu trúc mạng tinh thể nên là <strong>chất rắn kết tinh</strong>. Thủy tinh, nhựa đường, chất dẻo... không có mạng tinh thể nên là <strong>chất rắn vô định hình</strong>."}]},{"blockId":"single_11e96b02-49b1-4feb-9ebd-5c4dfe571e87_17","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"11e96b02-49b1-4feb-9ebd-5c4dfe571e87","type":"mcq","level":"B","chapterName":"Chương 1: vật lý nhiệt","points":0.5,"textHtml":"Một lượng chất khí chứa trong bình kín. Nếu ta nén khí sao cho thể tích giảm đi một nửa nhưng giữ cho nhiệt độ của khí không đổi, giải thích theo mô hình động học phân tử thì mật độ phân tử khí và số va chạm của phân tử vào thành bình trong một đơn vị thời gian thay đổi thế nào?","rawText":"Một lượng chất khí chứa trong bình kín. Nếu ta nén khí sao cho thể tích giảm đi một nửa nhưng giữ cho nhiệt độ của khí không đổi, giải thích theo mô hình động học phân tử thì mật độ phân tử khí và số va chạm của phân tử vào thành bình trong một đơn vị thời gian thay đổi thế nào?","ownImageUrl":"","optionsHtml":["Mật độ phân tử giảm 2 lần, số va chạm giảm 2 lần.","Mật độ phân tử tăng 2 lần, số va chạm vào thành bình trong một đơn vị thời gian tăng lên.","Mật độ phân tử không đổi, số va chạm tăng lên 4 lần.","Mật độ phân tử tăng 2 lần, số va chạm giảm đi một nửa."],"optionsRaw":["Mật độ phân tử giảm 2 lần, số va chạm giảm 2 lần.","Mật độ phân tử tăng 2 lần, số va chạm vào thành bình trong một đơn vị thời gian tăng lên.","Mật độ phân tử không đổi, số va chạm tăng lên 4 lần.","Mật độ phân tử tăng 2 lần, số va chạm giảm đi một nửa."],"correctIndex":1,"correctAnswer":"Mật độ phân tử tăng 2 lần, số va chạm vào thành bình trong một đơn vị thời gian tăng lên.","subQuestions":[],"solutionHtml":"Khi thể tích giảm 2 lần ở nhiệt độ không đổi, số phân tử trong một đơn vị thể tích (mật độ) tăng gấp 2 lần. Do đó, tần suất các phân tử đến va chạm vào thành bình trong một đơn vị thời gian tăng lên làm áp suất khí tăng.","rawSolution":"Khi thể tích giảm 2 lần ở nhiệt độ không đổi, số phân tử trong một đơn vị thể tích (mật độ) tăng gấp 2 lần. Do đó, tần suất các phân tử đến va chạm vào thành bình trong một đơn vị thời gian tăng lên làm áp suất khí tăng."}]},{"blockId":"single_5fd1ca0d-1337-40f1-a319-c14683ed9f39_18","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"5fd1ca0d-1337-40f1-a319-c14683ed9f39","type":"mcq","level":"B","chapterName":"Chương 1: vật lý nhiệt","points":0.5,"textHtml":"Xét hai giai đoạn trên đồ thị nóng chảy chất rắn kết tinh (Hình 1.7 - SGK trang 9): <strong>Giai đoạn a</strong> (chưa nóng chảy, nhiệt độ tăng dần đến $t_c$) và <strong>Giai đoạn b</strong> (đang nóng chảy ở $t_c$). So sánh sự biến thiên Động năng trung bình ($E_d$) và Thế năng tương tác phân tử ($E_t$) giữa hai giai đoạn:","rawText":"Xét hai giai đoạn trên đồ thị nóng chảy chất rắn kết tinh (Hình 1.7 - SGK trang 9): <strong>Giai đoạn a</strong> (chưa nóng chảy, nhiệt độ tăng dần đến $t_c$) và <strong>Giai đoạn b</strong> (đang nóng chảy ở $t_c$). So sánh sự biến thiên Động năng trung bình ($E_d$) và Thế năng tương tác phân tử ($E_t$) giữa hai giai đoạn:","ownImageUrl":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADb/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCADqAckDASIAAhEBAxEB/8QAHAABAAMBAAMBAAAAAAAAAAAAAAUHCAYBAgQD/8QARxAAAQMDAQQGBQoGAgAEBwAAAQACAwQFEQYSFiExBxNBVpTSFCIyUbMIFTY3V2Fxc3WVFyMzQoGTUpEkQ1WhJSdicoOFsf/EABoBAQADAQEBAAAAAAAAAAAAAAACBQcEAwb/xAA3EQEAAAIDCwwCAwEBAAAAAAAAAQIDBBQFExZRU2FjkaHB4QcRMjRCRHFygYKxwhIxBiFBIlL/2gAMAwEAAhEDEQA/ALw0TpTTtToywT1FgtMs0tvp3vkfRxuc9xjaSSSMkk9qmtztMd3LN4GLypoH6C6c/Tab4TVPLxo6OT8If1D9LKuVysQrFJCFJH9x/wBjjQO52mO7lm8DF5U3O0x3cs3gYvKp5FO9yYoOa21jKTa4oHc7THdyzeBi8qbnaY7uWbwMXlU8iXuTFAttYyk2uKB3O0x3cs3gYvKm52mO7lm8DF5VPIl7kxQLbWMpNrigdztMd3LN4GLypudpju5ZvAxeVTyJe5MUC21jKTa4oHc7THdyzeBi8qbnaY7uWbwMXlU8iXuTFAttYyk2uKB3O0x3cs3gYvKm52mO7lm8DF5VPKM1He6PT1pkuNyk6uljexjnZAxtvDRz+9yXuTFAttYyk2uL5NztMd3LN4GLypudpju5ZvAxeVTrDtNBXlL3JigW2sZSbXFA7naY7uWbwMXlTc7THdyzeBi8qnkS9yYoFtrGUm1xQO52mO7lm8DF5U3O0x3cs3gYvKp5EvcmKBbaxlJtcUDudpju5ZvAxeVNztMd3LN4GLyqeRL3JigW2sZSbXFA7naY7uWbwMXlTc7THdyzeBi8qnkS9yYoFtrGUm1xQO52mO7lm8DF5U3O0x3cs3gYvKp5EvcmKBbaxlJtcUDudpju5ZvAxeVNztMd3LN4GLyqeRL3JigW2sZSbXFA7naY7uWbwMXlTc7THdyzeBi8qnkS9yYoFtrGUm1xQO52mO7lm8DF5U3O0x3cs3gYvKp5EvcmKBbaxlJtcUDudpju5ZvAxeVNztMd3LN4GLyqeRL3JigW2sZSbXFA7naY7uWbwMXlTc7THdyzeBi8qnkS9yYoFtrGUm1xQO52mO7lm8DF5U3O0x3cs3gYvKp5EvcmKBbaxlJtcUDudpju5ZvAxeVNztMd3LN4GLyqeRL3JigW2sZSbXFA7naY7uWbwMXlTc7THdyzeBi8qnkS9yYoFtrGUm1xQO52mO7lm8DF5U3O0x3cs3gYvKp5EvcmKBbaxlJtcUDudpju5ZvAxeVNztMd3LN4GLyqeRL3JigW2sZSbXFA7naY7uWbwMXlTc7THdyzeBi8qnkS9yYoFtrGUm1xQO52mO7lm8DF5U3O0x3cs3gYvKp5EvcmKBbaxlJtcUDudpju5ZvAxeVNztMd3LN4GLyqeRL3JigW2sZSbXFA7naY7uWbwMXlTc7THdyzeBi8qnkS9yYoFtrGUm1xQO52mO7lm8DF5U3O0x3cs3gYvKp5EvcmKBbaxlJtcUDudpju5ZvAxeVYwW7VhJVF1ZYS/hzQx7mifwGmpKW0XyaMeb8P3Hn/APTU1zvFXYOgiluluc1tXTWenfGXN2gD1bOztXy3TXleeiususLI6TUNBLDS1lO5oc2Gbro2PGCeLSH5B48CE1NR1Fw+Tw2loaaWqqpbJTtjihYXvcdhnAAcSojpn03dvm99dpyjmqRcW09LcaSJhJIZKyRk4aOJc3ZLDz4OHu4W9H0IeDO671ik80fl0d/12zTvSNJa7nK42/5pjqooYKd0sz5jK9pwGgkjZZyxgKQfq+33Rmnay0XUMpbjWmmDXUxcZnBjyYjnBjcC08SOzHavyhopz0z1Ne6kl9EOn4oG1BjOx1npEhLA7lnBacfguLt9nubK+2vNurWhms66rc7qHDZhc2XZk5eycjB5HKm5k1Va+YNaNp4b3RNtrKltKYzSSmJzuIcDU42WybRGG8RzBOTwlNPa7bX9JV+01JDO1lJHCIHejvAL8SGQucRgDg3Z5ZwcZ7Kzt9iuFBp52kbvadY1s4ldCBSva2gmYZC5shl2SGDkTniD96sXTQqLZ0taljqLdXmnuVLRej1bYHOg/lMkDg6TkDxAA5lB0OttV0WmbYJamUCrnJjpIQx8jppMZwGsBcQOZwOAXG6G17WXK26ru97rbW22W6cRwStL42tOwx2y7I2sZcBgjaySMclJ67irrRrKw6mgttZcrfT089HUQ0URmmiMhaWyNYOLh6uyccgVxUVkvN2seqa2CwVNNKdRwXeK21MQY6qiYInOb/xJdgk8/WBB4oO26MdVzXysq6SuuUVVUxxsnETqKSjljB4H+W8etHnk8HPHB7FP66v0litkTqRkclfWVEdFSMkJ2XTSHA2sdgGSfwXLWeSs1T0k2u+RWe42qgtlFPDJJcKfqJah8hbhgaeJa3ZLs8slff0nB1Nd9HXV4JpKK7NE+zzaJY3RB34Bzm5/FBAaj1pfLTqG4wRVFM+ntNRb6b0Z8OZbiKgtD3hwI2SMnGy0jLTnI4CSpbpqnWldXy6Xr6Ky2OjnfSx1NRSGolq5GOw9wbtNDWAjAPM4P+O9ltdsqbhDcZbfRyV8AIiqXwtMsYI/tdjIyPcq4s1wuHR9NcbTWWG7XK1zVc1VRVdrpzUENkeXmORo9ZrgSePI8OSCX+edUUulLnWXOgpobpanukIi/oV0LRtEsyS5pLc8DxDgOYXC/KXvEtd0XWuS0xTzW24SRVElSxh2I4sAt28csuc0jPaF3FBqC8bvahv+oqB1utrInSUVFI3FQ2JsZJMnMBzncm9mOK4PpCtlTaPkvUlJWjZqYqek229rSZWHB+8Zx/hBcWiausrdI2ioudNPS176ZnpEM7cPbIBh2R+IKm14AAHBeUBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQFhJbtWElTXW7HruaTye959n2bP0EAdCacz/AOm03wmqd2R7lBaB+gunP02m+E1TytqPoQ8Gf13rFJ5o/LxshNkZzjivKKbmfCbTQm8C6GnYbgIDTCbJz1RcHFvuxkAr7Axo5BeyIPBAPMZXjq2/8QvZEHxWq1UVpp3QW6nbBE6R8xa0k5e9xc48feSSva6W+ludBPR18DJ6aZhZJG8ZDgvrRB+NJCKemjh2pHhjQ3akcXOOBjJJ5lfpsN9y9kQR94tVLdaaOmrYutp2yNkMRPqvLTkBw7RnBweGQFX3ylBjoeuw90lP8VitFVd8pb6n7v8AmU/xmILRREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAWElu1YSVNdbseu5pPJ73n2fZs/QP0F05+m03wmqeUDoH6C6c/Tab4TVPK2o+hDwZ/XesUnmj8iIim5hERAREQEREBERAVXfKW+p+7/AJlP8ZitFVd8pb6n7v8AmU/xmILRREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAWElu1YSVNdbseu5pPJ73n2fZs/QP0F05+m03wmqeUDoH6C6c/Tab4TVPK2o+hDwZ/XesUnmj8iIim5hERAREQEREBERAVXfKW+p+7/AJlP8ZitFVd8pb6n7v8AmU/xmILRREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAWElu1YSVNdbseu5pPJ73n2fZs/QP0F05+m03wmqeUDoH6C6c/Tab4TVPK2o+hDwZ/XesUnmj8iIim5hERAREQEREBERAVXfKW+p+7/AJlP8ZitFVd8pb6n7v8AmU/xmILKrquCgoaisrJBFTU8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","optionsHtml":["Giai đoạn a: $E_d$ tăng, $E_t$ tăng ít; Giai đoạn b: $E_d$ không đổi, $E_t$ tăng mạnh.","Giai đoạn a: $E_d$ không đổi, $E_t$ tăng; Giai đoạn b: $E_d$ tăng, $E_t$ không đổi.","Cả hai giai đoạn $E_d$ và $E_t$ đều không đổi.","Giai đoạn a: $E_d$ giảm, $E_t$ tăng; Giai đoạn b: $E_d$ tăng, $E_t$ giảm."],"optionsRaw":["Giai đoạn a: $E_d$ tăng, $E_t$ tăng ít; Giai đoạn b: $E_d$ không đổi, $E_t$ tăng mạnh.","Giai đoạn a: $E_d$ không đổi, $E_t$ tăng; Giai đoạn b: $E_d$ tăng, $E_t$ không đổi.","Cả hai giai đoạn $E_d$ và $E_t$ đều không đổi.","Giai đoạn a: $E_d$ giảm, $E_t$ tăng; Giai đoạn b: $E_d$ tăng, $E_t$ giảm."],"correctIndex":0,"correctAnswer":"Giai đoạn a: $E_d$ tăng, $E_t$ tăng ít; Giai đoạn b: $E_d$ không đổi, $E_t$ tăng mạnh.","subQuestions":[],"solutionHtml":"<strong>Giai đoạn a:</strong> Nhiệt độ tăng nên tốc độ phân tử tăng (\\Rightarrow E_d) tăng. <strong>Giai đoạn b:</strong> Nhiệt độ không đổi ở $t_c$ nên $E_d$ không đổi; nhiệt năng nhận được dùng để tách các phân tử khỏi mạng tinh thể nên thế năng tương tác $E_t$ tăng mạnh.","rawSolution":"<strong>Giai đoạn a:</strong> Nhiệt độ tăng nên tốc độ phân tử tăng (\\Rightarrow E_d) tăng. <strong>Giai đoạn b:</strong> Nhiệt độ không đổi ở $t_c$ nên $E_d$ không đổi; nhiệt năng nhận được dùng để tách các phân tử khỏi mạng tinh thể nên thế năng tương tác $E_t$ tăng mạnh."}]},{"blockId":"single_b7009175-48f1-420f-bafd-e59faffcef22_19","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"b7009175-48f1-420f-bafd-e59faffcef22","type":"mcq","level":"B","chapterName":"Chương 1: vật lý nhiệt","points":0.5,"textHtml":"Khi đun nước đến khi sôi ở $100^\\circ C$ dưới áp suất chuẩn $1,01.10^5$ Pa, các bọt khí chứa không khí và hơi nước hình thành ở đáy nồi rồi nổi lên mặt thoáng. Trong quá trình nổi lên, thể tích của các bọt khí này tăng dần. Nguyên nhân vật lý cốt lõi của sự tăng thể tích này là gì?","rawText":"Khi đun nước đến khi sôi ở $100^\\circ C$ dưới áp suất chuẩn $1,01.10^5$ Pa, các bọt khí chứa không khí và hơi nước hình thành ở đáy nồi rồi nổi lên mặt thoáng. Trong quá trình nổi lên, thể tích của các bọt khí này tăng dần. Nguyên nhân vật lý cốt lõi của sự tăng thể tích này là gì?","ownImageUrl":"","optionsHtml":["Do nhiệt độ ở mặt thoáng cao hơn đáy nồi rất nhiều.","Do áp suất chất lỏng đè lên bọt khí giảm dần khi độ sâu giảm, đồng thời hơi nước trên thành bọt khí tiếp tục hoá hơi vào bên trong bọt.","Do lực đẩy Archimedes làm phân tử khí tự nhân đôi số lượng.","Do trọng lực hút bọt khí dãn nở ra."],"optionsRaw":["Do nhiệt độ ở mặt thoáng cao hơn đáy nồi rất nhiều.","Do áp suất chất lỏng đè lên bọt khí giảm dần khi độ sâu giảm, đồng thời hơi nước trên thành bọt khí tiếp tục hoá hơi vào bên trong bọt.","Do lực đẩy Archimedes làm phân tử khí tự nhân đôi số lượng.","Do trọng lực hút bọt khí dãn nở ra."],"correctIndex":1,"correctAnswer":"Do áp suất chất lỏng đè lên bọt khí giảm dần khi độ sâu giảm, đồng thời hơi nước trên thành bọt khí tiếp tục hoá hơi vào bên trong bọt.","subQuestions":[],"solutionHtml":"Khi bọt khí nổi lên, áp suất thủy tĩnh của cột nước đè lên bọt khí giảm dần (độ sâu giảm), đồng thời nước xung quanh thành bọt khí tiếp tục hoá hơi đi vào trong bọt, làm áp suất trong bọt khí lớn hơn áp suất ngoài, khiến thể tích bọt khí tăng lên liên tục tới mặt thoáng thì vỡ.","rawSolution":"Khi bọt khí nổi lên, áp suất thủy tĩnh của cột nước đè lên bọt khí giảm dần (độ sâu giảm), đồng thời nước xung quanh thành bọt khí tiếp tục hoá hơi đi vào trong bọt, làm áp suất trong bọt khí lớn hơn áp suất ngoài, khiến thể tích bọt khí tăng lên liên tục tới mặt thoáng thì vỡ."}]}]}</script>
+  <script>
+    (function() {
+      var dataEl = document.getElementById('edusync-runtime-data');
+      var EXAM = JSON.parse(dataEl.textContent || '{}');
+      var LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+      var TF_LABELS = ['a', 'b', 'c', 'd', 'e', 'f'];
+
+      function shuffle(arr) {
+        var copy = arr.slice();
+        for (var i = copy.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var tmp = copy[i]; copy[i] = copy[j]; copy[j] = tmp;
+        }
+        return copy;
+      }
+
+      var blocks = EXAM.shuffleQuestions ? shuffle(EXAM.blocks || []) : (EXAM.blocks || []);
+      var flatQuestions = [];
+      blocks.forEach(function(block) {
+        block.questions.forEach(function(q) {
+          if (q.type === 'mcq' && EXAM.shuffleOptions && Array.isArray(q.optionsHtml)) {
+            var tagged = q.optionsHtml.map(function(html, idx) {
+              return { html: html, raw: q.optionsRaw[idx], isCorrect: idx === q.correctIndex };
+            });
+            var mixed = shuffle(tagged);
+            q.optionsHtml = mixed.map(function(m) { return m.html; });
+            q.optionsRaw = mixed.map(function(m) { return m.raw; });
+            q.correctIndex = Math.max(0, mixed.findIndex(function(m) { return m.isCorrect; }));
+          }
+          q.displayNumber = flatQuestions.length + 1;
+          flatQuestions.push(q);
+        });
+      });
+
+      var userAnswers = {};
+      var submitted = false;
+      var durationLimit = (EXAM.durationMinutes || 0) > 0 ? EXAM.durationMinutes * 60 : 0;
+      var startTime = Date.now();
+      var timerHandle = null;
+
+      function fmtTime(sec) {
+        var s = Math.max(0, Math.floor(sec));
+        var m = Math.floor(s / 60);
+        var r = s % 60;
+        return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
+      }
+
+      function isQuestionAnswered(q) {
+        var ans = userAnswers[q.id];
+        if (q.type === 'mcq') return typeof ans === 'number';
+        if (q.type === 'short') return typeof ans === 'string' && ans.trim().length > 0;
+        if (q.type === 'group-tf') {
+          if (!ans || typeof ans !== 'object') return false;
+          return q.subQuestions.some(function(sq) { return ans[sq.id] === 'True' || ans[sq.id] === 'False'; });
+        }
+        return false;
+      }
+
+      function updateProgress() {
+        var done = flatQuestions.filter(isQuestionAnswered).length;
+        document.getElementById('progressLabel').textContent = done + '/' + flatQuestions.length;
+        document.getElementById('sidebarCount').textContent = 'Đã làm ' + done + '/' + flatQuestions.length;
+        flatQuestions.forEach(function(q) {
+          var pBtn = document.getElementById('pbtn_' + q.displayNumber);
+          if (!pBtn || submitted) return;
+          pBtn.className = 'p-btn mono' + (isQuestionAnswered(q) ? ' done' : '');
+        });
+      }
+
+      function buildQuestionEl(q) {
+        var card = document.createElement('article');
+        card.className = 'q-card';
+        card.id = 'qcard_' + q.displayNumber;
+
+        var header = document.createElement('div');
+        header.className = 'q-header';
+        var leftMeta = '<span class="q-num">Câu ' + q.displayNumber + '</span>';
+        var tags = [q.level ? ('Mức ' + q.level) : '', q.points + ' đ', q.chapterName || ''].filter(Boolean).join(' · ');
+        header.innerHTML = leftMeta + '<span id="qstatus_' + q.displayNumber + '" class="q-status">' + tags + '</span>';
+        card.appendChild(header);
+
+        var qTextEl = document.createElement('div');
+        qTextEl.className = 'q-text';
+        qTextEl.innerHTML = q.textHtml;
+        card.appendChild(qTextEl);
+
+        if (q.ownImageUrl) {
+          var fig = document.createElement('div');
+          fig.className = 'q-figure';
+          var img = document.createElement('img');
+          img.src = q.ownImageUrl;
+          img.alt = 'Hình minh họa câu ' + q.displayNumber;
+          fig.appendChild(img);
+          card.appendChild(fig);
+        }
+
+        if (q.type === 'mcq') {
+          var grid = document.createElement('div');
+          grid.className = 'options-grid';
+          q.optionsHtml.forEach(function(optHtml, optIdx) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'opt-btn';
+            btn.id = 'opt_' + q.id + '_' + optIdx;
+            btn.innerHTML = '<span class="opt-letter mono">' + (LETTERS[optIdx] || optIdx + 1) + '</span><span style="flex:1;">' + optHtml + '</span>';
+            btn.addEventListener('click', function() {
+              if (submitted) return;
+              userAnswers[q.id] = optIdx;
+              q.optionsHtml.forEach(function(_, i2) {
+                var el = document.getElementById('opt_' + q.id + '_' + i2);
+                if (el) el.classList.toggle('selected', i2 === optIdx);
+              });
+              updateProgress();
+            });
+            grid.appendChild(btn);
+          });
+          card.appendChild(grid);
+        } else if (q.type === 'group-tf') {
+          var list = document.createElement('div');
+          list.className = 'tf-list';
+          q.subQuestions.forEach(function(sq, sIdx) {
+            var row = document.createElement('div');
+            row.className = 'tf-row';
+            row.id = 'tfrow_' + sq.id;
+
+            var txt = document.createElement('div');
+            txt.className = 'tf-text';
+            txt.innerHTML = '<strong>' + (TF_LABELS[sIdx] || (sIdx + 1)) + ')</strong> ' + sq.textHtml;
+            row.appendChild(txt);
+
+            var actions = document.createElement('div');
+            actions.className = 'tf-actions';
+            ['True', 'False'].forEach(function(val) {
+              var b = document.createElement('button');
+              b.type = 'button';
+              b.className = 'tf-choice';
+              b.id = 'tfbtn_' + sq.id + '_' + val;
+              b.textContent = val === 'True' ? 'Đúng' : 'Sai';
+              b.addEventListener('click', function() {
+                if (submitted) return;
+                if (!userAnswers[q.id] || typeof userAnswers[q.id] !== 'object') userAnswers[q.id] = {};
+                userAnswers[q.id][sq.id] = val;
+                var bt = document.getElementById('tfbtn_' + sq.id + '_True');
+                var bf = document.getElementById('tfbtn_' + sq.id + '_False');
+                if (bt) bt.classList.toggle('active', val === 'True');
+                if (bf) bf.classList.toggle('active', val === 'False');
+                updateProgress();
+              });
+              actions.appendChild(b);
+            });
+            row.appendChild(actions);
+            list.appendChild(row);
+          });
+          card.appendChild(list);
+        } else {
+          var sBox = document.createElement('div');
+          sBox.className = 'short-box';
+          var inp = document.createElement('input');
+          inp.type = 'text';
+          inp.className = 'short-input';
+          inp.id = 'short_' + q.id;
+          inp.placeholder = 'Nhập đáp số (vd: 2.6 hoặc 36)';
+          inp.addEventListener('input', function() {
+            if (submitted) return;
+            userAnswers[q.id] = inp.value;
+            updateProgress();
+          });
+          var fb = document.createElement('span');
+          fb.id = 'shortfb_' + q.id;
+          fb.className = 'short-feedback';
+          sBox.appendChild(inp);
+          sBox.appendChild(fb);
+          card.appendChild(sBox);
+        }
+
+        if (q.solutionHtml) {
+          var sol = document.createElement('div');
+          sol.className = 'solution-box';
+          sol.id = 'sol_' + q.id;
+          sol.innerHTML = '<strong>Lời giải chi tiết:</strong><div style="margin-top:4px;">' + q.solutionHtml + '</div>';
+          card.appendChild(sol);
+        }
+
+        return card;
+      }
+
+      function renderExam() {
+        var root = document.getElementById('questionsRoot');
+        var pal = document.getElementById('paletteRoot');
+        root.innerHTML = '';
+        pal.innerHTML = '';
+
+        blocks.forEach(function(block) {
+          if (block.contextHtml || block.sharedImageUrl) {
+            var groupEl = document.createElement('section');
+            groupEl.className = 'context-group';
+
+            var head = document.createElement('div');
+            head.className = 'context-header';
+            var firstNum = block.questions[0].displayNumber;
+            var lastNum = block.questions[block.questions.length - 1].displayNumber;
+            var labelText = block.questions.length > 1
+              ? 'Dữ liệu dùng chung cho Câu ' + firstNum + ' – Câu ' + lastNum
+              : 'Dữ liệu đề bài (Câu ' + firstNum + ')';
+            var html = '<div class="context-label">' + labelText + '</div>';
+            if (block.contextHtml) {
+              html += '<div class="context-body">' + block.contextHtml + '</div>';
+            }
+            head.innerHTML = html;
+            if (block.sharedImageUrl) {
+              var fig = document.createElement('div');
+              fig.className = 'q-figure';
+              var img = document.createElement('img');
+              img.src = block.sharedImageUrl;
+              img.alt = labelText;
+              fig.appendChild(img);
+              head.appendChild(fig);
+            }
+            groupEl.appendChild(head);
+
+            var inner = document.createElement('div');
+            inner.className = 'context-questions';
+            block.questions.forEach(function(q) {
+              inner.appendChild(buildQuestionEl(q));
+            });
+            groupEl.appendChild(inner);
+            root.appendChild(groupEl);
+          } else {
+            block.questions.forEach(function(q) {
+              root.appendChild(buildQuestionEl(q));
+            });
+          }
+        });
+
+        flatQuestions.forEach(function(q) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'p-btn mono';
+          b.id = 'pbtn_' + q.displayNumber;
+          b.textContent = String(q.displayNumber);
+          b.addEventListener('click', function() {
+            var target = document.getElementById('qcard_' + q.displayNumber);
+            if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+          pal.appendChild(b);
+        });
+
+        updateProgress();
+        if (window.MathJax && window.MathJax.typesetPromise) {
+          window.MathJax.typesetPromise().catch(function() {});
+        }
+      }
+
+      function normalizeShort(val) {
+        return String(val || '').trim().replace(/,/g, '.').replace(/\s+/g, '').toLowerCase();
+      }
+
+      function isShortMatch(userVal, expectedVal) {
+        var u = normalizeShort(userVal);
+        var e = normalizeShort(expectedVal);
+        if (!u) return false;
+        if (u === e) return true;
+        var nu = parseFloat(u);
+        var ne = parseFloat(e);
+        if (!isNaN(nu) && !isNaN(ne) && String(nu) === u || !isNaN(nu) && !isNaN(ne)) {
+          if (/^-?\d+(?:\.\d+)?$/.test(u) && /^-?\d+(?:\.\d+)?$/.test(e)) {
+            return Math.abs(nu - ne) < 1e-6;
+          }
+        }
+        return false;
+      }
+
+      function gradeAndSubmit(force) {
+        if (submitted) return;
+        var answered = flatQuestions.filter(isQuestionAnswered).length;
+        if (!force && answered < flatQuestions.length) {
+          document.getElementById('confirmMsg').textContent =
+            'Bạn mới làm ' + answered + '/' + flatQuestions.length + ' câu. Bạn có chắc muốn nộp bài ngay?';
+          document.getElementById('confirmBar').classList.add('visible');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
+        document.getElementById('confirmBar').classList.remove('visible');
+        submitted = true;
+        if (timerHandle) clearInterval(timerHandle);
+
+        var totalScore = 0;
+        var maxScore = EXAM.maxScore || 10;
+        var correctQuestions = 0;
+        var answerDetails = [];
+
+        flatQuestions.forEach(function(q) {
+          var qCorrect = false;
+          var pBtn = document.getElementById('pbtn_' + q.displayNumber);
+          var stEl = document.getElementById('qstatus_' + q.displayNumber);
+          var solEl = document.getElementById('sol_' + q.id);
+          if (solEl) solEl.classList.add('visible');
+
+          if (q.type === 'mcq') {
+            var chosen = typeof userAnswers[q.id] === 'number' ? userAnswers[q.id] : -1;
+            qCorrect = chosen === q.correctIndex;
+            if (qCorrect) {
+              totalScore += q.points;
+              correctQuestions++;
+            }
+            q.optionsHtml.forEach(function(_, i) {
+              var ob = document.getElementById('opt_' + q.id + '_' + i);
+              if (!ob) return;
+              ob.disabled = true;
+              ob.classList.remove('selected');
+              if (i === q.correctIndex) ob.classList.add('correct');
+              else if (i === chosen) ob.classList.add('wrong');
+            });
+            if (stEl) {
+              stEl.textContent = qCorrect ? ('Đúng (+' + q.points + 'đ)') : 'Sai (0đ)';
+              stEl.className = 'q-status ' + (qCorrect ? 'ok' : 'bad');
+            }
+            answerDetails.push({
+              orderIndex: answerDetails.length,
+              questionText: 'Câu ' + q.displayNumber + ': ' + q.rawText,
+              options: q.optionsRaw,
+              selectedIndex: chosen,
+              correctIndex: q.correctIndex,
+              isCorrect: qCorrect,
+              explanation: q.rawSolution
+            });
+          } else if (q.type === 'group-tf') {
+            var tfMap = (userAnswers[q.id] && typeof userAnswers[q.id] === 'object') ? userAnswers[q.id] : {};
+            var rightSubs = 0;
+            q.subQuestions.forEach(function(sq, sIdx) {
+              var picked = tfMap[sq.id] || '';
+              var subOk = picked === sq.correctAnswer;
+              if (subOk) rightSubs++;
+              var row = document.getElementById('tfrow_' + sq.id);
+              if (row) row.classList.add(subOk ? 'ok' : 'bad');
+              ['True', 'False'].forEach(function(v) {
+                var btn = document.getElementById('tfbtn_' + sq.id + '_' + v);
+                if (!btn) return;
+                btn.disabled = true;
+                if (v === sq.correctAnswer) btn.classList.add('right-ans');
+              });
+              answerDetails.push({
+                orderIndex: answerDetails.length,
+                questionText: 'Câu ' + q.displayNumber + (TF_LABELS[sIdx] || '') + ': ' + sq.rawText,
+                options: ['Đúng', 'Sai'],
+                selectedIndex: picked === 'True' ? 0 : (picked === 'False' ? 1 : -1),
+                correctIndex: sq.correctAnswer === 'True' ? 0 : 1,
+                isCorrect: subOk,
+                explanation: sIdx === q.subQuestions.length - 1 ? q.rawSolution : ''
+              });
+            });
+            var earnedRatio = 0;
+            if (q.subQuestions.length === 4) {
+              earnedRatio = rightSubs === 1 ? 0.1 : rightSubs === 2 ? 0.25 : rightSubs === 3 ? 0.5 : rightSubs === 4 ? 1 : 0;
+            } else if (q.subQuestions.length > 0) {
+              earnedRatio = rightSubs / q.subQuestions.length;
+            }
+            var earned = Math.round(q.points * earnedRatio * 100) / 100;
+            totalScore += earned;
+            qCorrect = rightSubs === q.subQuestions.length;
+            if (qCorrect) correctQuestions++;
+            if (stEl) {
+              stEl.textContent = 'Đúng ' + rightSubs + '/' + q.subQuestions.length + ' ý (+' + earned + 'đ)';
+              stEl.className = 'q-status ' + (qCorrect ? 'ok' : 'bad');
+            }
+          } else {
+            var rawInput = document.getElementById('short_' + q.id);
+            var typed = rawInput ? rawInput.value.trim() : '';
+            if (rawInput) rawInput.disabled = true;
+            qCorrect = isShortMatch(typed, q.correctAnswer);
+            if (qCorrect) {
+              totalScore += q.points;
+              correctQuestions++;
+            }
+            var fbEl = document.getElementById('shortfb_' + q.id);
+            if (fbEl) {
+              fbEl.textContent = qCorrect
+                ? ('Chính xác (+' + q.points + 'đ)')
+                : ('Đáp án đúng: ' + q.correctAnswer);
+              fbEl.style.color = qCorrect ? 'var(--ok)' : 'var(--bad)';
+            }
+            if (stEl) {
+              stEl.textContent = qCorrect ? ('Đúng (+' + q.points + 'đ)') : 'Sai (0đ)';
+              stEl.className = 'q-status ' + (qCorrect ? 'ok' : 'bad');
+            }
+            answerDetails.push({
+              orderIndex: answerDetails.length,
+              questionText: 'Câu ' + q.displayNumber + ': ' + q.rawText,
+              options: ['Bài làm: ' + (typed || '(bỏ trống)'), 'Đáp án chuẩn: ' + q.correctAnswer],
+              selectedIndex: qCorrect ? 1 : 0,
+              correctIndex: 1,
+              isCorrect: qCorrect,
+              explanation: q.rawSolution
+            });
+          }
+
+          if (pBtn) {
+            pBtn.className = 'p-btn mono ' + (qCorrect ? 'ok' : 'bad');
+          }
+        });
+
+        totalScore = Math.round(totalScore * 100) / 100;
+        var pct = maxScore > 0 ? Math.round((totalScore / maxScore) * 1000) / 10 : 0;
+
+        document.getElementById('scoreText').textContent = totalScore + ' / ' + maxScore + ' điểm';
+        document.getElementById('correctText').textContent =
+          'Đúng hoàn toàn ' + correctQuestions + ' / ' + flatQuestions.length + ' câu (' + pct + '%)';
+        document.getElementById('resultScreen').classList.add('visible');
+        document.getElementById('topSubmitBtn').style.display = 'none';
+        document.getElementById('sideSubmitBtn').style.display = 'none';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+
+        if (window.MathJax && window.MathJax.typesetPromise) {
+          window.MathJax.typesetPromise().catch(function() {});
+        }
+
+        if (typeof window.EduSyncSubmitScore === 'function') {
+          window.EduSyncSubmitScore(totalScore, maxScore, correctQuestions, flatQuestions.length, answerDetails);
+        } else if (window.parent && window.parent !== window) {
+          window.parent.postMessage({
+            type: 'QUIZ_RESULT',
+            score: totalScore,
+            maxScore: maxScore,
+            correctCount: correctQuestions,
+            totalQuestions: flatQuestions.length,
+            answerDetails: answerDetails
+          }, '*');
+        }
+      }
+
+      document.getElementById('topSubmitBtn').addEventListener('click', function() { gradeAndSubmit(false); });
+      document.getElementById('sideSubmitBtn').addEventListener('click', function() { gradeAndSubmit(false); });
+      document.getElementById('confirmYesBtn').addEventListener('click', function() { gradeAndSubmit(true); });
+      document.getElementById('confirmCancelBtn').addEventListener('click', function() {
+        document.getElementById('confirmBar').classList.remove('visible');
+      });
+
+      function tickTimer() {
+        if (submitted) return;
+        var elapsed = Math.floor((Date.now() - startTime) / 1000);
+        var box = document.getElementById('timerBox');
+        if (durationLimit > 0) {
+          var rem = Math.max(0, durationLimit - elapsed);
+          box.textContent = fmtTime(rem);
+          box.classList.toggle('urgent', rem <= 60);
+          if (rem <= 0) gradeAndSubmit(true);
+        } else {
+          box.textContent = fmtTime(elapsed);
+        }
+      }
+
+      renderExam();
+      tickTimer();
+      timerHandle = setInterval(tickTimer, 1000);
+    })();
+  </script>
+</body>
+</html>

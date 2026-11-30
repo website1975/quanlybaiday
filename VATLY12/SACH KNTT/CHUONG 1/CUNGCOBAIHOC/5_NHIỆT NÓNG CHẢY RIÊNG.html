@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NHIỆT NÓNG CHẢY RIÊNG</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true
+      },
+      options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre'] }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --accent-soft: #eff6ff;
+      --ok: #047857;
+      --ok-bg: #ecfdf5;
+      --ok-border: #6ee7b7;
+      --bad: #dc2626;
+      --bad-bg: #fef2f2;
+      --bad-border: #fca5a5;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace; font-variant-numeric: tabular-nums; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .exam-title { font-size: 16px; font-weight: 700; margin: 0; color: var(--text); }
+    .exam-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .topbar-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .timer-box {
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: #f1f5f9;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .timer-box.urgent {
+      background: var(--bad-bg);
+      color: var(--bad);
+      border: 1px solid var(--bad-border);
+    }
+    .btn {
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-secondary { background: #fff; border-color: #cbd5e1; color: #334155; }
+    .btn-secondary:hover { background: #f8fafc; }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 280px;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      .container { grid-template-columns: 1fr; }
+    }
+    .main-col { display: flex; flex-direction: column; gap: 18px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .result-card {
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-border);
+      border-radius: 12px;
+      padding: 20px;
+      display: none;
+    }
+    .result-card.visible { display: block; }
+    .result-score { font-size: 26px; font-weight: 700; color: var(--ok); margin: 4px 0; }
+    .result-sub { font-size: 13px; color: #065f46; }
+    .confirm-bar {
+      display: none;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 4px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: #92400e;
+    }
+    .confirm-bar.visible { display: flex; }
+    .context-group {
+      background: var(--surface);
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .context-header {
+      background: #f1f5f9;
+      border-bottom: 1px solid var(--border);
+      padding: 16px 20px;
+    }
+    .context-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    .context-body { font-size: 14px; color: #1e293b; }
+    .context-questions {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      background: #f8fafc;
+    }
+    .q-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      scroll-margin-top: 84px;
+    }
+    .q-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .q-num { font-size: 14px; font-weight: 700; color: var(--text); }
+    .q-status { font-weight: 600; }
+    .q-status.ok { color: var(--ok); }
+    .q-status.bad { color: var(--bad); }
+    .q-text { font-size: 15px; font-weight: 500; color: var(--text); margin-bottom: 14px; }
+    .q-figure {
+      margin: 12px 0;
+      text-align: center;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+    }
+    .q-figure img { max-width: 100%; max-height: 360px; height: auto; border-radius: 4px; }
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 640px) {
+      .options-grid { grid-template-columns: 1fr; }
+    }
+    .opt-btn {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      text-align: left;
+      padding: 11px 13px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      font-family: inherit;
+      font-size: 14px;
+      color: #1e293b;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: #94a3b8; background: #f8fafc; }
+    .opt-btn.selected { border-color: var(--accent); background: var(--accent-soft); color: #1e3a8a; font-weight: 500; }
+    .opt-btn.correct { border-color: var(--ok-border); background: var(--ok-bg); color: #064e3b; font-weight: 600; }
+    .opt-btn.wrong { border-color: var(--bad-border); background: var(--bad-bg); color: #7f1d1d; }
+    .opt-letter {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .opt-btn.selected .opt-letter { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .tf-list { display: flex; flex-direction: column; gap: 10px; }
+    .tf-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+    }
+    .tf-row.ok { border-color: var(--ok-border); background: var(--ok-bg); }
+    .tf-row.bad { border-color: var(--bad-border); background: var(--bad-bg); }
+    .tf-text { font-size: 14px; flex: 1; }
+    .tf-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .tf-choice {
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tf-choice.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .tf-choice.right-ans { border-color: var(--ok); color: var(--ok); }
+    .short-box { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .short-input {
+      width: 240px;
+      max-width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+    }
+    .short-input:focus { outline: 2px solid var(--accent); border-color: var(--accent); }
+    .short-feedback { font-size: 13px; font-weight: 600; }
+    .solution-box {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      font-size: 13px;
+      color: #334155;
+    }
+    .solution-box.visible { display: block; }
+    .sidebar {
+      position: sticky;
+      top: 76px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .palette-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+      margin: 12px 0 16px;
+    }
+    .p-btn {
+      height: 34px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      cursor: pointer;
+    }
+    .p-btn.done { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .p-btn.ok { background: var(--ok); color: #fff; border-color: var(--ok); }
+    .p-btn.bad { background: var(--bad); color: #fff; border-color: var(--bad); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <h1 class="exam-title">NHIỆT NÓNG CHẢY RIÊNG</h1>
+        <div class="exam-meta">Vật Lý · Khối 12 · Chương 1: vật lý nhiệt · 20 câu · Thang 10 điểm</div>
+      </div>
+      <div class="topbar-actions">
+        <span id="progressLabel" class="exam-meta mono">0/20</span>
+        <div id="timerBox" class="timer-box mono">00:00</div>
+        <button id="topSubmitBtn" type="button" class="btn btn-primary">Nộp bài</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <main class="main-col">
+      <div id="confirmBar" class="confirm-bar">
+        <span id="confirmMsg">Bạn vẫn còn câu chưa trả lời. Xác nhận nộp bài ngay?</span>
+        <div style="display:flex;gap:8px;">
+          <button id="confirmCancelBtn" type="button" class="btn btn-secondary">Làm tiếp</button>
+          <button id="confirmYesBtn" type="button" class="btn btn-primary">Xác nhận nộp</button>
+        </div>
+      </div>
+
+      <section id="resultScreen" class="result-card">
+        <div style="font-size:12px;font-weight:700;color:#047857;">KẾT QUẢ BÀI LÀM</div>
+        <div id="scoreText" class="result-score mono">0 / 10</div>
+        <div id="correctText" class="result-sub mono">0 / 20</div>
+        <div id="explanationsSection" class="result-sub" style="margin-top:6px;">
+          Xem lại từng câu và lời giải chi tiết ở bên dưới.
+        </div>
+      </section>
+
+      <div id="questionsRoot" class="main-col"></div>
+    </main>
+
+    <aside class="sidebar">
+      <div style="font-size:14px;font-weight:700;">Bảng câu hỏi</div>
+      <div id="sidebarCount" class="exam-meta mono">Đã làm 0/20</div>
+      <div id="paletteRoot" class="palette-grid"></div>
+      <button id="sideSubmitBtn" type="button" class="btn btn-primary" style="width:100%;">Nộp bài &amp; Chấm điểm</button>
+    </aside>
+  </div>
+
+  <script type="application/json" id="edusync-exam-json">{
+  "id": "14884cc7-32b0-416c-81a6-6a366ac4043d",
+  "title": "NHIỆT NÓNG CHẢY RIÊNG",
+  "subject": "Vật Lý",
+  "grade": "12",
+  "type": "test",
+  "category": "Chương 1: vật lý nhiệt",
+  "durationMinutes": 20,
+  "shuffleQuestions": false,
+  "shuffleOptions": false,
+  "questionCount": 20,
+  "questions": [
+    {
+      "id": "80015277-275b-401d-84f0-9f2ad897e38c",
+      "index": 1,
+      "type": "mcq",
+      "level": "B",
+      "text": "Đơn vị của nhiệt nóng chảy riêng $\\lambda$ trong hệ SI là:",
+      "options": [
+        "$J$",
+        "$J/kg$",
+        "$J/kg.K$",
+        "$W/kg$"
+      ],
+      "correctAnswer": "$J/kg$",
+      "solution": "Theo SGK Bài 5 - Mục I.1, nhiệt nóng chảy riêng được tính bằng $\\lambda = \\frac{Q}{m}$. Do nhiệt lượng $Q$ có đơn vị là Joule (J) và khối lượng $m$ có đơn vị là kilôgam (kg) nên đơn vị của nhiệt nóng chảy riêng $\\lambda$ là **J/kg**.",
+      "points": 0.5,
+      "chapterName": "Chương 1: vật lý nhiệt"
+    },
+    {
+      "id": "e3e88df1-2887-4984-9b25-b8282faf3169",
+      "index": 2,
+      "type": "mcq",
+      "level": "B",
+      "text": "Hệ thức nào sau đây dùng để tính nhiệt lượng $Q$ cần truyền cho vật khi bắt đầu nóng chảy tới khi vật nóng chảy hoàn toàn ở nhiệt độ nóng chảy?",
+      "options": [
+        "$Q = m.c.\\Delta t$",
+        "$Q = \\frac{\\lambda}{m}$",
+        "$Q = \\lambda . m$",
+        "$Q = \\lambda . m . \\Delta t$"
+      ],
+      "correctAnswer": "$Q = \\lambda . m$",
+      "solution": "Hệ thức (5.3) trong SGK nêu rõ: $Q = \\lambda m$. Trong đó $Q$ là nhiệt lượng (J), $\\lambda$ là nhiệt nóng chảy riêng (J/kg), $m$ là khối lượng vật (kg).",
+      "points": 0.5,
+      "chapterName": "Chương 1: vật lý nhiệt"
+    },
+    {
+      "id": "6bc98da2-3e3b-44be-ba75-8b602b25b73e",
+      "index": 3,
+      "type": "mcq",
+      "level": "B",
+      "text": "Định nghĩa nào sau đây đúng về nhiệt nóng chảy riêng của một chất?",
+      "options": [
+        "Là nhiệt lượng cần để làm cho 1 kg chất đó tăng thêm $1^\\circ C$.",
+        "Là nhiệt lượng cần để làm cho một kilôgam chất đó nóng chảy hoàn toàn ở nhiệt độ nóng chảy.",
+        "Là nhiệt lượng tỏa ra khi 1 kg chất đó đông đặc ở nhiệt độ bất kỳ.",
+        "Là nhiệt lượng cần để làm cho toàn bộ vật đó nóng chảy từ nhiệt độ phòng."
+      ],
+      "correctAnswer": "Là nhiệt lượng cần để làm cho một kilôgam chất đó nóng chảy hoàn toàn ở nhiệt độ nóng chảy.",
+      "solution": "Theo mục I.2 SGK: Nhiệt nóng chảy riêng của một chất là nhiệt lượng cần để làm cho một kilôgam chất đó nóng chảy hoàn toàn ở nhiệt độ nóng chảy.",
+      "points": 0.5,
+      "chapterName": "Chương 1: vật lý nhiệt"
+    },
+    {
+      "id": "cdd6097f-0106-4d07-b06a-2ab961583a84",
+      "index": 4,
+      "type": "mcq",
+      "level": "B",
+      "text": "Nhiệt nóng chảy riêng $\\lambda$ của một vật phụ thuộc vào yếu tố nào?",
+      "options": [
+        "Khối lượng của vật.",
+        "Hình dạng và kích thước của vật.",
+        "Bản chất (tính chất) của chất làm vật.",
+        "Công suất của nguồn nhiệt đun vật."
+      ],
+      "correctAnswer": "Bản chất (tính chất) của chất làm vật.",
+      "solution": "Hằng số $\\lambda$ đặc trưng cho bản chất (tính chất) của chất làm vật. Với mỗi chất khác nhau thì nhiệt nóng chảy riêng có giá trị riêng biệt.",
+      "points": 0.5,
+      "chapterName": "Chương 1: vật lý nhiệt"
+    },
+    {
+      "id": "1d5b2c27-db0d-416b-bd98-1dcfea2f5ce8",
+      "index": 5,
+      "type": "mcq",
+      "level": "B",
+      "text": "Nhiệt nóng chảy riêng của nước đá là $3,34.10^5$ J/kg. Con số này mang ý nghĩa gì?",
+      "options": [
+        "Cần cung cấp nhiệt lượng $3,34.10^5$ J để làm $1$ kg nước tăng thêm $1^\\circ C$.",
+        "Cần cung cấp nhiệt lượng $3,34.10^5$ J để làm $1$ kg nước đá nóng chảy hoàn toàn ở $0^\\circ C$.",
+        "Khi $1$ kg nước đá hóa hơi hoàn toàn sẽ thu vào nhiệt lượng $3,34.10^5$ J.",
+        "Cần cung cấp nhiệt lượng $3,34.10^5$ J để đun nóng $1$ kg nước đá từ $-10^\\circ C$ lên $0^\\circ C$."
+      ],
+      "correctAnswer": "Cần cung cấp nhiệt lượng $3,34.10^5$ J để làm $1$ kg nước đá nóng chảy hoàn toàn ở $0^\\circ C$.",
+      "solution": "Ý nghĩa nhiệt nóng chảy riêng của nước đá: Để làm cho $1$ kg nước đá nóng chảy hoàn toàn ở nhiệt độ nóng chảy ($0^\\circ C$) cần cung cấp một nhiệt lượng là $3,34.10^5$ J.",
+      "points": 0.5,
+      "chapterName": "Chương 1: vật lý nhiệt"
+    },
+    {
+      "id": "554248b0-acc9-4cd8-9200-c073875bb634",
+      "index": 6,
+      "type": "mcq",
+      "level": "B",
+      "text": "Trong thí nghiệm đo nhiệt nóng chảy riêng của nước đá (Mục II.2 SGK), thiết bị nào dùng để đo năng lượng điện/công suất cung cấp cho bình nhiệt lượng kế?",
+      "options": [
+        "Nhiệt kế",
+        "Lực kế",
+        "Oát kế",
+        "Tốc độ kế"
+      ],
+      "correctAnswer": "Oát kế",
+      "solution": "Trong thí nghiệm đo nhiệt nóng chảy riêng của nước đá, Oát kế được nối với nhiệt lượng kế và nguồn điện để đọc công suất tiêu thụ và thời gian.",
+      "points": 0.5,
+      "chapterName": "Chương 1: vật lý nhiệt"
+    },
+    {
+      "id": "c2c351fa-00c0-4941-8c27-8b511bcf77a7",
+      "index": 7,
+      "type": "mcq",
+      "level": "B",
+      "text": "Dựa vào Bảng 5.1 SGK, trong số các chất: Nước đá, Sắt, Đồng, Chì, chất nào có nhiệt độ nóng chảy cao nhất?",
+      "options": [
+        "Nước đá ($0^\\circ C$)",
+        "Chì ($327^\\circ C$)",
+        "Đồng ($1084^\\circ C$)",
+        "Sắt ($1535^\\circ C$)"
+      ],
+      "correctAnswer": "Sắt ($1535^\\circ C$)",
+      "solution": "Bảng 5.1 SGK chỉ rõ: Nhiệt độ nóng chảy của Sắt là $1535^\\circ C$, Đồng là $1084^\\circ C$, Chì là $327^\\circ C$, Nước đá là $0^\\circ C$. Vậy Sắt có nhiệt độ nóng chảy cao nhất.",
+      "points": 0.5,
+      "chapterName": "Chương 1: vật lý nhiệt"
+    },
+    {
+      "id": "e70c4c49-5082-4515-9c6d-347857e34858",
+      "index": 8,
+      "type": "mcq",
+      "level": "B",
+      "text": "Thông tin về nhiệt nóng chảy riêng và nhiệt độ nóng chảy KHÔNG dùng trực tiếp cho mục đích nào sau đây?",
+      "options": [
+        "Xác định năng lượng cần cung cấp cho lò nung và thời gian nung.",
+        "Xác định thời điểm đổ kim loại nóng chảy vào khuôn đúc.",
+        "Tách các kim loại nguyên chất ra khỏi quặng hỗn hợp.",
+        "Xác định tốc độ lan truyền của âm thanh trong kim loại."
+      ],
+      "correctAnswer": "Xác định tốc độ lan truyền của âm thanh trong kim loại.",
+      "solution": "SGK Bài 5 nêu rõ: Nhiệt nóng chảy riêng và nhiệt độ nóng chảy giúp xác định năng lượng lò nung, thời gian nung, thời điểm đổ kim loại vào khuôn, tách kim loại khỏi quặng. Tốc độ lan truyền âm thanh không phụ thuộc trực tiếp vào hai đại lượng này.",
+      "points": 0.5,
+      "chapterName": "Chương 1: vật lý nhiệt"
+    },
+    {
+      "id": "41796ea7-164e-4c2e-af7e-ec1e53ade299",
+      "index": 9,
+      "type": "mcq",
+      "level": "H",
+      "text": "Ban ngày ở vùng ven biển thường có gió mát thổi từ biển vào đất liền. Hãy chọn giải thích vật lí đúng dựa trên khái niệm nhiệt dung riêng.",
+      "options": [
+        "Đất có nhiệt dung riêng lớn hơn nước biển nên đất liền nóng chậm hơn.",
+        "Đất có nhiệt dung riêng ($800$ J/kg.K) nhỏ hơn nước ($4200$ J/kg.K), nên dưới ánh nắng mặt trời đất liền nóng lên nhanh hơn nước biển; không khí trên đất liền nóng lên bốc cao, không khí mát từ biển thổi vào thay thế.",
+        "Nước biển hấp thụ nhiệt kém hơn đất liền làm cho nước biển nóng nhanh hơn.",
+        "Gió thổi do áp suất mặt biển luôn lớn hơn áp suất đất liền mà không liên quan tới nhiệt độ."
+      ],
+      "correctAnswer": "Đất có nhiệt dung riêng ($800$ J/kg.K) nhỏ hơn nước ($4200$ J/kg.K), nên dưới ánh nắng mặt trời đất liền nóng lên nhanh hơn nước biển; không khí trên đất liền nóng lên bốc cao, không khí mát từ biển thổi vào thay thế.",
+      "solution": "Do nhiệt dung riêng của đất (800) nhỏ hơn nhiều so với nước (4200), đất liền hấp thụ nhiệt nóng lên nhanh hơn nước biển vào ban ngày. Không khí nóng trên đất bốc lên cao, không khí mát ngoài biển thổi vào tạo thành gió biển.",
+      "points": 0.5,
+      "chapterName": "Chương 1: vật lý nhiệt"
+    },
+    {
+      "id": "e60b4cfe-aca1-4474-833c-816cbfa044c6",
+      "index": 10,
+      "type": "mcq",
+      "level": "H",
+      "text": "Tại sao trong bộ tản nhiệt (làm mát) của máy biến thế người ta lại dùng dầu làm mát chứ không dùng nước, mặc dù nhiệt dung riêng của nước lớn hơn dầu?",
+      "options": [
+        "Vì dầu nhẹ hơn nước nên lưu thông dễ dàng hơn.",
+        "Vì dầu có khả năng cách điện tốt, giúp đảm bảo an toàn điện và tránh chập cháy trong máy biến thế.",
+        "Vì dầu đắt tiền hơn nước nên hiệu quả làm mát tốt hơn.",
+        "Vì dầu không thể bị tăng nhiệt độ khi tiếp xúc với dòng điện."
+      ],
+      "correctAnswer": "Vì dầu có khả năng cách điện tốt, giúp đảm bảo an toàn điện và tránh chập cháy trong máy biến thế.",
+      "solution": "Máy biến thế là thiết bị điện cao áp. Tuy nước có nhiệt dung riêng lớn nhưng lại dẫn điện (có tạp chất), dễ gây đoản mạch chập cháy. Dầu làm mát vừa có khả năng tản nhiệt vừa cách điện tốt.",
+      "points": 0.5,
+      "chapterName": "Chương 1: vật lý nhiệt"
+    },
+    {
+      "id": "2615dd69-f885-4145-abea-26c7d51667bd",
+      "index": 11,
+      "type": "mcq",
+      "level": "H",
+      "text": "Tính nhiệt lượng cần cung cấp để làm nóng chảy hoàn toàn $2$ kg chì ở nhiệt độ nóng chảy $327^\\circ C$. Biết nhiệt nóng chảy riêng của chì trong Bảng 5.1 là $\\lambda = 0,25.10^5$ J/kg.",
+      "options": [
+        "$0,50.10^5$ J",
+        "$0,25.10^5$ J",
+        "$1,25.10^5$ J",
+        "$5,00.10^5$ J"
+      ],
+      "correctAnswer": "$0,50.10^5$ J",
+      "solution": "Áp dụng công thức: $Q = \\lambda . m = (0,25.10^5) \\times 2 = 0,50.10^5 J = 50\\,000$ J.",
+      "points": 0.5,
+      "chapterName": "Chương 1: vật lý nhiệt"
+    },
+    {
+      "id": "d45c8cbe-4627-4023-b0f3-329381d32b45",
+      "index": 12,
+      "type": "mcq",
+      "level": "H",
+      "text": "Trong thí nghiệm thực hành đo nhiệt nóng chảy riêng của nước đá, thao tác khuấy liên tục hỗn hợp nước và nước đá có tác dụng gì?",
+      "options": [
+        "Làm tăng công suất tỏa nhiệt của dây điện trở.",
+        "Giúp nhiệt độ trong bình nhiệt lượng kế đồng đều, nước đá trao đổi nhiệt tốt và tan đều.",
+        "Làm cho nước đá tan nhanh hơn mà không cần thu nhiệt lượng.",
+        "Tránh làm tăng nhiệt độ của bình."
+      ],
+      "correctAnswer": "Giúp nhiệt độ trong bình nhiệt lượng kế đồng đều, nước đá trao đổi nhiệt tốt và tan đều.",
+      "solution": "Khuấy đều giúp nhiệt lượng do dây điện trở tỏa ra được phân bố đều khắp bình, đảm bảo hỗn hợp có nhiệt độ đồng nhất và nước đá trao đổi nhiệt nhanh, chính xác.",
+      "points": 0.5,
+      "chapterName": "Chương 1: vật lý nhiệt"
+    },
+    {
+      "id": "f0819bcb-d20d-4f89-91a7-c4b9e20d7ed4",
+      "index": 13,
+      "type": "mcq",
+      "level": "H",
+      "text": "Tính nhiệt lượng cần cung cấp để làm nóng chảy hoàn toàn $0,5$ kg nước đá ở $0^\\circ C$. Cho biết nhiệt nóng chảy riêng của nước đá là $\\lambda = 3,34.10^5$ J/kg.",
+      "options": [
+        "$167\\,000$ J",
+        "$668\\,000$ J",
+        "$334\\,000$ J",
+        "$167$ J"
+      ],
+      "correctAnswer": "$167\\,000$ J",
+      "solution": "Nhiệt lượng cần cung cấp: $Q = \\lambda . m = 3,34.10^5 \\times 0,5 = 1,67.10^5 J = 167\\,000$ J.",
+      "points": 0.5,
+      "chapterName": "Chương 1: vật lý nhiệt"
+    },
+    {
+      "id": "d02ea654-1a9d-4a19-8032-6bf8fd364117",
+      "index": 14,
+      "type": "mcq",
+      "level": "H",
+      "text": "Quan sát đồ thị Hình 5.1 SGK (Sự thay đổi nhiệt độ theo thời gian). Đoạn thẳng nằm ngang từ $\\tau = 0$ s đến điểm M ($\\tau_M = 600$ s) với nhiệt độ $t = 0^\\circ C$ biểu diễn quá trình nào?",
+      "options": [
+        "Quá trình nước đá đang tăng nhiệt độ từ $-10^\\circ C$ lên $0^\\circ C$.",
+        "Quá trình nước đá đang nóng chảy hoàn toàn ở $0^\\circ C$.",
+        "Quá trình nước lỏng đang tăng nhiệt độ từ $0^\\circ C$ lên $1,5^\\circ C$.",
+        "Quá trình nước lỏng đang sôi."
+      ],
+      "correctAnswer": "Quá trình nước đá đang nóng chảy hoàn toàn ở $0^\\circ C$.",
+      "solution": "Đoạn nằm ngang tại nhiệt độ không đổi $0^\\circ C$ ứng với thời gian $\\tau_M = 600$ s chính là quá trình truyền nhiệt làm nước đá trong bình nóng chảy hoàn toàn.",
+      "points": 0.5,
+      "chapterName": "Chương 1: vật lý nhiệt"
+    },
+    {
+      "id": "1ddbc608-7d1b-41bd-941b-50a6289026b0",
+      "index": 15,
+      "type": "mcq",
+      "level": "H",
+      "text": "Trong kĩ thuật hàn các chi tiết kim loại (như dây điện, mạch điện tử), người ta thường dùng thiếc hàn vì thiếc có đặc điểm gì nổi bật?",
+      "options": [
+        "Thiếc có nhiệt độ nóng chảy thấp hơn nhiều so với các kim loại cần hàn (đồng, sắt).",
+        "Thiếc có nhiệt nóng chảy riêng vô cùng lớn.",
+        "Thiếc không bị nóng chảy khi dùng mỏ hàn.",
+        "Thiếc cứng hơn sắt và đồng sau khi đông đặc."
+      ],
+      "correctAnswer": "Thiếc có nhiệt độ nóng chảy thấp hơn nhiều so với các kim loại cần hàn (đồng, sắt).",
+      "solution": "Thiếc có nhiệt độ nóng chảy thấp (khoảng $232^\\circ C$), khi dùng mỏ hàn nhiệt độ vừa phải, thiếc dễ dàng nóng chảy chảy vào mối nối mà không làm nóng chảy hay biến dạng các linh kiện kim loại cần hàn (đồng, thép có nhiệt độ nóng chảy rất cao).",
+      "points": 0.5,
+      "chapterName": "Chương 1: vật lý nhiệt"
+    },
+    {
+      "id": "5a3a27a8-2287-4ff1-add7-a7a198b769bd",
+      "index": 16,
+      "type": "mcq",
+      "level": "VD",
+      "text": "Tính thời gian cần thiết để làm nóng chảy hoàn toàn $2$ kg đồng có nhiệt độ ban đầu $30^\\circ C$ trong một lò nung điện có công suất $20\\,000$ W. Biết hiệu suất lò nung là $50\\%$. Cho nhiệt dung riêng của đồng $c = 380$ J/kg.K, nhiệt độ nóng chảy của đồng $t_{nc} = 1084^\\circ C$, nhiệt nóng chảy riêng của đồng $\\lambda = 1,80.10^5$ J/kg.",
+      "options": [
+        "$116,1 giây$",
+        "$232,2 giây$",
+        "$58,1 giây$",
+        "$1161 giây$"
+      ],
+      "correctAnswer": "$232,2 giây$",
+      "solution": "1. Nhiệt lượng cần để nâng đồng từ $30^\\circ C$ lên $1084^\\circ C$:\n$Q_1 = m.c.(t_{nc} - t_1) = 2 \\times 380 \\times (1084 - 30) = 801\\,040$ J.\n2. Nhiệt lượng cần để làm nóng chảy hoàn toàn đồng ở $1084^\\circ C$:\n$Q_2 = \\lambda . m = 1,80.10^5 \\times 2 = 360\\,000$ J.\n3. Tổng nhiệt lượng có ích cần thu vào: $Q_{ci} = Q_1 + Q_2 = 801\\,040 + 360\\,000 = 1\\,161\\,040$ J.\n4. Vì hiệu suất lò $H = 50\\%$ nên tổng năng lượng điện lò tiêu thụ là:\n$A = \\frac{Q_{ci}}{H} = \\frac{1\\,161\\,040}{0,5} = 2\\,322\\,080$ J.\n5. Thời gian nung: $\\tau = \\frac{A}{\\mathcal{P}} = \\frac{2\\,322\\,080}{20\\,000} = 116,104 s \\approx 116,1 giây$.",
+      "points": 0.5,
+      "chapterName": "Chương 1: vật lý nhiệt"
+    },
+    {
+      "id": "1ecb5645-5600-45da-9131-e7c8bce890c2",
+      "index": 17,
+      "type": "mcq",
+      "level": "VD",
+      "text": "Dùng một bếp điện có công suất $1000$ W để đun nóng chảy $0,5$ kg một chất rắn ở đúng nhiệt độ nóng chảy của nó. Biết hiệu suất của bếp đun là $80\\%$. Thời gian đun từ khi bắt đầu nóng chảy đến khi tan hoàn toàn là $2 phút  5 giây$ (tức $125$ s). Nhiệt nóng chảy riêng của chất đó là:",
+      "options": [
+        "$2,0.10^5$ J/kg",
+        "$2,5.10^5$ J/kg",
+        "$1,6.10^5$ J/kg",
+        "$1,0.10^5$ J/kg"
+      ],
+      "correctAnswer": "$2,0.10^5$ J/kg",
+      "solution": "1. Điện năng bếp tiêu thụ: $A = \\mathcal{P} . \\tau = 1000 \\times 125 = 125\\,000$ J.\n2. Nhiệt lượng có ích làm chất rắn nóng chảy: $Q = A . H = 125\\,000 \\times 0,80 = 100\\,000$ J.\n3. Nhiệt nóng chảy riêng: $\\lambda = \\frac{Q}{m} = \\frac{100\\,000}{0,5} = 200\\,000 J/kg = 2,0.10^5$ J/kg.",
+      "points": 0.5,
+      "chapterName": "Chương 1: vật lý nhiệt"
+    },
+    {
+      "id": "3a986fcf-5cf0-4b70-9046-d551c33f0e58",
+      "index": 18,
+      "type": "mcq",
+      "level": "VD",
+      "text": "Trong thí nghiệm đo nhiệt nóng chảy riêng của nước đá (Bảng 5.2 SGK), với khối lượng nước đá $m = 0,25$ kg, công suất điện trở trung bình $\\overline{\\mathcal{P}} = 14,24$ W. Thời gian nóng chảy hoàn toàn đọc từ đồ thị là $\\tau_M = 600$ s. Giá trị nhiệt nóng chảy riêng $\\lambda$ đo được từ thí nghiệm và sai số tỉ đối so với chuẩn $\\lambda_{chuẩn} = 3,34.10^5$ J/kg lần lượt là:",
+      "options": [
+        "$\\lambda = 3,4176.10^4$ J/kg; Sai số $2,32\\%$",
+        "$\\lambda = 3,4176.10^5$ J/kg; Sai số $2,32\\%$",
+        "$\\lambda = 3,3400.10^5$ J/kg; Sai số $0\\%$",
+        "$\\lambda = 3,5500.10^5$ J/kg; Sai số $6,28\\%$"
+      ],
+      "correctAnswer": "$\\lambda = 3,4176.10^5$ J/kg; Sai số $2,32\\%$",
+      "solution": "1. Theo công thức thí nghiệm (Mục II.5 SGK):\n$\\lambda_{đo} = \\frac{\\overline{\\mathcal{P}} . \\tau_M}{m} = \\frac{14,24 \\times 600}{0,025} = 3,4176.10^5$ J/kg.\nSo với giá trị bảng 5.1 là $3,34.10^5$ J/kg:\nSai số tỉ đối: $\\delta = \\frac{|3,4176 - 3,34|}{3,34} \\times 100\\% \\approx 2,32\\%$.",
+      "points": 0.5,
+      "chapterName": "Chương 1: vật lý nhiệt"
+    },
+    {
+      "id": "69da9ef0-2ded-4548-bf53-dda9395aaf7d",
+      "index": 19,
+      "type": "mcq",
+      "level": "VD",
+      "text": "Từ Bảng 5.2 SGK: Khối lượng nước đá trong bình nhiệt lượng kế là $m = 0,25$ kg, công suất đun trung bình $\\overline{\\mathcal{P}} = 14,24$ W. Tại thời điểm $\\tau_M = 600$ s nước đá tan hết. Tiếp tục đun đến $\\tau = 960$ s (thêm 360 giây) thì nhiệt độ của nước tăng lên $t = 1,5^\\circ C$. Bỏ qua sự mất nhiệt ra môi trường và nhiệt dung của bình. Nhiệt dung riêng của nước $c$ tính được từ giai đoạn này là:",
+      "options": [
+        "$1367$ J/kg.K",
+        "$4180$ J/kg.K",
+        "$13670$ J/kg.K",
+        "$2734$ J/kg.K"
+      ],
+      "correctAnswer": "$1367$ J/kg.K",
+      "solution": "1. Thời gian đun nước tăng nhiệt độ: $\\Delta \\tau = 960 - 600 = 360$ s.\n2. Nhiệt lượng điện cung cấp trong giai đoạn này: $Q = \\overline{\\mathcal{P}} . \\Delta \\tau = 14,24 \\times 360 = 5126,4$ J.\n3. Độ tăng nhiệt độ của nước: $\\Delta t = 1,5 - 0 = 1,5^\\circ C$.\n4. Ta có $Q = m . c . \\Delta t \\Rightarrow c = \\frac{Q}{m . \\Delta t} = \\frac{5126,4}{0,25 \\times 1,5} = 1367,04$ J/kg.K.\n*(Nhận xét: Giá trị này khác với lý thuyết 4180 J/kg.K do trong thí nghiệm thực tế bình nhiệt lượng kế thu nhiệt và có sự thất thoát nhiệt ra môi trường bên ngoài)*.",
+      "points": 0.5,
+      "chapterName": "Chương 1: vật lý nhiệt"
+    },
+    {
+      "id": "a939bb52-75a8-44aa-bfb5-778f770e2f7b",
+      "index": 20,
+      "type": "mcq",
+      "level": "VD",
+      "text": "Một bình nhiệt lượng kế chứa $0,4$ kg nước đá ở $0^\\circ C$. Người ta thả vào bình một thỏi đồng khối lượng $1$ kg được nung nóng tới $500^\\circ C$. Bỏ qua sự trao đổi nhiệt với môi trường và bình chứa. Cho nhiệt dung riêng của đồng $c_{Cu} = 380$ J/kg.K, nhiệt nóng chảy riêng của nước đá $\\lambda = 3,34.10^5$ J/kg. Kết luận nào sau đây là ĐÚNG về trạng thái cân bằng nhiệt?",
+      "options": [
+        "Nước đá tan hết hoàn toàn và nhiệt độ sau cân bằng lớn hơn $0^\\circ C$.",
+        "Nước đá không tan hết, khối lượng nước đá bị tan chảy là khoảng $0,569$ kg.",
+        "Nước đá không tan hết, khối lượng nước đá đã tan chảy là khoảng $0,569$ kg (vượt quá $0,4$ kg).",
+        "Nước đá không tan hết, khối lượng nước đá đã tan chảy là khoảng $0,569$ kg (sai), thực tế toàn bộ $0,4$ kg nước đá tan hết và nhiệt độ bằng $0^\\circ C$."
+      ],
+      "correctAnswer": "Nước đá không tan hết, khối lượng nước đá đã tan chảy là khoảng $0,569$ kg (sai), thực tế toàn bộ $0,4$ kg nước đá tan hết và nhiệt độ bằng $0^\\circ C$.",
+      "solution": "1. Nhiệt lượng tối đa thỏi đồng có thể tỏa ra khi nguội từ $500^\\circ C$ xuống $0^\\circ C$:\n$Q_{tỏa max} = m_{Cu} . c_{Cu} . (500 - 0) = 1 \\times 380 \\times 500 = 190\\,000$ J.\n2. Nhiệt lượng cần thiết để làm tan chảy hoàn toàn toàn bộ $0,4$ kg nước đá ở $0^\\circ C$:\n$Q_{tan hết} = \\lambda . m_{đá} = 3,34.10^5 \\times 0,4 = 133\\,600$ J.\n3. So sánh thấy $Q_{tỏa max} = 190\\,000 J > Q_{tan hết} = 133\\,600$ J.\nDo đó, toàn bộ $0,4$ kg nước đá **sẽ tan hết hoàn toàn**, và lượng nhiệt thừa $190\\,000 - 133\\,600 = 56\\,400$ J sẽ tiếp tục làm nước nóng lên trên $0^\\circ C$.",
+      "points": 0.5,
+      "chapterName": "Chương 1: vật lý nhiệt"
+    }
+  ]
+}</script>
+  <script id="edusync-runtime-data" type="application/json">{"examId":"14884cc7-32b0-416c-81a6-6a366ac4043d","title":"NHIỆT NÓNG CHẢY RIÊNG","subject":"Vật Lý","grade":"12","category":"Chương 1: vật lý nhiệt","durationMinutes":20,"maxScore":10,"shuffleQuestions":false,"shuffleOptions":false,"blocks":[{"blockId":"single_80015277-275b-401d-84f0-9f2ad897e38c_0","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"80015277-275b-401d-84f0-9f2ad897e38c","type":"mcq","level":"B","chapterName":"Chương 1: vật lý nhiệt","points":0.5,"textHtml":"Đơn vị của nhiệt nóng chảy riêng $\\lambda$ trong hệ SI là:","rawText":"Đơn vị của nhiệt nóng chảy riêng $\\lambda$ trong hệ SI là:","ownImageUrl":"","optionsHtml":["$J$","$J/kg$","$J/kg.K$","$W/kg$"],"optionsRaw":["$J$","$J/kg$","$J/kg.K$","$W/kg$"],"correctIndex":1,"correctAnswer":"$J/kg$","subQuestions":[],"solutionHtml":"Theo SGK Bài 5 - Mục I.1, nhiệt nóng chảy riêng được tính bằng $\\lambda = \\frac{Q}{m}$. Do nhiệt lượng $Q$ có đơn vị là Joule (J) và khối lượng $m$ có đơn vị là kilôgam (kg) nên đơn vị của nhiệt nóng chảy riêng $\\lambda$ là **J/kg**.","rawSolution":"Theo SGK Bài 5 - Mục I.1, nhiệt nóng chảy riêng được tính bằng $\\lambda = \\frac{Q}{m}$. Do nhiệt lượng $Q$ có đơn vị là Joule (J) và khối lượng $m$ có đơn vị là kilôgam (kg) nên đơn vị của nhiệt nóng chảy riêng $\\lambda$ là **J/kg**."}]},{"blockId":"single_e3e88df1-2887-4984-9b25-b8282faf3169_1","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"e3e88df1-2887-4984-9b25-b8282faf3169","type":"mcq","level":"B","chapterName":"Chương 1: vật lý nhiệt","points":0.5,"textHtml":"Hệ thức nào sau đây dùng để tính nhiệt lượng $Q$ cần truyền cho vật khi bắt đầu nóng chảy tới khi vật nóng chảy hoàn toàn ở nhiệt độ nóng chảy?","rawText":"Hệ thức nào sau đây dùng để tính nhiệt lượng $Q$ cần truyền cho vật khi bắt đầu nóng chảy tới khi vật nóng chảy hoàn toàn ở nhiệt độ nóng chảy?","ownImageUrl":"","optionsHtml":["$Q = m.c.\\Delta t$","$Q = \\frac{\\lambda}{m}$","$Q = \\lambda . m$","$Q = \\lambda . m . \\Delta t$"],"optionsRaw":["$Q = m.c.\\Delta t$","$Q = \\frac{\\lambda}{m}$","$Q = \\lambda . m$","$Q = \\lambda . m . \\Delta t$"],"correctIndex":2,"correctAnswer":"$Q = \\lambda . m$","subQuestions":[],"solutionHtml":"Hệ thức (5.3) trong SGK nêu rõ: $Q = \\lambda m$. Trong đó $Q$ là nhiệt lượng (J), $\\lambda$ là nhiệt nóng chảy riêng (J/kg), $m$ là khối lượng vật (kg).","rawSolution":"Hệ thức (5.3) trong SGK nêu rõ: $Q = \\lambda m$. Trong đó $Q$ là nhiệt lượng (J), $\\lambda$ là nhiệt nóng chảy riêng (J/kg), $m$ là khối lượng vật (kg)."}]},{"blockId":"single_6bc98da2-3e3b-44be-ba75-8b602b25b73e_2","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"6bc98da2-3e3b-44be-ba75-8b602b25b73e","type":"mcq","level":"B","chapterName":"Chương 1: vật lý nhiệt","points":0.5,"textHtml":"Định nghĩa nào sau đây đúng về nhiệt nóng chảy riêng của một chất?","rawText":"Định nghĩa nào sau đây đúng về nhiệt nóng chảy riêng của một chất?","ownImageUrl":"","optionsHtml":["Là nhiệt lượng cần để làm cho 1 kg chất đó tăng thêm $1^\\circ C$.","Là nhiệt lượng cần để làm cho một kilôgam chất đó nóng chảy hoàn toàn ở nhiệt độ nóng chảy.","Là nhiệt lượng tỏa ra khi 1 kg chất đó đông đặc ở nhiệt độ bất kỳ.","Là nhiệt lượng cần để làm cho toàn bộ vật đó nóng chảy từ nhiệt độ phòng."],"optionsRaw":["Là nhiệt lượng cần để làm cho 1 kg chất đó tăng thêm $1^\\circ C$.","Là nhiệt lượng cần để làm cho một kilôgam chất đó nóng chảy hoàn toàn ở nhiệt độ nóng chảy.","Là nhiệt lượng tỏa ra khi 1 kg chất đó đông đặc ở nhiệt độ bất kỳ.","Là nhiệt lượng cần để làm cho toàn bộ vật đó nóng chảy từ nhiệt độ phòng."],"correctIndex":1,"correctAnswer":"Là nhiệt lượng cần để làm cho một kilôgam chất đó nóng chảy hoàn toàn ở nhiệt độ nóng chảy.","subQuestions":[],"solutionHtml":"Theo mục I.2 SGK: Nhiệt nóng chảy riêng của một chất là nhiệt lượng cần để làm cho một kilôgam chất đó nóng chảy hoàn toàn ở nhiệt độ nóng chảy.","rawSolution":"Theo mục I.2 SGK: Nhiệt nóng chảy riêng của một chất là nhiệt lượng cần để làm cho một kilôgam chất đó nóng chảy hoàn toàn ở nhiệt độ nóng chảy."}]},{"blockId":"single_cdd6097f-0106-4d07-b06a-2ab961583a84_3","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"cdd6097f-0106-4d07-b06a-2ab961583a84","type":"mcq","level":"B","chapterName":"Chương 1: vật lý nhiệt","points":0.5,"textHtml":"Nhiệt nóng chảy riêng $\\lambda$ của một vật phụ thuộc vào yếu tố nào?","rawText":"Nhiệt nóng chảy riêng $\\lambda$ của một vật phụ thuộc vào yếu tố nào?","ownImageUrl":"","optionsHtml":["Khối lượng của vật.","Hình dạng và kích thước của vật.","Bản chất (tính chất) của chất làm vật.","Công suất của nguồn nhiệt đun vật."],"optionsRaw":["Khối lượng của vật.","Hình dạng và kích thước của vật.","Bản chất (tính chất) của chất làm vật.","Công suất của nguồn nhiệt đun vật."],"correctIndex":2,"correctAnswer":"Bản chất (tính chất) của chất làm vật.","subQuestions":[],"solutionHtml":"Hằng số $\\lambda$ đặc trưng cho bản chất (tính chất) của chất làm vật. Với mỗi chất khác nhau thì nhiệt nóng chảy riêng có giá trị riêng biệt.","rawSolution":"Hằng số $\\lambda$ đặc trưng cho bản chất (tính chất) của chất làm vật. Với mỗi chất khác nhau thì nhiệt nóng chảy riêng có giá trị riêng biệt."}]},{"blockId":"single_1d5b2c27-db0d-416b-bd98-1dcfea2f5ce8_4","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"1d5b2c27-db0d-416b-bd98-1dcfea2f5ce8","type":"mcq","level":"B","chapterName":"Chương 1: vật lý nhiệt","points":0.5,"textHtml":"Nhiệt nóng chảy riêng của nước đá là $3,34.10^5$ J/kg. Con số này mang ý nghĩa gì?","rawText":"Nhiệt nóng chảy riêng của nước đá là $3,34.10^5$ J/kg. Con số này mang ý nghĩa gì?","ownImageUrl":"","optionsHtml":["Cần cung cấp nhiệt lượng $3,34.10^5$ J để làm $1$ kg nước tăng thêm $1^\\circ C$.","Cần cung cấp nhiệt lượng $3,34.10^5$ J để làm $1$ kg nước đá nóng chảy hoàn toàn ở $0^\\circ C$.","Khi $1$ kg nước đá hóa hơi hoàn toàn sẽ thu vào nhiệt lượng $3,34.10^5$ J.","Cần cung cấp nhiệt lượng $3,34.10^5$ J để đun nóng $1$ kg nước đá từ $-10^\\circ C$ lên $0^\\circ C$."],"optionsRaw":["Cần cung cấp nhiệt lượng $3,34.10^5$ J để làm $1$ kg nước tăng thêm $1^\\circ C$.","Cần cung cấp nhiệt lượng $3,34.10^5$ J để làm $1$ kg nước đá nóng chảy hoàn toàn ở $0^\\circ C$.","Khi $1$ kg nước đá hóa hơi hoàn toàn sẽ thu vào nhiệt lượng $3,34.10^5$ J.","Cần cung cấp nhiệt lượng $3,34.10^5$ J để đun nóng $1$ kg nước đá từ $-10^\\circ C$ lên $0^\\circ C$."],"correctIndex":1,"correctAnswer":"Cần cung cấp nhiệt lượng $3,34.10^5$ J để làm $1$ kg nước đá nóng chảy hoàn toàn ở $0^\\circ C$.","subQuestions":[],"solutionHtml":"Ý nghĩa nhiệt nóng chảy riêng của nước đá: Để làm cho $1$ kg nước đá nóng chảy hoàn toàn ở nhiệt độ nóng chảy ($0^\\circ C$) cần cung cấp một nhiệt lượng là $3,34.10^5$ J.","rawSolution":"Ý nghĩa nhiệt nóng chảy riêng của nước đá: Để làm cho $1$ kg nước đá nóng chảy hoàn toàn ở nhiệt độ nóng chảy ($0^\\circ C$) cần cung cấp một nhiệt lượng là $3,34.10^5$ J."}]},{"blockId":"single_554248b0-acc9-4cd8-9200-c073875bb634_5","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"554248b0-acc9-4cd8-9200-c073875bb634","type":"mcq","level":"B","chapterName":"Chương 1: vật lý nhiệt","points":0.5,"textHtml":"Trong thí nghiệm đo nhiệt nóng chảy riêng của nước đá (Mục II.2 SGK), thiết bị nào dùng để đo năng lượng điện/công suất cung cấp cho bình nhiệt lượng kế?","rawText":"Trong thí nghiệm đo nhiệt nóng chảy riêng của nước đá (Mục II.2 SGK), thiết bị nào dùng để đo năng lượng điện/công suất cung cấp cho bình nhiệt lượng kế?","ownImageUrl":"","optionsHtml":["Nhiệt kế","Lực kế","Oát kế","Tốc độ kế"],"optionsRaw":["Nhiệt kế","Lực kế","Oát kế","Tốc độ kế"],"correctIndex":2,"correctAnswer":"Oát kế","subQuestions":[],"solutionHtml":"Trong thí nghiệm đo nhiệt nóng chảy riêng của nước đá, Oát kế được nối với nhiệt lượng kế và nguồn điện để đọc công suất tiêu thụ và thời gian.","rawSolution":"Trong thí nghiệm đo nhiệt nóng chảy riêng của nước đá, Oát kế được nối với nhiệt lượng kế và nguồn điện để đọc công suất tiêu thụ và thời gian."}]},{"blockId":"single_c2c351fa-00c0-4941-8c27-8b511bcf77a7_6","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"c2c351fa-00c0-4941-8c27-8b511bcf77a7","type":"mcq","level":"B","chapterName":"Chương 1: vật lý nhiệt","points":0.5,"textHtml":"Dựa vào Bảng 5.1 SGK, trong số các chất: Nước đá, Sắt, Đồng, Chì, chất nào có nhiệt độ nóng chảy cao nhất?","rawText":"Dựa vào Bảng 5.1 SGK, trong số các chất: Nước đá, Sắt, Đồng, Chì, chất nào có nhiệt độ nóng chảy cao nhất?","ownImageUrl":"","optionsHtml":["Nước đá ($0^\\circ C$)","Chì ($327^\\circ C$)","Đồng ($1084^\\circ C$)","Sắt ($1535^\\circ C$)"],"optionsRaw":["Nước đá ($0^\\circ C$)","Chì ($327^\\circ C$)","Đồng ($1084^\\circ C$)","Sắt ($1535^\\circ C$)"],"correctIndex":3,"correctAnswer":"Sắt ($1535^\\circ C$)","subQuestions":[],"solutionHtml":"Bảng 5.1 SGK chỉ rõ: Nhiệt độ nóng chảy của Sắt là $1535^\\circ C$, Đồng là $1084^\\circ C$, Chì là $327^\\circ C$, Nước đá là $0^\\circ C$. Vậy Sắt có nhiệt độ nóng chảy cao nhất.","rawSolution":"Bảng 5.1 SGK chỉ rõ: Nhiệt độ nóng chảy của Sắt là $1535^\\circ C$, Đồng là $1084^\\circ C$, Chì là $327^\\circ C$, Nước đá là $0^\\circ C$. Vậy Sắt có nhiệt độ nóng chảy cao nhất."}]},{"blockId":"single_e70c4c49-5082-4515-9c6d-347857e34858_7","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"e70c4c49-5082-4515-9c6d-347857e34858","type":"mcq","level":"B","chapterName":"Chương 1: vật lý nhiệt","points":0.5,"textHtml":"Thông tin về nhiệt nóng chảy riêng và nhiệt độ nóng chảy KHÔNG dùng trực tiếp cho mục đích nào sau đây?","rawText":"Thông tin về nhiệt nóng chảy riêng và nhiệt độ nóng chảy KHÔNG dùng trực tiếp cho mục đích nào sau đây?","ownImageUrl":"","optionsHtml":["Xác định năng lượng cần cung cấp cho lò nung và thời gian nung.","Xác định thời điểm đổ kim loại nóng chảy vào khuôn đúc.","Tách các kim loại nguyên chất ra khỏi quặng hỗn hợp.","Xác định tốc độ lan truyền của âm thanh trong kim loại."],"optionsRaw":["Xác định năng lượng cần cung cấp cho lò nung và thời gian nung.","Xác định thời điểm đổ kim loại nóng chảy vào khuôn đúc.","Tách các kim loại nguyên chất ra khỏi quặng hỗn hợp.","Xác định tốc độ lan truyền của âm thanh trong kim loại."],"correctIndex":3,"correctAnswer":"Xác định tốc độ lan truyền của âm thanh trong kim loại.","subQuestions":[],"solutionHtml":"SGK Bài 5 nêu rõ: Nhiệt nóng chảy riêng và nhiệt độ nóng chảy giúp xác định năng lượng lò nung, thời gian nung, thời điểm đổ kim loại vào khuôn, tách kim loại khỏi quặng. Tốc độ lan truyền âm thanh không phụ thuộc trực tiếp vào hai đại lượng này.","rawSolution":"SGK Bài 5 nêu rõ: Nhiệt nóng chảy riêng và nhiệt độ nóng chảy giúp xác định năng lượng lò nung, thời gian nung, thời điểm đổ kim loại vào khuôn, tách kim loại khỏi quặng. Tốc độ lan truyền âm thanh không phụ thuộc trực tiếp vào hai đại lượng này."}]},{"blockId":"single_41796ea7-164e-4c2e-af7e-ec1e53ade299_8","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"41796ea7-164e-4c2e-af7e-ec1e53ade299","type":"mcq","level":"H","chapterName":"Chương 1: vật lý nhiệt","points":0.5,"textHtml":"Ban ngày ở vùng ven biển thường có gió mát thổi từ biển vào đất liền. Hãy chọn giải thích vật lí đúng dựa trên khái niệm nhiệt dung riêng.","rawText":"Ban ngày ở vùng ven biển thường có gió mát thổi từ biển vào đất liền. Hãy chọn giải thích vật lí đúng dựa trên khái niệm nhiệt dung riêng.","ownImageUrl":"","optionsHtml":["Đất có nhiệt dung riêng lớn hơn nước biển nên đất liền nóng chậm hơn.","Đất có nhiệt dung riêng ($800$ J/kg.K) nhỏ hơn nước ($4200$ J/kg.K), nên dưới ánh nắng mặt trời đất liền nóng lên nhanh hơn nước biển; không khí trên đất liền nóng lên bốc cao, không khí mát từ biển thổi vào thay thế.","Nước biển hấp thụ nhiệt kém hơn đất liền làm cho nước biển nóng nhanh hơn.","Gió thổi do áp suất mặt biển luôn lớn hơn áp suất đất liền mà không liên quan tới nhiệt độ."],"optionsRaw":["Đất có nhiệt dung riêng lớn hơn nước biển nên đất liền nóng chậm hơn.","Đất có nhiệt dung riêng ($800$ J/kg.K) nhỏ hơn nước ($4200$ J/kg.K), nên dưới ánh nắng mặt trời đất liền nóng lên nhanh hơn nước biển; không khí trên đất liền nóng lên bốc cao, không khí mát từ biển thổi vào thay thế.","Nước biển hấp thụ nhiệt kém hơn đất liền làm cho nước biển nóng nhanh hơn.","Gió thổi do áp suất mặt biển luôn lớn hơn áp suất đất liền mà không liên quan tới nhiệt độ."],"correctIndex":1,"correctAnswer":"Đất có nhiệt dung riêng ($800$ J/kg.K) nhỏ hơn nước ($4200$ J/kg.K), nên dưới ánh nắng mặt trời đất liền nóng lên nhanh hơn nước biển; không khí trên đất liền nóng lên bốc cao, không khí mát từ biển thổi vào thay thế.","subQuestions":[],"solutionHtml":"Do nhiệt dung riêng của đất (800) nhỏ hơn nhiều so với nước (4200), đất liền hấp thụ nhiệt nóng lên nhanh hơn nước biển vào ban ngày. Không khí nóng trên đất bốc lên cao, không khí mát ngoài biển thổi vào tạo thành gió biển.","rawSolution":"Do nhiệt dung riêng của đất (800) nhỏ hơn nhiều so với nước (4200), đất liền hấp thụ nhiệt nóng lên nhanh hơn nước biển vào ban ngày. Không khí nóng trên đất bốc lên cao, không khí mát ngoài biển thổi vào tạo thành gió biển."}]},{"blockId":"single_e60b4cfe-aca1-4474-833c-816cbfa044c6_9","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"e60b4cfe-aca1-4474-833c-816cbfa044c6","type":"mcq","level":"H","chapterName":"Chương 1: vật lý nhiệt","points":0.5,"textHtml":"Tại sao trong bộ tản nhiệt (làm mát) của máy biến thế người ta lại dùng dầu làm mát chứ không dùng nước, mặc dù nhiệt dung riêng của nước lớn hơn dầu?","rawText":"Tại sao trong bộ tản nhiệt (làm mát) của máy biến thế người ta lại dùng dầu làm mát chứ không dùng nước, mặc dù nhiệt dung riêng của nước lớn hơn dầu?","ownImageUrl":"","optionsHtml":["Vì dầu nhẹ hơn nước nên lưu thông dễ dàng hơn.","Vì dầu có khả năng cách điện tốt, giúp đảm bảo an toàn điện và tránh chập cháy trong máy biến thế.","Vì dầu đắt tiền hơn nước nên hiệu quả làm mát tốt hơn.","Vì dầu không thể bị tăng nhiệt độ khi tiếp xúc với dòng điện."],"optionsRaw":["Vì dầu nhẹ hơn nước nên lưu thông dễ dàng hơn.","Vì dầu có khả năng cách điện tốt, giúp đảm bảo an toàn điện và tránh chập cháy trong máy biến thế.","Vì dầu đắt tiền hơn nước nên hiệu quả làm mát tốt hơn.","Vì dầu không thể bị tăng nhiệt độ khi tiếp xúc với dòng điện."],"correctIndex":1,"correctAnswer":"Vì dầu có khả năng cách điện tốt, giúp đảm bảo an toàn điện và tránh chập cháy trong máy biến thế.","subQuestions":[],"solutionHtml":"Máy biến thế là thiết bị điện cao áp. Tuy nước có nhiệt dung riêng lớn nhưng lại dẫn điện (có tạp chất), dễ gây đoản mạch chập cháy. Dầu làm mát vừa có khả năng tản nhiệt vừa cách điện tốt.","rawSolution":"Máy biến thế là thiết bị điện cao áp. Tuy nước có nhiệt dung riêng lớn nhưng lại dẫn điện (có tạp chất), dễ gây đoản mạch chập cháy. Dầu làm mát vừa có khả năng tản nhiệt vừa cách điện tốt."}]},{"blockId":"single_2615dd69-f885-4145-abea-26c7d51667bd_10","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"2615dd69-f885-4145-abea-26c7d51667bd","type":"mcq","level":"H","chapterName":"Chương 1: vật lý nhiệt","points":0.5,"textHtml":"Tính nhiệt lượng cần cung cấp để làm nóng chảy hoàn toàn $2$ kg chì ở nhiệt độ nóng chảy $327^\\circ C$. Biết nhiệt nóng chảy riêng của chì trong Bảng 5.1 là $\\lambda = 0,25.10^5$ J/kg.","rawText":"Tính nhiệt lượng cần cung cấp để làm nóng chảy hoàn toàn $2$ kg chì ở nhiệt độ nóng chảy $327^\\circ C$. Biết nhiệt nóng chảy riêng của chì trong Bảng 5.1 là $\\lambda = 0,25.10^5$ J/kg.","ownImageUrl":"","optionsHtml":["$0,50.10^5$ J","$0,25.10^5$ J","$1,25.10^5$ J","$5,00.10^5$ J"],"optionsRaw":["$0,50.10^5$ J","$0,25.10^5$ J","$1,25.10^5$ J","$5,00.10^5$ J"],"correctIndex":0,"correctAnswer":"$0,50.10^5$ J","subQuestions":[],"solutionHtml":"Áp dụng công thức: $Q = \\lambda . m = (0,25.10^5) \\times 2 = 0,50.10^5 J = 50\\,000$ J.","rawSolution":"Áp dụng công thức: $Q = \\lambda . m = (0,25.10^5) \\times 2 = 0,50.10^5 J = 50\\,000$ J."}]},{"blockId":"single_d45c8cbe-4627-4023-b0f3-329381d32b45_11","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"d45c8cbe-4627-4023-b0f3-329381d32b45","type":"mcq","level":"H","chapterName":"Chương 1: vật lý nhiệt","points":0.5,"textHtml":"Trong thí nghiệm thực hành đo nhiệt nóng chảy riêng của nước đá, thao tác khuấy liên tục hỗn hợp nước và nước đá có tác dụng gì?","rawText":"Trong thí nghiệm thực hành đo nhiệt nóng chảy riêng của nước đá, thao tác khuấy liên tục hỗn hợp nước và nước đá có tác dụng gì?","ownImageUrl":"","optionsHtml":["Làm tăng công suất tỏa nhiệt của dây điện trở.","Giúp nhiệt độ trong bình nhiệt lượng kế đồng đều, nước đá trao đổi nhiệt tốt và tan đều.","Làm cho nước đá tan nhanh hơn mà không cần thu nhiệt lượng.","Tránh làm tăng nhiệt độ của bình."],"optionsRaw":["Làm tăng công suất tỏa nhiệt của dây điện trở.","Giúp nhiệt độ trong bình nhiệt lượng kế đồng đều, nước đá trao đổi nhiệt tốt và tan đều.","Làm cho nước đá tan nhanh hơn mà không cần thu nhiệt lượng.","Tránh làm tăng nhiệt độ của bình."],"correctIndex":1,"correctAnswer":"Giúp nhiệt độ trong bình nhiệt lượng kế đồng đều, nước đá trao đổi nhiệt tốt và tan đều.","subQuestions":[],"solutionHtml":"Khuấy đều giúp nhiệt lượng do dây điện trở tỏa ra được phân bố đều khắp bình, đảm bảo hỗn hợp có nhiệt độ đồng nhất và nước đá trao đổi nhiệt nhanh, chính xác.","rawSolution":"Khuấy đều giúp nhiệt lượng do dây điện trở tỏa ra được phân bố đều khắp bình, đảm bảo hỗn hợp có nhiệt độ đồng nhất và nước đá trao đổi nhiệt nhanh, chính xác."}]},{"blockId":"single_f0819bcb-d20d-4f89-91a7-c4b9e20d7ed4_12","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"f0819bcb-d20d-4f89-91a7-c4b9e20d7ed4","type":"mcq","level":"H","chapterName":"Chương 1: vật lý nhiệt","points":0.5,"textHtml":"Tính nhiệt lượng cần cung cấp để làm nóng chảy hoàn toàn $0,5$ kg nước đá ở $0^\\circ C$. Cho biết nhiệt nóng chảy riêng của nước đá là $\\lambda = 3,34.10^5$ J/kg.","rawText":"Tính nhiệt lượng cần cung cấp để làm nóng chảy hoàn toàn $0,5$ kg nước đá ở $0^\\circ C$. Cho biết nhiệt nóng chảy riêng của nước đá là $\\lambda = 3,34.10^5$ J/kg.","ownImageUrl":"","optionsHtml":["$167\\,000$ J","$668\\,000$ J","$334\\,000$ J","$167$ J"],"optionsRaw":["$167\\,000$ J","$668\\,000$ J","$334\\,000$ J","$167$ J"],"correctIndex":0,"correctAnswer":"$167\\,000$ J","subQuestions":[],"solutionHtml":"Nhiệt lượng cần cung cấp: $Q = \\lambda . m = 3,34.10^5 \\times 0,5 = 1,67.10^5 J = 167\\,000$ J.","rawSolution":"Nhiệt lượng cần cung cấp: $Q = \\lambda . m = 3,34.10^5 \\times 0,5 = 1,67.10^5 J = 167\\,000$ J."}]},{"blockId":"single_d02ea654-1a9d-4a19-8032-6bf8fd364117_13","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"d02ea654-1a9d-4a19-8032-6bf8fd364117","type":"mcq","level":"H","chapterName":"Chương 1: vật lý nhiệt","points":0.5,"textHtml":"Quan sát đồ thị Hình 5.1 SGK (Sự thay đổi nhiệt độ theo thời gian). Đoạn thẳng nằm ngang từ $\\tau = 0$ s đến điểm M ($\\tau_M = 600$ s) với nhiệt độ $t = 0^\\circ C$ biểu diễn quá trình nào?","rawText":"Quan sát đồ thị Hình 5.1 SGK (Sự thay đổi nhiệt độ theo thời gian). Đoạn thẳng nằm ngang từ $\\tau = 0$ s đến điểm M ($\\tau_M = 600$ s) với nhiệt độ $t = 0^\\circ C$ biểu diễn quá trình nào?","ownImageUrl":"","optionsHtml":["Quá trình nước đá đang tăng nhiệt độ từ $-10^\\circ C$ lên $0^\\circ C$.","Quá trình nước đá đang nóng chảy hoàn toàn ở $0^\\circ C$.","Quá trình nước lỏng đang tăng nhiệt độ từ $0^\\circ C$ lên $1,5^\\circ C$.","Quá trình nước lỏng đang sôi."],"optionsRaw":["Quá trình nước đá đang tăng nhiệt độ từ $-10^\\circ C$ lên $0^\\circ C$.","Quá trình nước đá đang nóng chảy hoàn toàn ở $0^\\circ C$.","Quá trình nước lỏng đang tăng nhiệt độ từ $0^\\circ C$ lên $1,5^\\circ C$.","Quá trình nước lỏng đang sôi."],"correctIndex":1,"correctAnswer":"Quá trình nước đá đang nóng chảy hoàn toàn ở $0^\\circ C$.","subQuestions":[],"solutionHtml":"Đoạn nằm ngang tại nhiệt độ không đổi $0^\\circ C$ ứng với thời gian $\\tau_M = 600$ s chính là quá trình truyền nhiệt làm nước đá trong bình nóng chảy hoàn toàn.","rawSolution":"Đoạn nằm ngang tại nhiệt độ không đổi $0^\\circ C$ ứng với thời gian $\\tau_M = 600$ s chính là quá trình truyền nhiệt làm nước đá trong bình nóng chảy hoàn toàn."}]},{"blockId":"single_1ddbc608-7d1b-41bd-941b-50a6289026b0_14","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"1ddbc608-7d1b-41bd-941b-50a6289026b0","type":"mcq","level":"H","chapterName":"Chương 1: vật lý nhiệt","points":0.5,"textHtml":"Trong kĩ thuật hàn các chi tiết kim loại (như dây điện, mạch điện tử), người ta thường dùng thiếc hàn vì thiếc có đặc điểm gì nổi bật?","rawText":"Trong kĩ thuật hàn các chi tiết kim loại (như dây điện, mạch điện tử), người ta thường dùng thiếc hàn vì thiếc có đặc điểm gì nổi bật?","ownImageUrl":"","optionsHtml":["Thiếc có nhiệt độ nóng chảy thấp hơn nhiều so với các kim loại cần hàn (đồng, sắt).","Thiếc có nhiệt nóng chảy riêng vô cùng lớn.","Thiếc không bị nóng chảy khi dùng mỏ hàn.","Thiếc cứng hơn sắt và đồng sau khi đông đặc."],"optionsRaw":["Thiếc có nhiệt độ nóng chảy thấp hơn nhiều so với các kim loại cần hàn (đồng, sắt).","Thiếc có nhiệt nóng chảy riêng vô cùng lớn.","Thiếc không bị nóng chảy khi dùng mỏ hàn.","Thiếc cứng hơn sắt và đồng sau khi đông đặc."],"correctIndex":0,"correctAnswer":"Thiếc có nhiệt độ nóng chảy thấp hơn nhiều so với các kim loại cần hàn (đồng, sắt).","subQuestions":[],"solutionHtml":"Thiếc có nhiệt độ nóng chảy thấp (khoảng $232^\\circ C$), khi dùng mỏ hàn nhiệt độ vừa phải, thiếc dễ dàng nóng chảy chảy vào mối nối mà không làm nóng chảy hay biến dạng các linh kiện kim loại cần hàn (đồng, thép có nhiệt độ nóng chảy rất cao).","rawSolution":"Thiếc có nhiệt độ nóng chảy thấp (khoảng $232^\\circ C$), khi dùng mỏ hàn nhiệt độ vừa phải, thiếc dễ dàng nóng chảy chảy vào mối nối mà không làm nóng chảy hay biến dạng các linh kiện kim loại cần hàn (đồng, thép có nhiệt độ nóng chảy rất cao)."}]},{"blockId":"single_5a3a27a8-2287-4ff1-add7-a7a198b769bd_15","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"5a3a27a8-2287-4ff1-add7-a7a198b769bd","type":"mcq","level":"VD","chapterName":"Chương 1: vật lý nhiệt","points":0.5,"textHtml":"Tính thời gian cần thiết để làm nóng chảy hoàn toàn $2$ kg đồng có nhiệt độ ban đầu $30^\\circ C$ trong một lò nung điện có công suất $20\\,000$ W. Biết hiệu suất lò nung là $50\\%$. Cho nhiệt dung riêng của đồng $c = 380$ J/kg.K, nhiệt độ nóng chảy của đồng $t_{nc} = 1084^\\circ C$, nhiệt nóng chảy riêng của đồng $\\lambda = 1,80.10^5$ J/kg.","rawText":"Tính thời gian cần thiết để làm nóng chảy hoàn toàn $2$ kg đồng có nhiệt độ ban đầu $30^\\circ C$ trong một lò nung điện có công suất $20\\,000$ W. Biết hiệu suất lò nung là $50\\%$. Cho nhiệt dung riêng của đồng $c = 380$ J/kg.K, nhiệt độ nóng chảy của đồng $t_{nc} = 1084^\\circ C$, nhiệt nóng chảy riêng của đồng $\\lambda = 1,80.10^5$ J/kg.","ownImageUrl":"","optionsHtml":["$116,1 giây$","$232,2 giây$","$58,1 giây$","$1161 giây$"],"optionsRaw":["$116,1 giây$","$232,2 giây$","$58,1 giây$","$1161 giây$"],"correctIndex":1,"correctAnswer":"$232,2 giây$","subQuestions":[],"solutionHtml":"1. Nhiệt lượng cần để nâng đồng từ $30^\\circ C$ lên $1084^\\circ C$:<br>$Q_1 = m.c.(t_{nc} - t_1) = 2 \\times 380 \\times (1084 - 30) = 801\\,040$ J.<br>2. Nhiệt lượng cần để làm nóng chảy hoàn toàn đồng ở $1084^\\circ C$:<br>$Q_2 = \\lambda . m = 1,80.10^5 \\times 2 = 360\\,000$ J.<br>3. Tổng nhiệt lượng có ích cần thu vào: $Q_{ci} = Q_1 + Q_2 = 801\\,040 + 360\\,000 = 1\\,161\\,040$ J.<br>4. Vì hiệu suất lò $H = 50\\%$ nên tổng năng lượng điện lò tiêu thụ là:<br>$A = \\frac{Q_{ci}}{H} = \\frac{1\\,161\\,040}{0,5} = 2\\,322\\,080$ J.<br>5. Thời gian nung: $\\tau = \\frac{A}{\\mathcal{P}} = \\frac{2\\,322\\,080}{20\\,000} = 116,104 s \\approx 116,1 giây$.","rawSolution":"1. Nhiệt lượng cần để nâng đồng từ $30^\\circ C$ lên $1084^\\circ C$:\n$Q_1 = m.c.(t_{nc} - t_1) = 2 \\times 380 \\times (1084 - 30) = 801\\,040$ J.\n2. Nhiệt lượng cần để làm nóng chảy hoàn toàn đồng ở $1084^\\circ C$:\n$Q_2 = \\lambda . m = 1,80.10^5 \\times 2 = 360\\,000$ J.\n3. Tổng nhiệt lượng có ích cần thu vào: $Q_{ci} = Q_1 + Q_2 = 801\\,040 + 360\\,000 = 1\\,161\\,040$ J.\n4. Vì hiệu suất lò $H = 50\\%$ nên tổng năng lượng điện lò tiêu thụ là:\n$A = \\frac{Q_{ci}}{H} = \\frac{1\\,161\\,040}{0,5} = 2\\,322\\,080$ J.\n5. Thời gian nung: $\\tau = \\frac{A}{\\mathcal{P}} = \\frac{2\\,322\\,080}{20\\,000} = 116,104 s \\approx 116,1 giây$."}]},{"blockId":"single_1ecb5645-5600-45da-9131-e7c8bce890c2_16","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"1ecb5645-5600-45da-9131-e7c8bce890c2","type":"mcq","level":"VD","chapterName":"Chương 1: vật lý nhiệt","points":0.5,"textHtml":"Dùng một bếp điện có công suất $1000$ W để đun nóng chảy $0,5$ kg một chất rắn ở đúng nhiệt độ nóng chảy của nó. Biết hiệu suất của bếp đun là $80\\%$. Thời gian đun từ khi bắt đầu nóng chảy đến khi tan hoàn toàn là $2 phút  5 giây$ (tức $125$ s). Nhiệt nóng chảy riêng của chất đó là:","rawText":"Dùng một bếp điện có công suất $1000$ W để đun nóng chảy $0,5$ kg một chất rắn ở đúng nhiệt độ nóng chảy của nó. Biết hiệu suất của bếp đun là $80\\%$. Thời gian đun từ khi bắt đầu nóng chảy đến khi tan hoàn toàn là $2 phút  5 giây$ (tức $125$ s). Nhiệt nóng chảy riêng của chất đó là:","ownImageUrl":"","optionsHtml":["$2,0.10^5$ J/kg","$2,5.10^5$ J/kg","$1,6.10^5$ J/kg","$1,0.10^5$ J/kg"],"optionsRaw":["$2,0.10^5$ J/kg","$2,5.10^5$ J/kg","$1,6.10^5$ J/kg","$1,0.10^5$ J/kg"],"correctIndex":0,"correctAnswer":"$2,0.10^5$ J/kg","subQuestions":[],"solutionHtml":"1. Điện năng bếp tiêu thụ: $A = \\mathcal{P} . \\tau = 1000 \\times 125 = 125\\,000$ J.<br>2. Nhiệt lượng có ích làm chất rắn nóng chảy: $Q = A . H = 125\\,000 \\times 0,80 = 100\\,000$ J.<br>3. Nhiệt nóng chảy riêng: $\\lambda = \\frac{Q}{m} = \\frac{100\\,000}{0,5} = 200\\,000 J/kg = 2,0.10^5$ J/kg.","rawSolution":"1. Điện năng bếp tiêu thụ: $A = \\mathcal{P} . \\tau = 1000 \\times 125 = 125\\,000$ J.\n2. Nhiệt lượng có ích làm chất rắn nóng chảy: $Q = A . H = 125\\,000 \\times 0,80 = 100\\,000$ J.\n3. Nhiệt nóng chảy riêng: $\\lambda = \\frac{Q}{m} = \\frac{100\\,000}{0,5} = 200\\,000 J/kg = 2,0.10^5$ J/kg."}]},{"blockId":"single_3a986fcf-5cf0-4b70-9046-d551c33f0e58_17","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"3a986fcf-5cf0-4b70-9046-d551c33f0e58","type":"mcq","level":"VD","chapterName":"Chương 1: vật lý nhiệt","points":0.5,"textHtml":"Trong thí nghiệm đo nhiệt nóng chảy riêng của nước đá (Bảng 5.2 SGK), với khối lượng nước đá $m = 0,25$ kg, công suất điện trở trung bình $\\overline{\\mathcal{P}} = 14,24$ W. Thời gian nóng chảy hoàn toàn đọc từ đồ thị là $\\tau_M = 600$ s. Giá trị nhiệt nóng chảy riêng $\\lambda$ đo được từ thí nghiệm và sai số tỉ đối so với chuẩn $\\lambda_{chuẩn} = 3,34.10^5$ J/kg lần lượt là:","rawText":"Trong thí nghiệm đo nhiệt nóng chảy riêng của nước đá (Bảng 5.2 SGK), với khối lượng nước đá $m = 0,25$ kg, công suất điện trở trung bình $\\overline{\\mathcal{P}} = 14,24$ W. Thời gian nóng chảy hoàn toàn đọc từ đồ thị là $\\tau_M = 600$ s. Giá trị nhiệt nóng chảy riêng $\\lambda$ đo được từ thí nghiệm và sai số tỉ đối so với chuẩn $\\lambda_{chuẩn} = 3,34.10^5$ J/kg lần lượt là:","ownImageUrl":"","optionsHtml":["$\\lambda = 3,4176.10^4$ J/kg; Sai số $2,32\\%$","$\\lambda = 3,4176.10^5$ J/kg; Sai số $2,32\\%$","$\\lambda = 3,3400.10^5$ J/kg; Sai số $0\\%$","$\\lambda = 3,5500.10^5$ J/kg; Sai số $6,28\\%$"],"optionsRaw":["$\\lambda = 3,4176.10^4$ J/kg; Sai số $2,32\\%$","$\\lambda = 3,4176.10^5$ J/kg; Sai số $2,32\\%$","$\\lambda = 3,3400.10^5$ J/kg; Sai số $0\\%$","$\\lambda = 3,5500.10^5$ J/kg; Sai số $6,28\\%$"],"correctIndex":1,"correctAnswer":"$\\lambda = 3,4176.10^5$ J/kg; Sai số $2,32\\%$","subQuestions":[],"solutionHtml":"1. Theo công thức thí nghiệm (Mục II.5 SGK):<br>$\\lambda_{đo} = \\frac{\\overline{\\mathcal{P}} . \\tau_M}{m} = \\frac{14,24 \\times 600}{0,025} = 3,4176.10^5$ J/kg.<br>So với giá trị bảng 5.1 là $3,34.10^5$ J/kg:<br>Sai số tỉ đối: $\\delta = \\frac{|3,4176 - 3,34|}{3,34} \\times 100\\% \\approx 2,32\\%$.","rawSolution":"1. Theo công thức thí nghiệm (Mục II.5 SGK):\n$\\lambda_{đo} = \\frac{\\overline{\\mathcal{P}} . \\tau_M}{m} = \\frac{14,24 \\times 600}{0,025} = 3,4176.10^5$ J/kg.\nSo với giá trị bảng 5.1 là $3,34.10^5$ J/kg:\nSai số tỉ đối: $\\delta = \\frac{|3,4176 - 3,34|}{3,34} \\times 100\\% \\approx 2,32\\%$."}]},{"blockId":"single_69da9ef0-2ded-4548-bf53-dda9395aaf7d_18","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"69da9ef0-2ded-4548-bf53-dda9395aaf7d","type":"mcq","level":"VD","chapterName":"Chương 1: vật lý nhiệt","points":0.5,"textHtml":"Từ Bảng 5.2 SGK: Khối lượng nước đá trong bình nhiệt lượng kế là $m = 0,25$ kg, công suất đun trung bình $\\overline{\\mathcal{P}} = 14,24$ W. Tại thời điểm $\\tau_M = 600$ s nước đá tan hết. Tiếp tục đun đến $\\tau = 960$ s (thêm 360 giây) thì nhiệt độ của nước tăng lên $t = 1,5^\\circ C$. Bỏ qua sự mất nhiệt ra môi trường và nhiệt dung của bình. Nhiệt dung riêng của nước $c$ tính được từ giai đoạn này là:","rawText":"Từ Bảng 5.2 SGK: Khối lượng nước đá trong bình nhiệt lượng kế là $m = 0,25$ kg, công suất đun trung bình $\\overline{\\mathcal{P}} = 14,24$ W. Tại thời điểm $\\tau_M = 600$ s nước đá tan hết. Tiếp tục đun đến $\\tau = 960$ s (thêm 360 giây) thì nhiệt độ của nước tăng lên $t = 1,5^\\circ C$. Bỏ qua sự mất nhiệt ra môi trường và nhiệt dung của bình. Nhiệt dung riêng của nước $c$ tính được từ giai đoạn này là:","ownImageUrl":"","optionsHtml":["$1367$ J/kg.K","$4180$ J/kg.K","$13670$ J/kg.K","$2734$ J/kg.K"],"optionsRaw":["$1367$ J/kg.K","$4180$ J/kg.K","$13670$ J/kg.K","$2734$ J/kg.K"],"correctIndex":0,"correctAnswer":"$1367$ J/kg.K","subQuestions":[],"solutionHtml":"1. Thời gian đun nước tăng nhiệt độ: $\\Delta \\tau = 960 - 600 = 360$ s.<br>2. Nhiệt lượng điện cung cấp trong giai đoạn này: $Q = \\overline{\\mathcal{P}} . \\Delta \\tau = 14,24 \\times 360 = 5126,4$ J.<br>3. Độ tăng nhiệt độ của nước: $\\Delta t = 1,5 - 0 = 1,5^\\circ C$.<br>4. Ta có $Q = m . c . \\Delta t \\Rightarrow c = \\frac{Q}{m . \\Delta t} = \\frac{5126,4}{0,25 \\times 1,5} = 1367,04$ J/kg.K.<br>*(Nhận xét: Giá trị này khác với lý thuyết 4180 J/kg.K do trong thí nghiệm thực tế bình nhiệt lượng kế thu nhiệt và có sự thất thoát nhiệt ra môi trường bên ngoài)*.","rawSolution":"1. Thời gian đun nước tăng nhiệt độ: $\\Delta \\tau = 960 - 600 = 360$ s.\n2. Nhiệt lượng điện cung cấp trong giai đoạn này: $Q = \\overline{\\mathcal{P}} . \\Delta \\tau = 14,24 \\times 360 = 5126,4$ J.\n3. Độ tăng nhiệt độ của nước: $\\Delta t = 1,5 - 0 = 1,5^\\circ C$.\n4. Ta có $Q = m . c . \\Delta t \\Rightarrow c = \\frac{Q}{m . \\Delta t} = \\frac{5126,4}{0,25 \\times 1,5} = 1367,04$ J/kg.K.\n*(Nhận xét: Giá trị này khác với lý thuyết 4180 J/kg.K do trong thí nghiệm thực tế bình nhiệt lượng kế thu nhiệt và có sự thất thoát nhiệt ra môi trường bên ngoài)*."}]},{"blockId":"single_a939bb52-75a8-44aa-bfb5-778f770e2f7b_19","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"a939bb52-75a8-44aa-bfb5-778f770e2f7b","type":"mcq","level":"VD","chapterName":"Chương 1: vật lý nhiệt","points":0.5,"textHtml":"Một bình nhiệt lượng kế chứa $0,4$ kg nước đá ở $0^\\circ C$. Người ta thả vào bình một thỏi đồng khối lượng $1$ kg được nung nóng tới $500^\\circ C$. Bỏ qua sự trao đổi nhiệt với môi trường và bình chứa. Cho nhiệt dung riêng của đồng $c_{Cu} = 380$ J/kg.K, nhiệt nóng chảy riêng của nước đá $\\lambda = 3,34.10^5$ J/kg. Kết luận nào sau đây là ĐÚNG về trạng thái cân bằng nhiệt?","rawText":"Một bình nhiệt lượng kế chứa $0,4$ kg nước đá ở $0^\\circ C$. Người ta thả vào bình một thỏi đồng khối lượng $1$ kg được nung nóng tới $500^\\circ C$. Bỏ qua sự trao đổi nhiệt với môi trường và bình chứa. Cho nhiệt dung riêng của đồng $c_{Cu} = 380$ J/kg.K, nhiệt nóng chảy riêng của nước đá $\\lambda = 3,34.10^5$ J/kg. Kết luận nào sau đây là ĐÚNG về trạng thái cân bằng nhiệt?","ownImageUrl":"","optionsHtml":["Nước đá tan hết hoàn toàn và nhiệt độ sau cân bằng lớn hơn $0^\\circ C$.","Nước đá không tan hết, khối lượng nước đá bị tan chảy là khoảng $0,569$ kg.","Nước đá không tan hết, khối lượng nước đá đã tan chảy là khoảng $0,569$ kg (vượt quá $0,4$ kg).","Nước đá không tan hết, khối lượng nước đá đã tan chảy là khoảng $0,569$ kg (sai), thực tế toàn bộ $0,4$ kg nước đá tan hết và nhiệt độ bằng $0^\\circ C$."],"optionsRaw":["Nước đá tan hết hoàn toàn và nhiệt độ sau cân bằng lớn hơn $0^\\circ C$.","Nước đá không tan hết, khối lượng nước đá bị tan chảy là khoảng $0,569$ kg.","Nước đá không tan hết, khối lượng nước đá đã tan chảy là khoảng $0,569$ kg (vượt quá $0,4$ kg).","Nước đá không tan hết, khối lượng nước đá đã tan chảy là khoảng $0,569$ kg (sai), thực tế toàn bộ $0,4$ kg nước đá tan hết và nhiệt độ bằng $0^\\circ C$."],"correctIndex":3,"correctAnswer":"Nước đá không tan hết, khối lượng nước đá đã tan chảy là khoảng $0,569$ kg (sai), thực tế toàn bộ $0,4$ kg nước đá tan hết và nhiệt độ bằng $0^\\circ C$.","subQuestions":[],"solutionHtml":"1. Nhiệt lượng tối đa thỏi đồng có thể tỏa ra khi nguội từ $500^\\circ C$ xuống $0^\\circ C$:<br>$Q_{tỏa max} = m_{Cu} . c_{Cu} . (500 - 0) = 1 \\times 380 \\times 500 = 190\\,000$ J.<br>2. Nhiệt lượng cần thiết để làm tan chảy hoàn toàn toàn bộ $0,4$ kg nước đá ở $0^\\circ C$:<br>$Q_{tan hết} = \\lambda . m_{đá} = 3,34.10^5 \\times 0,4 = 133\\,600$ J.<br>3. So sánh thấy $Q_{tỏa max} = 190\\,000 J &gt; Q_{tan hết} = 133\\,600$ J.<br>Do đó, toàn bộ $0,4$ kg nước đá **sẽ tan hết hoàn toàn**, và lượng nhiệt thừa $190\\,000 - 133\\,600 = 56\\,400$ J sẽ tiếp tục làm nước nóng lên trên $0^\\circ C$.","rawSolution":"1. Nhiệt lượng tối đa thỏi đồng có thể tỏa ra khi nguội từ $500^\\circ C$ xuống $0^\\circ C$:\n$Q_{tỏa max} = m_{Cu} . c_{Cu} . (500 - 0) = 1 \\times 380 \\times 500 = 190\\,000$ J.\n2. Nhiệt lượng cần thiết để làm tan chảy hoàn toàn toàn bộ $0,4$ kg nước đá ở $0^\\circ C$:\n$Q_{tan hết} = \\lambda . m_{đá} = 3,34.10^5 \\times 0,4 = 133\\,600$ J.\n3. So sánh thấy $Q_{tỏa max} = 190\\,000 J > Q_{tan hết} = 133\\,600$ J.\nDo đó, toàn bộ $0,4$ kg nước đá **sẽ tan hết hoàn toàn**, và lượng nhiệt thừa $190\\,000 - 133\\,600 = 56\\,400$ J sẽ tiếp tục làm nước nóng lên trên $0^\\circ C$."}]}]}</script>
+  <script>
+    (function() {
+      var dataEl = document.getElementById('edusync-runtime-data');
+      var EXAM = JSON.parse(dataEl.textContent || '{}');
+      var LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+      var TF_LABELS = ['a', 'b', 'c', 'd', 'e', 'f'];
+
+      function shuffle(arr) {
+        var copy = arr.slice();
+        for (var i = copy.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var tmp = copy[i]; copy[i] = copy[j]; copy[j] = tmp;
+        }
+        return copy;
+      }
+
+      var blocks = EXAM.shuffleQuestions ? shuffle(EXAM.blocks || []) : (EXAM.blocks || []);
+      var flatQuestions = [];
+      blocks.forEach(function(block) {
+        block.questions.forEach(function(q) {
+          if (q.type === 'mcq' && EXAM.shuffleOptions && Array.isArray(q.optionsHtml)) {
+            var tagged = q.optionsHtml.map(function(html, idx) {
+              return { html: html, raw: q.optionsRaw[idx], isCorrect: idx === q.correctIndex };
+            });
+            var mixed = shuffle(tagged);
+            q.optionsHtml = mixed.map(function(m) { return m.html; });
+            q.optionsRaw = mixed.map(function(m) { return m.raw; });
+            q.correctIndex = Math.max(0, mixed.findIndex(function(m) { return m.isCorrect; }));
+          }
+          q.displayNumber = flatQuestions.length + 1;
+          flatQuestions.push(q);
+        });
+      });
+
+      var userAnswers = {};
+      var submitted = false;
+      var durationLimit = (EXAM.durationMinutes || 0) > 0 ? EXAM.durationMinutes * 60 : 0;
+      var startTime = Date.now();
+      var timerHandle = null;
+
+      function fmtTime(sec) {
+        var s = Math.max(0, Math.floor(sec));
+        var m = Math.floor(s / 60);
+        var r = s % 60;
+        return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
+      }
+
+      function isQuestionAnswered(q) {
+        var ans = userAnswers[q.id];
+        if (q.type === 'mcq') return typeof ans === 'number';
+        if (q.type === 'short') return typeof ans === 'string' && ans.trim().length > 0;
+        if (q.type === 'group-tf') {
+          if (!ans || typeof ans !== 'object') return false;
+          return q.subQuestions.some(function(sq) { return ans[sq.id] === 'True' || ans[sq.id] === 'False'; });
+        }
+        return false;
+      }
+
+      function updateProgress() {
+        var done = flatQuestions.filter(isQuestionAnswered).length;
+        document.getElementById('progressLabel').textContent = done + '/' + flatQuestions.length;
+        document.getElementById('sidebarCount').textContent = 'Đã làm ' + done + '/' + flatQuestions.length;
+        flatQuestions.forEach(function(q) {
+          var pBtn = document.getElementById('pbtn_' + q.displayNumber);
+          if (!pBtn || submitted) return;
+          pBtn.className = 'p-btn mono' + (isQuestionAnswered(q) ? ' done' : '');
+        });
+      }
+
+      function buildQuestionEl(q) {
+        var card = document.createElement('article');
+        card.className = 'q-card';
+        card.id = 'qcard_' + q.displayNumber;
+
+        var header = document.createElement('div');
+        header.className = 'q-header';
+        var leftMeta = '<span class="q-num">Câu ' + q.displayNumber + '</span>';
+        var tags = [q.level ? ('Mức ' + q.level) : '', q.points + ' đ', q.chapterName || ''].filter(Boolean).join(' · ');
+        header.innerHTML = leftMeta + '<span id="qstatus_' + q.displayNumber + '" class="q-status">' + tags + '</span>';
+        card.appendChild(header);
+
+        var qTextEl = document.createElement('div');
+        qTextEl.className = 'q-text';
+        qTextEl.innerHTML = q.textHtml;
+        card.appendChild(qTextEl);
+
+        if (q.ownImageUrl) {
+          var fig = document.createElement('div');
+          fig.className = 'q-figure';
+          var img = document.createElement('img');
+          img.src = q.ownImageUrl;
+          img.alt = 'Hình minh họa câu ' + q.displayNumber;
+          fig.appendChild(img);
+          card.appendChild(fig);
+        }
+
+        if (q.type === 'mcq') {
+          var grid = document.createElement('div');
+          grid.className = 'options-grid';
+          q.optionsHtml.forEach(function(optHtml, optIdx) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'opt-btn';
+            btn.id = 'opt_' + q.id + '_' + optIdx;
+            btn.innerHTML = '<span class="opt-letter mono">' + (LETTERS[optIdx] || optIdx + 1) + '</span><span style="flex:1;">' + optHtml + '</span>';
+            btn.addEventListener('click', function() {
+              if (submitted) return;
+              userAnswers[q.id] = optIdx;
+              q.optionsHtml.forEach(function(_, i2) {
+                var el = document.getElementById('opt_' + q.id + '_' + i2);
+                if (el) el.classList.toggle('selected', i2 === optIdx);
+              });
+              updateProgress();
+            });
+            grid.appendChild(btn);
+          });
+          card.appendChild(grid);
+        } else if (q.type === 'group-tf') {
+          var list = document.createElement('div');
+          list.className = 'tf-list';
+          q.subQuestions.forEach(function(sq, sIdx) {
+            var row = document.createElement('div');
+            row.className = 'tf-row';
+            row.id = 'tfrow_' + sq.id;
+
+            var txt = document.createElement('div');
+            txt.className = 'tf-text';
+            txt.innerHTML = '<strong>' + (TF_LABELS[sIdx] || (sIdx + 1)) + ')</strong> ' + sq.textHtml;
+            row.appendChild(txt);
+
+            var actions = document.createElement('div');
+            actions.className = 'tf-actions';
+            ['True', 'False'].forEach(function(val) {
+              var b = document.createElement('button');
+              b.type = 'button';
+              b.className = 'tf-choice';
+              b.id = 'tfbtn_' + sq.id + '_' + val;
+              b.textContent = val === 'True' ? 'Đúng' : 'Sai';
+              b.addEventListener('click', function() {
+                if (submitted) return;
+                if (!userAnswers[q.id] || typeof userAnswers[q.id] !== 'object') userAnswers[q.id] = {};
+                userAnswers[q.id][sq.id] = val;
+                var bt = document.getElementById('tfbtn_' + sq.id + '_True');
+                var bf = document.getElementById('tfbtn_' + sq.id + '_False');
+                if (bt) bt.classList.toggle('active', val === 'True');
+                if (bf) bf.classList.toggle('active', val === 'False');
+                updateProgress();
+              });
+              actions.appendChild(b);
+            });
+            row.appendChild(actions);
+            list.appendChild(row);
+          });
+          card.appendChild(list);
+        } else {
+          var sBox = document.createElement('div');
+          sBox.className = 'short-box';
+          var inp = document.createElement('input');
+          inp.type = 'text';
+          inp.className = 'short-input';
+          inp.id = 'short_' + q.id;
+          inp.placeholder = 'Nhập đáp số (vd: 2.6 hoặc 36)';
+          inp.addEventListener('input', function() {
+            if (submitted) return;
+            userAnswers[q.id] = inp.value;
+            updateProgress();
+          });
+          var fb = document.createElement('span');
+          fb.id = 'shortfb_' + q.id;
+          fb.className = 'short-feedback';
+          sBox.appendChild(inp);
+          sBox.appendChild(fb);
+          card.appendChild(sBox);
+        }
+
+        if (q.solutionHtml) {
+          var sol = document.createElement('div');
+          sol.className = 'solution-box';
+          sol.id = 'sol_' + q.id;
+          sol.innerHTML = '<strong>Lời giải chi tiết:</strong><div style="margin-top:4px;">' + q.solutionHtml + '</div>';
+          card.appendChild(sol);
+        }
+
+        return card;
+      }
+
+      function renderExam() {
+        var root = document.getElementById('questionsRoot');
+        var pal = document.getElementById('paletteRoot');
+        root.innerHTML = '';
+        pal.innerHTML = '';
+
+        blocks.forEach(function(block) {
+          if (block.contextHtml || block.sharedImageUrl) {
+            var groupEl = document.createElement('section');
+            groupEl.className = 'context-group';
+
+            var head = document.createElement('div');
+            head.className = 'context-header';
+            var firstNum = block.questions[0].displayNumber;
+            var lastNum = block.questions[block.questions.length - 1].displayNumber;
+            var labelText = block.questions.length > 1
+              ? 'Dữ liệu dùng chung cho Câu ' + firstNum + ' – Câu ' + lastNum
+              : 'Dữ liệu đề bài (Câu ' + firstNum + ')';
+            var html = '<div class="context-label">' + labelText + '</div>';
+            if (block.contextHtml) {
+              html += '<div class="context-body">' + block.contextHtml + '</div>';
+            }
+            head.innerHTML = html;
+            if (block.sharedImageUrl) {
+              var fig = document.createElement('div');
+              fig.className = 'q-figure';
+              var img = document.createElement('img');
+              img.src = block.sharedImageUrl;
+              img.alt = labelText;
+              fig.appendChild(img);
+              head.appendChild(fig);
+            }
+            groupEl.appendChild(head);
+
+            var inner = document.createElement('div');
+            inner.className = 'context-questions';
+            block.questions.forEach(function(q) {
+              inner.appendChild(buildQuestionEl(q));
+            });
+            groupEl.appendChild(inner);
+            root.appendChild(groupEl);
+          } else {
+            block.questions.forEach(function(q) {
+              root.appendChild(buildQuestionEl(q));
+            });
+          }
+        });
+
+        flatQuestions.forEach(function(q) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'p-btn mono';
+          b.id = 'pbtn_' + q.displayNumber;
+          b.textContent = String(q.displayNumber);
+          b.addEventListener('click', function() {
+            var target = document.getElementById('qcard_' + q.displayNumber);
+            if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+          pal.appendChild(b);
+        });
+
+        updateProgress();
+        if (window.MathJax && window.MathJax.typesetPromise) {
+          window.MathJax.typesetPromise().catch(function() {});
+        }
+      }
+
+      function normalizeShort(val) {
+        return String(val || '').trim().replace(/,/g, '.').replace(/\s+/g, '').toLowerCase();
+      }
+
+      function isShortMatch(userVal, expectedVal) {
+        var u = normalizeShort(userVal);
+        var e = normalizeShort(expectedVal);
+        if (!u) return false;
+        if (u === e) return true;
+        var nu = parseFloat(u);
+        var ne = parseFloat(e);
+        if (!isNaN(nu) && !isNaN(ne) && String(nu) === u || !isNaN(nu) && !isNaN(ne)) {
+          if (/^-?\d+(?:\.\d+)?$/.test(u) && /^-?\d+(?:\.\d+)?$/.test(e)) {
+            return Math.abs(nu - ne) < 1e-6;
+          }
+        }
+        return false;
+      }
+
+      function gradeAndSubmit(force) {
+        if (submitted) return;
+        var answered = flatQuestions.filter(isQuestionAnswered).length;
+        if (!force && answered < flatQuestions.length) {
+          document.getElementById('confirmMsg').textContent =
+            'Bạn mới làm ' + answered + '/' + flatQuestions.length + ' câu. Bạn có chắc muốn nộp bài ngay?';
+          document.getElementById('confirmBar').classList.add('visible');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
+        document.getElementById('confirmBar').classList.remove('visible');
+        submitted = true;
+        if (timerHandle) clearInterval(timerHandle);
+
+        var totalScore = 0;
+        var maxScore = EXAM.maxScore || 10;
+        var correctQuestions = 0;
+        var answerDetails = [];
+
+        flatQuestions.forEach(function(q) {
+          var qCorrect = false;
+          var pBtn = document.getElementById('pbtn_' + q.displayNumber);
+          var stEl = document.getElementById('qstatus_' + q.displayNumber);
+          var solEl = document.getElementById('sol_' + q.id);
+          if (solEl) solEl.classList.add('visible');
+
+          if (q.type === 'mcq') {
+            var chosen = typeof userAnswers[q.id] === 'number' ? userAnswers[q.id] : -1;
+            qCorrect = chosen === q.correctIndex;
+            if (qCorrect) {
+              totalScore += q.points;
+              correctQuestions++;
+            }
+            q.optionsHtml.forEach(function(_, i) {
+              var ob = document.getElementById('opt_' + q.id + '_' + i);
+              if (!ob) return;
+              ob.disabled = true;
+              ob.classList.remove('selected');
+              if (i === q.correctIndex) ob.classList.add('correct');
+              else if (i === chosen) ob.classList.add('wrong');
+            });
+            if (stEl) {
+              stEl.textContent = qCorrect ? ('Đúng (+' + q.points + 'đ)') : 'Sai (0đ)';
+              stEl.className = 'q-status ' + (qCorrect ? 'ok' : 'bad');
+            }
+            answerDetails.push({
+              orderIndex: answerDetails.length,
+              questionText: 'Câu ' + q.displayNumber + ': ' + q.rawText,
+              options: q.optionsRaw,
+              selectedIndex: chosen,
+              correctIndex: q.correctIndex,
+              isCorrect: qCorrect,
+              explanation: q.rawSolution
+            });
+          } else if (q.type === 'group-tf') {
+            var tfMap = (userAnswers[q.id] && typeof userAnswers[q.id] === 'object') ? userAnswers[q.id] : {};
+            var rightSubs = 0;
+            q.subQuestions.forEach(function(sq, sIdx) {
+              var picked = tfMap[sq.id] || '';
+              var subOk = picked === sq.correctAnswer;
+              if (subOk) rightSubs++;
+              var row = document.getElementById('tfrow_' + sq.id);
+              if (row) row.classList.add(subOk ? 'ok' : 'bad');
+              ['True', 'False'].forEach(function(v) {
+                var btn = document.getElementById('tfbtn_' + sq.id + '_' + v);
+                if (!btn) return;
+                btn.disabled = true;
+                if (v === sq.correctAnswer) btn.classList.add('right-ans');
+              });
+              answerDetails.push({
+                orderIndex: answerDetails.length,
+                questionText: 'Câu ' + q.displayNumber + (TF_LABELS[sIdx] || '') + ': ' + sq.rawText,
+                options: ['Đúng', 'Sai'],
+                selectedIndex: picked === 'True' ? 0 : (picked === 'False' ? 1 : -1),
+                correctIndex: sq.correctAnswer === 'True' ? 0 : 1,
+                isCorrect: subOk,
+                explanation: sIdx === q.subQuestions.length - 1 ? q.rawSolution : ''
+              });
+            });
+            var earnedRatio = 0;
+            if (q.subQuestions.length === 4) {
+              earnedRatio = rightSubs === 1 ? 0.1 : rightSubs === 2 ? 0.25 : rightSubs === 3 ? 0.5 : rightSubs === 4 ? 1 : 0;
+            } else if (q.subQuestions.length > 0) {
+              earnedRatio = rightSubs / q.subQuestions.length;
+            }
+            var earned = Math.round(q.points * earnedRatio * 100) / 100;
+            totalScore += earned;
+            qCorrect = rightSubs === q.subQuestions.length;
+            if (qCorrect) correctQuestions++;
+            if (stEl) {
+              stEl.textContent = 'Đúng ' + rightSubs + '/' + q.subQuestions.length + ' ý (+' + earned + 'đ)';
+              stEl.className = 'q-status ' + (qCorrect ? 'ok' : 'bad');
+            }
+          } else {
+            var rawInput = document.getElementById('short_' + q.id);
+            var typed = rawInput ? rawInput.value.trim() : '';
+            if (rawInput) rawInput.disabled = true;
+            qCorrect = isShortMatch(typed, q.correctAnswer);
+            if (qCorrect) {
+              totalScore += q.points;
+              correctQuestions++;
+            }
+            var fbEl = document.getElementById('shortfb_' + q.id);
+            if (fbEl) {
+              fbEl.textContent = qCorrect
+                ? ('Chính xác (+' + q.points + 'đ)')
+                : ('Đáp án đúng: ' + q.correctAnswer);
+              fbEl.style.color = qCorrect ? 'var(--ok)' : 'var(--bad)';
+            }
+            if (stEl) {
+              stEl.textContent = qCorrect ? ('Đúng (+' + q.points + 'đ)') : 'Sai (0đ)';
+              stEl.className = 'q-status ' + (qCorrect ? 'ok' : 'bad');
+            }
+            answerDetails.push({
+              orderIndex: answerDetails.length,
+              questionText: 'Câu ' + q.displayNumber + ': ' + q.rawText,
+              options: ['Bài làm: ' + (typed || '(bỏ trống)'), 'Đáp án chuẩn: ' + q.correctAnswer],
+              selectedIndex: qCorrect ? 1 : 0,
+              correctIndex: 1,
+              isCorrect: qCorrect,
+              explanation: q.rawSolution
+            });
+          }
+
+          if (pBtn) {
+            pBtn.className = 'p-btn mono ' + (qCorrect ? 'ok' : 'bad');
+          }
+        });
+
+        totalScore = Math.round(totalScore * 100) / 100;
+        var pct = maxScore > 0 ? Math.round((totalScore / maxScore) * 1000) / 10 : 0;
+
+        document.getElementById('scoreText').textContent = totalScore + ' / ' + maxScore + ' điểm';
+        document.getElementById('correctText').textContent =
+          'Đúng hoàn toàn ' + correctQuestions + ' / ' + flatQuestions.length + ' câu (' + pct + '%)';
+        document.getElementById('resultScreen').classList.add('visible');
+        document.getElementById('topSubmitBtn').style.display = 'none';
+        document.getElementById('sideSubmitBtn').style.display = 'none';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+
+        if (window.MathJax && window.MathJax.typesetPromise) {
+          window.MathJax.typesetPromise().catch(function() {});
+        }
+
+        if (typeof window.EduSyncSubmitScore === 'function') {
+          window.EduSyncSubmitScore(totalScore, maxScore, correctQuestions, flatQuestions.length, answerDetails);
+        } else if (window.parent && window.parent !== window) {
+          window.parent.postMessage({
+            type: 'QUIZ_RESULT',
+            score: totalScore,
+            maxScore: maxScore,
+            correctCount: correctQuestions,
+            totalQuestions: flatQuestions.length,
+            answerDetails: answerDetails
+          }, '*');
+        }
+      }
+
+      document.getElementById('topSubmitBtn').addEventListener('click', function() { gradeAndSubmit(false); });
+      document.getElementById('sideSubmitBtn').addEventListener('click', function() { gradeAndSubmit(false); });
+      document.getElementById('confirmYesBtn').addEventListener('click', function() { gradeAndSubmit(true); });
+      document.getElementById('confirmCancelBtn').addEventListener('click', function() {
+        document.getElementById('confirmBar').classList.remove('visible');
+      });
+
+      function tickTimer() {
+        if (submitted) return;
+        var elapsed = Math.floor((Date.now() - startTime) / 1000);
+        var box = document.getElementById('timerBox');
+        if (durationLimit > 0) {
+          var rem = Math.max(0, durationLimit - elapsed);
+          box.textContent = fmtTime(rem);
+          box.classList.toggle('urgent', rem <= 60);
+          if (rem <= 0) gradeAndSubmit(true);
+        } else {
+          box.textContent = fmtTime(elapsed);
+        }
+      }
+
+      renderExam();
+      tickTimer();
+      timerHandle = setInterval(tickTimer, 1000);
+    })();
+  </script>
+</body>
+</html>
