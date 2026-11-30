@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Định Luật Boyle</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true
+      },
+      options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre'] }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --accent-soft: #eff6ff;
+      --ok: #047857;
+      --ok-bg: #ecfdf5;
+      --ok-border: #6ee7b7;
+      --bad: #dc2626;
+      --bad-bg: #fef2f2;
+      --bad-border: #fca5a5;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace; font-variant-numeric: tabular-nums; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .exam-title { font-size: 16px; font-weight: 700; margin: 0; color: var(--text); }
+    .exam-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .topbar-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .timer-box {
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: #f1f5f9;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .timer-box.urgent {
+      background: var(--bad-bg);
+      color: var(--bad);
+      border: 1px solid var(--bad-border);
+    }
+    .btn {
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-secondary { background: #fff; border-color: #cbd5e1; color: #334155; }
+    .btn-secondary:hover { background: #f8fafc; }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 280px;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      .container { grid-template-columns: 1fr; }
+    }
+    .main-col { display: flex; flex-direction: column; gap: 18px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .result-card {
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-border);
+      border-radius: 12px;
+      padding: 20px;
+      display: none;
+    }
+    .result-card.visible { display: block; }
+    .result-score { font-size: 26px; font-weight: 700; color: var(--ok); margin: 4px 0; }
+    .result-sub { font-size: 13px; color: #065f46; }
+    .confirm-bar {
+      display: none;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 4px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: #92400e;
+    }
+    .confirm-bar.visible { display: flex; }
+    .context-group {
+      background: var(--surface);
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .context-header {
+      background: #f1f5f9;
+      border-bottom: 1px solid var(--border);
+      padding: 16px 20px;
+    }
+    .context-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    .context-body { font-size: 14px; color: #1e293b; }
+    .context-questions {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      background: #f8fafc;
+    }
+    .q-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      scroll-margin-top: 84px;
+    }
+    .q-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .q-num { font-size: 14px; font-weight: 700; color: var(--text); }
+    .q-status { font-weight: 600; }
+    .q-status.ok { color: var(--ok); }
+    .q-status.bad { color: var(--bad); }
+    .q-text { font-size: 15px; font-weight: 500; color: var(--text); margin-bottom: 14px; }
+    .q-figure {
+      margin: 12px 0;
+      text-align: center;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+    }
+    .q-figure img { max-width: 100%; max-height: 360px; height: auto; border-radius: 4px; }
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 640px) {
+      .options-grid { grid-template-columns: 1fr; }
+    }
+    .opt-btn {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      text-align: left;
+      padding: 11px 13px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      font-family: inherit;
+      font-size: 14px;
+      color: #1e293b;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: #94a3b8; background: #f8fafc; }
+    .opt-btn.selected { border-color: var(--accent); background: var(--accent-soft); color: #1e3a8a; font-weight: 500; }
+    .opt-btn.correct { border-color: var(--ok-border); background: var(--ok-bg); color: #064e3b; font-weight: 600; }
+    .opt-btn.wrong { border-color: var(--bad-border); background: var(--bad-bg); color: #7f1d1d; }
+    .opt-letter {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .opt-btn.selected .opt-letter { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .tf-list { display: flex; flex-direction: column; gap: 10px; }
+    .tf-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+    }
+    .tf-row.ok { border-color: var(--ok-border); background: var(--ok-bg); }
+    .tf-row.bad { border-color: var(--bad-border); background: var(--bad-bg); }
+    .tf-text { font-size: 14px; flex: 1; }
+    .tf-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .tf-choice {
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tf-choice.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .tf-choice.right-ans { border-color: var(--ok); color: var(--ok); }
+    .short-box { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .short-input {
+      width: 240px;
+      max-width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+    }
+    .short-input:focus { outline: 2px solid var(--accent); border-color: var(--accent); }
+    .short-feedback { font-size: 13px; font-weight: 600; }
+    .solution-box {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      font-size: 13px;
+      color: #334155;
+    }
+    .solution-box.visible { display: block; }
+    .sidebar {
+      position: sticky;
+      top: 76px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .palette-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+      margin: 12px 0 16px;
+    }
+    .p-btn {
+      height: 34px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      cursor: pointer;
+    }
+    .p-btn.done { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .p-btn.ok { background: var(--ok); color: #fff; border-color: var(--ok); }
+    .p-btn.bad { background: var(--bad); color: #fff; border-color: var(--bad); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <h1 class="exam-title">Định Luật Boyle</h1>
+        <div class="exam-meta">Vật Lý · Khối 12 · chương 2: vật lý chất khí · 20 câu · Thang 10 điểm</div>
+      </div>
+      <div class="topbar-actions">
+        <span id="progressLabel" class="exam-meta mono">0/20</span>
+        <div id="timerBox" class="timer-box mono">00:00</div>
+        <button id="topSubmitBtn" type="button" class="btn btn-primary">Nộp bài</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <main class="main-col">
+      <div id="confirmBar" class="confirm-bar">
+        <span id="confirmMsg">Bạn vẫn còn câu chưa trả lời. Xác nhận nộp bài ngay?</span>
+        <div style="display:flex;gap:8px;">
+          <button id="confirmCancelBtn" type="button" class="btn btn-secondary">Làm tiếp</button>
+          <button id="confirmYesBtn" type="button" class="btn btn-primary">Xác nhận nộp</button>
+        </div>
+      </div>
+
+      <section id="resultScreen" class="result-card">
+        <div style="font-size:12px;font-weight:700;color:#047857;">KẾT QUẢ BÀI LÀM</div>
+        <div id="scoreText" class="result-score mono">0 / 10</div>
+        <div id="correctText" class="result-sub mono">0 / 20</div>
+        <div id="explanationsSection" class="result-sub" style="margin-top:6px;">
+          Xem lại từng câu và lời giải chi tiết ở bên dưới.
+        </div>
+      </section>
+
+      <div id="questionsRoot" class="main-col"></div>
+    </main>
+
+    <aside class="sidebar">
+      <div style="font-size:14px;font-weight:700;">Bảng câu hỏi</div>
+      <div id="sidebarCount" class="exam-meta mono">Đã làm 0/20</div>
+      <div id="paletteRoot" class="palette-grid"></div>
+      <button id="sideSubmitBtn" type="button" class="btn btn-primary" style="width:100%;">Nộp bài &amp; Chấm điểm</button>
+    </aside>
+  </div>
+
+  <script type="application/json" id="edusync-exam-json">{
+  "id": "95a36f8e-96c2-46ed-871c-77ec90bd4b37",
+  "title": "Định Luật Boyle",
+  "subject": "Vật Lý",
+  "grade": "12",
+  "type": "test",
+  "category": "chương 2: vật lý chất khí",
+  "durationMinutes": 20,
+  "shuffleQuestions": false,
+  "shuffleOptions": false,
+  "questionCount": 20,
+  "questions": [
+    {
+      "id": "45ea67ff-3a67-42f3-ad13-63dfdaf82056",
+      "index": 1,
+      "type": "mcq",
+      "level": "B",
+      "text": "Các thông số trạng thái của một khối lượng khí xác định bao gồm những đại lượng nào sau đây?",
+      "options": [
+        "Thể tích $V$, áp suất $p$ và khối lượng $m$",
+        "Thể tích $V$, áp suất $p$ và nhiệt độ tuyệt đối $T$",
+        "Nhiệt độ $T$, khối lượng $m$ và áp suất $p$",
+        "Thể tích $V$, khối lượng $m$ và khối lượng riêng $\\rho$"
+      ],
+      "correctAnswer": "Thể tích $V$, áp suất $p$ và nhiệt độ tuyệt đối $T$",
+      "solution": "Trạng thái của một khối lượng khí xác định được xác định bởi 3 thông số trạng thái là: thể tích $V$, áp suất $p$ và nhiệt độ tuyệt đối $T$.",
+      "points": 0.5
+    },
+    {
+      "id": "41fcd40c-16ba-4052-8066-72c6d3faea81",
+      "index": 2,
+      "type": "mcq",
+      "level": "B",
+      "text": "Đơn vị đo của áp suất chất khí trong hệ đơn vị SI là gì?",
+      "options": [
+        "Paxcan (Pa)",
+        "Lít (L)",
+        "Cen-ti-mét khối ($cm^3$)",
+        "Ken-vin (K)"
+      ],
+      "correctAnswer": "Paxcan (Pa)",
+      "solution": "Trong hệ SI, đơn vị của áp suất là Paxcan (Pa) hoặc $N/m^2$. Lít và $cm^3$ là đơn vị thể tích; Kelvin là đơn vị nhiệt độ tuyệt đối.",
+      "points": 0.5
+    },
+    {
+      "id": "f12044d4-3ea6-446d-a201-bd79dc5f6e3b",
+      "index": 3,
+      "type": "mcq",
+      "level": "B",
+      "text": "Quá trình đẳng nhiệt là quá trình biến đổi trạng thái của một khối lượng khí xác định trong đó:",
+      "options": [
+        "Thể tích giữ không đổi.",
+        "Áp suất giữ không đổi.",
+        "Nhiệt độ giữ không đổi.",
+        "Khối lượng khí biến đổi liên tục."
+      ],
+      "correctAnswer": "Nhiệt độ giữ không đổi.",
+      "solution": "Định nghĩa SGK: Quá trình biến đổi trạng thái của một khối lượng khí xác định khi nhiệt độ giữ không đổi được gọi là quá trình đẳng nhiệt.",
+      "points": 0.5
+    },
+    {
+      "id": "0b5e1044-f032-4ee5-a0a4-ca63489df7eb",
+      "index": 4,
+      "type": "mcq",
+      "level": "B",
+      "text": "Định luật Boyle phát biểu rằng đối với một khối lượng khí xác định ở nhiệt độ không đổi, áp suất gây ra bởi khí:",
+      "options": [
+        "Tỉ lệ thuận với thể tích của nó.",
+        "Tỉ lệ nghịch với thể tích của nó.",
+        "Bằng với thể tích của nó.",
+        "Không phụ thuộc vào thể tích của nó."
+      ],
+      "correctAnswer": "Tỉ lệ nghịch với thể tích của nó.",
+      "solution": "Định luật Boyle: Khi nhiệt độ của một khối lượng khí xác định giữ không đổi thì áp suất gây ra bởi khí tỉ lệ nghịch với thể tích của nó: $p \\propto \\frac{1}{V}$ hay $pV = {hằng số}$.",
+      "points": 0.5
+    },
+    {
+      "id": "b33ad0d8-be0f-4e5f-a070-1c501fb3b54c",
+      "index": 5,
+      "type": "mcq",
+      "level": "B",
+      "text": "Biểu thức toán học nào sau đây diễn tả đúng định luật Boyle cho hai trạng thái (1) và (2) của một lượng khí?",
+      "options": [
+        "$\\frac{p_1}{V_1} = \\frac{p_2}{V_2}$",
+        "$p_1 V_1 = p_2 V_2$",
+        "$\\frac{p_1}{p_2} = \\frac{V_1}{V_2}$",
+        "$p_1 V_2 = p_2 V_1$"
+      ],
+      "correctAnswer": "$p_1 V_1 = p_2 V_2$",
+      "solution": "Theo định luật Boyle, $pV = {hằng số}$. Do đó đối với hai trạng thái 1 và 2 ta có: $p_1 V_1 = p_2 V_2$.",
+      "points": 0.5
+    },
+    {
+      "id": "30548a6b-2d3a-459a-bf49-de0bfab92cce",
+      "index": 6,
+      "type": "mcq",
+      "level": "B",
+      "text": "Đường biểu diễn sự phụ thuộc của áp suất $p$ vào thể tích $V$ trong quá trình đẳng nhiệt (hệ tọa độ $p-V$) có dạng là:",
+      "options": [
+        "Đường thẳng đi qua gốc tọa độ.",
+        "Một nhánh của đường hypebol.",
+        "Đường thẳng song song với trục hoành.",
+        "Đường tròn tâm O."
+      ],
+      "correctAnswer": "Một nhánh của đường hypebol.",
+      "solution": "Đồ thị biểu diễn định luật Boyle trong hệ tọa độ $(p, V)$ là một nhánh của đường hypebol.",
+      "points": 0.5
+    },
+    {
+      "id": "cc8bb103-de03-4e60-8389-d3afda4c9832",
+      "index": 7,
+      "type": "mcq",
+      "level": "B",
+      "text": "Trong bộ thí nghiệm kiểm chứng định luật Boyle, người ta sử dụng dụng cụ nào để trực tiếp đo áp suất của lượng khí trong xilanh?",
+      "options": [
+        "Nhiệt kế",
+        "Thước đo độ chia",
+        "Áp kế",
+        "Cân tiểu ly"
+      ],
+      "correctAnswer": "Áp kế",
+      "solution": "Áp kế là dụng cụ dùng để đo áp suất của chất khí. Nhiệt kế dùng đo nhiệt độ; Thước đo xác định chiều cao/thể tích.",
+      "points": 0.5
+    },
+    {
+      "id": "b4ac2142-51f7-445f-9a4d-fab14394624b",
+      "index": 8,
+      "type": "mcq",
+      "level": "B",
+      "text": "Nguyên nhân cốt lõi gây ra áp suất của chất khí tác dụng lên thành bình chứa là do:",
+      "options": [
+        "Khối lượng của các phân tử khí nén lên thành bình.",
+        "Lực hút giữa các phân tử khí và thành bình.",
+        "Sự va chạm liên tục của các phân tử khí chuyển động hỗn loạn vào thành bình.",
+        "Chất khí luôn có nhiệt độ cao hơn môi trường ngoài."
+      ],
+      "correctAnswer": "Sự va chạm liên tục của các phân tử khí chuyển động hỗn loạn vào thành bình.",
+      "solution": "Các phân tử khí chuyển động hỗn loạn không ngừng và va chạm vào thành bình, tạo ra lực tác dụng lên thành bình, từ đó gây ra áp suất chất khí.",
+      "points": 0.5
+    },
+    {
+      "id": "bd07f1cc-9c9d-4114-a18f-5fcc30a5cd0b",
+      "index": 9,
+      "type": "mcq",
+      "level": "H",
+      "text": "Nếu vẽ đường biểu diễn sự phụ thuộc của áp suất $p$ vào $\\frac{1}{V}$ trong hệ tọa độ $(p, \\frac{1}{V})$, đồ thị sẽ có dạng như thế nào?",
+      "options": [
+        "Một nhánh đường hypebol.",
+        "Đường thẳng kéo dài đi qua gốc tọa độ O.",
+        "Đường gấp khúc biến thiên tuần hoàn.",
+        "Đường song song với trục tung."
+      ],
+      "correctAnswer": "Đường thẳng kéo dài đi qua gốc tọa độ O.",
+      "solution": "Vì $p = {hằng số} \\times \\frac{1}{V}$, nên khi đặt $x = \\frac{1}{V}$ ta có dạng hàm số bậc nhất $y = k \\cdot x$. Do đó đồ thị có dạng đường thẳng kéo dài đi qua gốc tọa độ O.",
+      "points": 0.5
+    },
+    {
+      "id": "2a9fb5b1-bad6-4273-a744-a4b7fda5a4d4",
+      "index": 10,
+      "type": "mcq",
+      "level": "H",
+      "text": "Hình bên dưới vẽ hai đường đẳng nhiệt của cùng một khối lượng khí ở hai nhiệt độ $T_1$ và $T_2$ trên hệ tọa độ $(p, V)$. Mối quan hệ đúng giữa $T_1$ và $T_2$ là:",
+      "options": [
+        "$T_1 > T_2$",
+        "$T_1 < T_2$",
+        "$T_1 = T_2$",
+        "Không so sánh được"
+      ],
+      "correctAnswer": "$T_1 < T_2$",
+      "solution": "Đường đẳng nhiệt ở nhiệt độ cao hơn sẽ nằm phía trên đường đẳng nhiệt ở nhiệt độ thấp hơn trong hệ tọa độ $(p, V)$. Do đường ứng với $T_2$ nằm trên đường ứng với $T_1$ nên $T_1 < T_2$.",
+      "points": 0.5
+    },
+    {
+      "id": "37a822b7-9da4-47c2-8209-75ba958c4053",
+      "index": 11,
+      "type": "mcq",
+      "level": "H",
+      "text": "Khi thể tích của một khối lượng khí xác định giảm đi 3 lần ở nhiệt độ không đổi thì áp suất của khối khí đó sẽ:",
+      "options": [
+        "Giảm đi 3 lần.",
+        "Tăng lên 3 lần.",
+        "Giảm đi 9 lần.",
+        "Không thay đổi."
+      ],
+      "correctAnswer": "Tăng lên 3 lần.",
+      "solution": "Do áp suất tỉ lệ nghịch với thể tích trong quá trình đẳng nhiệt ($p \\propto \\frac{1}{V}$), khi thể tích $V$ giảm 3 lần thì áp suất $p$ phải tăng lên 3 lần.",
+      "points": 0.5
+    },
+    {
+      "id": "f857b012-3ba2-4fa5-9696-23152c072cde",
+      "index": 12,
+      "type": "mcq",
+      "level": "H",
+      "text": "Một lượng khí có thể tích $10 lít$ ở áp suất $10^5$ Pa. Nếu nén đẳng nhiệt thể tích giảm xuống còn $5 lít$ thì áp suất mới của lượng khí là bao nhiêu?",
+      "options": [
+        "$0,5 \\times 10^5$ Pa",
+        "$1,5 \\times 10^5$ Pa",
+        "$2,0 \\times 10^5$ Pa",
+        "$2,5 \\times 10^5$ Pa"
+      ],
+      "correctAnswer": "$2,0 \\times 10^5$ Pa",
+      "solution": "Áp dụng định luật Boyle: $p_1 V_1 = p_2 V_2 \\implies p_2 = \\frac{p_1 V_1}{V_2} = \\frac{10^5 \\times 10}{5} = 2,0 \\times 10^5$ Pa.",
+      "points": 0.5
+    },
+    {
+      "id": "8d4f374d-557e-44f9-a848-4e35bbc97b5f",
+      "index": 13,
+      "type": "mcq",
+      "level": "H",
+      "text": "Giải thích vì sao khi ấn pit-tông của xilanh kín xuống từ từ (làm thể tích khí giảm), tay ta cảm nhận lực đẩy ngược lại ngày càng mạnh?",
+      "options": [
+        "Vì khi thể tích giảm, nhiệt độ chất khí tăng làm khí giãn nở.",
+        "Vì khi thể tích khí giảm, mật độ phân tử khí tăng làm số va chạm lên pit-tông tăng, dẫn đến áp suất khí tăng.",
+        "Vì khối lượng của chất khí bên trong tăng lên.",
+        "Vì ma sát giữa pit-tông và thành xilanh tự động tăng lên."
+      ],
+      "correctAnswer": "Vì khi thể tích khí giảm, mật độ phân tử khí tăng làm số va chạm lên pit-tông tăng, dẫn đến áp suất khí tăng.",
+      "solution": "Khi đẩy pit-tông từ từ (nhiệt độ coi như không đổi), thể tích khí giảm làm mật độ phân tử khí tăng lên, dẫn đến số va chạm của các phân tử vào pit-tông trong một đơn vị thời gian tăng lên, làm áp suất khí tăng và tác dụng lực đẩy mạnh hơn vào tay.",
+      "points": 0.5
+    },
+    {
+      "id": "ae20ff19-4324-43f9-920b-0e02a3899071",
+      "index": 14,
+      "type": "mcq",
+      "level": "H",
+      "text": "Trong thí nghiệm kiểm chứng định luật Boyle, tại sao khi dịch chuyển pit-tông để làm thay đổi thể tích khí, người ta bắt buộc phải dịch chuyển pit-tông thật từ từ?",
+      "options": [
+        "Để tránh làm hỏng áp kế do áp suất quá cao.",
+        "Để đảm bảo nhiệt độ của lượng khí trong xilanh kịp trao đổi với môi trường và không thay đổi.",
+        "Để khối lượng khí trong xilanh không bị thất thoát ra ngoài.",
+        "Để giảm bớt lực ma sát giữa pit-tông và thành xilanh."
+      ],
+      "correctAnswer": "Để đảm bảo nhiệt độ của lượng khí trong xilanh kịp trao đổi với môi trường và không thay đổi.",
+      "solution": "Định luật Boyle áp dụng cho quá trình đẳng nhiệt. Nếu dịch chuyển pit-tông nhanh, khí bị nén/dãn đột ngột sẽ tăng/giảm nhiệt độ do thực hiện công. Do đó phải đẩy rất từ từ để nhiệt độ khí luôn ổn định bằng nhiệt độ phòng.",
+      "points": 0.5
+    },
+    {
+      "id": "a9488f26-3722-4ec7-9953-4a271bef7918",
+      "index": 15,
+      "type": "mcq",
+      "level": "H",
+      "text": "Một quả bóng bay bơm căng không khí được để ngoài trời nắng. So với khi để trong bóng mát, quả bóng bị phồng to hơn. Hiện tượng này chứng tỏ:",
+      "options": [
+        "Quá trình này là quá trình đẳng nhiệt.",
+        "Các thông số trạng thái của không khí trong bóng (nhiệt độ, thể tích, áp suất) đều đã thay đổi.",
+        "Áp suất khí giảm khi nhiệt độ tăng.",
+        "Khối lượng khí trong quả bóng tự động tăng lên."
+      ],
+      "correctAnswer": "Các thông số trạng thái của không khí trong bóng (nhiệt độ, thể tích, áp suất) đều đã thay đổi.",
+      "solution": "Khi đưa ngoài nắng, nhiệt độ $T$ tăng lên làm không khí giãn nở làm thể tích $V$ tăng và áp suất $p$ tăng. Do đó cả 3 thông số trạng thái đều bị thay đổi (không phải đẳng quá trình).",
+      "points": 0.5
+    },
+    {
+      "id": "9d3dd3e0-e4f3-450a-ba6e-ea6db268c5a2",
+      "index": 16,
+      "type": "mcq",
+      "level": "VD",
+      "text": "Một quả bóng chứa $0,04 m^3$ không khí ở áp suất $120$ kPa. Tính áp suất của không khí trong bóng khi bóp nén bóng để giảm thể tích xuống còn $0,025 m^3$ ở nhiệt độ không đổi.",
+      "options": [
+        "$180$ kPa",
+        "$192$ kPa",
+        "$200$ kPa",
+        "$240$ kPa"
+      ],
+      "correctAnswer": "$192$ kPa",
+      "solution": "Trạng thái 1: $V_1 = 0,04 m^3$; $p_1 = 120$ kPa.<br>Trạng thái 2: $V_2 = 0,025 m^3$; $p_2 = ?$<br>Theo định luật Boyle: $p_1 V_1 = p_2 V_2 \\implies p_2 = \\frac{p_1 V_1}{V_2} = \\frac{120 \\times 0,04}{0,025} = 192$ kPa.",
+      "points": 0.5
+    },
+    {
+      "id": "3d2d5963-508e-49db-a290-b0b806d52c9e",
+      "index": 17,
+      "type": "mcq",
+      "level": "VD",
+      "text": "Một xilanh chứa $150 cm^3$ khí ở áp suất $1,0 \\times 10^5$ Pa. Người ta nén pit-tông đẳng nhiệt đến khi áp suất đạt $1,5 \\times 10^5$ Pa. Thể tích của lượng khí sau khi nén là:",
+      "options": [
+        "$100 cm^3$",
+        "$75 cm^3$",
+        "$120 cm^3$",
+        "$80 cm^3$"
+      ],
+      "correctAnswer": "$100 cm^3$",
+      "solution": "Áp dụng định luật Boyle cho quá trình đẳng nhiệt:<br>$p_1 V_1 = p_2 V_2 \\implies V_2 = \\frac{p_1 V_1}{p_2} = \\frac{1,0 \\times 10^5 \\times 150}{1,5 \\times 10^5} = 100 cm^3$.",
+      "points": 0.5
+    },
+    {
+      "id": "3d03b110-37d1-44b1-91fe-9cd1ab2b5483",
+      "index": 18,
+      "type": "mcq",
+      "level": "VD",
+      "text": "Một bọt khí nổi từ đáy hồ nước sâu $10$ m lên mặt nước. Cho biết áp suất khí quyển $p_0 = 10^5$ Pa, khối lượng riêng của nước $\\rho = 1000 kg/m^3$ và $g = 10 m/s^2$. Coi nhiệt độ của nước là không đổi. Thể tích bọt khí khi chạm mặt nước tăng lên gấp bao nhiêu lần?",
+      "options": [
+        "1,5 lần",
+        "2,0 lần",
+        "2,5 lần",
+        "3,0 lần"
+      ],
+      "correctAnswer": "2,0 lần",
+      "solution": "Ở đáy hồ: $p_1 = p_0 + \\rho g h = 10^5 + (1000 \\times 10 \\times 10) = 2 \\times 10^5$ Pa.<br>Ở mặt nước: $p_2 = p_0 = 10^5$ Pa.<br>Quá trình đẳng nhiệt: $p_1 V_1 = p_2 V_2 \\implies \\frac{V_2}{V_1} = \\frac{p_1}{p_2} = \\frac{2 \\times 10^5}{10^5} = 2$ lần.",
+      "points": 0.5
+    },
+    {
+      "id": "dce021fe-7f8e-4b53-9561-1869a3035c83",
+      "index": 19,
+      "type": "mcq",
+      "level": "VD",
+      "text": "Một bọt khí nổi từ đáy giếng sâu $h = 6$ m lên mặt nước (Bài tập vận dụng SGK). Biết áp suất khí quyển $p_0 = 1,013 \\times 10^5$ Pa, khối lượng riêng của nước giếng $\\rho = 1000 kg/m^3$ và gia tốc trọng trường $g = 9,8 m/s^2$. Giả sử nhiệt độ không thay đổi theo độ sâu. Thể tích bọt khí khi lên tới mặt nước tăng lên bao nhiêu lần?",
+      "options": [
+        "1,58 lần",
+        "1,42 lần",
+        "1,75 lần",
+        "2,10 lần"
+      ],
+      "correctAnswer": "1,58 lần",
+      "solution": "Áp suất tại đáy giếng:<br>$p_1 = p_0 + \\rho g h = 1,013 \\times 10^5 + (1000 \\times 9,8 \\times 6) = 1,013 \\times 10^5 + 58800 = 160100$ Pa.<br>Áp suất tại mặt nước: $p_2 = p_0 = 1,013 \\times 10^5$ Pa.<br>Vì nhiệt độ không đổi, áp dụng định luật Boyle:<br>$p_1 V_1 = p_2 V_2 \\implies \\frac{V_2}{V_1} = \\frac{p_1}{p_2} = \\frac{160100}{101300} \\approx 1,58$ lần.",
+      "points": 0.5
+    },
+    {
+      "id": "682faa42-fe22-4b36-a49c-7b081bfe28e5",
+      "index": 20,
+      "type": "mcq",
+      "level": "VD",
+      "text": "Một bảng kết quả thí nghiệm khảo sát định luật Boyle thu được các cặp giá trị thể tích $V$ và áp suất $p$ như sau:<br>- Lần 1: $V_1 = 3,0 cm^3$, $p_1 = 1,0 \\times 10^5$ Pa<br>- Lần 2: $V_2 = 2,5 cm^3$, $p_2 = 1,2 \\times 10^5$ Pa<br>- Lần 3: $V_3 = 2,0 cm^3$, $p_3 = 1,5 \\times 10^5$ Pa<br>- Lần 4: $V_4 = 1,5 cm^3$, $p_4 = 1,9 \\times 10^5$ Pa<br>Tính giá trị trung bình của tích $\\overline{pV}$ từ bộ số liệu thí nghiệm trên.",
+      "options": [
+        "$2,9625 \\times 10^5 Pa\\cdotcm^3$",
+        "$3,0000 \\times 10^5 Pa\\cdotcm^3$",
+        "$2,8500 \\times 10^5 Pa\\cdotcm^3$",
+        "$3,1050 \\times 10^5 Pa\\cdotcm^3$"
+      ],
+      "correctAnswer": "$2,9625 \\times 10^5 Pa\\cdotcm^3$",
+      "solution": "Tính tích $p \\cdot V$ cho từng lần đo:<br>• $(pV)_1 = 3,0 \\times 1,0 = 3,0$ (đơn vị $10^5 Pa\\cdotcm^3$)<br>• $(pV)_2 = 2,5 \\times 1,2 = 3,0$<br>• $(pV)_3 = 2,0 \\times 1,5 = 3,0$<br>• $(pV)_4 = 1,5 \\times 1,9 = 2,85$<br>Giá trị trung bình:<br>$\\overline{pV} = \\frac{3,0 + 3,0 + 3,0 + 2,85}{4} = 2,9625 \\times 10^5 Pa\\cdotcm^3$.",
+      "points": 0.5
+    }
+  ]
+}</script>
+  <script id="edusync-runtime-data" type="application/json">{"examId":"95a36f8e-96c2-46ed-871c-77ec90bd4b37","title":"Định Luật Boyle","subject":"Vật Lý","grade":"12","category":"chương 2: vật lý chất khí","durationMinutes":20,"maxScore":10,"shuffleQuestions":false,"shuffleOptions":false,"blocks":[{"blockId":"single_45ea67ff-3a67-42f3-ad13-63dfdaf82056_0","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"45ea67ff-3a67-42f3-ad13-63dfdaf82056","type":"mcq","level":"B","chapterName":"","points":0.5,"textHtml":"Các thông số trạng thái của một khối lượng khí xác định bao gồm những đại lượng nào sau đây?","rawText":"Các thông số trạng thái của một khối lượng khí xác định bao gồm những đại lượng nào sau đây?","ownImageUrl":"","optionsHtml":["Thể tích $V$, áp suất $p$ và khối lượng $m$","Thể tích $V$, áp suất $p$ và nhiệt độ tuyệt đối $T$","Nhiệt độ $T$, khối lượng $m$ và áp suất $p$","Thể tích $V$, khối lượng $m$ và khối lượng riêng $\\rho$"],"optionsRaw":["Thể tích $V$, áp suất $p$ và khối lượng $m$","Thể tích $V$, áp suất $p$ và nhiệt độ tuyệt đối $T$","Nhiệt độ $T$, khối lượng $m$ và áp suất $p$","Thể tích $V$, khối lượng $m$ và khối lượng riêng $\\rho$"],"correctIndex":1,"correctAnswer":"Thể tích $V$, áp suất $p$ và nhiệt độ tuyệt đối $T$","subQuestions":[],"solutionHtml":"Trạng thái của một khối lượng khí xác định được xác định bởi 3 thông số trạng thái là: thể tích $V$, áp suất $p$ và nhiệt độ tuyệt đối $T$.","rawSolution":"Trạng thái của một khối lượng khí xác định được xác định bởi 3 thông số trạng thái là: thể tích $V$, áp suất $p$ và nhiệt độ tuyệt đối $T$."}]},{"blockId":"single_41fcd40c-16ba-4052-8066-72c6d3faea81_1","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"41fcd40c-16ba-4052-8066-72c6d3faea81","type":"mcq","level":"B","chapterName":"","points":0.5,"textHtml":"Đơn vị đo của áp suất chất khí trong hệ đơn vị SI là gì?","rawText":"Đơn vị đo của áp suất chất khí trong hệ đơn vị SI là gì?","ownImageUrl":"","optionsHtml":["Paxcan (Pa)","Lít (L)","Cen-ti-mét khối ($cm^3$)","Ken-vin (K)"],"optionsRaw":["Paxcan (Pa)","Lít (L)","Cen-ti-mét khối ($cm^3$)","Ken-vin (K)"],"correctIndex":0,"correctAnswer":"Paxcan (Pa)","subQuestions":[],"solutionHtml":"Trong hệ SI, đơn vị của áp suất là Paxcan (Pa) hoặc $N/m^2$. Lít và $cm^3$ là đơn vị thể tích; Kelvin là đơn vị nhiệt độ tuyệt đối.","rawSolution":"Trong hệ SI, đơn vị của áp suất là Paxcan (Pa) hoặc $N/m^2$. Lít và $cm^3$ là đơn vị thể tích; Kelvin là đơn vị nhiệt độ tuyệt đối."}]},{"blockId":"single_f12044d4-3ea6-446d-a201-bd79dc5f6e3b_2","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"f12044d4-3ea6-446d-a201-bd79dc5f6e3b","type":"mcq","level":"B","chapterName":"","points":0.5,"textHtml":"Quá trình đẳng nhiệt là quá trình biến đổi trạng thái của một khối lượng khí xác định trong đó:","rawText":"Quá trình đẳng nhiệt là quá trình biến đổi trạng thái của một khối lượng khí xác định trong đó:","ownImageUrl":"","optionsHtml":["Thể tích giữ không đổi.","Áp suất giữ không đổi.","Nhiệt độ giữ không đổi.","Khối lượng khí biến đổi liên tục."],"optionsRaw":["Thể tích giữ không đổi.","Áp suất giữ không đổi.","Nhiệt độ giữ không đổi.","Khối lượng khí biến đổi liên tục."],"correctIndex":2,"correctAnswer":"Nhiệt độ giữ không đổi.","subQuestions":[],"solutionHtml":"Định nghĩa SGK: Quá trình biến đổi trạng thái của một khối lượng khí xác định khi nhiệt độ giữ không đổi được gọi là quá trình đẳng nhiệt.","rawSolution":"Định nghĩa SGK: Quá trình biến đổi trạng thái của một khối lượng khí xác định khi nhiệt độ giữ không đổi được gọi là quá trình đẳng nhiệt."}]},{"blockId":"single_0b5e1044-f032-4ee5-a0a4-ca63489df7eb_3","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"0b5e1044-f032-4ee5-a0a4-ca63489df7eb","type":"mcq","level":"B","chapterName":"","points":0.5,"textHtml":"Định luật Boyle phát biểu rằng đối với một khối lượng khí xác định ở nhiệt độ không đổi, áp suất gây ra bởi khí:","rawText":"Định luật Boyle phát biểu rằng đối với một khối lượng khí xác định ở nhiệt độ không đổi, áp suất gây ra bởi khí:","ownImageUrl":"","optionsHtml":["Tỉ lệ thuận với thể tích của nó.","Tỉ lệ nghịch với thể tích của nó.","Bằng với thể tích của nó.","Không phụ thuộc vào thể tích của nó."],"optionsRaw":["Tỉ lệ thuận với thể tích của nó.","Tỉ lệ nghịch với thể tích của nó.","Bằng với thể tích của nó.","Không phụ thuộc vào thể tích của nó."],"correctIndex":1,"correctAnswer":"Tỉ lệ nghịch với thể tích của nó.","subQuestions":[],"solutionHtml":"Định luật Boyle: Khi nhiệt độ của một khối lượng khí xác định giữ không đổi thì áp suất gây ra bởi khí tỉ lệ nghịch với thể tích của nó: $p \\propto \\frac{1}{V}$ hay $pV = {hằng số}$.","rawSolution":"Định luật Boyle: Khi nhiệt độ của một khối lượng khí xác định giữ không đổi thì áp suất gây ra bởi khí tỉ lệ nghịch với thể tích của nó: $p \\propto \\frac{1}{V}$ hay $pV = {hằng số}$."}]},{"blockId":"single_b33ad0d8-be0f-4e5f-a070-1c501fb3b54c_4","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"b33ad0d8-be0f-4e5f-a070-1c501fb3b54c","type":"mcq","level":"B","chapterName":"","points":0.5,"textHtml":"Biểu thức toán học nào sau đây diễn tả đúng định luật Boyle cho hai trạng thái (1) và (2) của một lượng khí?","rawText":"Biểu thức toán học nào sau đây diễn tả đúng định luật Boyle cho hai trạng thái (1) và (2) của một lượng khí?","ownImageUrl":"","optionsHtml":["$\\frac{p_1}{V_1} = \\frac{p_2}{V_2}$","$p_1 V_1 = p_2 V_2$","$\\frac{p_1}{p_2} = \\frac{V_1}{V_2}$","$p_1 V_2 = p_2 V_1$"],"optionsRaw":["$\\frac{p_1}{V_1} = \\frac{p_2}{V_2}$","$p_1 V_1 = p_2 V_2$","$\\frac{p_1}{p_2} = \\frac{V_1}{V_2}$","$p_1 V_2 = p_2 V_1$"],"correctIndex":1,"correctAnswer":"$p_1 V_1 = p_2 V_2$","subQuestions":[],"solutionHtml":"Theo định luật Boyle, $pV = {hằng số}$. Do đó đối với hai trạng thái 1 và 2 ta có: $p_1 V_1 = p_2 V_2$.","rawSolution":"Theo định luật Boyle, $pV = {hằng số}$. Do đó đối với hai trạng thái 1 và 2 ta có: $p_1 V_1 = p_2 V_2$."}]},{"blockId":"single_30548a6b-2d3a-459a-bf49-de0bfab92cce_5","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"30548a6b-2d3a-459a-bf49-de0bfab92cce","type":"mcq","level":"B","chapterName":"","points":0.5,"textHtml":"Đường biểu diễn sự phụ thuộc của áp suất $p$ vào thể tích $V$ trong quá trình đẳng nhiệt (hệ tọa độ $p-V$) có dạng là:","rawText":"Đường biểu diễn sự phụ thuộc của áp suất $p$ vào thể tích $V$ trong quá trình đẳng nhiệt (hệ tọa độ $p-V$) có dạng là:","ownImageUrl":"","optionsHtml":["Đường thẳng đi qua gốc tọa độ.","Một nhánh của đường hypebol.","Đường thẳng song song với trục hoành.","Đường tròn tâm O."],"optionsRaw":["Đường thẳng đi qua gốc tọa độ.","Một nhánh của đường hypebol.","Đường thẳng song song với trục hoành.","Đường tròn tâm O."],"correctIndex":1,"correctAnswer":"Một nhánh của đường hypebol.","subQuestions":[],"solutionHtml":"Đồ thị biểu diễn định luật Boyle trong hệ tọa độ $(p, V)$ là một nhánh của đường hypebol.","rawSolution":"Đồ thị biểu diễn định luật Boyle trong hệ tọa độ $(p, V)$ là một nhánh của đường hypebol."}]},{"blockId":"single_cc8bb103-de03-4e60-8389-d3afda4c9832_6","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"cc8bb103-de03-4e60-8389-d3afda4c9832","type":"mcq","level":"B","chapterName":"","points":0.5,"textHtml":"Trong bộ thí nghiệm kiểm chứng định luật Boyle, người ta sử dụng dụng cụ nào để trực tiếp đo áp suất của lượng khí trong xilanh?","rawText":"Trong bộ thí nghiệm kiểm chứng định luật Boyle, người ta sử dụng dụng cụ nào để trực tiếp đo áp suất của lượng khí trong xilanh?","ownImageUrl":"","optionsHtml":["Nhiệt kế","Thước đo độ chia","Áp kế","Cân tiểu ly"],"optionsRaw":["Nhiệt kế","Thước đo độ chia","Áp kế","Cân tiểu ly"],"correctIndex":2,"correctAnswer":"Áp kế","subQuestions":[],"solutionHtml":"Áp kế là dụng cụ dùng để đo áp suất của chất khí. Nhiệt kế dùng đo nhiệt độ; Thước đo xác định chiều cao/thể tích.","rawSolution":"Áp kế là dụng cụ dùng để đo áp suất của chất khí. Nhiệt kế dùng đo nhiệt độ; Thước đo xác định chiều cao/thể tích."}]},{"blockId":"single_b4ac2142-51f7-445f-9a4d-fab14394624b_7","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"b4ac2142-51f7-445f-9a4d-fab14394624b","type":"mcq","level":"B","chapterName":"","points":0.5,"textHtml":"Nguyên nhân cốt lõi gây ra áp suất của chất khí tác dụng lên thành bình chứa là do:","rawText":"Nguyên nhân cốt lõi gây ra áp suất của chất khí tác dụng lên thành bình chứa là do:","ownImageUrl":"","optionsHtml":["Khối lượng của các phân tử khí nén lên thành bình.","Lực hút giữa các phân tử khí và thành bình.","Sự va chạm liên tục của các phân tử khí chuyển động hỗn loạn vào thành bình.","Chất khí luôn có nhiệt độ cao hơn môi trường ngoài."],"optionsRaw":["Khối lượng của các phân tử khí nén lên thành bình.","Lực hút giữa các phân tử khí và thành bình.","Sự va chạm liên tục của các phân tử khí chuyển động hỗn loạn vào thành bình.","Chất khí luôn có nhiệt độ cao hơn môi trường ngoài."],"correctIndex":2,"correctAnswer":"Sự va chạm liên tục của các phân tử khí chuyển động hỗn loạn vào thành bình.","subQuestions":[],"solutionHtml":"Các phân tử khí chuyển động hỗn loạn không ngừng và va chạm vào thành bình, tạo ra lực tác dụng lên thành bình, từ đó gây ra áp suất chất khí.","rawSolution":"Các phân tử khí chuyển động hỗn loạn không ngừng và va chạm vào thành bình, tạo ra lực tác dụng lên thành bình, từ đó gây ra áp suất chất khí."}]},{"blockId":"single_bd07f1cc-9c9d-4114-a18f-5fcc30a5cd0b_8","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"bd07f1cc-9c9d-4114-a18f-5fcc30a5cd0b","type":"mcq","level":"H","chapterName":"","points":0.5,"textHtml":"Nếu vẽ đường biểu diễn sự phụ thuộc của áp suất $p$ vào $\\frac{1}{V}$ trong hệ tọa độ $(p, \\frac{1}{V})$, đồ thị sẽ có dạng như thế nào?","rawText":"Nếu vẽ đường biểu diễn sự phụ thuộc của áp suất $p$ vào $\\frac{1}{V}$ trong hệ tọa độ $(p, \\frac{1}{V})$, đồ thị sẽ có dạng như thế nào?","ownImageUrl":"","optionsHtml":["Một nhánh đường hypebol.","Đường thẳng kéo dài đi qua gốc tọa độ O.","Đường gấp khúc biến thiên tuần hoàn.","Đường song song với trục tung."],"optionsRaw":["Một nhánh đường hypebol.","Đường thẳng kéo dài đi qua gốc tọa độ O.","Đường gấp khúc biến thiên tuần hoàn.","Đường song song với trục tung."],"correctIndex":1,"correctAnswer":"Đường thẳng kéo dài đi qua gốc tọa độ O.","subQuestions":[],"solutionHtml":"Vì $p = {hằng số} \\times \\frac{1}{V}$, nên khi đặt $x = \\frac{1}{V}$ ta có dạng hàm số bậc nhất $y = k \\cdot x$. Do đó đồ thị có dạng đường thẳng kéo dài đi qua gốc tọa độ O.","rawSolution":"Vì $p = {hằng số} \\times \\frac{1}{V}$, nên khi đặt $x = \\frac{1}{V}$ ta có dạng hàm số bậc nhất $y = k \\cdot x$. Do đó đồ thị có dạng đường thẳng kéo dài đi qua gốc tọa độ O."}]},{"blockId":"single_2a9fb5b1-bad6-4273-a744-a4b7fda5a4d4_9","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"2a9fb5b1-bad6-4273-a744-a4b7fda5a4d4","type":"mcq","level":"H","chapterName":"","points":0.5,"textHtml":"Hình bên dưới vẽ hai đường đẳng nhiệt của cùng một khối lượng khí ở hai nhiệt độ $T_1$ và $T_2$ trên hệ tọa độ $(p, V)$. Mối quan hệ đúng giữa $T_1$ và $T_2$ là:","rawText":"Hình bên dưới vẽ hai đường đẳng nhiệt của cùng một khối lượng khí ở hai nhiệt độ $T_1$ và $T_2$ trên hệ tọa độ $(p, V)$. Mối quan hệ đúng giữa $T_1$ và $T_2$ là:","ownImageUrl":"","optionsHtml":["$T_1 &gt; T_2$","$T_1 &lt; T_2$","$T_1 = T_2$","Không so sánh được"],"optionsRaw":["$T_1 > T_2$","$T_1 < T_2$","$T_1 = T_2$","Không so sánh được"],"correctIndex":1,"correctAnswer":"$T_1 < T_2$","subQuestions":[],"solutionHtml":"Đường đẳng nhiệt ở nhiệt độ cao hơn sẽ nằm phía trên đường đẳng nhiệt ở nhiệt độ thấp hơn trong hệ tọa độ $(p, V)$. Do đường ứng với $T_2$ nằm trên đường ứng với $T_1$ nên $T_1 &lt; T_2$.","rawSolution":"Đường đẳng nhiệt ở nhiệt độ cao hơn sẽ nằm phía trên đường đẳng nhiệt ở nhiệt độ thấp hơn trong hệ tọa độ $(p, V)$. Do đường ứng với $T_2$ nằm trên đường ứng với $T_1$ nên $T_1 < T_2$."}]},{"blockId":"single_37a822b7-9da4-47c2-8209-75ba958c4053_10","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"37a822b7-9da4-47c2-8209-75ba958c4053","type":"mcq","level":"H","chapterName":"","points":0.5,"textHtml":"Khi thể tích của một khối lượng khí xác định giảm đi 3 lần ở nhiệt độ không đổi thì áp suất của khối khí đó sẽ:","rawText":"Khi thể tích của một khối lượng khí xác định giảm đi 3 lần ở nhiệt độ không đổi thì áp suất của khối khí đó sẽ:","ownImageUrl":"","optionsHtml":["Giảm đi 3 lần.","Tăng lên 3 lần.","Giảm đi 9 lần.","Không thay đổi."],"optionsRaw":["Giảm đi 3 lần.","Tăng lên 3 lần.","Giảm đi 9 lần.","Không thay đổi."],"correctIndex":1,"correctAnswer":"Tăng lên 3 lần.","subQuestions":[],"solutionHtml":"Do áp suất tỉ lệ nghịch với thể tích trong quá trình đẳng nhiệt ($p \\propto \\frac{1}{V}$), khi thể tích $V$ giảm 3 lần thì áp suất $p$ phải tăng lên 3 lần.","rawSolution":"Do áp suất tỉ lệ nghịch với thể tích trong quá trình đẳng nhiệt ($p \\propto \\frac{1}{V}$), khi thể tích $V$ giảm 3 lần thì áp suất $p$ phải tăng lên 3 lần."}]},{"blockId":"single_f857b012-3ba2-4fa5-9696-23152c072cde_11","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"f857b012-3ba2-4fa5-9696-23152c072cde","type":"mcq","level":"H","chapterName":"","points":0.5,"textHtml":"Một lượng khí có thể tích $10 lít$ ở áp suất $10^5$ Pa. Nếu nén đẳng nhiệt thể tích giảm xuống còn $5 lít$ thì áp suất mới của lượng khí là bao nhiêu?","rawText":"Một lượng khí có thể tích $10 lít$ ở áp suất $10^5$ Pa. Nếu nén đẳng nhiệt thể tích giảm xuống còn $5 lít$ thì áp suất mới của lượng khí là bao nhiêu?","ownImageUrl":"","optionsHtml":["$0,5 \\times 10^5$ Pa","$1,5 \\times 10^5$ Pa","$2,0 \\times 10^5$ Pa","$2,5 \\times 10^5$ Pa"],"optionsRaw":["$0,5 \\times 10^5$ Pa","$1,5 \\times 10^5$ Pa","$2,0 \\times 10^5$ Pa","$2,5 \\times 10^5$ Pa"],"correctIndex":2,"correctAnswer":"$2,0 \\times 10^5$ Pa","subQuestions":[],"solutionHtml":"Áp dụng định luật Boyle: $p_1 V_1 = p_2 V_2 \\implies p_2 = \\frac{p_1 V_1}{V_2} = \\frac{10^5 \\times 10}{5} = 2,0 \\times 10^5$ Pa.","rawSolution":"Áp dụng định luật Boyle: $p_1 V_1 = p_2 V_2 \\implies p_2 = \\frac{p_1 V_1}{V_2} = \\frac{10^5 \\times 10}{5} = 2,0 \\times 10^5$ Pa."}]},{"blockId":"single_8d4f374d-557e-44f9-a848-4e35bbc97b5f_12","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"8d4f374d-557e-44f9-a848-4e35bbc97b5f","type":"mcq","level":"H","chapterName":"","points":0.5,"textHtml":"Giải thích vì sao khi ấn pit-tông của xilanh kín xuống từ từ (làm thể tích khí giảm), tay ta cảm nhận lực đẩy ngược lại ngày càng mạnh?","rawText":"Giải thích vì sao khi ấn pit-tông của xilanh kín xuống từ từ (làm thể tích khí giảm), tay ta cảm nhận lực đẩy ngược lại ngày càng mạnh?","ownImageUrl":"","optionsHtml":["Vì khi thể tích giảm, nhiệt độ chất khí tăng làm khí giãn nở.","Vì khi thể tích khí giảm, mật độ phân tử khí tăng làm số va chạm lên pit-tông tăng, dẫn đến áp suất khí tăng.","Vì khối lượng của chất khí bên trong tăng lên.","Vì ma sát giữa pit-tông và thành xilanh tự động tăng lên."],"optionsRaw":["Vì khi thể tích giảm, nhiệt độ chất khí tăng làm khí giãn nở.","Vì khi thể tích khí giảm, mật độ phân tử khí tăng làm số va chạm lên pit-tông tăng, dẫn đến áp suất khí tăng.","Vì khối lượng của chất khí bên trong tăng lên.","Vì ma sát giữa pit-tông và thành xilanh tự động tăng lên."],"correctIndex":1,"correctAnswer":"Vì khi thể tích khí giảm, mật độ phân tử khí tăng làm số va chạm lên pit-tông tăng, dẫn đến áp suất khí tăng.","subQuestions":[],"solutionHtml":"Khi đẩy pit-tông từ từ (nhiệt độ coi như không đổi), thể tích khí giảm làm mật độ phân tử khí tăng lên, dẫn đến số va chạm của các phân tử vào pit-tông trong một đơn vị thời gian tăng lên, làm áp suất khí tăng và tác dụng lực đẩy mạnh hơn vào tay.","rawSolution":"Khi đẩy pit-tông từ từ (nhiệt độ coi như không đổi), thể tích khí giảm làm mật độ phân tử khí tăng lên, dẫn đến số va chạm của các phân tử vào pit-tông trong một đơn vị thời gian tăng lên, làm áp suất khí tăng và tác dụng lực đẩy mạnh hơn vào tay."}]},{"blockId":"single_ae20ff19-4324-43f9-920b-0e02a3899071_13","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"ae20ff19-4324-43f9-920b-0e02a3899071","type":"mcq","level":"H","chapterName":"","points":0.5,"textHtml":"Trong thí nghiệm kiểm chứng định luật Boyle, tại sao khi dịch chuyển pit-tông để làm thay đổi thể tích khí, người ta bắt buộc phải dịch chuyển pit-tông thật từ từ?","rawText":"Trong thí nghiệm kiểm chứng định luật Boyle, tại sao khi dịch chuyển pit-tông để làm thay đổi thể tích khí, người ta bắt buộc phải dịch chuyển pit-tông thật từ từ?","ownImageUrl":"","optionsHtml":["Để tránh làm hỏng áp kế do áp suất quá cao.","Để đảm bảo nhiệt độ của lượng khí trong xilanh kịp trao đổi với môi trường và không thay đổi.","Để khối lượng khí trong xilanh không bị thất thoát ra ngoài.","Để giảm bớt lực ma sát giữa pit-tông và thành xilanh."],"optionsRaw":["Để tránh làm hỏng áp kế do áp suất quá cao.","Để đảm bảo nhiệt độ của lượng khí trong xilanh kịp trao đổi với môi trường và không thay đổi.","Để khối lượng khí trong xilanh không bị thất thoát ra ngoài.","Để giảm bớt lực ma sát giữa pit-tông và thành xilanh."],"correctIndex":1,"correctAnswer":"Để đảm bảo nhiệt độ của lượng khí trong xilanh kịp trao đổi với môi trường và không thay đổi.","subQuestions":[],"solutionHtml":"Định luật Boyle áp dụng cho quá trình đẳng nhiệt. Nếu dịch chuyển pit-tông nhanh, khí bị nén/dãn đột ngột sẽ tăng/giảm nhiệt độ do thực hiện công. Do đó phải đẩy rất từ từ để nhiệt độ khí luôn ổn định bằng nhiệt độ phòng.","rawSolution":"Định luật Boyle áp dụng cho quá trình đẳng nhiệt. Nếu dịch chuyển pit-tông nhanh, khí bị nén/dãn đột ngột sẽ tăng/giảm nhiệt độ do thực hiện công. Do đó phải đẩy rất từ từ để nhiệt độ khí luôn ổn định bằng nhiệt độ phòng."}]},{"blockId":"single_a9488f26-3722-4ec7-9953-4a271bef7918_14","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"a9488f26-3722-4ec7-9953-4a271bef7918","type":"mcq","level":"H","chapterName":"","points":0.5,"textHtml":"Một quả bóng bay bơm căng không khí được để ngoài trời nắng. So với khi để trong bóng mát, quả bóng bị phồng to hơn. Hiện tượng này chứng tỏ:","rawText":"Một quả bóng bay bơm căng không khí được để ngoài trời nắng. So với khi để trong bóng mát, quả bóng bị phồng to hơn. Hiện tượng này chứng tỏ:","ownImageUrl":"","optionsHtml":["Quá trình này là quá trình đẳng nhiệt.","Các thông số trạng thái của không khí trong bóng (nhiệt độ, thể tích, áp suất) đều đã thay đổi.","Áp suất khí giảm khi nhiệt độ tăng.","Khối lượng khí trong quả bóng tự động tăng lên."],"optionsRaw":["Quá trình này là quá trình đẳng nhiệt.","Các thông số trạng thái của không khí trong bóng (nhiệt độ, thể tích, áp suất) đều đã thay đổi.","Áp suất khí giảm khi nhiệt độ tăng.","Khối lượng khí trong quả bóng tự động tăng lên."],"correctIndex":1,"correctAnswer":"Các thông số trạng thái của không khí trong bóng (nhiệt độ, thể tích, áp suất) đều đã thay đổi.","subQuestions":[],"solutionHtml":"Khi đưa ngoài nắng, nhiệt độ $T$ tăng lên làm không khí giãn nở làm thể tích $V$ tăng và áp suất $p$ tăng. Do đó cả 3 thông số trạng thái đều bị thay đổi (không phải đẳng quá trình).","rawSolution":"Khi đưa ngoài nắng, nhiệt độ $T$ tăng lên làm không khí giãn nở làm thể tích $V$ tăng và áp suất $p$ tăng. Do đó cả 3 thông số trạng thái đều bị thay đổi (không phải đẳng quá trình)."}]},{"blockId":"single_9d3dd3e0-e4f3-450a-ba6e-ea6db268c5a2_15","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"9d3dd3e0-e4f3-450a-ba6e-ea6db268c5a2","type":"mcq","level":"VD","chapterName":"","points":0.5,"textHtml":"Một quả bóng chứa $0,04 m^3$ không khí ở áp suất $120$ kPa. Tính áp suất của không khí trong bóng khi bóp nén bóng để giảm thể tích xuống còn $0,025 m^3$ ở nhiệt độ không đổi.","rawText":"Một quả bóng chứa $0,04 m^3$ không khí ở áp suất $120$ kPa. Tính áp suất của không khí trong bóng khi bóp nén bóng để giảm thể tích xuống còn $0,025 m^3$ ở nhiệt độ không đổi.","ownImageUrl":"","optionsHtml":["$180$ kPa","$192$ kPa","$200$ kPa","$240$ kPa"],"optionsRaw":["$180$ kPa","$192$ kPa","$200$ kPa","$240$ kPa"],"correctIndex":1,"correctAnswer":"$192$ kPa","subQuestions":[],"solutionHtml":"Trạng thái 1: $V_1 = 0,04 m^3$; $p_1 = 120$ kPa.<br>Trạng thái 2: $V_2 = 0,025 m^3$; $p_2 = ?$<br>Theo định luật Boyle: $p_1 V_1 = p_2 V_2 \\implies p_2 = \\frac{p_1 V_1}{V_2} = \\frac{120 \\times 0,04}{0,025} = 192$ kPa.","rawSolution":"Trạng thái 1: $V_1 = 0,04 m^3$; $p_1 = 120$ kPa.<br>Trạng thái 2: $V_2 = 0,025 m^3$; $p_2 = ?$<br>Theo định luật Boyle: $p_1 V_1 = p_2 V_2 \\implies p_2 = \\frac{p_1 V_1}{V_2} = \\frac{120 \\times 0,04}{0,025} = 192$ kPa."}]},{"blockId":"single_3d2d5963-508e-49db-a290-b0b806d52c9e_16","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"3d2d5963-508e-49db-a290-b0b806d52c9e","type":"mcq","level":"VD","chapterName":"","points":0.5,"textHtml":"Một xilanh chứa $150 cm^3$ khí ở áp suất $1,0 \\times 10^5$ Pa. Người ta nén pit-tông đẳng nhiệt đến khi áp suất đạt $1,5 \\times 10^5$ Pa. Thể tích của lượng khí sau khi nén là:","rawText":"Một xilanh chứa $150 cm^3$ khí ở áp suất $1,0 \\times 10^5$ Pa. Người ta nén pit-tông đẳng nhiệt đến khi áp suất đạt $1,5 \\times 10^5$ Pa. Thể tích của lượng khí sau khi nén là:","ownImageUrl":"","optionsHtml":["$100 cm^3$","$75 cm^3$","$120 cm^3$","$80 cm^3$"],"optionsRaw":["$100 cm^3$","$75 cm^3$","$120 cm^3$","$80 cm^3$"],"correctIndex":0,"correctAnswer":"$100 cm^3$","subQuestions":[],"solutionHtml":"Áp dụng định luật Boyle cho quá trình đẳng nhiệt:<br>$p_1 V_1 = p_2 V_2 \\implies V_2 = \\frac{p_1 V_1}{p_2} = \\frac{1,0 \\times 10^5 \\times 150}{1,5 \\times 10^5} = 100 cm^3$.","rawSolution":"Áp dụng định luật Boyle cho quá trình đẳng nhiệt:<br>$p_1 V_1 = p_2 V_2 \\implies V_2 = \\frac{p_1 V_1}{p_2} = \\frac{1,0 \\times 10^5 \\times 150}{1,5 \\times 10^5} = 100 cm^3$."}]},{"blockId":"single_3d03b110-37d1-44b1-91fe-9cd1ab2b5483_17","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"3d03b110-37d1-44b1-91fe-9cd1ab2b5483","type":"mcq","level":"VD","chapterName":"","points":0.5,"textHtml":"Một bọt khí nổi từ đáy hồ nước sâu $10$ m lên mặt nước. Cho biết áp suất khí quyển $p_0 = 10^5$ Pa, khối lượng riêng của nước $\\rho = 1000 kg/m^3$ và $g = 10 m/s^2$. Coi nhiệt độ của nước là không đổi. Thể tích bọt khí khi chạm mặt nước tăng lên gấp bao nhiêu lần?","rawText":"Một bọt khí nổi từ đáy hồ nước sâu $10$ m lên mặt nước. Cho biết áp suất khí quyển $p_0 = 10^5$ Pa, khối lượng riêng của nước $\\rho = 1000 kg/m^3$ và $g = 10 m/s^2$. Coi nhiệt độ của nước là không đổi. Thể tích bọt khí khi chạm mặt nước tăng lên gấp bao nhiêu lần?","ownImageUrl":"","optionsHtml":["1,5 lần","2,0 lần","2,5 lần","3,0 lần"],"optionsRaw":["1,5 lần","2,0 lần","2,5 lần","3,0 lần"],"correctIndex":1,"correctAnswer":"2,0 lần","subQuestions":[],"solutionHtml":"Ở đáy hồ: $p_1 = p_0 + \\rho g h = 10^5 + (1000 \\times 10 \\times 10) = 2 \\times 10^5$ Pa.<br>Ở mặt nước: $p_2 = p_0 = 10^5$ Pa.<br>Quá trình đẳng nhiệt: $p_1 V_1 = p_2 V_2 \\implies \\frac{V_2}{V_1} = \\frac{p_1}{p_2} = \\frac{2 \\times 10^5}{10^5} = 2$ lần.","rawSolution":"Ở đáy hồ: $p_1 = p_0 + \\rho g h = 10^5 + (1000 \\times 10 \\times 10) = 2 \\times 10^5$ Pa.<br>Ở mặt nước: $p_2 = p_0 = 10^5$ Pa.<br>Quá trình đẳng nhiệt: $p_1 V_1 = p_2 V_2 \\implies \\frac{V_2}{V_1} = \\frac{p_1}{p_2} = \\frac{2 \\times 10^5}{10^5} = 2$ lần."}]},{"blockId":"single_dce021fe-7f8e-4b53-9561-1869a3035c83_18","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"dce021fe-7f8e-4b53-9561-1869a3035c83","type":"mcq","level":"VD","chapterName":"","points":0.5,"textHtml":"Một bọt khí nổi từ đáy giếng sâu $h = 6$ m lên mặt nước (Bài tập vận dụng SGK). Biết áp suất khí quyển $p_0 = 1,013 \\times 10^5$ Pa, khối lượng riêng của nước giếng $\\rho = 1000 kg/m^3$ và gia tốc trọng trường $g = 9,8 m/s^2$. Giả sử nhiệt độ không thay đổi theo độ sâu. Thể tích bọt khí khi lên tới mặt nước tăng lên bao nhiêu lần?","rawText":"Một bọt khí nổi từ đáy giếng sâu $h = 6$ m lên mặt nước (Bài tập vận dụng SGK). Biết áp suất khí quyển $p_0 = 1,013 \\times 10^5$ Pa, khối lượng riêng của nước giếng $\\rho = 1000 kg/m^3$ và gia tốc trọng trường $g = 9,8 m/s^2$. Giả sử nhiệt độ không thay đổi theo độ sâu. Thể tích bọt khí khi lên tới mặt nước tăng lên bao nhiêu lần?","ownImageUrl":"","optionsHtml":["1,58 lần","1,42 lần","1,75 lần","2,10 lần"],"optionsRaw":["1,58 lần","1,42 lần","1,75 lần","2,10 lần"],"correctIndex":0,"correctAnswer":"1,58 lần","subQuestions":[],"solutionHtml":"Áp suất tại đáy giếng:<br>$p_1 = p_0 + \\rho g h = 1,013 \\times 10^5 + (1000 \\times 9,8 \\times 6) = 1,013 \\times 10^5 + 58800 = 160100$ Pa.<br>Áp suất tại mặt nước: $p_2 = p_0 = 1,013 \\times 10^5$ Pa.<br>Vì nhiệt độ không đổi, áp dụng định luật Boyle:<br>$p_1 V_1 = p_2 V_2 \\implies \\frac{V_2}{V_1} = \\frac{p_1}{p_2} = \\frac{160100}{101300} \\approx 1,58$ lần.","rawSolution":"Áp suất tại đáy giếng:<br>$p_1 = p_0 + \\rho g h = 1,013 \\times 10^5 + (1000 \\times 9,8 \\times 6) = 1,013 \\times 10^5 + 58800 = 160100$ Pa.<br>Áp suất tại mặt nước: $p_2 = p_0 = 1,013 \\times 10^5$ Pa.<br>Vì nhiệt độ không đổi, áp dụng định luật Boyle:<br>$p_1 V_1 = p_2 V_2 \\implies \\frac{V_2}{V_1} = \\frac{p_1}{p_2} = \\frac{160100}{101300} \\approx 1,58$ lần."}]},{"blockId":"single_682faa42-fe22-4b36-a49c-7b081bfe28e5_19","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"682faa42-fe22-4b36-a49c-7b081bfe28e5","type":"mcq","level":"VD","chapterName":"","points":0.5,"textHtml":"Một bảng kết quả thí nghiệm khảo sát định luật Boyle thu được các cặp giá trị thể tích $V$ và áp suất $p$ như sau:<br>- Lần 1: $V_1 = 3,0 cm^3$, $p_1 = 1,0 \\times 10^5$ Pa<br>- Lần 2: $V_2 = 2,5 cm^3$, $p_2 = 1,2 \\times 10^5$ Pa<br>- Lần 3: $V_3 = 2,0 cm^3$, $p_3 = 1,5 \\times 10^5$ Pa<br>- Lần 4: $V_4 = 1,5 cm^3$, $p_4 = 1,9 \\times 10^5$ Pa<br>Tính giá trị trung bình của tích $\\overline{pV}$ từ bộ số liệu thí nghiệm trên.","rawText":"Một bảng kết quả thí nghiệm khảo sát định luật Boyle thu được các cặp giá trị thể tích $V$ và áp suất $p$ như sau:<br>- Lần 1: $V_1 = 3,0 cm^3$, $p_1 = 1,0 \\times 10^5$ Pa<br>- Lần 2: $V_2 = 2,5 cm^3$, $p_2 = 1,2 \\times 10^5$ Pa<br>- Lần 3: $V_3 = 2,0 cm^3$, $p_3 = 1,5 \\times 10^5$ Pa<br>- Lần 4: $V_4 = 1,5 cm^3$, $p_4 = 1,9 \\times 10^5$ Pa<br>Tính giá trị trung bình của tích $\\overline{pV}$ từ bộ số liệu thí nghiệm trên.","ownImageUrl":"","optionsHtml":["$2,9625 \\times 10^5 Pa\\cdotcm^3$","$3,0000 \\times 10^5 Pa\\cdotcm^3$","$2,8500 \\times 10^5 Pa\\cdotcm^3$","$3,1050 \\times 10^5 Pa\\cdotcm^3$"],"optionsRaw":["$2,9625 \\times 10^5 Pa\\cdotcm^3$","$3,0000 \\times 10^5 Pa\\cdotcm^3$","$2,8500 \\times 10^5 Pa\\cdotcm^3$","$3,1050 \\times 10^5 Pa\\cdotcm^3$"],"correctIndex":0,"correctAnswer":"$2,9625 \\times 10^5 Pa\\cdotcm^3$","subQuestions":[],"solutionHtml":"Tính tích $p \\cdot V$ cho từng lần đo:<br>• $(pV)_1 = 3,0 \\times 1,0 = 3,0$ (đơn vị $10^5 Pa\\cdotcm^3$)<br>• $(pV)_2 = 2,5 \\times 1,2 = 3,0$<br>• $(pV)_3 = 2,0 \\times 1,5 = 3,0$<br>• $(pV)_4 = 1,5 \\times 1,9 = 2,85$<br>Giá trị trung bình:<br>$\\overline{pV} = \\frac{3,0 + 3,0 + 3,0 + 2,85}{4} = 2,9625 \\times 10^5 Pa\\cdotcm^3$.","rawSolution":"Tính tích $p \\cdot V$ cho từng lần đo:<br>• $(pV)_1 = 3,0 \\times 1,0 = 3,0$ (đơn vị $10^5 Pa\\cdotcm^3$)<br>• $(pV)_2 = 2,5 \\times 1,2 = 3,0$<br>• $(pV)_3 = 2,0 \\times 1,5 = 3,0$<br>• $(pV)_4 = 1,5 \\times 1,9 = 2,85$<br>Giá trị trung bình:<br>$\\overline{pV} = \\frac{3,0 + 3,0 + 3,0 + 2,85}{4} = 2,9625 \\times 10^5 Pa\\cdotcm^3$."}]}]}</script>
+  <script>
+    (function() {
+      var dataEl = document.getElementById('edusync-runtime-data');
+      var EXAM = JSON.parse(dataEl.textContent || '{}');
+      var LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+      var TF_LABELS = ['a', 'b', 'c', 'd', 'e', 'f'];
+
+      function shuffle(arr) {
+        var copy = arr.slice();
+        for (var i = copy.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var tmp = copy[i]; copy[i] = copy[j]; copy[j] = tmp;
+        }
+        return copy;
+      }
+
+      var blocks = EXAM.shuffleQuestions ? shuffle(EXAM.blocks || []) : (EXAM.blocks || []);
+      var flatQuestions = [];
+      blocks.forEach(function(block) {
+        block.questions.forEach(function(q) {
+          if (q.type === 'mcq' && EXAM.shuffleOptions && Array.isArray(q.optionsHtml)) {
+            var tagged = q.optionsHtml.map(function(html, idx) {
+              return { html: html, raw: q.optionsRaw[idx], isCorrect: idx === q.correctIndex };
+            });
+            var mixed = shuffle(tagged);
+            q.optionsHtml = mixed.map(function(m) { return m.html; });
+            q.optionsRaw = mixed.map(function(m) { return m.raw; });
+            q.correctIndex = Math.max(0, mixed.findIndex(function(m) { return m.isCorrect; }));
+          }
+          q.displayNumber = flatQuestions.length + 1;
+          flatQuestions.push(q);
+        });
+      });
+
+      var userAnswers = {};
+      var submitted = false;
+      var durationLimit = (EXAM.durationMinutes || 0) > 0 ? EXAM.durationMinutes * 60 : 0;
+      var startTime = Date.now();
+      var timerHandle = null;
+
+      function fmtTime(sec) {
+        var s = Math.max(0, Math.floor(sec));
+        var m = Math.floor(s / 60);
+        var r = s % 60;
+        return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
+      }
+
+      function isQuestionAnswered(q) {
+        var ans = userAnswers[q.id];
+        if (q.type === 'mcq') return typeof ans === 'number';
+        if (q.type === 'short') return typeof ans === 'string' && ans.trim().length > 0;
+        if (q.type === 'group-tf') {
+          if (!ans || typeof ans !== 'object') return false;
+          return q.subQuestions.some(function(sq) { return ans[sq.id] === 'True' || ans[sq.id] === 'False'; });
+        }
+        return false;
+      }
+
+      function updateProgress() {
+        var done = flatQuestions.filter(isQuestionAnswered).length;
+        document.getElementById('progressLabel').textContent = done + '/' + flatQuestions.length;
+        document.getElementById('sidebarCount').textContent = 'Đã làm ' + done + '/' + flatQuestions.length;
+        flatQuestions.forEach(function(q) {
+          var pBtn = document.getElementById('pbtn_' + q.displayNumber);
+          if (!pBtn || submitted) return;
+          pBtn.className = 'p-btn mono' + (isQuestionAnswered(q) ? ' done' : '');
+        });
+      }
+
+      function buildQuestionEl(q) {
+        var card = document.createElement('article');
+        card.className = 'q-card';
+        card.id = 'qcard_' + q.displayNumber;
+
+        var header = document.createElement('div');
+        header.className = 'q-header';
+        var leftMeta = '<span class="q-num">Câu ' + q.displayNumber + '</span>';
+        var tags = [q.level ? ('Mức ' + q.level) : '', q.points + ' đ', q.chapterName || ''].filter(Boolean).join(' · ');
+        header.innerHTML = leftMeta + '<span id="qstatus_' + q.displayNumber + '" class="q-status">' + tags + '</span>';
+        card.appendChild(header);
+
+        var qTextEl = document.createElement('div');
+        qTextEl.className = 'q-text';
+        qTextEl.innerHTML = q.textHtml;
+        card.appendChild(qTextEl);
+
+        if (q.ownImageUrl) {
+          var fig = document.createElement('div');
+          fig.className = 'q-figure';
+          var img = document.createElement('img');
+          img.src = q.ownImageUrl;
+          img.alt = 'Hình minh họa câu ' + q.displayNumber;
+          fig.appendChild(img);
+          card.appendChild(fig);
+        }
+
+        if (q.type === 'mcq') {
+          var grid = document.createElement('div');
+          grid.className = 'options-grid';
+          q.optionsHtml.forEach(function(optHtml, optIdx) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'opt-btn';
+            btn.id = 'opt_' + q.id + '_' + optIdx;
+            btn.innerHTML = '<span class="opt-letter mono">' + (LETTERS[optIdx] || optIdx + 1) + '</span><span style="flex:1;">' + optHtml + '</span>';
+            btn.addEventListener('click', function() {
+              if (submitted) return;
+              userAnswers[q.id] = optIdx;
+              q.optionsHtml.forEach(function(_, i2) {
+                var el = document.getElementById('opt_' + q.id + '_' + i2);
+                if (el) el.classList.toggle('selected', i2 === optIdx);
+              });
+              updateProgress();
+            });
+            grid.appendChild(btn);
+          });
+          card.appendChild(grid);
+        } else if (q.type === 'group-tf') {
+          var list = document.createElement('div');
+          list.className = 'tf-list';
+          q.subQuestions.forEach(function(sq, sIdx) {
+            var row = document.createElement('div');
+            row.className = 'tf-row';
+            row.id = 'tfrow_' + sq.id;
+
+            var txt = document.createElement('div');
+            txt.className = 'tf-text';
+            txt.innerHTML = '<strong>' + (TF_LABELS[sIdx] || (sIdx + 1)) + ')</strong> ' + sq.textHtml;
+            row.appendChild(txt);
+
+            var actions = document.createElement('div');
+            actions.className = 'tf-actions';
+            ['True', 'False'].forEach(function(val) {
+              var b = document.createElement('button');
+              b.type = 'button';
+              b.className = 'tf-choice';
+              b.id = 'tfbtn_' + sq.id + '_' + val;
+              b.textContent = val === 'True' ? 'Đúng' : 'Sai';
+              b.addEventListener('click', function() {
+                if (submitted) return;
+                if (!userAnswers[q.id] || typeof userAnswers[q.id] !== 'object') userAnswers[q.id] = {};
+                userAnswers[q.id][sq.id] = val;
+                var bt = document.getElementById('tfbtn_' + sq.id + '_True');
+                var bf = document.getElementById('tfbtn_' + sq.id + '_False');
+                if (bt) bt.classList.toggle('active', val === 'True');
+                if (bf) bf.classList.toggle('active', val === 'False');
+                updateProgress();
+              });
+              actions.appendChild(b);
+            });
+            row.appendChild(actions);
+            list.appendChild(row);
+          });
+          card.appendChild(list);
+        } else {
+          var sBox = document.createElement('div');
+          sBox.className = 'short-box';
+          var inp = document.createElement('input');
+          inp.type = 'text';
+          inp.className = 'short-input';
+          inp.id = 'short_' + q.id;
+          inp.placeholder = 'Nhập đáp số (vd: 2.6 hoặc 36)';
+          inp.addEventListener('input', function() {
+            if (submitted) return;
+            userAnswers[q.id] = inp.value;
+            updateProgress();
+          });
+          var fb = document.createElement('span');
+          fb.id = 'shortfb_' + q.id;
+          fb.className = 'short-feedback';
+          sBox.appendChild(inp);
+          sBox.appendChild(fb);
+          card.appendChild(sBox);
+        }
+
+        if (q.solutionHtml) {
+          var sol = document.createElement('div');
+          sol.className = 'solution-box';
+          sol.id = 'sol_' + q.id;
+          sol.innerHTML = '<strong>Lời giải chi tiết:</strong><div style="margin-top:4px;">' + q.solutionHtml + '</div>';
+          card.appendChild(sol);
+        }
+
+        return card;
+      }
+
+      function renderExam() {
+        var root = document.getElementById('questionsRoot');
+        var pal = document.getElementById('paletteRoot');
+        root.innerHTML = '';
+        pal.innerHTML = '';
+
+        blocks.forEach(function(block) {
+          if (block.contextHtml || block.sharedImageUrl) {
+            var groupEl = document.createElement('section');
+            groupEl.className = 'context-group';
+
+            var head = document.createElement('div');
+            head.className = 'context-header';
+            var firstNum = block.questions[0].displayNumber;
+            var lastNum = block.questions[block.questions.length - 1].displayNumber;
+            var labelText = block.questions.length > 1
+              ? 'Dữ liệu dùng chung cho Câu ' + firstNum + ' – Câu ' + lastNum
+              : 'Dữ liệu đề bài (Câu ' + firstNum + ')';
+            var html = '<div class="context-label">' + labelText + '</div>';
+            if (block.contextHtml) {
+              html += '<div class="context-body">' + block.contextHtml + '</div>';
+            }
+            head.innerHTML = html;
+            if (block.sharedImageUrl) {
+              var fig = document.createElement('div');
+              fig.className = 'q-figure';
+              var img = document.createElement('img');
+              img.src = block.sharedImageUrl;
+              img.alt = labelText;
+              fig.appendChild(img);
+              head.appendChild(fig);
+            }
+            groupEl.appendChild(head);
+
+            var inner = document.createElement('div');
+            inner.className = 'context-questions';
+            block.questions.forEach(function(q) {
+              inner.appendChild(buildQuestionEl(q));
+            });
+            groupEl.appendChild(inner);
+            root.appendChild(groupEl);
+          } else {
+            block.questions.forEach(function(q) {
+              root.appendChild(buildQuestionEl(q));
+            });
+          }
+        });
+
+        flatQuestions.forEach(function(q) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'p-btn mono';
+          b.id = 'pbtn_' + q.displayNumber;
+          b.textContent = String(q.displayNumber);
+          b.addEventListener('click', function() {
+            var target = document.getElementById('qcard_' + q.displayNumber);
+            if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+          pal.appendChild(b);
+        });
+
+        updateProgress();
+        if (window.MathJax && window.MathJax.typesetPromise) {
+          window.MathJax.typesetPromise().catch(function() {});
+        }
+      }
+
+      function normalizeShort(val) {
+        return String(val || '').trim().replace(/,/g, '.').replace(/\s+/g, '').toLowerCase();
+      }
+
+      function isShortMatch(userVal, expectedVal) {
+        var u = normalizeShort(userVal);
+        var e = normalizeShort(expectedVal);
+        if (!u) return false;
+        if (u === e) return true;
+        var nu = parseFloat(u);
+        var ne = parseFloat(e);
+        if (!isNaN(nu) && !isNaN(ne) && String(nu) === u || !isNaN(nu) && !isNaN(ne)) {
+          if (/^-?\d+(?:\.\d+)?$/.test(u) && /^-?\d+(?:\.\d+)?$/.test(e)) {
+            return Math.abs(nu - ne) < 1e-6;
+          }
+        }
+        return false;
+      }
+
+      function gradeAndSubmit(force) {
+        if (submitted) return;
+        var answered = flatQuestions.filter(isQuestionAnswered).length;
+        if (!force && answered < flatQuestions.length) {
+          document.getElementById('confirmMsg').textContent =
+            'Bạn mới làm ' + answered + '/' + flatQuestions.length + ' câu. Bạn có chắc muốn nộp bài ngay?';
+          document.getElementById('confirmBar').classList.add('visible');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
+        document.getElementById('confirmBar').classList.remove('visible');
+        submitted = true;
+        if (timerHandle) clearInterval(timerHandle);
+
+        var totalScore = 0;
+        var maxScore = EXAM.maxScore || 10;
+        var correctQuestions = 0;
+        var answerDetails = [];
+
+        flatQuestions.forEach(function(q) {
+          var qCorrect = false;
+          var pBtn = document.getElementById('pbtn_' + q.displayNumber);
+          var stEl = document.getElementById('qstatus_' + q.displayNumber);
+          var solEl = document.getElementById('sol_' + q.id);
+          if (solEl) solEl.classList.add('visible');
+
+          if (q.type === 'mcq') {
+            var chosen = typeof userAnswers[q.id] === 'number' ? userAnswers[q.id] : -1;
+            qCorrect = chosen === q.correctIndex;
+            if (qCorrect) {
+              totalScore += q.points;
+              correctQuestions++;
+            }
+            q.optionsHtml.forEach(function(_, i) {
+              var ob = document.getElementById('opt_' + q.id + '_' + i);
+              if (!ob) return;
+              ob.disabled = true;
+              ob.classList.remove('selected');
+              if (i === q.correctIndex) ob.classList.add('correct');
+              else if (i === chosen) ob.classList.add('wrong');
+            });
+            if (stEl) {
+              stEl.textContent = qCorrect ? ('Đúng (+' + q.points + 'đ)') : 'Sai (0đ)';
+              stEl.className = 'q-status ' + (qCorrect ? 'ok' : 'bad');
+            }
+            answerDetails.push({
+              orderIndex: answerDetails.length,
+              questionText: 'Câu ' + q.displayNumber + ': ' + q.rawText,
+              options: q.optionsRaw,
+              selectedIndex: chosen,
+              correctIndex: q.correctIndex,
+              isCorrect: qCorrect,
+              explanation: q.rawSolution
+            });
+          } else if (q.type === 'group-tf') {
+            var tfMap = (userAnswers[q.id] && typeof userAnswers[q.id] === 'object') ? userAnswers[q.id] : {};
+            var rightSubs = 0;
+            q.subQuestions.forEach(function(sq, sIdx) {
+              var picked = tfMap[sq.id] || '';
+              var subOk = picked === sq.correctAnswer;
+              if (subOk) rightSubs++;
+              var row = document.getElementById('tfrow_' + sq.id);
+              if (row) row.classList.add(subOk ? 'ok' : 'bad');
+              ['True', 'False'].forEach(function(v) {
+                var btn = document.getElementById('tfbtn_' + sq.id + '_' + v);
+                if (!btn) return;
+                btn.disabled = true;
+                if (v === sq.correctAnswer) btn.classList.add('right-ans');
+              });
+              answerDetails.push({
+                orderIndex: answerDetails.length,
+                questionText: 'Câu ' + q.displayNumber + (TF_LABELS[sIdx] || '') + ': ' + sq.rawText,
+                options: ['Đúng', 'Sai'],
+                selectedIndex: picked === 'True' ? 0 : (picked === 'False' ? 1 : -1),
+                correctIndex: sq.correctAnswer === 'True' ? 0 : 1,
+                isCorrect: subOk,
+                explanation: sIdx === q.subQuestions.length - 1 ? q.rawSolution : ''
+              });
+            });
+            var earnedRatio = 0;
+            if (q.subQuestions.length === 4) {
+              earnedRatio = rightSubs === 1 ? 0.1 : rightSubs === 2 ? 0.25 : rightSubs === 3 ? 0.5 : rightSubs === 4 ? 1 : 0;
+            } else if (q.subQuestions.length > 0) {
+              earnedRatio = rightSubs / q.subQuestions.length;
+            }
+            var earned = Math.round(q.points * earnedRatio * 100) / 100;
+            totalScore += earned;
+            qCorrect = rightSubs === q.subQuestions.length;
+            if (qCorrect) correctQuestions++;
+            if (stEl) {
+              stEl.textContent = 'Đúng ' + rightSubs + '/' + q.subQuestions.length + ' ý (+' + earned + 'đ)';
+              stEl.className = 'q-status ' + (qCorrect ? 'ok' : 'bad');
+            }
+          } else {
+            var rawInput = document.getElementById('short_' + q.id);
+            var typed = rawInput ? rawInput.value.trim() : '';
+            if (rawInput) rawInput.disabled = true;
+            qCorrect = isShortMatch(typed, q.correctAnswer);
+            if (qCorrect) {
+              totalScore += q.points;
+              correctQuestions++;
+            }
+            var fbEl = document.getElementById('shortfb_' + q.id);
+            if (fbEl) {
+              fbEl.textContent = qCorrect
+                ? ('Chính xác (+' + q.points + 'đ)')
+                : ('Đáp án đúng: ' + q.correctAnswer);
+              fbEl.style.color = qCorrect ? 'var(--ok)' : 'var(--bad)';
+            }
+            if (stEl) {
+              stEl.textContent = qCorrect ? ('Đúng (+' + q.points + 'đ)') : 'Sai (0đ)';
+              stEl.className = 'q-status ' + (qCorrect ? 'ok' : 'bad');
+            }
+            answerDetails.push({
+              orderIndex: answerDetails.length,
+              questionText: 'Câu ' + q.displayNumber + ': ' + q.rawText,
+              options: ['Bài làm: ' + (typed || '(bỏ trống)'), 'Đáp án chuẩn: ' + q.correctAnswer],
+              selectedIndex: qCorrect ? 1 : 0,
+              correctIndex: 1,
+              isCorrect: qCorrect,
+              explanation: q.rawSolution
+            });
+          }
+
+          if (pBtn) {
+            pBtn.className = 'p-btn mono ' + (qCorrect ? 'ok' : 'bad');
+          }
+        });
+
+        totalScore = Math.round(totalScore * 100) / 100;
+        var pct = maxScore > 0 ? Math.round((totalScore / maxScore) * 1000) / 10 : 0;
+
+        document.getElementById('scoreText').textContent = totalScore + ' / ' + maxScore + ' điểm';
+        document.getElementById('correctText').textContent =
+          'Đúng hoàn toàn ' + correctQuestions + ' / ' + flatQuestions.length + ' câu (' + pct + '%)';
+        document.getElementById('resultScreen').classList.add('visible');
+        document.getElementById('topSubmitBtn').style.display = 'none';
+        document.getElementById('sideSubmitBtn').style.display = 'none';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+
+        if (window.MathJax && window.MathJax.typesetPromise) {
+          window.MathJax.typesetPromise().catch(function() {});
+        }
+
+        if (typeof window.EduSyncSubmitScore === 'function') {
+          window.EduSyncSubmitScore(totalScore, maxScore, correctQuestions, flatQuestions.length, answerDetails);
+        } else if (window.parent && window.parent !== window) {
+          window.parent.postMessage({
+            type: 'QUIZ_RESULT',
+            score: totalScore,
+            maxScore: maxScore,
+            correctCount: correctQuestions,
+            totalQuestions: flatQuestions.length,
+            answerDetails: answerDetails
+          }, '*');
+        }
+      }
+
+      document.getElementById('topSubmitBtn').addEventListener('click', function() { gradeAndSubmit(false); });
+      document.getElementById('sideSubmitBtn').addEventListener('click', function() { gradeAndSubmit(false); });
+      document.getElementById('confirmYesBtn').addEventListener('click', function() { gradeAndSubmit(true); });
+      document.getElementById('confirmCancelBtn').addEventListener('click', function() {
+        document.getElementById('confirmBar').classList.remove('visible');
+      });
+
+      function tickTimer() {
+        if (submitted) return;
+        var elapsed = Math.floor((Date.now() - startTime) / 1000);
+        var box = document.getElementById('timerBox');
+        if (durationLimit > 0) {
+          var rem = Math.max(0, durationLimit - elapsed);
+          box.textContent = fmtTime(rem);
+          box.classList.toggle('urgent', rem <= 60);
+          if (rem <= 0) gradeAndSubmit(true);
+        } else {
+          box.textContent = fmtTime(elapsed);
+        }
+      }
+
+      renderExam();
+      tickTimer();
+      timerHandle = setInterval(tickTimer, 1000);
+    })();
+  </script>
+</body>
+</html>
