@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Áp suất khí theo mô hình</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true
+      },
+      options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre'] }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --accent-soft: #eff6ff;
+      --ok: #047857;
+      --ok-bg: #ecfdf5;
+      --ok-border: #6ee7b7;
+      --bad: #dc2626;
+      --bad-bg: #fef2f2;
+      --bad-border: #fca5a5;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace; font-variant-numeric: tabular-nums; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .exam-title { font-size: 16px; font-weight: 700; margin: 0; color: var(--text); }
+    .exam-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .topbar-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .timer-box {
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: #f1f5f9;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .timer-box.urgent {
+      background: var(--bad-bg);
+      color: var(--bad);
+      border: 1px solid var(--bad-border);
+    }
+    .btn {
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-secondary { background: #fff; border-color: #cbd5e1; color: #334155; }
+    .btn-secondary:hover { background: #f8fafc; }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 280px;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      .container { grid-template-columns: 1fr; }
+    }
+    .main-col { display: flex; flex-direction: column; gap: 18px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .result-card {
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-border);
+      border-radius: 12px;
+      padding: 20px;
+      display: none;
+    }
+    .result-card.visible { display: block; }
+    .result-score { font-size: 26px; font-weight: 700; color: var(--ok); margin: 4px 0; }
+    .result-sub { font-size: 13px; color: #065f46; }
+    .confirm-bar {
+      display: none;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 4px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: #92400e;
+    }
+    .confirm-bar.visible { display: flex; }
+    .context-group {
+      background: var(--surface);
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .context-header {
+      background: #f1f5f9;
+      border-bottom: 1px solid var(--border);
+      padding: 16px 20px;
+    }
+    .context-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    .context-body { font-size: 14px; color: #1e293b; }
+    .context-questions {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      background: #f8fafc;
+    }
+    .q-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      scroll-margin-top: 84px;
+    }
+    .q-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .q-num { font-size: 14px; font-weight: 700; color: var(--text); }
+    .q-status { font-weight: 600; }
+    .q-status.ok { color: var(--ok); }
+    .q-status.bad { color: var(--bad); }
+    .q-text { font-size: 15px; font-weight: 500; color: var(--text); margin-bottom: 14px; }
+    .q-figure {
+      margin: 12px 0;
+      text-align: center;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+    }
+    .q-figure img { max-width: 100%; max-height: 360px; height: auto; border-radius: 4px; }
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 640px) {
+      .options-grid { grid-template-columns: 1fr; }
+    }
+    .opt-btn {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      text-align: left;
+      padding: 11px 13px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      font-family: inherit;
+      font-size: 14px;
+      color: #1e293b;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: #94a3b8; background: #f8fafc; }
+    .opt-btn.selected { border-color: var(--accent); background: var(--accent-soft); color: #1e3a8a; font-weight: 500; }
+    .opt-btn.correct { border-color: var(--ok-border); background: var(--ok-bg); color: #064e3b; font-weight: 600; }
+    .opt-btn.wrong { border-color: var(--bad-border); background: var(--bad-bg); color: #7f1d1d; }
+    .opt-letter {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .opt-btn.selected .opt-letter { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .tf-list { display: flex; flex-direction: column; gap: 10px; }
+    .tf-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+    }
+    .tf-row.ok { border-color: var(--ok-border); background: var(--ok-bg); }
+    .tf-row.bad { border-color: var(--bad-border); background: var(--bad-bg); }
+    .tf-text { font-size: 14px; flex: 1; }
+    .tf-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .tf-choice {
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tf-choice.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .tf-choice.right-ans { border-color: var(--ok); color: var(--ok); }
+    .short-box { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .short-input {
+      width: 240px;
+      max-width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+    }
+    .short-input:focus { outline: 2px solid var(--accent); border-color: var(--accent); }
+    .short-feedback { font-size: 13px; font-weight: 600; }
+    .solution-box {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      font-size: 13px;
+      color: #334155;
+    }
+    .solution-box.visible { display: block; }
+    .sidebar {
+      position: sticky;
+      top: 76px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .palette-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+      margin: 12px 0 16px;
+    }
+    .p-btn {
+      height: 34px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      cursor: pointer;
+    }
+    .p-btn.done { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .p-btn.ok { background: var(--ok); color: #fff; border-color: var(--ok); }
+    .p-btn.bad { background: var(--bad); color: #fff; border-color: var(--bad); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <h1 class="exam-title">Áp suất khí theo mô hình</h1>
+        <div class="exam-meta">Vật Lý · Khối 12 · chương 2: vật lý chất khí · 20 câu · Thang 10 điểm</div>
+      </div>
+      <div class="topbar-actions">
+        <span id="progressLabel" class="exam-meta mono">0/20</span>
+        <div id="timerBox" class="timer-box mono">00:00</div>
+        <button id="topSubmitBtn" type="button" class="btn btn-primary">Nộp bài</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <main class="main-col">
+      <div id="confirmBar" class="confirm-bar">
+        <span id="confirmMsg">Bạn vẫn còn câu chưa trả lời. Xác nhận nộp bài ngay?</span>
+        <div style="display:flex;gap:8px;">
+          <button id="confirmCancelBtn" type="button" class="btn btn-secondary">Làm tiếp</button>
+          <button id="confirmYesBtn" type="button" class="btn btn-primary">Xác nhận nộp</button>
+        </div>
+      </div>
+
+      <section id="resultScreen" class="result-card">
+        <div style="font-size:12px;font-weight:700;color:#047857;">KẾT QUẢ BÀI LÀM</div>
+        <div id="scoreText" class="result-score mono">0 / 10</div>
+        <div id="correctText" class="result-sub mono">0 / 20</div>
+        <div id="explanationsSection" class="result-sub" style="margin-top:6px;">
+          Xem lại từng câu và lời giải chi tiết ở bên dưới.
+        </div>
+      </section>
+
+      <div id="questionsRoot" class="main-col"></div>
+    </main>
+
+    <aside class="sidebar">
+      <div style="font-size:14px;font-weight:700;">Bảng câu hỏi</div>
+      <div id="sidebarCount" class="exam-meta mono">Đã làm 0/20</div>
+      <div id="paletteRoot" class="palette-grid"></div>
+      <button id="sideSubmitBtn" type="button" class="btn btn-primary" style="width:100%;">Nộp bài &amp; Chấm điểm</button>
+    </aside>
+  </div>
+
+  <script type="application/json" id="edusync-exam-json">{
+  "id": "22721f8f-7a30-42bf-b014-82cabe91b3f1",
+  "title": "Áp suất khí theo mô hình",
+  "subject": "Vật Lý",
+  "grade": "12",
+  "type": "test",
+  "category": "chương 2: vật lý chất khí",
+  "durationMinutes": 20,
+  "shuffleQuestions": false,
+  "shuffleOptions": false,
+  "questionCount": 20,
+  "questions": [
+    {
+      "id": "40a157f4-ea0f-4e73-a196-5fd0ed88617a",
+      "index": 1,
+      "type": "mcq",
+      "level": "B",
+      "text": "Trong hệ SI, đơn vị của hằng số Boltzmann $k$ được xác định là:",
+      "options": [
+        "K",
+        "K",
+        "mol.K",
+        "$N/m^2$"
+      ],
+      "correctAnswer": "K",
+      "solution": "Hằng số Boltzmann được xác định bởi $k = \\frac{R}{N_A} = \\frac{8,31 J/mol.K}{6,02.10^{23} hạt/mol} = 1,38.10^{-23}$ J/K. Đơn vị là J/K.",
+      "points": 0.5,
+      "chapterName": "chương 2: vật lý chất khí"
+    },
+    {
+      "id": "d1c16c8d-d30e-4abe-a58c-7dd5cc0e6149",
+      "index": 2,
+      "type": "mcq",
+      "level": "B",
+      "text": "Động năng tịnh tiến trung bình $\\overline{E}_d$ của phân tử khí tỉ lệ thuận với đại lượng nào sau đây?",
+      "options": [
+        "Nhiệt độ tuyệt đối $T$",
+        "Thể tích khối khí $V$",
+        "Áp suất khối khí $p$",
+        "Mật độ phân tử khí $\\mu$"
+      ],
+      "correctAnswer": "Nhiệt độ tuyệt đối $T$",
+      "solution": "Theo hệ thức $\\overline{E}_d = \\frac{3}{2}kT$, động năng tịnh tiến trung bình của phân tử khí tỉ lệ thuận với nhiệt độ tuyệt đối $T$.",
+      "points": 0.5,
+      "chapterName": "chương 2: vật lý chất khí"
+    },
+    {
+      "id": "56f85510-78cb-419e-b343-dd8adf129f4f",
+      "index": 3,
+      "type": "mcq",
+      "level": "B",
+      "text": "Độ biến thiên động lượng $|\\Delta p|$ của một phân tử khối lượng $m$ chuyển động với tốc độ $v$ sau va chạm đàn hồi trực diện với thành bình bằng:",
+      "options": [
+        "$2mv$",
+        "$mv$",
+        "$0$",
+        "$\\frac{1}{2}mv^2$"
+      ],
+      "correctAnswer": "$2mv$",
+      "solution": "Trước va chạm động lượng là $+mv$, sau va chạm là $-mv$. Độ biến thiên động lượng có độ lớn là $|\\Delta p| = |-mv - (+mv)| = 2mv$.",
+      "points": 0.5,
+      "chapterName": "chương 2: vật lý chất khí"
+    },
+    {
+      "id": "8739f6d2-82ee-4449-9b1d-14ec03a2ee5b",
+      "index": 4,
+      "type": "mcq",
+      "level": "B",
+      "text": "Đại lượng $\\mu = \\frac{N}{V}$ đại diện cho thông số nào của khối khí?",
+      "options": [
+        "Mật độ phân tử khí (số phân tử trong 1 đơn vị thể tích)",
+        "Khối lượng riêng của chất khí",
+        "Số mol chất khí trong bình",
+        "Áp suất trung bình của một phân tử"
+      ],
+      "correctAnswer": "Mật độ phân tử khí (số phân tử trong 1 đơn vị thể tích)",
+      "solution": "Trong bài học, $\\frac{N}{V}$ là số phân tử có trong một đơn vị thể tích, gọi là mật độ phân tử khí (kí hiệu $\\mu$).",
+      "points": 0.5,
+      "chapterName": "chương 2: vật lý chất khí"
+    },
+    {
+      "id": "9d03228c-4434-4399-aa99-7256139caa80",
+      "index": 5,
+      "type": "mcq",
+      "level": "B",
+      "text": "Đại lượng $\\sqrt{\\overline{v^2}}$ (căn bậc hai của trung bình các bình phương tốc độ) được gọi là:",
+      "options": [
+        "Tốc độ căn quân phương của phân tử",
+        "Tốc độ trung bình của các phân tử",
+        "Tốc độ tức thời của phân tử",
+        "Vận tốc va chạm cực đại"
+      ],
+      "correctAnswer": "Tốc độ căn quân phương của phân tử",
+      "solution": "Căn bậc hai của $\\overline{v^2}$ là $\\sqrt{\\overline{v^2}}$, đại lượng này được gọi là tốc độ căn quân phương của phân tử.",
+      "points": 0.5,
+      "chapterName": "chương 2: vật lý chất khí"
+    },
+    {
+      "id": "c29f424f-9277-40d8-8f4b-a54eec778b5c",
+      "index": 6,
+      "type": "mcq",
+      "level": "B",
+      "text": "Công thức liên hệ giữa áp suất chất khí $p$, mật độ phân tử $\\mu$ và động năng trung bình $\\overline{E}_d$ là:",
+      "options": [
+        "$p = \\frac{2}{3}\\mu\\overline{E}_d$",
+        "$p = \\frac{1}{3}\\mu\\overline{E}_d$",
+        "$p = \\frac{3}{2}\\mu\\overline{E}_d$",
+        "$p = \\mu\\overline{E}_d$"
+      ],
+      "correctAnswer": "$p = \\frac{2}{3}\\mu\\overline{E}_d$",
+      "solution": "Thay $\\overline{E}_d = \\frac{m\\overline{v^2}}{2}$ vào hệ thức $p = \\frac{1}{3}\\frac{Nm}{V}\\overline{v^2}$, ta thu được $p = \\frac{2}{3}\\mu\\overline{E}_d$ (Hệ thức 12.2).",
+      "points": 0.5,
+      "chapterName": "chương 2: vật lý chất khí"
+    },
+    {
+      "id": "d988d903-a590-4198-add9-cde83f9f4b2c",
+      "index": 7,
+      "type": "mcq",
+      "level": "B",
+      "text": "Hằng số Boltzmann $k$ có giá trị xấp xỉ bằng bao nhiêu?",
+      "options": [
+        "$1,38 . 10^{-23}$ J/K",
+        "$8,31$ J/mol.K",
+        "$6,02 . 10^{23} hạt/mol$",
+        "$1,60 . 10^{-19}$ J"
+      ],
+      "correctAnswer": "$1,38 . 10^{-23}$ J/K",
+      "solution": "$k = \\frac{R}{N_A} = \\frac{8,31}{6,02 . 10^{23}} \\approx 1,38 . 10^{-23}$ J/K.",
+      "points": 0.5,
+      "chapterName": "chương 2: vật lý chất khí"
+    },
+    {
+      "id": "4373f3ab-4e96-44c4-b356-b9451949737b",
+      "index": 8,
+      "type": "mcq",
+      "level": "B",
+      "text": "Trong bình lập phương cạnh $l$, thời gian $\\Delta t$ giữa hai va chạm liên tiếp của một phân tử (tốc độ $v$) lên cùng một thành bình là:",
+      "options": [
+        "$\\Delta t = \\frac{2l}{v}$",
+        "$\\Delta t = \\frac{l}{v}$",
+        "$\\Delta t = \\frac{l}{2v}$",
+        "$\\Delta t = \\frac{2v}{l}$"
+      ],
+      "correctAnswer": "$\\Delta t = \\frac{2l}{v}$",
+      "solution": "Phân tử đi từ thành này sang thành đối diện rồi quay lại hết quãng đường $2l$ với tốc độ $v$, do đó $\\Delta t = \\frac{2l}{v}$.",
+      "points": 0.5,
+      "chapterName": "chương 2: vật lý chất khí"
+    },
+    {
+      "id": "52c0fe99-055a-4747-a946-419d0ae93699",
+      "index": 9,
+      "type": "mcq",
+      "level": "H",
+      "text": "Tại sao khi tính áp suất do các phân tử khí tác dụng lên một mặt của bình lập phương, người ta lấy số phân tử chuyển động theo hướng đó bằng $\\frac{1}{3}$ tổng số phân tử $N$?",
+      "options": [
+        "Vì phân tử chuyển động hỗn loạn đẳng hướng trong không gian 3 chiều (Ox, Oy, Oz)",
+        "Vì chỉ có 1/3 số phân tử trong bình là có khối lượng",
+        "Vì tốc độ phân tử bị giảm đi 3 lần khi va chạm",
+        "Vì bình lập phương chỉ có 3 mặt phẳng"
+      ],
+      "correctAnswer": "Vì phân tử chuyển động hỗn loạn đẳng hướng trong không gian 3 chiều (Ox, Oy, Oz)",
+      "solution": "Vì số phân tử $N$ rất lớn và chuyển động hỗn loạn nên 3 hướng Ox, Oy, Oz là bình đẳng. Số phân tử chuyển động theo mỗi hướng chỉ bằng $\\frac{1}{3}$ tổng số phân tử $(\\frac{N}{3})$.",
+      "points": 0.5,
+      "chapterName": "chương 2: vật lý chất khí"
+    },
+    {
+      "id": "c7e12d14-faeb-411c-8f74-c6a3c6d94c0a",
+      "index": 10,
+      "type": "mcq",
+      "level": "H",
+      "text": "Trong một phòng học có nhiệt độ không đổi, không khí chứa hỗn hợp Nitrogen, Oxygen và Carbon dioxide. So sánh động năng tịnh tiến trung bình $\\overline{E}_d$ của các phân tử này:",
+      "options": [
+        "Động năng trung bình của cả ba loại phân tử đều bằng nhau",
+        "Động năng trung bình của Carbon dioxide lớn nhất vì khối lượng lớn nhất",
+        "Động năng trung bình của Nitrogen lớn nhất vì chiếm tỉ lệ nhiều nhất",
+        "Động năng trung bình của Oxygen lớn nhất"
+      ],
+      "correctAnswer": "Động năng trung bình của cả ba loại phân tử đều bằng nhau",
+      "solution": "Các khí có bản chất khác nhau, khối lượng khác nhau nhưng ở cùng nhiệt độ $T$ thì động năng tịnh tiến trung bình bằng nhau $(\\overline{E}_d = \\frac{3}{2}kT)$.",
+      "points": 0.5,
+      "chapterName": "chương 2: vật lý chất khí"
+    },
+    {
+      "id": "b301e87e-e035-483a-ab01-4c482802a5e0",
+      "index": 11,
+      "type": "mcq",
+      "level": "H",
+      "text": "Dựa vào mô hình động học phân tử, trong quá trình đẳng tích của một lượng khí xác định, khi nhiệt độ tuyệt đối tăng thì áp suất tăng là do:",
+      "options": [
+        "Nhiệt độ tăng làm động năng trung bình tăng, dẫn đến lực va chạm và áp suất tăng",
+        "Nhiệt độ tăng làm mật độ phân tử khí $\\mu$ tăng theo",
+        "Nhiệt độ tăng làm khối lượng của các phân tử khí tăng lên",
+        "Nhiệt độ tăng làm giảm khoảng cách giữa các phân tử"
+      ],
+      "correctAnswer": "Nhiệt độ tăng làm động năng trung bình tăng, dẫn đến lực va chạm và áp suất tăng",
+      "solution": "Vì đẳng tích nên thể tích $V$ và mật độ $\\mu$ không đổi. Khi nhiệt độ $T$ tăng thì động năng trung bình $\\overline{E}_d$ tăng làm tăng tốc độ và lực tác dụng va chạm lên thành bình, dẫn đến áp suất $p$ tăng.",
+      "points": 0.5,
+      "chapterName": "chương 2: vật lý chất khí"
+    },
+    {
+      "id": "68943789-04a3-477a-b8f6-c57decfc7d56",
+      "index": 12,
+      "type": "mcq",
+      "level": "H",
+      "text": "Nếu mật độ phân tử khí $\\mu$ giảm đi 2 lần và động năng tịnh tiến trung bình $\\overline{E}_d$ tăng lên 4 lần thì áp suất của chất khí thay đổi như thế nào?",
+      "options": [
+        "Tăng lên 2 lần",
+        "Giảm đi 2 lần",
+        "Tăng lên 8 lần",
+        "Không thay đổi"
+      ],
+      "correctAnswer": "Tăng lên 2 lần",
+      "solution": "Ta có $p = \\frac{2}{3}\\mu\\overline{E}_d$. Khi $\\mu' = 0,5\\mu$ và $\\overline{E}_d' = 4\\overline{E}_d$ thì $p' = \\frac{2}{3}(0,5\\mu)(4\\overline{E}_d) = 2p$ (Áp suất tăng 2 lần).",
+      "points": 0.5,
+      "chapterName": "chương 2: vật lý chất khí"
+    },
+    {
+      "id": "d4928323-7628-454c-bb8a-d9884038a8c4",
+      "index": 13,
+      "type": "mcq",
+      "level": "H",
+      "text": "So sánh tốc độ căn quân phương $\\sqrt{\\overline{v^2}}$ của phân tử Nitrogen ($N_2$, $M=28$) và Oxygen ($O_2$, $M=32$) trong cùng một căn phòng:",
+      "options": [
+        "Tốc độ căn quân phương của phân tử Nitrogen lớn hơn phân tử Oxygen",
+        "Tốc độ căn quân phương của phân tử Oxygen lớn hơn phân tử Nitrogen",
+        "Tốc độ căn quân phương của hai loại phân tử bằng nhau",
+        "Không so sánh được vì không biết thể tích phòng"
+      ],
+      "correctAnswer": "Tốc độ căn quân phương của phân tử Nitrogen lớn hơn phân tử Oxygen",
+      "solution": "Cùng nhiệt độ thì $\\overline{E}_d = \\frac{1}{2}m\\overline{v^2}$ bằng nhau. Do phân tử khối Nitrogen nhỏ hơn Oxygen ($m_{N_2} < m_{O_2}$) nên phân tử Nitrogen có tốc độ căn quân phương lớn hơn.",
+      "points": 0.5,
+      "chapterName": "chương 2: vật lý chất khí"
+    },
+    {
+      "id": "ee5281d1-0c5a-4f2e-bb2c-1f00cf1d080a",
+      "index": 14,
+      "type": "mcq",
+      "level": "H",
+      "text": "Lực trung bình do một phân tử khí tác dụng lên thành bình lập phương cạnh $l$ được xác định bằng biểu thức nào?",
+      "options": [
+        "$F = +\\frac{mv^2}{l}$",
+        "$F = -\\frac{mv^2}{l}$",
+        "$F = \\frac{2mv}{l}$",
+        "$F = \\frac{mv}{2l}$"
+      ],
+      "correctAnswer": "$F = +\\frac{mv^2}{l}$",
+      "solution": "Theo định luật III Newton, lực do một phân tử khí tác dụng lên thành bình có giá trị dương bằng $+\\frac{mv^2}{l}$.",
+      "points": 0.5,
+      "chapterName": "chương 2: vật lý chất khí"
+    },
+    {
+      "id": "5cd26ca1-359d-44be-ae92-720dbe7e61dc",
+      "index": 15,
+      "type": "mcq",
+      "level": "H",
+      "text": "Phát biểu nào sau đây KHÔNG đúng về mối quan hệ giữa nhiệt độ tuyệt đối và động năng phân tử?",
+      "options": [
+        "Khí có khối lượng phân tử lớn hơn thì động năng trung bình ở cùng nhiệt độ sẽ lớn hơn",
+        "Động năng tịnh tiến trung bình của phân tử tỉ lệ thuận với nhiệt độ tuyệt đối",
+        "Nhiệt độ tuyệt đối có thể coi là số đo động năng trung bình của phân tử",
+        "Khi nhiệt độ khí giảm về $0$ K, động năng tịnh tiến trung bình xấp xỉ bằng $0$"
+      ],
+      "correctAnswer": "Khí có khối lượng phân tử lớn hơn thì động năng trung bình ở cùng nhiệt độ sẽ lớn hơn",
+      "solution": "Các chất khí khác nhau dù khối lượng phân tử khác nhau nhưng ở cùng nhiệt độ thì động năng trung bình BẰNG NHAU.",
+      "points": 0.5,
+      "chapterName": "chương 2: vật lý chất khí"
+    },
+    {
+      "id": "700218f4-26e0-4823-82ee-984b1ff12d51",
+      "index": 16,
+      "type": "mcq",
+      "level": "VD",
+      "text": "Tính động năng tịnh tiến trung bình của các phân tử khí ở nhiệt độ $27^\\circ$ C. Lấy hằng số Boltzmann $k = 1,38 . 10^{-23}$ J/K.",
+      "options": [
+        "$6,21 . 10^{-21}$ J",
+        "$5,59 . 10^{-21}$ J",
+        "$3,72 . 10^{-21}$ J",
+        "$8,28 . 10^{-21}$ J"
+      ],
+      "correctAnswer": "$6,21 . 10^{-21}$ J",
+      "solution": "Đổi $T = 27 + 273 = 300$ K. Áp dụng công thức: $\\overline{E}_d = \\frac{3}{2}kT = \\frac{3}{2} . (1,38 . 10^{-23}) . 300 = 6,21 . 10^{-21}$ J.",
+      "points": 0.5,
+      "chapterName": "chương 2: vật lý chất khí"
+    },
+    {
+      "id": "26fad1be-bb1f-4f57-ba3c-3350ca10a329",
+      "index": 17,
+      "type": "mcq",
+      "level": "VD",
+      "text": "Một khối khí trong bình kín có mật độ phân tử $\\mu = 2,0 . 10^{25} m^{-3}$. Động năng tịnh tiến trung bình của mỗi phân tử khí là $6,0 . 10^{-21}$ J. Tính áp suất của khí tác dụng lên thành bình.",
+      "options": [
+        "$8,0 . 10^4$ Pa",
+        "$1,2 . 10^5$ Pa",
+        "$4,0 . 10^4$ Pa",
+        "$2,4 . 10^5$ Pa"
+      ],
+      "correctAnswer": "$8,0 . 10^4$ Pa",
+      "solution": "Áp dụng công thức $p = \\frac{2}{3}\\mu\\overline{E}_d = \\frac{2}{3} . (2,0 . 10^{25}) . (6,0 . 10^{-21}) = 80000 Pa = 8,0 . 10^4$ Pa.",
+      "points": 0.5,
+      "chapterName": "chương 2: vật lý chất khí"
+    },
+    {
+      "id": "4d8df073-4449-4d46-8916-d34f5b765aea",
+      "index": 18,
+      "type": "mcq",
+      "level": "VD",
+      "text": "Tính tốc độ căn quân phương của phân tử khí Helium (khối lượng mol $M = 4 g/mol = 4 . 10^{-3}$ kg/mol) ở nhiệt độ $300$ K. Cho hằng số khí lý tưởng $R = 8,31$ J/mol.K.",
+      "options": [
+        "$1367,4$ m/s",
+        "$432,3$ m/s",
+        "$1869,7$ m/s",
+        "$965,1$ m/s"
+      ],
+      "correctAnswer": "$1367,4$ m/s",
+      "solution": "Ta có $\\overline{E}_d = \\frac{1}{2}m\\overline{v^2} = \\frac{3}{2}\\frac{R}{N_A}T \\Rightarrow \\overline{v^2} = \\frac{3RT}{M}$. Tốc độ căn quân phương: $v_{cqp} = \\sqrt{\\frac{3RT}{M}} = \\sqrt{\\frac{3 . 8,31 . 300}{0,004}} = \\sqrt{1869750} \\approx 1367,4$ m/s.",
+      "points": 0.5,
+      "chapterName": "chương 2: vật lý chất khí"
+    },
+    {
+      "id": "c8d28dcb-261a-47cc-bca2-cd722e564a22",
+      "index": 19,
+      "type": "mcq",
+      "level": "VD",
+      "text": "Một bình chứa khí kín thể tích $V = 10 lít$ chứa khí ở áp suất $p = 1,5 . 10^5$ Pa. Tổng động năng tịnh tiến của toàn bộ các phân tử khí có trong bình là bao nhiêu?",
+      "options": [
+        "$2250$ J",
+        "$1500$ J",
+        "$3000$ J",
+        "$1125$ J"
+      ],
+      "correctAnswer": "$2250$ J",
+      "solution": "Ta có áp suất $p = \\frac{2}{3}\\mu\\overline{E}_d = \\frac{2}{3}\\frac{N}{V}\\overline{E}_d$. Suy ra tổng động năng của $N$ phân tử là: $E_{tổng} = N\\overline{E}_d = \\frac{3}{2} p V$. Đổi $V = 10 lít = 10 . 10^{-3} m^3$. Thế số: $E_{tổng} = \\frac{3}{2} . (1,5 . 10^5) . (10 . 10^{-3}) = 2250$ J.",
+      "points": 0.5,
+      "chapterName": "chương 2: vật lý chất khí"
+    },
+    {
+      "id": "03370d63-a4ca-43d1-ab61-54859abebfb3",
+      "index": 20,
+      "type": "mcq",
+      "level": "VD",
+      "text": "Khí Helium có khối lượng mỗi phân tử $m = 6,64 . 10^{-27}$ kg chứa trong bình ở áp suất $p = 1,01 . 10^5$ Pa và khối lượng riêng $\\rho = 0,179 kg/m^3$. Xác định nhiệt độ tuyệt đối $T$ của khối khí.",
+      "options": [
+        "$271,5$ K",
+        "$310,2$ K",
+        "$298,0$ K",
+        "$245,8$ K"
+      ],
+      "correctAnswer": "$271,5$ K",
+      "solution": "Khối lượng riêng $\\rho = \\mu m$. Áp suất $p = \\frac{1}{3}\\mu m \\overline{v^2} = \\frac{1}{3}\\rho \\overline{v^2} \\Rightarrow \\overline{v^2} = \\frac{3p}{\\rho} = \\frac{3 . 1,01 . 10^5}{0,179} \\approx 1692737,4 m^2/s^2$. Mặt khác $\\frac{1}{2}m\\overline{v^2} = \\frac{3}{2}kT \\Rightarrow T = \\frac{m\\overline{v^2}}{3k} = \\frac{6,64 . 10^{-27} . 1692737,4}{3 . (1,38 . 10^{-23})} \\approx 271,5$ K.",
+      "points": 0.5,
+      "chapterName": "chương 2: vật lý chất khí"
+    }
+  ]
+}</script>
+  <script id="edusync-runtime-data" type="application/json">{"examId":"22721f8f-7a30-42bf-b014-82cabe91b3f1","title":"Áp suất khí theo mô hình","subject":"Vật Lý","grade":"12","category":"chương 2: vật lý chất khí","durationMinutes":20,"maxScore":10,"shuffleQuestions":false,"shuffleOptions":false,"blocks":[{"blockId":"single_40a157f4-ea0f-4e73-a196-5fd0ed88617a_0","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"40a157f4-ea0f-4e73-a196-5fd0ed88617a","type":"mcq","level":"B","chapterName":"chương 2: vật lý chất khí","points":0.5,"textHtml":"Trong hệ SI, đơn vị của hằng số Boltzmann $k$ được xác định là:","rawText":"Trong hệ SI, đơn vị của hằng số Boltzmann $k$ được xác định là:","ownImageUrl":"","optionsHtml":["K","K","mol.K","$N/m^2$"],"optionsRaw":["K","K","mol.K","$N/m^2$"],"correctIndex":0,"correctAnswer":"K","subQuestions":[],"solutionHtml":"Hằng số Boltzmann được xác định bởi $k = \\frac{R}{N_A} = \\frac{8,31 J/mol.K}{6,02.10^{23} hạt/mol} = 1,38.10^{-23}$ J/K. Đơn vị là J/K.","rawSolution":"Hằng số Boltzmann được xác định bởi $k = \\frac{R}{N_A} = \\frac{8,31 J/mol.K}{6,02.10^{23} hạt/mol} = 1,38.10^{-23}$ J/K. Đơn vị là J/K."}]},{"blockId":"single_d1c16c8d-d30e-4abe-a58c-7dd5cc0e6149_1","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"d1c16c8d-d30e-4abe-a58c-7dd5cc0e6149","type":"mcq","level":"B","chapterName":"chương 2: vật lý chất khí","points":0.5,"textHtml":"Động năng tịnh tiến trung bình $\\overline{E}_d$ của phân tử khí tỉ lệ thuận với đại lượng nào sau đây?","rawText":"Động năng tịnh tiến trung bình $\\overline{E}_d$ của phân tử khí tỉ lệ thuận với đại lượng nào sau đây?","ownImageUrl":"","optionsHtml":["Nhiệt độ tuyệt đối $T$","Thể tích khối khí $V$","Áp suất khối khí $p$","Mật độ phân tử khí $\\mu$"],"optionsRaw":["Nhiệt độ tuyệt đối $T$","Thể tích khối khí $V$","Áp suất khối khí $p$","Mật độ phân tử khí $\\mu$"],"correctIndex":0,"correctAnswer":"Nhiệt độ tuyệt đối $T$","subQuestions":[],"solutionHtml":"Theo hệ thức $\\overline{E}_d = \\frac{3}{2}kT$, động năng tịnh tiến trung bình của phân tử khí tỉ lệ thuận với nhiệt độ tuyệt đối $T$.","rawSolution":"Theo hệ thức $\\overline{E}_d = \\frac{3}{2}kT$, động năng tịnh tiến trung bình của phân tử khí tỉ lệ thuận với nhiệt độ tuyệt đối $T$."}]},{"blockId":"single_56f85510-78cb-419e-b343-dd8adf129f4f_2","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"56f85510-78cb-419e-b343-dd8adf129f4f","type":"mcq","level":"B","chapterName":"chương 2: vật lý chất khí","points":0.5,"textHtml":"Độ biến thiên động lượng $|\\Delta p|$ của một phân tử khối lượng $m$ chuyển động với tốc độ $v$ sau va chạm đàn hồi trực diện với thành bình bằng:","rawText":"Độ biến thiên động lượng $|\\Delta p|$ của một phân tử khối lượng $m$ chuyển động với tốc độ $v$ sau va chạm đàn hồi trực diện với thành bình bằng:","ownImageUrl":"","optionsHtml":["$2mv$","$mv$","$0$","$\\frac{1}{2}mv^2$"],"optionsRaw":["$2mv$","$mv$","$0$","$\\frac{1}{2}mv^2$"],"correctIndex":0,"correctAnswer":"$2mv$","subQuestions":[],"solutionHtml":"Trước va chạm động lượng là $+mv$, sau va chạm là $-mv$. Độ biến thiên động lượng có độ lớn là $|\\Delta p| = |-mv - (+mv)| = 2mv$.","rawSolution":"Trước va chạm động lượng là $+mv$, sau va chạm là $-mv$. Độ biến thiên động lượng có độ lớn là $|\\Delta p| = |-mv - (+mv)| = 2mv$."}]},{"blockId":"single_8739f6d2-82ee-4449-9b1d-14ec03a2ee5b_3","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"8739f6d2-82ee-4449-9b1d-14ec03a2ee5b","type":"mcq","level":"B","chapterName":"chương 2: vật lý chất khí","points":0.5,"textHtml":"Đại lượng $\\mu = \\frac{N}{V}$ đại diện cho thông số nào của khối khí?","rawText":"Đại lượng $\\mu = \\frac{N}{V}$ đại diện cho thông số nào của khối khí?","ownImageUrl":"","optionsHtml":["Mật độ phân tử khí (số phân tử trong 1 đơn vị thể tích)","Khối lượng riêng của chất khí","Số mol chất khí trong bình","Áp suất trung bình của một phân tử"],"optionsRaw":["Mật độ phân tử khí (số phân tử trong 1 đơn vị thể tích)","Khối lượng riêng của chất khí","Số mol chất khí trong bình","Áp suất trung bình của một phân tử"],"correctIndex":0,"correctAnswer":"Mật độ phân tử khí (số phân tử trong 1 đơn vị thể tích)","subQuestions":[],"solutionHtml":"Trong bài học, $\\frac{N}{V}$ là số phân tử có trong một đơn vị thể tích, gọi là mật độ phân tử khí (kí hiệu $\\mu$).","rawSolution":"Trong bài học, $\\frac{N}{V}$ là số phân tử có trong một đơn vị thể tích, gọi là mật độ phân tử khí (kí hiệu $\\mu$)."}]},{"blockId":"single_9d03228c-4434-4399-aa99-7256139caa80_4","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"9d03228c-4434-4399-aa99-7256139caa80","type":"mcq","level":"B","chapterName":"chương 2: vật lý chất khí","points":0.5,"textHtml":"Đại lượng $\\sqrt{\\overline{v^2}}$ (căn bậc hai của trung bình các bình phương tốc độ) được gọi là:","rawText":"Đại lượng $\\sqrt{\\overline{v^2}}$ (căn bậc hai của trung bình các bình phương tốc độ) được gọi là:","ownImageUrl":"","optionsHtml":["Tốc độ căn quân phương của phân tử","Tốc độ trung bình của các phân tử","Tốc độ tức thời của phân tử","Vận tốc va chạm cực đại"],"optionsRaw":["Tốc độ căn quân phương của phân tử","Tốc độ trung bình của các phân tử","Tốc độ tức thời của phân tử","Vận tốc va chạm cực đại"],"correctIndex":0,"correctAnswer":"Tốc độ căn quân phương của phân tử","subQuestions":[],"solutionHtml":"Căn bậc hai của $\\overline{v^2}$ là $\\sqrt{\\overline{v^2}}$, đại lượng này được gọi là tốc độ căn quân phương của phân tử.","rawSolution":"Căn bậc hai của $\\overline{v^2}$ là $\\sqrt{\\overline{v^2}}$, đại lượng này được gọi là tốc độ căn quân phương của phân tử."}]},{"blockId":"single_c29f424f-9277-40d8-8f4b-a54eec778b5c_5","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"c29f424f-9277-40d8-8f4b-a54eec778b5c","type":"mcq","level":"B","chapterName":"chương 2: vật lý chất khí","points":0.5,"textHtml":"Công thức liên hệ giữa áp suất chất khí $p$, mật độ phân tử $\\mu$ và động năng trung bình $\\overline{E}_d$ là:","rawText":"Công thức liên hệ giữa áp suất chất khí $p$, mật độ phân tử $\\mu$ và động năng trung bình $\\overline{E}_d$ là:","ownImageUrl":"","optionsHtml":["$p = \\frac{2}{3}\\mu\\overline{E}_d$","$p = \\frac{1}{3}\\mu\\overline{E}_d$","$p = \\frac{3}{2}\\mu\\overline{E}_d$","$p = \\mu\\overline{E}_d$"],"optionsRaw":["$p = \\frac{2}{3}\\mu\\overline{E}_d$","$p = \\frac{1}{3}\\mu\\overline{E}_d$","$p = \\frac{3}{2}\\mu\\overline{E}_d$","$p = \\mu\\overline{E}_d$"],"correctIndex":0,"correctAnswer":"$p = \\frac{2}{3}\\mu\\overline{E}_d$","subQuestions":[],"solutionHtml":"Thay $\\overline{E}_d = \\frac{m\\overline{v^2}}{2}$ vào hệ thức $p = \\frac{1}{3}\\frac{Nm}{V}\\overline{v^2}$, ta thu được $p = \\frac{2}{3}\\mu\\overline{E}_d$ (Hệ thức 12.2).","rawSolution":"Thay $\\overline{E}_d = \\frac{m\\overline{v^2}}{2}$ vào hệ thức $p = \\frac{1}{3}\\frac{Nm}{V}\\overline{v^2}$, ta thu được $p = \\frac{2}{3}\\mu\\overline{E}_d$ (Hệ thức 12.2)."}]},{"blockId":"single_d988d903-a590-4198-add9-cde83f9f4b2c_6","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"d988d903-a590-4198-add9-cde83f9f4b2c","type":"mcq","level":"B","chapterName":"chương 2: vật lý chất khí","points":0.5,"textHtml":"Hằng số Boltzmann $k$ có giá trị xấp xỉ bằng bao nhiêu?","rawText":"Hằng số Boltzmann $k$ có giá trị xấp xỉ bằng bao nhiêu?","ownImageUrl":"","optionsHtml":["$1,38 . 10^{-23}$ J/K","$8,31$ J/mol.K","$6,02 . 10^{23} hạt/mol$","$1,60 . 10^{-19}$ J"],"optionsRaw":["$1,38 . 10^{-23}$ J/K","$8,31$ J/mol.K","$6,02 . 10^{23} hạt/mol$","$1,60 . 10^{-19}$ J"],"correctIndex":0,"correctAnswer":"$1,38 . 10^{-23}$ J/K","subQuestions":[],"solutionHtml":"$k = \\frac{R}{N_A} = \\frac{8,31}{6,02 . 10^{23}} \\approx 1,38 . 10^{-23}$ J/K.","rawSolution":"$k = \\frac{R}{N_A} = \\frac{8,31}{6,02 . 10^{23}} \\approx 1,38 . 10^{-23}$ J/K."}]},{"blockId":"single_4373f3ab-4e96-44c4-b356-b9451949737b_7","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"4373f3ab-4e96-44c4-b356-b9451949737b","type":"mcq","level":"B","chapterName":"chương 2: vật lý chất khí","points":0.5,"textHtml":"Trong bình lập phương cạnh $l$, thời gian $\\Delta t$ giữa hai va chạm liên tiếp của một phân tử (tốc độ $v$) lên cùng một thành bình là:","rawText":"Trong bình lập phương cạnh $l$, thời gian $\\Delta t$ giữa hai va chạm liên tiếp của một phân tử (tốc độ $v$) lên cùng một thành bình là:","ownImageUrl":"","optionsHtml":["$\\Delta t = \\frac{2l}{v}$","$\\Delta t = \\frac{l}{v}$","$\\Delta t = \\frac{l}{2v}$","$\\Delta t = \\frac{2v}{l}$"],"optionsRaw":["$\\Delta t = \\frac{2l}{v}$","$\\Delta t = \\frac{l}{v}$","$\\Delta t = \\frac{l}{2v}$","$\\Delta t = \\frac{2v}{l}$"],"correctIndex":0,"correctAnswer":"$\\Delta t = \\frac{2l}{v}$","subQuestions":[],"solutionHtml":"Phân tử đi từ thành này sang thành đối diện rồi quay lại hết quãng đường $2l$ với tốc độ $v$, do đó $\\Delta t = \\frac{2l}{v}$.","rawSolution":"Phân tử đi từ thành này sang thành đối diện rồi quay lại hết quãng đường $2l$ với tốc độ $v$, do đó $\\Delta t = \\frac{2l}{v}$."}]},{"blockId":"single_52c0fe99-055a-4747-a946-419d0ae93699_8","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"52c0fe99-055a-4747-a946-419d0ae93699","type":"mcq","level":"H","chapterName":"chương 2: vật lý chất khí","points":0.5,"textHtml":"Tại sao khi tính áp suất do các phân tử khí tác dụng lên một mặt của bình lập phương, người ta lấy số phân tử chuyển động theo hướng đó bằng $\\frac{1}{3}$ tổng số phân tử $N$?","rawText":"Tại sao khi tính áp suất do các phân tử khí tác dụng lên một mặt của bình lập phương, người ta lấy số phân tử chuyển động theo hướng đó bằng $\\frac{1}{3}$ tổng số phân tử $N$?","ownImageUrl":"","optionsHtml":["Vì phân tử chuyển động hỗn loạn đẳng hướng trong không gian 3 chiều (Ox, Oy, Oz)","Vì chỉ có 1/3 số phân tử trong bình là có khối lượng","Vì tốc độ phân tử bị giảm đi 3 lần khi va chạm","Vì bình lập phương chỉ có 3 mặt phẳng"],"optionsRaw":["Vì phân tử chuyển động hỗn loạn đẳng hướng trong không gian 3 chiều (Ox, Oy, Oz)","Vì chỉ có 1/3 số phân tử trong bình là có khối lượng","Vì tốc độ phân tử bị giảm đi 3 lần khi va chạm","Vì bình lập phương chỉ có 3 mặt phẳng"],"correctIndex":0,"correctAnswer":"Vì phân tử chuyển động hỗn loạn đẳng hướng trong không gian 3 chiều (Ox, Oy, Oz)","subQuestions":[],"solutionHtml":"Vì số phân tử $N$ rất lớn và chuyển động hỗn loạn nên 3 hướng Ox, Oy, Oz là bình đẳng. Số phân tử chuyển động theo mỗi hướng chỉ bằng $\\frac{1}{3}$ tổng số phân tử $(\\frac{N}{3})$.","rawSolution":"Vì số phân tử $N$ rất lớn và chuyển động hỗn loạn nên 3 hướng Ox, Oy, Oz là bình đẳng. Số phân tử chuyển động theo mỗi hướng chỉ bằng $\\frac{1}{3}$ tổng số phân tử $(\\frac{N}{3})$."}]},{"blockId":"single_c7e12d14-faeb-411c-8f74-c6a3c6d94c0a_9","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"c7e12d14-faeb-411c-8f74-c6a3c6d94c0a","type":"mcq","level":"H","chapterName":"chương 2: vật lý chất khí","points":0.5,"textHtml":"Trong một phòng học có nhiệt độ không đổi, không khí chứa hỗn hợp Nitrogen, Oxygen và Carbon dioxide. So sánh động năng tịnh tiến trung bình $\\overline{E}_d$ của các phân tử này:","rawText":"Trong một phòng học có nhiệt độ không đổi, không khí chứa hỗn hợp Nitrogen, Oxygen và Carbon dioxide. So sánh động năng tịnh tiến trung bình $\\overline{E}_d$ của các phân tử này:","ownImageUrl":"","optionsHtml":["Động năng trung bình của cả ba loại phân tử đều bằng nhau","Động năng trung bình của Carbon dioxide lớn nhất vì khối lượng lớn nhất","Động năng trung bình của Nitrogen lớn nhất vì chiếm tỉ lệ nhiều nhất","Động năng trung bình của Oxygen lớn nhất"],"optionsRaw":["Động năng trung bình của cả ba loại phân tử đều bằng nhau","Động năng trung bình của Carbon dioxide lớn nhất vì khối lượng lớn nhất","Động năng trung bình của Nitrogen lớn nhất vì chiếm tỉ lệ nhiều nhất","Động năng trung bình của Oxygen lớn nhất"],"correctIndex":0,"correctAnswer":"Động năng trung bình của cả ba loại phân tử đều bằng nhau","subQuestions":[],"solutionHtml":"Các khí có bản chất khác nhau, khối lượng khác nhau nhưng ở cùng nhiệt độ $T$ thì động năng tịnh tiến trung bình bằng nhau $(\\overline{E}_d = \\frac{3}{2}kT)$.","rawSolution":"Các khí có bản chất khác nhau, khối lượng khác nhau nhưng ở cùng nhiệt độ $T$ thì động năng tịnh tiến trung bình bằng nhau $(\\overline{E}_d = \\frac{3}{2}kT)$."}]},{"blockId":"single_b301e87e-e035-483a-ab01-4c482802a5e0_10","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"b301e87e-e035-483a-ab01-4c482802a5e0","type":"mcq","level":"H","chapterName":"chương 2: vật lý chất khí","points":0.5,"textHtml":"Dựa vào mô hình động học phân tử, trong quá trình đẳng tích của một lượng khí xác định, khi nhiệt độ tuyệt đối tăng thì áp suất tăng là do:","rawText":"Dựa vào mô hình động học phân tử, trong quá trình đẳng tích của một lượng khí xác định, khi nhiệt độ tuyệt đối tăng thì áp suất tăng là do:","ownImageUrl":"","optionsHtml":["Nhiệt độ tăng làm động năng trung bình tăng, dẫn đến lực va chạm và áp suất tăng","Nhiệt độ tăng làm mật độ phân tử khí $\\mu$ tăng theo","Nhiệt độ tăng làm khối lượng của các phân tử khí tăng lên","Nhiệt độ tăng làm giảm khoảng cách giữa các phân tử"],"optionsRaw":["Nhiệt độ tăng làm động năng trung bình tăng, dẫn đến lực va chạm và áp suất tăng","Nhiệt độ tăng làm mật độ phân tử khí $\\mu$ tăng theo","Nhiệt độ tăng làm khối lượng của các phân tử khí tăng lên","Nhiệt độ tăng làm giảm khoảng cách giữa các phân tử"],"correctIndex":0,"correctAnswer":"Nhiệt độ tăng làm động năng trung bình tăng, dẫn đến lực va chạm và áp suất tăng","subQuestions":[],"solutionHtml":"Vì đẳng tích nên thể tích $V$ và mật độ $\\mu$ không đổi. Khi nhiệt độ $T$ tăng thì động năng trung bình $\\overline{E}_d$ tăng làm tăng tốc độ và lực tác dụng va chạm lên thành bình, dẫn đến áp suất $p$ tăng.","rawSolution":"Vì đẳng tích nên thể tích $V$ và mật độ $\\mu$ không đổi. Khi nhiệt độ $T$ tăng thì động năng trung bình $\\overline{E}_d$ tăng làm tăng tốc độ và lực tác dụng va chạm lên thành bình, dẫn đến áp suất $p$ tăng."}]},{"blockId":"single_68943789-04a3-477a-b8f6-c57decfc7d56_11","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"68943789-04a3-477a-b8f6-c57decfc7d56","type":"mcq","level":"H","chapterName":"chương 2: vật lý chất khí","points":0.5,"textHtml":"Nếu mật độ phân tử khí $\\mu$ giảm đi 2 lần và động năng tịnh tiến trung bình $\\overline{E}_d$ tăng lên 4 lần thì áp suất của chất khí thay đổi như thế nào?","rawText":"Nếu mật độ phân tử khí $\\mu$ giảm đi 2 lần và động năng tịnh tiến trung bình $\\overline{E}_d$ tăng lên 4 lần thì áp suất của chất khí thay đổi như thế nào?","ownImageUrl":"","optionsHtml":["Tăng lên 2 lần","Giảm đi 2 lần","Tăng lên 8 lần","Không thay đổi"],"optionsRaw":["Tăng lên 2 lần","Giảm đi 2 lần","Tăng lên 8 lần","Không thay đổi"],"correctIndex":0,"correctAnswer":"Tăng lên 2 lần","subQuestions":[],"solutionHtml":"Ta có $p = \\frac{2}{3}\\mu\\overline{E}_d$. Khi $\\mu&#39; = 0,5\\mu$ và $\\overline{E}_d&#39; = 4\\overline{E}_d$ thì $p&#39; = \\frac{2}{3}(0,5\\mu)(4\\overline{E}_d) = 2p$ (Áp suất tăng 2 lần).","rawSolution":"Ta có $p = \\frac{2}{3}\\mu\\overline{E}_d$. Khi $\\mu' = 0,5\\mu$ và $\\overline{E}_d' = 4\\overline{E}_d$ thì $p' = \\frac{2}{3}(0,5\\mu)(4\\overline{E}_d) = 2p$ (Áp suất tăng 2 lần)."}]},{"blockId":"single_d4928323-7628-454c-bb8a-d9884038a8c4_12","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"d4928323-7628-454c-bb8a-d9884038a8c4","type":"mcq","level":"H","chapterName":"chương 2: vật lý chất khí","points":0.5,"textHtml":"So sánh tốc độ căn quân phương $\\sqrt{\\overline{v^2}}$ của phân tử Nitrogen ($N_2$, $M=28$) và Oxygen ($O_2$, $M=32$) trong cùng một căn phòng:","rawText":"So sánh tốc độ căn quân phương $\\sqrt{\\overline{v^2}}$ của phân tử Nitrogen ($N_2$, $M=28$) và Oxygen ($O_2$, $M=32$) trong cùng một căn phòng:","ownImageUrl":"","optionsHtml":["Tốc độ căn quân phương của phân tử Nitrogen lớn hơn phân tử Oxygen","Tốc độ căn quân phương của phân tử Oxygen lớn hơn phân tử Nitrogen","Tốc độ căn quân phương của hai loại phân tử bằng nhau","Không so sánh được vì không biết thể tích phòng"],"optionsRaw":["Tốc độ căn quân phương của phân tử Nitrogen lớn hơn phân tử Oxygen","Tốc độ căn quân phương của phân tử Oxygen lớn hơn phân tử Nitrogen","Tốc độ căn quân phương của hai loại phân tử bằng nhau","Không so sánh được vì không biết thể tích phòng"],"correctIndex":0,"correctAnswer":"Tốc độ căn quân phương của phân tử Nitrogen lớn hơn phân tử Oxygen","subQuestions":[],"solutionHtml":"Cùng nhiệt độ thì $\\overline{E}_d = \\frac{1}{2}m\\overline{v^2}$ bằng nhau. Do phân tử khối Nitrogen nhỏ hơn Oxygen ($m_{N_2} &lt; m_{O_2}$) nên phân tử Nitrogen có tốc độ căn quân phương lớn hơn.","rawSolution":"Cùng nhiệt độ thì $\\overline{E}_d = \\frac{1}{2}m\\overline{v^2}$ bằng nhau. Do phân tử khối Nitrogen nhỏ hơn Oxygen ($m_{N_2} < m_{O_2}$) nên phân tử Nitrogen có tốc độ căn quân phương lớn hơn."}]},{"blockId":"single_ee5281d1-0c5a-4f2e-bb2c-1f00cf1d080a_13","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"ee5281d1-0c5a-4f2e-bb2c-1f00cf1d080a","type":"mcq","level":"H","chapterName":"chương 2: vật lý chất khí","points":0.5,"textHtml":"Lực trung bình do một phân tử khí tác dụng lên thành bình lập phương cạnh $l$ được xác định bằng biểu thức nào?","rawText":"Lực trung bình do một phân tử khí tác dụng lên thành bình lập phương cạnh $l$ được xác định bằng biểu thức nào?","ownImageUrl":"","optionsHtml":["$F = +\\frac{mv^2}{l}$","$F = -\\frac{mv^2}{l}$","$F = \\frac{2mv}{l}$","$F = \\frac{mv}{2l}$"],"optionsRaw":["$F = +\\frac{mv^2}{l}$","$F = -\\frac{mv^2}{l}$","$F = \\frac{2mv}{l}$","$F = \\frac{mv}{2l}$"],"correctIndex":0,"correctAnswer":"$F = +\\frac{mv^2}{l}$","subQuestions":[],"solutionHtml":"Theo định luật III Newton, lực do một phân tử khí tác dụng lên thành bình có giá trị dương bằng $+\\frac{mv^2}{l}$.","rawSolution":"Theo định luật III Newton, lực do một phân tử khí tác dụng lên thành bình có giá trị dương bằng $+\\frac{mv^2}{l}$."}]},{"blockId":"single_5cd26ca1-359d-44be-ae92-720dbe7e61dc_14","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"5cd26ca1-359d-44be-ae92-720dbe7e61dc","type":"mcq","level":"H","chapterName":"chương 2: vật lý chất khí","points":0.5,"textHtml":"Phát biểu nào sau đây KHÔNG đúng về mối quan hệ giữa nhiệt độ tuyệt đối và động năng phân tử?","rawText":"Phát biểu nào sau đây KHÔNG đúng về mối quan hệ giữa nhiệt độ tuyệt đối và động năng phân tử?","ownImageUrl":"","optionsHtml":["Khí có khối lượng phân tử lớn hơn thì động năng trung bình ở cùng nhiệt độ sẽ lớn hơn","Động năng tịnh tiến trung bình của phân tử tỉ lệ thuận với nhiệt độ tuyệt đối","Nhiệt độ tuyệt đối có thể coi là số đo động năng trung bình của phân tử","Khi nhiệt độ khí giảm về $0$ K, động năng tịnh tiến trung bình xấp xỉ bằng $0$"],"optionsRaw":["Khí có khối lượng phân tử lớn hơn thì động năng trung bình ở cùng nhiệt độ sẽ lớn hơn","Động năng tịnh tiến trung bình của phân tử tỉ lệ thuận với nhiệt độ tuyệt đối","Nhiệt độ tuyệt đối có thể coi là số đo động năng trung bình của phân tử","Khi nhiệt độ khí giảm về $0$ K, động năng tịnh tiến trung bình xấp xỉ bằng $0$"],"correctIndex":0,"correctAnswer":"Khí có khối lượng phân tử lớn hơn thì động năng trung bình ở cùng nhiệt độ sẽ lớn hơn","subQuestions":[],"solutionHtml":"Các chất khí khác nhau dù khối lượng phân tử khác nhau nhưng ở cùng nhiệt độ thì động năng trung bình BẰNG NHAU.","rawSolution":"Các chất khí khác nhau dù khối lượng phân tử khác nhau nhưng ở cùng nhiệt độ thì động năng trung bình BẰNG NHAU."}]},{"blockId":"single_700218f4-26e0-4823-82ee-984b1ff12d51_15","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"700218f4-26e0-4823-82ee-984b1ff12d51","type":"mcq","level":"VD","chapterName":"chương 2: vật lý chất khí","points":0.5,"textHtml":"Tính động năng tịnh tiến trung bình của các phân tử khí ở nhiệt độ $27^\\circ$ C. Lấy hằng số Boltzmann $k = 1,38 . 10^{-23}$ J/K.","rawText":"Tính động năng tịnh tiến trung bình của các phân tử khí ở nhiệt độ $27^\\circ$ C. Lấy hằng số Boltzmann $k = 1,38 . 10^{-23}$ J/K.","ownImageUrl":"","optionsHtml":["$6,21 . 10^{-21}$ J","$5,59 . 10^{-21}$ J","$3,72 . 10^{-21}$ J","$8,28 . 10^{-21}$ J"],"optionsRaw":["$6,21 . 10^{-21}$ J","$5,59 . 10^{-21}$ J","$3,72 . 10^{-21}$ J","$8,28 . 10^{-21}$ J"],"correctIndex":0,"correctAnswer":"$6,21 . 10^{-21}$ J","subQuestions":[],"solutionHtml":"Đổi $T = 27 + 273 = 300$ K. Áp dụng công thức: $\\overline{E}_d = \\frac{3}{2}kT = \\frac{3}{2} . (1,38 . 10^{-23}) . 300 = 6,21 . 10^{-21}$ J.","rawSolution":"Đổi $T = 27 + 273 = 300$ K. Áp dụng công thức: $\\overline{E}_d = \\frac{3}{2}kT = \\frac{3}{2} . (1,38 . 10^{-23}) . 300 = 6,21 . 10^{-21}$ J."}]},{"blockId":"single_26fad1be-bb1f-4f57-ba3c-3350ca10a329_16","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"26fad1be-bb1f-4f57-ba3c-3350ca10a329","type":"mcq","level":"VD","chapterName":"chương 2: vật lý chất khí","points":0.5,"textHtml":"Một khối khí trong bình kín có mật độ phân tử $\\mu = 2,0 . 10^{25} m^{-3}$. Động năng tịnh tiến trung bình của mỗi phân tử khí là $6,0 . 10^{-21}$ J. Tính áp suất của khí tác dụng lên thành bình.","rawText":"Một khối khí trong bình kín có mật độ phân tử $\\mu = 2,0 . 10^{25} m^{-3}$. Động năng tịnh tiến trung bình của mỗi phân tử khí là $6,0 . 10^{-21}$ J. Tính áp suất của khí tác dụng lên thành bình.","ownImageUrl":"","optionsHtml":["$8,0 . 10^4$ Pa","$1,2 . 10^5$ Pa","$4,0 . 10^4$ Pa","$2,4 . 10^5$ Pa"],"optionsRaw":["$8,0 . 10^4$ Pa","$1,2 . 10^5$ Pa","$4,0 . 10^4$ Pa","$2,4 . 10^5$ Pa"],"correctIndex":0,"correctAnswer":"$8,0 . 10^4$ Pa","subQuestions":[],"solutionHtml":"Áp dụng công thức $p = \\frac{2}{3}\\mu\\overline{E}_d = \\frac{2}{3} . (2,0 . 10^{25}) . (6,0 . 10^{-21}) = 80000 Pa = 8,0 . 10^4$ Pa.","rawSolution":"Áp dụng công thức $p = \\frac{2}{3}\\mu\\overline{E}_d = \\frac{2}{3} . (2,0 . 10^{25}) . (6,0 . 10^{-21}) = 80000 Pa = 8,0 . 10^4$ Pa."}]},{"blockId":"single_4d8df073-4449-4d46-8916-d34f5b765aea_17","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"4d8df073-4449-4d46-8916-d34f5b765aea","type":"mcq","level":"VD","chapterName":"chương 2: vật lý chất khí","points":0.5,"textHtml":"Tính tốc độ căn quân phương của phân tử khí Helium (khối lượng mol $M = 4 g/mol = 4 . 10^{-3}$ kg/mol) ở nhiệt độ $300$ K. Cho hằng số khí lý tưởng $R = 8,31$ J/mol.K.","rawText":"Tính tốc độ căn quân phương của phân tử khí Helium (khối lượng mol $M = 4 g/mol = 4 . 10^{-3}$ kg/mol) ở nhiệt độ $300$ K. Cho hằng số khí lý tưởng $R = 8,31$ J/mol.K.","ownImageUrl":"","optionsHtml":["$1367,4$ m/s","$432,3$ m/s","$1869,7$ m/s","$965,1$ m/s"],"optionsRaw":["$1367,4$ m/s","$432,3$ m/s","$1869,7$ m/s","$965,1$ m/s"],"correctIndex":0,"correctAnswer":"$1367,4$ m/s","subQuestions":[],"solutionHtml":"Ta có $\\overline{E}_d = \\frac{1}{2}m\\overline{v^2} = \\frac{3}{2}\\frac{R}{N_A}T \\Rightarrow \\overline{v^2} = \\frac{3RT}{M}$. Tốc độ căn quân phương: $v_{cqp} = \\sqrt{\\frac{3RT}{M}} = \\sqrt{\\frac{3 . 8,31 . 300}{0,004}} = \\sqrt{1869750} \\approx 1367,4$ m/s.","rawSolution":"Ta có $\\overline{E}_d = \\frac{1}{2}m\\overline{v^2} = \\frac{3}{2}\\frac{R}{N_A}T \\Rightarrow \\overline{v^2} = \\frac{3RT}{M}$. Tốc độ căn quân phương: $v_{cqp} = \\sqrt{\\frac{3RT}{M}} = \\sqrt{\\frac{3 . 8,31 . 300}{0,004}} = \\sqrt{1869750} \\approx 1367,4$ m/s."}]},{"blockId":"single_c8d28dcb-261a-47cc-bca2-cd722e564a22_18","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"c8d28dcb-261a-47cc-bca2-cd722e564a22","type":"mcq","level":"VD","chapterName":"chương 2: vật lý chất khí","points":0.5,"textHtml":"Một bình chứa khí kín thể tích $V = 10 lít$ chứa khí ở áp suất $p = 1,5 . 10^5$ Pa. Tổng động năng tịnh tiến của toàn bộ các phân tử khí có trong bình là bao nhiêu?","rawText":"Một bình chứa khí kín thể tích $V = 10 lít$ chứa khí ở áp suất $p = 1,5 . 10^5$ Pa. Tổng động năng tịnh tiến của toàn bộ các phân tử khí có trong bình là bao nhiêu?","ownImageUrl":"","optionsHtml":["$2250$ J","$1500$ J","$3000$ J","$1125$ J"],"optionsRaw":["$2250$ J","$1500$ J","$3000$ J","$1125$ J"],"correctIndex":0,"correctAnswer":"$2250$ J","subQuestions":[],"solutionHtml":"Ta có áp suất $p = \\frac{2}{3}\\mu\\overline{E}_d = \\frac{2}{3}\\frac{N}{V}\\overline{E}_d$. Suy ra tổng động năng của $N$ phân tử là: $E_{tổng} = N\\overline{E}_d = \\frac{3}{2} p V$. Đổi $V = 10 lít = 10 . 10^{-3} m^3$. Thế số: $E_{tổng} = \\frac{3}{2} . (1,5 . 10^5) . (10 . 10^{-3}) = 2250$ J.","rawSolution":"Ta có áp suất $p = \\frac{2}{3}\\mu\\overline{E}_d = \\frac{2}{3}\\frac{N}{V}\\overline{E}_d$. Suy ra tổng động năng của $N$ phân tử là: $E_{tổng} = N\\overline{E}_d = \\frac{3}{2} p V$. Đổi $V = 10 lít = 10 . 10^{-3} m^3$. Thế số: $E_{tổng} = \\frac{3}{2} . (1,5 . 10^5) . (10 . 10^{-3}) = 2250$ J."}]},{"blockId":"single_03370d63-a4ca-43d1-ab61-54859abebfb3_19","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"03370d63-a4ca-43d1-ab61-54859abebfb3","type":"mcq","level":"VD","chapterName":"chương 2: vật lý chất khí","points":0.5,"textHtml":"Khí Helium có khối lượng mỗi phân tử $m = 6,64 . 10^{-27}$ kg chứa trong bình ở áp suất $p = 1,01 . 10^5$ Pa và khối lượng riêng $\\rho = 0,179 kg/m^3$. Xác định nhiệt độ tuyệt đối $T$ của khối khí.","rawText":"Khí Helium có khối lượng mỗi phân tử $m = 6,64 . 10^{-27}$ kg chứa trong bình ở áp suất $p = 1,01 . 10^5$ Pa và khối lượng riêng $\\rho = 0,179 kg/m^3$. Xác định nhiệt độ tuyệt đối $T$ của khối khí.","ownImageUrl":"","optionsHtml":["$271,5$ K","$310,2$ K","$298,0$ K","$245,8$ K"],"optionsRaw":["$271,5$ K","$310,2$ K","$298,0$ K","$245,8$ K"],"correctIndex":0,"correctAnswer":"$271,5$ K","subQuestions":[],"solutionHtml":"Khối lượng riêng $\\rho = \\mu m$. Áp suất $p = \\frac{1}{3}\\mu m \\overline{v^2} = \\frac{1}{3}\\rho \\overline{v^2} \\Rightarrow \\overline{v^2} = \\frac{3p}{\\rho} = \\frac{3 . 1,01 . 10^5}{0,179} \\approx 1692737,4 m^2/s^2$. Mặt khác $\\frac{1}{2}m\\overline{v^2} = \\frac{3}{2}kT \\Rightarrow T = \\frac{m\\overline{v^2}}{3k} = \\frac{6,64 . 10^{-27} . 1692737,4}{3 . (1,38 . 10^{-23})} \\approx 271,5$ K.","rawSolution":"Khối lượng riêng $\\rho = \\mu m$. Áp suất $p = \\frac{1}{3}\\mu m \\overline{v^2} = \\frac{1}{3}\\rho \\overline{v^2} \\Rightarrow \\overline{v^2} = \\frac{3p}{\\rho} = \\frac{3 . 1,01 . 10^5}{0,179} \\approx 1692737,4 m^2/s^2$. Mặt khác $\\frac{1}{2}m\\overline{v^2} = \\frac{3}{2}kT \\Rightarrow T = \\frac{m\\overline{v^2}}{3k} = \\frac{6,64 . 10^{-27} . 1692737,4}{3 . (1,38 . 10^{-23})} \\approx 271,5$ K."}]}]}</script>
+  <script>
+    (function() {
+      var dataEl = document.getElementById('edusync-runtime-data');
+      var EXAM = JSON.parse(dataEl.textContent || '{}');
+      var LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+      var TF_LABELS = ['a', 'b', 'c', 'd', 'e', 'f'];
+
+      function shuffle(arr) {
+        var copy = arr.slice();
+        for (var i = copy.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var tmp = copy[i]; copy[i] = copy[j]; copy[j] = tmp;
+        }
+        return copy;
+      }
+
+      var blocks = EXAM.shuffleQuestions ? shuffle(EXAM.blocks || []) : (EXAM.blocks || []);
+      var flatQuestions = [];
+      blocks.forEach(function(block) {
+        block.questions.forEach(function(q) {
+          if (q.type === 'mcq' && EXAM.shuffleOptions && Array.isArray(q.optionsHtml)) {
+            var tagged = q.optionsHtml.map(function(html, idx) {
+              return { html: html, raw: q.optionsRaw[idx], isCorrect: idx === q.correctIndex };
+            });
+            var mixed = shuffle(tagged);
+            q.optionsHtml = mixed.map(function(m) { return m.html; });
+            q.optionsRaw = mixed.map(function(m) { return m.raw; });
+            q.correctIndex = Math.max(0, mixed.findIndex(function(m) { return m.isCorrect; }));
+          }
+          q.displayNumber = flatQuestions.length + 1;
+          flatQuestions.push(q);
+        });
+      });
+
+      var userAnswers = {};
+      var submitted = false;
+      var durationLimit = (EXAM.durationMinutes || 0) > 0 ? EXAM.durationMinutes * 60 : 0;
+      var startTime = Date.now();
+      var timerHandle = null;
+
+      function fmtTime(sec) {
+        var s = Math.max(0, Math.floor(sec));
+        var m = Math.floor(s / 60);
+        var r = s % 60;
+        return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
+      }
+
+      function isQuestionAnswered(q) {
+        var ans = userAnswers[q.id];
+        if (q.type === 'mcq') return typeof ans === 'number';
+        if (q.type === 'short') return typeof ans === 'string' && ans.trim().length > 0;
+        if (q.type === 'group-tf') {
+          if (!ans || typeof ans !== 'object') return false;
+          return q.subQuestions.some(function(sq) { return ans[sq.id] === 'True' || ans[sq.id] === 'False'; });
+        }
+        return false;
+      }
+
+      function updateProgress() {
+        var done = flatQuestions.filter(isQuestionAnswered).length;
+        document.getElementById('progressLabel').textContent = done + '/' + flatQuestions.length;
+        document.getElementById('sidebarCount').textContent = 'Đã làm ' + done + '/' + flatQuestions.length;
+        flatQuestions.forEach(function(q) {
+          var pBtn = document.getElementById('pbtn_' + q.displayNumber);
+          if (!pBtn || submitted) return;
+          pBtn.className = 'p-btn mono' + (isQuestionAnswered(q) ? ' done' : '');
+        });
+      }
+
+      function buildQuestionEl(q) {
+        var card = document.createElement('article');
+        card.className = 'q-card';
+        card.id = 'qcard_' + q.displayNumber;
+
+        var header = document.createElement('div');
+        header.className = 'q-header';
+        var leftMeta = '<span class="q-num">Câu ' + q.displayNumber + '</span>';
+        var tags = [q.level ? ('Mức ' + q.level) : '', q.points + ' đ', q.chapterName || ''].filter(Boolean).join(' · ');
+        header.innerHTML = leftMeta + '<span id="qstatus_' + q.displayNumber + '" class="q-status">' + tags + '</span>';
+        card.appendChild(header);
+
+        var qTextEl = document.createElement('div');
+        qTextEl.className = 'q-text';
+        qTextEl.innerHTML = q.textHtml;
+        card.appendChild(qTextEl);
+
+        if (q.ownImageUrl) {
+          var fig = document.createElement('div');
+          fig.className = 'q-figure';
+          var img = document.createElement('img');
+          img.src = q.ownImageUrl;
+          img.alt = 'Hình minh họa câu ' + q.displayNumber;
+          fig.appendChild(img);
+          card.appendChild(fig);
+        }
+
+        if (q.type === 'mcq') {
+          var grid = document.createElement('div');
+          grid.className = 'options-grid';
+          q.optionsHtml.forEach(function(optHtml, optIdx) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'opt-btn';
+            btn.id = 'opt_' + q.id + '_' + optIdx;
+            btn.innerHTML = '<span class="opt-letter mono">' + (LETTERS[optIdx] || optIdx + 1) + '</span><span style="flex:1;">' + optHtml + '</span>';
+            btn.addEventListener('click', function() {
+              if (submitted) return;
+              userAnswers[q.id] = optIdx;
+              q.optionsHtml.forEach(function(_, i2) {
+                var el = document.getElementById('opt_' + q.id + '_' + i2);
+                if (el) el.classList.toggle('selected', i2 === optIdx);
+              });
+              updateProgress();
+            });
+            grid.appendChild(btn);
+          });
+          card.appendChild(grid);
+        } else if (q.type === 'group-tf') {
+          var list = document.createElement('div');
+          list.className = 'tf-list';
+          q.subQuestions.forEach(function(sq, sIdx) {
+            var row = document.createElement('div');
+            row.className = 'tf-row';
+            row.id = 'tfrow_' + sq.id;
+
+            var txt = document.createElement('div');
+            txt.className = 'tf-text';
+            txt.innerHTML = '<strong>' + (TF_LABELS[sIdx] || (sIdx + 1)) + ')</strong> ' + sq.textHtml;
+            row.appendChild(txt);
+
+            var actions = document.createElement('div');
+            actions.className = 'tf-actions';
+            ['True', 'False'].forEach(function(val) {
+              var b = document.createElement('button');
+              b.type = 'button';
+              b.className = 'tf-choice';
+              b.id = 'tfbtn_' + sq.id + '_' + val;
+              b.textContent = val === 'True' ? 'Đúng' : 'Sai';
+              b.addEventListener('click', function() {
+                if (submitted) return;
+                if (!userAnswers[q.id] || typeof userAnswers[q.id] !== 'object') userAnswers[q.id] = {};
+                userAnswers[q.id][sq.id] = val;
+                var bt = document.getElementById('tfbtn_' + sq.id + '_True');
+                var bf = document.getElementById('tfbtn_' + sq.id + '_False');
+                if (bt) bt.classList.toggle('active', val === 'True');
+                if (bf) bf.classList.toggle('active', val === 'False');
+                updateProgress();
+              });
+              actions.appendChild(b);
+            });
+            row.appendChild(actions);
+            list.appendChild(row);
+          });
+          card.appendChild(list);
+        } else {
+          var sBox = document.createElement('div');
+          sBox.className = 'short-box';
+          var inp = document.createElement('input');
+          inp.type = 'text';
+          inp.className = 'short-input';
+          inp.id = 'short_' + q.id;
+          inp.placeholder = 'Nhập đáp số (vd: 2.6 hoặc 36)';
+          inp.addEventListener('input', function() {
+            if (submitted) return;
+            userAnswers[q.id] = inp.value;
+            updateProgress();
+          });
+          var fb = document.createElement('span');
+          fb.id = 'shortfb_' + q.id;
+          fb.className = 'short-feedback';
+          sBox.appendChild(inp);
+          sBox.appendChild(fb);
+          card.appendChild(sBox);
+        }
+
+        if (q.solutionHtml) {
+          var sol = document.createElement('div');
+          sol.className = 'solution-box';
+          sol.id = 'sol_' + q.id;
+          sol.innerHTML = '<strong>Lời giải chi tiết:</strong><div style="margin-top:4px;">' + q.solutionHtml + '</div>';
+          card.appendChild(sol);
+        }
+
+        return card;
+      }
+
+      function renderExam() {
+        var root = document.getElementById('questionsRoot');
+        var pal = document.getElementById('paletteRoot');
+        root.innerHTML = '';
+        pal.innerHTML = '';
+
+        blocks.forEach(function(block) {
+          if (block.contextHtml || block.sharedImageUrl) {
+            var groupEl = document.createElement('section');
+            groupEl.className = 'context-group';
+
+            var head = document.createElement('div');
+            head.className = 'context-header';
+            var firstNum = block.questions[0].displayNumber;
+            var lastNum = block.questions[block.questions.length - 1].displayNumber;
+            var labelText = block.questions.length > 1
+              ? 'Dữ liệu dùng chung cho Câu ' + firstNum + ' – Câu ' + lastNum
+              : 'Dữ liệu đề bài (Câu ' + firstNum + ')';
+            var html = '<div class="context-label">' + labelText + '</div>';
+            if (block.contextHtml) {
+              html += '<div class="context-body">' + block.contextHtml + '</div>';
+            }
+            head.innerHTML = html;
+            if (block.sharedImageUrl) {
+              var fig = document.createElement('div');
+              fig.className = 'q-figure';
+              var img = document.createElement('img');
+              img.src = block.sharedImageUrl;
+              img.alt = labelText;
+              fig.appendChild(img);
+              head.appendChild(fig);
+            }
+            groupEl.appendChild(head);
+
+            var inner = document.createElement('div');
+            inner.className = 'context-questions';
+            block.questions.forEach(function(q) {
+              inner.appendChild(buildQuestionEl(q));
+            });
+            groupEl.appendChild(inner);
+            root.appendChild(groupEl);
+          } else {
+            block.questions.forEach(function(q) {
+              root.appendChild(buildQuestionEl(q));
+            });
+          }
+        });
+
+        flatQuestions.forEach(function(q) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'p-btn mono';
+          b.id = 'pbtn_' + q.displayNumber;
+          b.textContent = String(q.displayNumber);
+          b.addEventListener('click', function() {
+            var target = document.getElementById('qcard_' + q.displayNumber);
+            if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+          pal.appendChild(b);
+        });
+
+        updateProgress();
+        if (window.MathJax && window.MathJax.typesetPromise) {
+          window.MathJax.typesetPromise().catch(function() {});
+        }
+      }
+
+      function normalizeShort(val) {
+        return String(val || '').trim().replace(/,/g, '.').replace(/\s+/g, '').toLowerCase();
+      }
+
+      function isShortMatch(userVal, expectedVal) {
+        var u = normalizeShort(userVal);
+        var e = normalizeShort(expectedVal);
+        if (!u) return false;
+        if (u === e) return true;
+        var nu = parseFloat(u);
+        var ne = parseFloat(e);
+        if (!isNaN(nu) && !isNaN(ne) && String(nu) === u || !isNaN(nu) && !isNaN(ne)) {
+          if (/^-?\d+(?:\.\d+)?$/.test(u) && /^-?\d+(?:\.\d+)?$/.test(e)) {
+            return Math.abs(nu - ne) < 1e-6;
+          }
+        }
+        return false;
+      }
+
+      function gradeAndSubmit(force) {
+        if (submitted) return;
+        var answered = flatQuestions.filter(isQuestionAnswered).length;
+        if (!force && answered < flatQuestions.length) {
+          document.getElementById('confirmMsg').textContent =
+            'Bạn mới làm ' + answered + '/' + flatQuestions.length + ' câu. Bạn có chắc muốn nộp bài ngay?';
+          document.getElementById('confirmBar').classList.add('visible');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
+        document.getElementById('confirmBar').classList.remove('visible');
+        submitted = true;
+        if (timerHandle) clearInterval(timerHandle);
+
+        var totalScore = 0;
+        var maxScore = EXAM.maxScore || 10;
+        var correctQuestions = 0;
+        var answerDetails = [];
+
+        flatQuestions.forEach(function(q) {
+          var qCorrect = false;
+          var pBtn = document.getElementById('pbtn_' + q.displayNumber);
+          var stEl = document.getElementById('qstatus_' + q.displayNumber);
+          var solEl = document.getElementById('sol_' + q.id);
+          if (solEl) solEl.classList.add('visible');
+
+          if (q.type === 'mcq') {
+            var chosen = typeof userAnswers[q.id] === 'number' ? userAnswers[q.id] : -1;
+            qCorrect = chosen === q.correctIndex;
+            if (qCorrect) {
+              totalScore += q.points;
+              correctQuestions++;
+            }
+            q.optionsHtml.forEach(function(_, i) {
+              var ob = document.getElementById('opt_' + q.id + '_' + i);
+              if (!ob) return;
+              ob.disabled = true;
+              ob.classList.remove('selected');
+              if (i === q.correctIndex) ob.classList.add('correct');
+              else if (i === chosen) ob.classList.add('wrong');
+            });
+            if (stEl) {
+              stEl.textContent = qCorrect ? ('Đúng (+' + q.points + 'đ)') : 'Sai (0đ)';
+              stEl.className = 'q-status ' + (qCorrect ? 'ok' : 'bad');
+            }
+            answerDetails.push({
+              orderIndex: answerDetails.length,
+              questionText: 'Câu ' + q.displayNumber + ': ' + q.rawText,
+              options: q.optionsRaw,
+              selectedIndex: chosen,
+              correctIndex: q.correctIndex,
+              isCorrect: qCorrect,
+              explanation: q.rawSolution
+            });
+          } else if (q.type === 'group-tf') {
+            var tfMap = (userAnswers[q.id] && typeof userAnswers[q.id] === 'object') ? userAnswers[q.id] : {};
+            var rightSubs = 0;
+            q.subQuestions.forEach(function(sq, sIdx) {
+              var picked = tfMap[sq.id] || '';
+              var subOk = picked === sq.correctAnswer;
+              if (subOk) rightSubs++;
+              var row = document.getElementById('tfrow_' + sq.id);
+              if (row) row.classList.add(subOk ? 'ok' : 'bad');
+              ['True', 'False'].forEach(function(v) {
+                var btn = document.getElementById('tfbtn_' + sq.id + '_' + v);
+                if (!btn) return;
+                btn.disabled = true;
+                if (v === sq.correctAnswer) btn.classList.add('right-ans');
+              });
+              answerDetails.push({
+                orderIndex: answerDetails.length,
+                questionText: 'Câu ' + q.displayNumber + (TF_LABELS[sIdx] || '') + ': ' + sq.rawText,
+                options: ['Đúng', 'Sai'],
+                selectedIndex: picked === 'True' ? 0 : (picked === 'False' ? 1 : -1),
+                correctIndex: sq.correctAnswer === 'True' ? 0 : 1,
+                isCorrect: subOk,
+                explanation: sIdx === q.subQuestions.length - 1 ? q.rawSolution : ''
+              });
+            });
+            var earnedRatio = 0;
+            if (q.subQuestions.length === 4) {
+              earnedRatio = rightSubs === 1 ? 0.1 : rightSubs === 2 ? 0.25 : rightSubs === 3 ? 0.5 : rightSubs === 4 ? 1 : 0;
+            } else if (q.subQuestions.length > 0) {
+              earnedRatio = rightSubs / q.subQuestions.length;
+            }
+            var earned = Math.round(q.points * earnedRatio * 100) / 100;
+            totalScore += earned;
+            qCorrect = rightSubs === q.subQuestions.length;
+            if (qCorrect) correctQuestions++;
+            if (stEl) {
+              stEl.textContent = 'Đúng ' + rightSubs + '/' + q.subQuestions.length + ' ý (+' + earned + 'đ)';
+              stEl.className = 'q-status ' + (qCorrect ? 'ok' : 'bad');
+            }
+          } else {
+            var rawInput = document.getElementById('short_' + q.id);
+            var typed = rawInput ? rawInput.value.trim() : '';
+            if (rawInput) rawInput.disabled = true;
+            qCorrect = isShortMatch(typed, q.correctAnswer);
+            if (qCorrect) {
+              totalScore += q.points;
+              correctQuestions++;
+            }
+            var fbEl = document.getElementById('shortfb_' + q.id);
+            if (fbEl) {
+              fbEl.textContent = qCorrect
+                ? ('Chính xác (+' + q.points + 'đ)')
+                : ('Đáp án đúng: ' + q.correctAnswer);
+              fbEl.style.color = qCorrect ? 'var(--ok)' : 'var(--bad)';
+            }
+            if (stEl) {
+              stEl.textContent = qCorrect ? ('Đúng (+' + q.points + 'đ)') : 'Sai (0đ)';
+              stEl.className = 'q-status ' + (qCorrect ? 'ok' : 'bad');
+            }
+            answerDetails.push({
+              orderIndex: answerDetails.length,
+              questionText: 'Câu ' + q.displayNumber + ': ' + q.rawText,
+              options: ['Bài làm: ' + (typed || '(bỏ trống)'), 'Đáp án chuẩn: ' + q.correctAnswer],
+              selectedIndex: qCorrect ? 1 : 0,
+              correctIndex: 1,
+              isCorrect: qCorrect,
+              explanation: q.rawSolution
+            });
+          }
+
+          if (pBtn) {
+            pBtn.className = 'p-btn mono ' + (qCorrect ? 'ok' : 'bad');
+          }
+        });
+
+        totalScore = Math.round(totalScore * 100) / 100;
+        var pct = maxScore > 0 ? Math.round((totalScore / maxScore) * 1000) / 10 : 0;
+
+        document.getElementById('scoreText').textContent = totalScore + ' / ' + maxScore + ' điểm';
+        document.getElementById('correctText').textContent =
+          'Đúng hoàn toàn ' + correctQuestions + ' / ' + flatQuestions.length + ' câu (' + pct + '%)';
+        document.getElementById('resultScreen').classList.add('visible');
+        document.getElementById('topSubmitBtn').style.display = 'none';
+        document.getElementById('sideSubmitBtn').style.display = 'none';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+
+        if (window.MathJax && window.MathJax.typesetPromise) {
+          window.MathJax.typesetPromise().catch(function() {});
+        }
+
+        if (typeof window.EduSyncSubmitScore === 'function') {
+          window.EduSyncSubmitScore(totalScore, maxScore, correctQuestions, flatQuestions.length, answerDetails);
+        } else if (window.parent && window.parent !== window) {
+          window.parent.postMessage({
+            type: 'QUIZ_RESULT',
+            score: totalScore,
+            maxScore: maxScore,
+            correctCount: correctQuestions,
+            totalQuestions: flatQuestions.length,
+            answerDetails: answerDetails
+          }, '*');
+        }
+      }
+
+      document.getElementById('topSubmitBtn').addEventListener('click', function() { gradeAndSubmit(false); });
+      document.getElementById('sideSubmitBtn').addEventListener('click', function() { gradeAndSubmit(false); });
+      document.getElementById('confirmYesBtn').addEventListener('click', function() { gradeAndSubmit(true); });
+      document.getElementById('confirmCancelBtn').addEventListener('click', function() {
+        document.getElementById('confirmBar').classList.remove('visible');
+      });
+
+      function tickTimer() {
+        if (submitted) return;
+        var elapsed = Math.floor((Date.now() - startTime) / 1000);
+        var box = document.getElementById('timerBox');
+        if (durationLimit > 0) {
+          var rem = Math.max(0, durationLimit - elapsed);
+          box.textContent = fmtTime(rem);
+          box.classList.toggle('urgent', rem <= 60);
+          if (rem <= 0) gradeAndSubmit(true);
+        } else {
+          box.textContent = fmtTime(elapsed);
+        }
+      }
+
+      renderExam();
+      tickTimer();
+      timerHandle = setInterval(tickTimer, 1000);
+    })();
+  </script>
+</body>
+</html>
