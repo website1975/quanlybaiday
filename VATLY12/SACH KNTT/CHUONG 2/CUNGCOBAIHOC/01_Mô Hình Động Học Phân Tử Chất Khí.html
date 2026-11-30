@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mô Hình Động Học Phân Tử Chất Khí</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true
+      },
+      options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre'] }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --accent-soft: #eff6ff;
+      --ok: #047857;
+      --ok-bg: #ecfdf5;
+      --ok-border: #6ee7b7;
+      --bad: #dc2626;
+      --bad-bg: #fef2f2;
+      --bad-border: #fca5a5;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace; font-variant-numeric: tabular-nums; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .exam-title { font-size: 16px; font-weight: 700; margin: 0; color: var(--text); }
+    .exam-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .topbar-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .timer-box {
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: #f1f5f9;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .timer-box.urgent {
+      background: var(--bad-bg);
+      color: var(--bad);
+      border: 1px solid var(--bad-border);
+    }
+    .btn {
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-secondary { background: #fff; border-color: #cbd5e1; color: #334155; }
+    .btn-secondary:hover { background: #f8fafc; }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 280px;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      .container { grid-template-columns: 1fr; }
+    }
+    .main-col { display: flex; flex-direction: column; gap: 18px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .result-card {
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-border);
+      border-radius: 12px;
+      padding: 20px;
+      display: none;
+    }
+    .result-card.visible { display: block; }
+    .result-score { font-size: 26px; font-weight: 700; color: var(--ok); margin: 4px 0; }
+    .result-sub { font-size: 13px; color: #065f46; }
+    .confirm-bar {
+      display: none;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 4px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: #92400e;
+    }
+    .confirm-bar.visible { display: flex; }
+    .context-group {
+      background: var(--surface);
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .context-header {
+      background: #f1f5f9;
+      border-bottom: 1px solid var(--border);
+      padding: 16px 20px;
+    }
+    .context-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    .context-body { font-size: 14px; color: #1e293b; }
+    .context-questions {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      background: #f8fafc;
+    }
+    .q-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      scroll-margin-top: 84px;
+    }
+    .q-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .q-num { font-size: 14px; font-weight: 700; color: var(--text); }
+    .q-status { font-weight: 600; }
+    .q-status.ok { color: var(--ok); }
+    .q-status.bad { color: var(--bad); }
+    .q-text { font-size: 15px; font-weight: 500; color: var(--text); margin-bottom: 14px; }
+    .q-figure {
+      margin: 12px 0;
+      text-align: center;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+    }
+    .q-figure img { max-width: 100%; max-height: 360px; height: auto; border-radius: 4px; }
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 640px) {
+      .options-grid { grid-template-columns: 1fr; }
+    }
+    .opt-btn {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      text-align: left;
+      padding: 11px 13px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      font-family: inherit;
+      font-size: 14px;
+      color: #1e293b;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: #94a3b8; background: #f8fafc; }
+    .opt-btn.selected { border-color: var(--accent); background: var(--accent-soft); color: #1e3a8a; font-weight: 500; }
+    .opt-btn.correct { border-color: var(--ok-border); background: var(--ok-bg); color: #064e3b; font-weight: 600; }
+    .opt-btn.wrong { border-color: var(--bad-border); background: var(--bad-bg); color: #7f1d1d; }
+    .opt-letter {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .opt-btn.selected .opt-letter { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .tf-list { display: flex; flex-direction: column; gap: 10px; }
+    .tf-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+    }
+    .tf-row.ok { border-color: var(--ok-border); background: var(--ok-bg); }
+    .tf-row.bad { border-color: var(--bad-border); background: var(--bad-bg); }
+    .tf-text { font-size: 14px; flex: 1; }
+    .tf-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .tf-choice {
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tf-choice.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .tf-choice.right-ans { border-color: var(--ok); color: var(--ok); }
+    .short-box { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .short-input {
+      width: 240px;
+      max-width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+    }
+    .short-input:focus { outline: 2px solid var(--accent); border-color: var(--accent); }
+    .short-feedback { font-size: 13px; font-weight: 600; }
+    .solution-box {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      font-size: 13px;
+      color: #334155;
+    }
+    .solution-box.visible { display: block; }
+    .sidebar {
+      position: sticky;
+      top: 76px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .palette-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+      margin: 12px 0 16px;
+    }
+    .p-btn {
+      height: 34px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      cursor: pointer;
+    }
+    .p-btn.done { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .p-btn.ok { background: var(--ok); color: #fff; border-color: var(--ok); }
+    .p-btn.bad { background: var(--bad); color: #fff; border-color: var(--bad); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <h1 class="exam-title">Mô Hình Động Học Phân Tử Chất Khí</h1>
+        <div class="exam-meta">Vật Lý · Khối 12 · chương 2: vật lý chất khí · 20 câu · Thang 10 điểm</div>
+      </div>
+      <div class="topbar-actions">
+        <span id="progressLabel" class="exam-meta mono">0/20</span>
+        <div id="timerBox" class="timer-box mono">00:00</div>
+        <button id="topSubmitBtn" type="button" class="btn btn-primary">Nộp bài</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <main class="main-col">
+      <div id="confirmBar" class="confirm-bar">
+        <span id="confirmMsg">Bạn vẫn còn câu chưa trả lời. Xác nhận nộp bài ngay?</span>
+        <div style="display:flex;gap:8px;">
+          <button id="confirmCancelBtn" type="button" class="btn btn-secondary">Làm tiếp</button>
+          <button id="confirmYesBtn" type="button" class="btn btn-primary">Xác nhận nộp</button>
+        </div>
+      </div>
+
+      <section id="resultScreen" class="result-card">
+        <div style="font-size:12px;font-weight:700;color:#047857;">KẾT QUẢ BÀI LÀM</div>
+        <div id="scoreText" class="result-score mono">0 / 10</div>
+        <div id="correctText" class="result-sub mono">0 / 20</div>
+        <div id="explanationsSection" class="result-sub" style="margin-top:6px;">
+          Xem lại từng câu và lời giải chi tiết ở bên dưới.
+        </div>
+      </section>
+
+      <div id="questionsRoot" class="main-col"></div>
+    </main>
+
+    <aside class="sidebar">
+      <div style="font-size:14px;font-weight:700;">Bảng câu hỏi</div>
+      <div id="sidebarCount" class="exam-meta mono">Đã làm 0/20</div>
+      <div id="paletteRoot" class="palette-grid"></div>
+      <button id="sideSubmitBtn" type="button" class="btn btn-primary" style="width:100%;">Nộp bài &amp; Chấm điểm</button>
+    </aside>
+  </div>
+
+  <script type="application/json" id="edusync-exam-json">{
+  "id": "89457a7f-78a8-4bd3-92de-9362873a0139",
+  "title": "Mô Hình Động Học Phân Tử Chất Khí",
+  "subject": "Vật Lý",
+  "grade": "12",
+  "type": "test",
+  "category": "chương 2: vật lý chất khí",
+  "durationMinutes": 20,
+  "shuffleQuestions": false,
+  "shuffleOptions": false,
+  "questionCount": 20,
+  "questions": [
+    {
+      "id": "f2c0a1ea-03c3-4a45-87f2-d80788b5a800",
+      "index": 1,
+      "type": "mcq",
+      "level": "B",
+      "text": "Theo Bài 8 SGK, ở điều kiện tiêu chuẩn ($T = 273$ K và $p = 1$ atm), các phân tử khí oxygen chuyển động với tốc độ trung bình vào khoảng bao nhiêu?",
+      "options": [
+        "$100$ m/s",
+        "$200$ m/s",
+        "$300$ m/s",
+        "$400$ m/s"
+      ],
+      "correctAnswer": "$400$ m/s",
+      "solution": "SGK Bài 8 ghi rõ: Ở điều kiện chuẩn ($T = 273$ K và $p = 1 atm = 10^5$ Pa), các phân tử khí oxygen chuyển động với tốc độ trung bình vào khoảng $400$ m/s.",
+      "points": 0.5
+    },
+    {
+      "id": "0197b930-eb83-4bce-b65b-461f98ffa4f6",
+      "index": 2,
+      "type": "mcq",
+      "level": "B",
+      "text": "Lực liên kết giữa các phân tử ở thể khí có đặc điểm gì so với thể lỏng và thể rắn?",
+      "options": [
+        "Rất mạnh",
+        "Rất yếu",
+        "Bằng lực liên kết ở thể lỏng",
+        "Bằng lực liên kết ở thể rắn"
+      ],
+      "correctAnswer": "Rất yếu",
+      "solution": "Khoảng cách giữa các phân tử ở thể khí rất lớn so với thể lỏng và thể rắn nên lực liên kết giữa các phân tử ở thể khí rất yếu so với ở thể lỏng và thể rắn.",
+      "points": 0.5
+    },
+    {
+      "id": "b96ae77e-c0f9-4652-abab-4b99e866fa9a",
+      "index": 3,
+      "type": "mcq",
+      "level": "B",
+      "text": "Công thức tính tốc độ trung bình $\\overline{v}$ của $n$ phân tử khí có các tốc độ lần lượt là $v_1, v_2, ..., v_n$ là:",
+      "options": [
+        "$\\overline{v} = \\frac{v_1 + v_2 + ... + v_n}{n}$",
+        "$\\overline{v} = v_1 + v_2 + ... + v_n$",
+        "$\\overline{v} = \\sqrt{v_1 + v_2 + ... + v_n}$",
+        "$\\overline{v} = \\frac{n}{v_1 + v_2 + ... + v_n}$"
+      ],
+      "correctAnswer": "$\\overline{v} = \\frac{v_1 + v_2 + ... + v_n}{n}$",
+      "solution": "Tốc độ trung bình của $n$ phân tử khí được tính bằng tổng tốc độ chia cho số phân tử $n$: $\\overline{v} = \\frac{v_1 + v_2 + ... + v_n}{n}$.",
+      "points": 0.5
+    },
+    {
+      "id": "f9af825b-964d-4404-8c1d-250cfcd14ceb",
+      "index": 4,
+      "type": "mcq",
+      "level": "B",
+      "text": "Thí nghiệm quan sát chuyển động Brown trong chất khí chứng tỏ điều gì?",
+      "options": [
+        "Các phân tử khí đứng yên không chuyển động.",
+        "Các phân tử khí chỉ chuyển động theo một đường thẳng.",
+        "Chất khí được cấu tạo từ các phân tử chuyển động hỗn loạn, không ngừng.",
+        "Các phân tử khí hút chặt lấy các hạt khói."
+      ],
+      "correctAnswer": "Chất khí được cấu tạo từ các phân tử chuyển động hỗn loạn, không ngừng.",
+      "solution": "Thí nghiệm chuyển động Brown trong chất khí chứng tỏ chất khí được cấu tạo từ các phân tử chuyển động hỗn loạn, không ngừng.",
+      "points": 0.5
+    },
+    {
+      "id": "9c7e9b46-9438-4212-abca-16572f7f515e",
+      "index": 5,
+      "type": "mcq",
+      "level": "B",
+      "text": "Khi nhiệt độ của khối khí trong bình chứa tăng lên thì tốc độ chuyển động hỗn loạn của các phân tử khí sẽ:",
+      "options": [
+        "Càng giảm",
+        "Không thay đổi",
+        "Càng lớn",
+        "Giảm về bằng 0"
+      ],
+      "correctAnswer": "Càng lớn",
+      "solution": "Nhiệt độ của khí càng cao thì tốc độ chuyển động hỗn loạn của các phân tử khí càng lớn.",
+      "points": 0.5
+    },
+    {
+      "id": "ad196470-7af4-48ee-8aea-4bec10664508",
+      "index": 6,
+      "type": "mcq",
+      "level": "B",
+      "text": "Trong mô hình khí lý tưởng, các va chạm giữa các phân tử khí với nhau và với thành bình được coi là:",
+      "options": [
+        "Va chạm mềm",
+        "Va chạm hoàn toàn đàn hồi",
+        "Va chạm dính",
+        "Va chạm không đàn hồi"
+      ],
+      "correctAnswer": "Va chạm hoàn toàn đàn hồi",
+      "solution": "Đặc điểm của khí lý tưởng: Các phân tử khí tương tác khi va chạm với nhau và va chạm với thành bình. Các va chạm này là va chạm hoàn toàn đàn hồi.",
+      "points": 0.5
+    },
+    {
+      "id": "41100ad3-344d-4ce5-ac99-e03ee99c6a3e",
+      "index": 7,
+      "type": "mcq",
+      "level": "B",
+      "text": "Khí lý tưởng là mô hình chất khí đơn giản hóa, trong đó các phân tử khí được coi là chất điểm và:",
+      "options": [
+        "Luôn hút nhau khi chưa va chạm",
+        "Luôn đẩy nhau khi chưa va chạm",
+        "Không tương tác với nhau khi chưa va chạm",
+        "Tương tác rất mạnh từ khoảng cách xa"
+      ],
+      "correctAnswer": "Không tương tác với nhau khi chưa va chạm",
+      "solution": "Mô hình khí lý tưởng bỏ qua tương tác giữa các phân tử khi chưa va chạm và coi các phân tử là các chất điểm.",
+      "points": 0.5
+    },
+    {
+      "id": "e4dee662-0a7d-4579-a118-76ad1596243c",
+      "index": 8,
+      "type": "mcq",
+      "level": "B",
+      "text": "Nguyên nhân trực tiếp gây ra áp suất của chất khí lên thành bình chứa là gì?",
+      "options": [
+        "Lực liên kết phân tử rất lớn",
+        "Các phân tử khí đứng yên ép lên thành bình",
+        "Khi chuyển động hỗn loạn, các phân tử khí va chạm với thành bình và tác dụng lực lên thành bình",
+        "Do trọng lực kéo các phân tử rơi xuống đáy bình"
+      ],
+      "correctAnswer": "Khi chuyển động hỗn loạn, các phân tử khí va chạm với thành bình và tác dụng lực lên thành bình",
+      "solution": "Khi chuyển động hỗn loạn, các phân tử khí va chạm với thành bình. Khi va chạm với thành bình các phân tử khí tác dụng lực, gây áp suất lên thành bình.",
+      "points": 0.5
+    },
+    {
+      "id": "37829a25-756e-42dd-8321-69eb9e3711d8",
+      "index": 9,
+      "type": "mcq",
+      "level": "H",
+      "text": "Tại sao lực liên kết giữa các phân tử ở thể khí lại rất yếu so với ở thể lỏng và thể rắn?",
+      "options": [
+        "Vì khối lượng phân tử khí nhỏ hơn phân tử lỏng/rắn rất nhiều.",
+        "Vì khoảng cách giữa các phân tử ở thể khí rất lớn so với ở thể lỏng và thể rắn.",
+        "Vì các phân tử khí không chuyển động.",
+        "Vì phân tử khí không có lực hút."
+      ],
+      "correctAnswer": "Vì khoảng cách giữa các phân tử ở thể khí rất lớn so với ở thể lỏng và thể rắn.",
+      "solution": "Khoảng cách giữa các phân tử ở thể khí rất lớn so với ở thể lỏng và thể rắn, làm cho lực liên kết (lực hút và lực đẩy) giữa các phân tử khí trở nên rất yếu.",
+      "points": 0.5
+    },
+    {
+      "id": "919e7283-1dab-402e-bf0f-9f36b88b0d3b",
+      "index": 10,
+      "type": "mcq",
+      "level": "H",
+      "text": "Tại sao tốc độ chuyển động của phân tử khí lại được coi là có \"tính thống kê\"?",
+      "options": [
+        "Vì mọi phân tử khí đều luôn chuyển động cùng một tốc độ chính xác.",
+        "Vì số lượng phân tử rất lớn và do va chạm liên tục nên tốc độ từng phân tử không ngừng thay đổi, có thể nhanh hơn, bằng hoặc chậm hơn tốc độ trung bình.",
+        "Vì người ta không thể đo được tốc độ phân tử khí.",
+        "Vì tốc độ phân tử khí không phụ thuộc vào nhiệt độ."
+      ],
+      "correctAnswer": "Vì số lượng phân tử rất lớn và do va chạm liên tục nên tốc độ từng phân tử không ngừng thay đổi, có thể nhanh hơn, bằng hoặc chậm hơn tốc độ trung bình.",
+      "solution": "Do va chạm dồn dập và liên tục, tốc độ của từng phân tử không ngừng thay đổi. Trong khối khí gồm rất nhiều phân tử, có phân tử chuyển động nhanh hơn, bằng hoặc nhỏ hơn tốc độ trung bình. Do đó tốc độ có tính thống kê.",
+      "points": 0.5
+    },
+    {
+      "id": "8b22649a-8681-454c-80a7-0a71dcabe3a1",
+      "index": 11,
+      "type": "mcq",
+      "level": "H",
+      "text": "Trong thí nghiệm quan sát chuyển động Brown của hạt khói trong ống thủy tinh, nếu tăng nhiệt độ của không khí trong ống thì hạt khói chuyển động như thế nào? Vì sao?",
+      "options": [
+        "Chuyển động chậm đi vì không khí giãn nở ra.",
+        "Chuyển động nhanh hơn vì phân tử không khí chuyển động nhiệt hỗn loạn nhanh hơn, va chạm mạnh hơn vào hạt khói.",
+        "Dừng lại không chuyển động vì hạt khói bị nóng chảy.",
+        "Chuyển động theo đường thẳng tắp do nhiệt độ định hướng."
+      ],
+      "correctAnswer": "Chuyển động nhanh hơn vì phân tử không khí chuyển động nhiệt hỗn loạn nhanh hơn, va chạm mạnh hơn vào hạt khói.",
+      "solution": "Khi tăng nhiệt độ, các phân tử không khí chuyển động nhanh hơn, va chạm dồn dập và mạnh hơn vào các hạt khói làm hạt khói chuyển động hỗn loạn nhanh hơn.",
+      "points": 0.5
+    },
+    {
+      "id": "b9df84d0-3e5a-4c3e-adef-fd412249f486",
+      "index": 12,
+      "type": "mcq",
+      "level": "H",
+      "text": "Theo Bảng 8.1 trong SGK, hiện tượng thực tế làm cơ sở cho giả thuyết \"Khi chuyển động các phân tử khí va chạm với nhau và với thành bình\" là gì?",
+      "options": [
+        "Chuyển động Brown trong không khí.",
+        "Chất khí gây áp suất lên thành bình chứa.",
+        "Sự thay đổi khối lượng riêng của chất khí.",
+        "Sự bay hơi của nước."
+      ],
+      "correctAnswer": "Chất khí gây áp suất lên thành bình chứa.",
+      "solution": "Sự va chạm của các phân tử khí lên thành bình tác dụng lực dồn dập lên thành bình, tạo nên áp suất của chất khí.",
+      "points": 0.5
+    },
+    {
+      "id": "7c85e1d9-8b48-44ad-922b-2c794ccbc614",
+      "index": 13,
+      "type": "mcq",
+      "level": "H",
+      "text": "Sử dụng mô hình động học phân tử, hãy giải thích tại sao khi giảm thể tích của bình chứa và giữ nguyên nhiệt độ thì áp suất khí tác dụng lên thành bình tăng?",
+      "options": [
+        "Vì khi giảm thể tích, tốc độ các phân tử khí tăng lên.",
+        "Vì khi giảm thể tích, mật độ phân tử khí tăng làm số va chạm vào một đơn vị diện tích thành bình trong một đơn vị thời gian tăng lên.",
+        "Vì khi giảm thể tích, phân tử khí nở ra to hơn.",
+        "Vì lực liên kết giữa các phân tử khí đột ngột tăng mạnh."
+      ],
+      "correctAnswer": "Vì khi giảm thể tích, mật độ phân tử khí tăng làm số va chạm vào một đơn vị diện tích thành bình trong một đơn vị thời gian tăng lên.",
+      "solution": "Giữ nguyên nhiệt độ tức tốc độ trung bình phân tử không đổi. Giảm thể tích bình làm mật độ phân tử tăng, dẫn tới số lượt phân tử va chạm vào thành bình trong một đơn vị thời gian tăng lên $\\rightarrow$ áp suất tăng.",
+      "points": 0.5
+    },
+    {
+      "id": "32957fa2-653b-4a84-8376-5a79fbbe113a",
+      "index": 14,
+      "type": "mcq",
+      "level": "H",
+      "text": "Phát biểu nào sau đây KHÔNG ĐÚNG khi nói về mô hình khí lý tưởng?",
+      "options": [
+        "Coi các phân tử khí là các chất điểm.",
+        "Bỏ qua tương tác giữa các phân tử khí khi chưa va chạm.",
+        "Coi va chạm giữa các phân tử khí là hoàn toàn đàn hồi.",
+        "Coi lực tương tác giữa các phân tử khí khi chưa va chạm là rất lớn."
+      ],
+      "correctAnswer": "Coi lực tương tác giữa các phân tử khí khi chưa va chạm là rất lớn.",
+      "solution": "Mô hình khí lý tưởng BỎ QUA tương tác giữa các phân tử khi chưa va chạm (lực tương tác bằng 0 khi chưa va chạm). Do đó câu D là sai.",
+      "points": 0.5
+    },
+    {
+      "id": "bf185f50-d40c-4ab2-8b8c-8a5d5c84768d",
+      "index": 15,
+      "type": "mcq",
+      "level": "H",
+      "text": "Khi quan sát các hạt bụi chuyển động trong vệt nắng chiếu qua cửa sổ vào phòng, nhận định nào sau đây là chính xác?",
+      "options": [
+        "Đó là chuyển động Brown của hạt bụi.",
+        "Đó KHÔNG phải chuyển động Brown, mà là do các dòng đối lưu không khí cuốn hạt bụi đi.",
+        "Đó là do ánh sáng đẩy hạt bụi chuyển động.",
+        "Đó là do trọng lực tác dụng lên hạt bụi thay đổi liên tục."
+      ],
+      "correctAnswer": "Đó KHÔNG phải chuyển động Brown, mà là do các dòng đối lưu không khí cuốn hạt bụi đi.",
+      "solution": "SGK Bài 8 (Câu hỏi 3 trang 34) lưu ý: Hạt bụi trong vệt nắng chuyển động chủ yếu do dòng không khí (dòng đối lưu) cuốn đi, không phải chuyển động Brown của phân tử.",
+      "points": 0.5
+    },
+    {
+      "id": "72f176f4-b8f7-4abc-978f-e7c77333f050",
+      "index": 16,
+      "type": "mcq",
+      "level": "VD",
+      "text": "Một tập hợp gồm 5 phân tử khí có tốc độ lần lượt là $v_1 = 200$ m/s, $v_2 = 300$ m/s, $v_3 = 400$ m/s, $v_4 = 500$ m/s, $v_5 = 600$ m/s. Tốc độ trung bình $\\overline{v}$ của tập hợp 5 phân tử này là bao nhiêu?",
+      "options": [
+        "$350$ m/s",
+        "$400$ m/s",
+        "$450$ m/s",
+        "$500$ m/s"
+      ],
+      "correctAnswer": "$400$ m/s",
+      "solution": "Áp dụng công thức tốc độ trung bình: $\\overline{v} = \\frac{200 + 300 + 400 + 500 + 600}{5} = \\frac{2000}{5} = 400$ m/s.",
+      "points": 0.5
+    },
+    {
+      "id": "2524f8c9-f77d-4dfc-b1ce-b053073029e7",
+      "index": 17,
+      "type": "mcq",
+      "level": "VD",
+      "text": "Cho biết khối lượng riêng của nước lỏng ở điều kiện thường là $\\rho_1 = 1000 kg/m^3$ và của hơi nước ở điều kiện chuẩn là $\\rho_2 = 0,8 kg/m^3$. Xét cùng một khối lượng nước, tỷ số khoảng cách trung bình giữa các phân tử hơi nước so với trong nước lỏng gấp khoảng bao nhiêu lần?",
+      "options": [
+        "Giống nhau.",
+        "Khoảng 10,8 lần.",
+        "Khoảng 125 lần.",
+        "Khoảng 1250 lần."
+      ],
+      "correctAnswer": "Khoảng 10,8 lần.",
+      "solution": "Tỉ số thể tích: $\\frac{V_{hơi}}{V_{lỏng}} = \\frac{\\rho_1}{\\rho_2} = \\frac{1000}{0,8} = 1250$. Khoảng cách trung bình $r$ giữa các phân tử tỷ lệ với căn bậc ba của thể tích: $\\frac{r_{hơi}}{r_{lỏng}} = \\sqrt[3]{1250} \\approx 10,77 \\approx 10,8$ lần.",
+      "points": 0.5
+    },
+    {
+      "id": "54bc0fc5-d535-449c-80c2-e237c978fc07",
+      "index": 18,
+      "type": "mcq",
+      "level": "VD",
+      "text": "Một xilanh chứa một lượng khí xác định ban đầu có thể tích $V_1 = 4 lít$. Người ta nén đẳng nhiệt khối khí giảm thể tích xuống còn $V_2 = 1 lít$. Mật độ phân tử khí và áp suất khí tác dụng lên thành xilanh thay đổi thế nào?",
+      "options": [
+        "Mật độ giảm 4 lần, áp suất giảm 4 lần.",
+        "Mật độ tăng 4 lần, áp suất tăng 4 lần.",
+        "Mật độ tăng 2 lần, áp suất tăng 4 lần.",
+        "Mật độ tăng 4 lần, áp suất không đổi."
+      ],
+      "correctAnswer": "Mật độ tăng 4 lần, áp suất tăng 4 lần.",
+      "solution": "Khi thể tích giảm 4 lần (từ 4 lít xuống 1 lít), số phân tử trong một đơn vị thể tích (mật độ) tăng 4 lần. Tần số va chạm của các phân tử lên đơn vị diện tích thành bình tăng 4 lần, do đó áp suất khí tăng 4 lần.",
+      "points": 0.5
+    },
+    {
+      "id": "b7c74d4b-3a02-4544-9d5e-e9de87e8048e",
+      "index": 19,
+      "type": "mcq",
+      "level": "VD",
+      "text": "Theo thuyết động học phân tử, áp suất khí tác dụng lên thành bình tỉ lệ thuận với động năng trung bình của chuyển động nhiệt phân tử (tỉ lệ với $\\overline{v}^2$). Nếu một bình kín chứa khí được đun nóng làm tốc độ trung bình của các phân tử khí tăng từ $\\overline{v}_1$ lên $\\overline{v}_2 = 1,2\\overline{v}_1$ thì áp suất khí trong bình tăng lên bao nhiêu lần?",
+      "options": [
+        "$1,2$ lần",
+        "$1,44$ lần",
+        "$2,4$ lần",
+        "$1,728$ lần"
+      ],
+      "correctAnswer": "$1,44$ lần",
+      "solution": "Do bình kín nên thể tích và mật độ phân tử không đổi. Áp suất tỉ lệ thuận với bình phương tốc độ trung bình: $\\frac{p_2}{p_1} = \\left(\\frac{\\overline{v}_2}{\\overline{v}_1}\\right)^2 = (1,2)^2 = 1,44$ lần.",
+      "points": 0.5
+    },
+    {
+      "id": "9791f597-f777-4d93-94df-2927f065b069",
+      "index": 20,
+      "type": "mcq",
+      "level": "VD",
+      "text": "Một nhóm 4 phân tử khí có tốc độ lần lượt là $v_1 = 300$ m/s, $v_2 = 400$ m/s, $v_3 = 500$ m/s, $v_4 = 800$ m/s. Tốc độ căn trung bình phương được tính bởi công thức $v_{rms} = \\sqrt{\\frac{v_1^2 + v_2^2 + v_3^2 + v_4^2}{4}}$. Tính độ lệch giữa tốc độ căn trung bình phương $v_{rms}$ và tốc độ trung bình $\\overline{v}$ của nhóm phân tử này ($\\Delta v = v_{rms} - \\overline{v}$).",
+      "options": [
+        "$\\Delta v = 0$ m/s",
+        "$\\Delta v = 33,85$ m/s",
+        "$\\Delta v = 50,00$ m/s",
+        "$\\Delta v = 25,50$ m/s"
+      ],
+      "correctAnswer": "$\\Delta v = 33,85$ m/s",
+      "solution": "1. Tốc độ trung bình: $\\overline{v} = \\frac{300 + 400 + 500 + 800}{4} = 500$ m/s.<br>2. Tốc độ căn trung bình phương: $v_{rms} = \\sqrt{\\frac{300^2 + 400^2 + 500^2 + 800^2}{4}} = \\sqrt{\\frac{90000 + 160000 + 250000 + 640000}{4}} = \\sqrt{285000} \\approx 533,85$ m/s.<br>3. Độ lệch: $\\Delta v = 533,85 - 500 = 33,85$ m/s.",
+      "points": 0.5
+    }
+  ]
+}</script>
+  <script id="edusync-runtime-data" type="application/json">{"examId":"89457a7f-78a8-4bd3-92de-9362873a0139","title":"Mô Hình Động Học Phân Tử Chất Khí","subject":"Vật Lý","grade":"12","category":"chương 2: vật lý chất khí","durationMinutes":20,"maxScore":10,"shuffleQuestions":false,"shuffleOptions":false,"blocks":[{"blockId":"single_f2c0a1ea-03c3-4a45-87f2-d80788b5a800_0","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"f2c0a1ea-03c3-4a45-87f2-d80788b5a800","type":"mcq","level":"B","chapterName":"","points":0.5,"textHtml":"Theo Bài 8 SGK, ở điều kiện tiêu chuẩn ($T = 273$ K và $p = 1$ atm), các phân tử khí oxygen chuyển động với tốc độ trung bình vào khoảng bao nhiêu?","rawText":"Theo Bài 8 SGK, ở điều kiện tiêu chuẩn ($T = 273$ K và $p = 1$ atm), các phân tử khí oxygen chuyển động với tốc độ trung bình vào khoảng bao nhiêu?","ownImageUrl":"","optionsHtml":["$100$ m/s","$200$ m/s","$300$ m/s","$400$ m/s"],"optionsRaw":["$100$ m/s","$200$ m/s","$300$ m/s","$400$ m/s"],"correctIndex":3,"correctAnswer":"$400$ m/s","subQuestions":[],"solutionHtml":"SGK Bài 8 ghi rõ: Ở điều kiện chuẩn ($T = 273$ K và $p = 1 atm = 10^5$ Pa), các phân tử khí oxygen chuyển động với tốc độ trung bình vào khoảng $400$ m/s.","rawSolution":"SGK Bài 8 ghi rõ: Ở điều kiện chuẩn ($T = 273$ K và $p = 1 atm = 10^5$ Pa), các phân tử khí oxygen chuyển động với tốc độ trung bình vào khoảng $400$ m/s."}]},{"blockId":"single_0197b930-eb83-4bce-b65b-461f98ffa4f6_1","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"0197b930-eb83-4bce-b65b-461f98ffa4f6","type":"mcq","level":"B","chapterName":"","points":0.5,"textHtml":"Lực liên kết giữa các phân tử ở thể khí có đặc điểm gì so với thể lỏng và thể rắn?","rawText":"Lực liên kết giữa các phân tử ở thể khí có đặc điểm gì so với thể lỏng và thể rắn?","ownImageUrl":"","optionsHtml":["Rất mạnh","Rất yếu","Bằng lực liên kết ở thể lỏng","Bằng lực liên kết ở thể rắn"],"optionsRaw":["Rất mạnh","Rất yếu","Bằng lực liên kết ở thể lỏng","Bằng lực liên kết ở thể rắn"],"correctIndex":1,"correctAnswer":"Rất yếu","subQuestions":[],"solutionHtml":"Khoảng cách giữa các phân tử ở thể khí rất lớn so với thể lỏng và thể rắn nên lực liên kết giữa các phân tử ở thể khí rất yếu so với ở thể lỏng và thể rắn.","rawSolution":"Khoảng cách giữa các phân tử ở thể khí rất lớn so với thể lỏng và thể rắn nên lực liên kết giữa các phân tử ở thể khí rất yếu so với ở thể lỏng và thể rắn."}]},{"blockId":"single_b96ae77e-c0f9-4652-abab-4b99e866fa9a_2","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"b96ae77e-c0f9-4652-abab-4b99e866fa9a","type":"mcq","level":"B","chapterName":"","points":0.5,"textHtml":"Công thức tính tốc độ trung bình $\\overline{v}$ của $n$ phân tử khí có các tốc độ lần lượt là $v_1, v_2, ..., v_n$ là:","rawText":"Công thức tính tốc độ trung bình $\\overline{v}$ của $n$ phân tử khí có các tốc độ lần lượt là $v_1, v_2, ..., v_n$ là:","ownImageUrl":"","optionsHtml":["$\\overline{v} = \\frac{v_1 + v_2 + ... + v_n}{n}$","$\\overline{v} = v_1 + v_2 + ... + v_n$","$\\overline{v} = \\sqrt{v_1 + v_2 + ... + v_n}$","$\\overline{v} = \\frac{n}{v_1 + v_2 + ... + v_n}$"],"optionsRaw":["$\\overline{v} = \\frac{v_1 + v_2 + ... + v_n}{n}$","$\\overline{v} = v_1 + v_2 + ... + v_n$","$\\overline{v} = \\sqrt{v_1 + v_2 + ... + v_n}$","$\\overline{v} = \\frac{n}{v_1 + v_2 + ... + v_n}$"],"correctIndex":0,"correctAnswer":"$\\overline{v} = \\frac{v_1 + v_2 + ... + v_n}{n}$","subQuestions":[],"solutionHtml":"Tốc độ trung bình của $n$ phân tử khí được tính bằng tổng tốc độ chia cho số phân tử $n$: $\\overline{v} = \\frac{v_1 + v_2 + ... + v_n}{n}$.","rawSolution":"Tốc độ trung bình của $n$ phân tử khí được tính bằng tổng tốc độ chia cho số phân tử $n$: $\\overline{v} = \\frac{v_1 + v_2 + ... + v_n}{n}$."}]},{"blockId":"single_f9af825b-964d-4404-8c1d-250cfcd14ceb_3","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"f9af825b-964d-4404-8c1d-250cfcd14ceb","type":"mcq","level":"B","chapterName":"","points":0.5,"textHtml":"Thí nghiệm quan sát chuyển động Brown trong chất khí chứng tỏ điều gì?","rawText":"Thí nghiệm quan sát chuyển động Brown trong chất khí chứng tỏ điều gì?","ownImageUrl":"","optionsHtml":["Các phân tử khí đứng yên không chuyển động.","Các phân tử khí chỉ chuyển động theo một đường thẳng.","Chất khí được cấu tạo từ các phân tử chuyển động hỗn loạn, không ngừng.","Các phân tử khí hút chặt lấy các hạt khói."],"optionsRaw":["Các phân tử khí đứng yên không chuyển động.","Các phân tử khí chỉ chuyển động theo một đường thẳng.","Chất khí được cấu tạo từ các phân tử chuyển động hỗn loạn, không ngừng.","Các phân tử khí hút chặt lấy các hạt khói."],"correctIndex":2,"correctAnswer":"Chất khí được cấu tạo từ các phân tử chuyển động hỗn loạn, không ngừng.","subQuestions":[],"solutionHtml":"Thí nghiệm chuyển động Brown trong chất khí chứng tỏ chất khí được cấu tạo từ các phân tử chuyển động hỗn loạn, không ngừng.","rawSolution":"Thí nghiệm chuyển động Brown trong chất khí chứng tỏ chất khí được cấu tạo từ các phân tử chuyển động hỗn loạn, không ngừng."}]},{"blockId":"single_9c7e9b46-9438-4212-abca-16572f7f515e_4","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"9c7e9b46-9438-4212-abca-16572f7f515e","type":"mcq","level":"B","chapterName":"","points":0.5,"textHtml":"Khi nhiệt độ của khối khí trong bình chứa tăng lên thì tốc độ chuyển động hỗn loạn của các phân tử khí sẽ:","rawText":"Khi nhiệt độ của khối khí trong bình chứa tăng lên thì tốc độ chuyển động hỗn loạn của các phân tử khí sẽ:","ownImageUrl":"","optionsHtml":["Càng giảm","Không thay đổi","Càng lớn","Giảm về bằng 0"],"optionsRaw":["Càng giảm","Không thay đổi","Càng lớn","Giảm về bằng 0"],"correctIndex":2,"correctAnswer":"Càng lớn","subQuestions":[],"solutionHtml":"Nhiệt độ của khí càng cao thì tốc độ chuyển động hỗn loạn của các phân tử khí càng lớn.","rawSolution":"Nhiệt độ của khí càng cao thì tốc độ chuyển động hỗn loạn của các phân tử khí càng lớn."}]},{"blockId":"single_ad196470-7af4-48ee-8aea-4bec10664508_5","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"ad196470-7af4-48ee-8aea-4bec10664508","type":"mcq","level":"B","chapterName":"","points":0.5,"textHtml":"Trong mô hình khí lý tưởng, các va chạm giữa các phân tử khí với nhau và với thành bình được coi là:","rawText":"Trong mô hình khí lý tưởng, các va chạm giữa các phân tử khí với nhau và với thành bình được coi là:","ownImageUrl":"","optionsHtml":["Va chạm mềm","Va chạm hoàn toàn đàn hồi","Va chạm dính","Va chạm không đàn hồi"],"optionsRaw":["Va chạm mềm","Va chạm hoàn toàn đàn hồi","Va chạm dính","Va chạm không đàn hồi"],"correctIndex":1,"correctAnswer":"Va chạm hoàn toàn đàn hồi","subQuestions":[],"solutionHtml":"Đặc điểm của khí lý tưởng: Các phân tử khí tương tác khi va chạm với nhau và va chạm với thành bình. Các va chạm này là va chạm hoàn toàn đàn hồi.","rawSolution":"Đặc điểm của khí lý tưởng: Các phân tử khí tương tác khi va chạm với nhau và va chạm với thành bình. Các va chạm này là va chạm hoàn toàn đàn hồi."}]},{"blockId":"single_41100ad3-344d-4ce5-ac99-e03ee99c6a3e_6","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"41100ad3-344d-4ce5-ac99-e03ee99c6a3e","type":"mcq","level":"B","chapterName":"","points":0.5,"textHtml":"Khí lý tưởng là mô hình chất khí đơn giản hóa, trong đó các phân tử khí được coi là chất điểm và:","rawText":"Khí lý tưởng là mô hình chất khí đơn giản hóa, trong đó các phân tử khí được coi là chất điểm và:","ownImageUrl":"","optionsHtml":["Luôn hút nhau khi chưa va chạm","Luôn đẩy nhau khi chưa va chạm","Không tương tác với nhau khi chưa va chạm","Tương tác rất mạnh từ khoảng cách xa"],"optionsRaw":["Luôn hút nhau khi chưa va chạm","Luôn đẩy nhau khi chưa va chạm","Không tương tác với nhau khi chưa va chạm","Tương tác rất mạnh từ khoảng cách xa"],"correctIndex":2,"correctAnswer":"Không tương tác với nhau khi chưa va chạm","subQuestions":[],"solutionHtml":"Mô hình khí lý tưởng bỏ qua tương tác giữa các phân tử khi chưa va chạm và coi các phân tử là các chất điểm.","rawSolution":"Mô hình khí lý tưởng bỏ qua tương tác giữa các phân tử khi chưa va chạm và coi các phân tử là các chất điểm."}]},{"blockId":"single_e4dee662-0a7d-4579-a118-76ad1596243c_7","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"e4dee662-0a7d-4579-a118-76ad1596243c","type":"mcq","level":"B","chapterName":"","points":0.5,"textHtml":"Nguyên nhân trực tiếp gây ra áp suất của chất khí lên thành bình chứa là gì?","rawText":"Nguyên nhân trực tiếp gây ra áp suất của chất khí lên thành bình chứa là gì?","ownImageUrl":"","optionsHtml":["Lực liên kết phân tử rất lớn","Các phân tử khí đứng yên ép lên thành bình","Khi chuyển động hỗn loạn, các phân tử khí va chạm với thành bình và tác dụng lực lên thành bình","Do trọng lực kéo các phân tử rơi xuống đáy bình"],"optionsRaw":["Lực liên kết phân tử rất lớn","Các phân tử khí đứng yên ép lên thành bình","Khi chuyển động hỗn loạn, các phân tử khí va chạm với thành bình và tác dụng lực lên thành bình","Do trọng lực kéo các phân tử rơi xuống đáy bình"],"correctIndex":2,"correctAnswer":"Khi chuyển động hỗn loạn, các phân tử khí va chạm với thành bình và tác dụng lực lên thành bình","subQuestions":[],"solutionHtml":"Khi chuyển động hỗn loạn, các phân tử khí va chạm với thành bình. Khi va chạm với thành bình các phân tử khí tác dụng lực, gây áp suất lên thành bình.","rawSolution":"Khi chuyển động hỗn loạn, các phân tử khí va chạm với thành bình. Khi va chạm với thành bình các phân tử khí tác dụng lực, gây áp suất lên thành bình."}]},{"blockId":"single_37829a25-756e-42dd-8321-69eb9e3711d8_8","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"37829a25-756e-42dd-8321-69eb9e3711d8","type":"mcq","level":"H","chapterName":"","points":0.5,"textHtml":"Tại sao lực liên kết giữa các phân tử ở thể khí lại rất yếu so với ở thể lỏng và thể rắn?","rawText":"Tại sao lực liên kết giữa các phân tử ở thể khí lại rất yếu so với ở thể lỏng và thể rắn?","ownImageUrl":"","optionsHtml":["Vì khối lượng phân tử khí nhỏ hơn phân tử lỏng/rắn rất nhiều.","Vì khoảng cách giữa các phân tử ở thể khí rất lớn so với ở thể lỏng và thể rắn.","Vì các phân tử khí không chuyển động.","Vì phân tử khí không có lực hút."],"optionsRaw":["Vì khối lượng phân tử khí nhỏ hơn phân tử lỏng/rắn rất nhiều.","Vì khoảng cách giữa các phân tử ở thể khí rất lớn so với ở thể lỏng và thể rắn.","Vì các phân tử khí không chuyển động.","Vì phân tử khí không có lực hút."],"correctIndex":1,"correctAnswer":"Vì khoảng cách giữa các phân tử ở thể khí rất lớn so với ở thể lỏng và thể rắn.","subQuestions":[],"solutionHtml":"Khoảng cách giữa các phân tử ở thể khí rất lớn so với ở thể lỏng và thể rắn, làm cho lực liên kết (lực hút và lực đẩy) giữa các phân tử khí trở nên rất yếu.","rawSolution":"Khoảng cách giữa các phân tử ở thể khí rất lớn so với ở thể lỏng và thể rắn, làm cho lực liên kết (lực hút và lực đẩy) giữa các phân tử khí trở nên rất yếu."}]},{"blockId":"single_919e7283-1dab-402e-bf0f-9f36b88b0d3b_9","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"919e7283-1dab-402e-bf0f-9f36b88b0d3b","type":"mcq","level":"H","chapterName":"","points":0.5,"textHtml":"Tại sao tốc độ chuyển động của phân tử khí lại được coi là có &quot;tính thống kê&quot;?","rawText":"Tại sao tốc độ chuyển động của phân tử khí lại được coi là có \"tính thống kê\"?","ownImageUrl":"","optionsHtml":["Vì mọi phân tử khí đều luôn chuyển động cùng một tốc độ chính xác.","Vì số lượng phân tử rất lớn và do va chạm liên tục nên tốc độ từng phân tử không ngừng thay đổi, có thể nhanh hơn, bằng hoặc chậm hơn tốc độ trung bình.","Vì người ta không thể đo được tốc độ phân tử khí.","Vì tốc độ phân tử khí không phụ thuộc vào nhiệt độ."],"optionsRaw":["Vì mọi phân tử khí đều luôn chuyển động cùng một tốc độ chính xác.","Vì số lượng phân tử rất lớn và do va chạm liên tục nên tốc độ từng phân tử không ngừng thay đổi, có thể nhanh hơn, bằng hoặc chậm hơn tốc độ trung bình.","Vì người ta không thể đo được tốc độ phân tử khí.","Vì tốc độ phân tử khí không phụ thuộc vào nhiệt độ."],"correctIndex":1,"correctAnswer":"Vì số lượng phân tử rất lớn và do va chạm liên tục nên tốc độ từng phân tử không ngừng thay đổi, có thể nhanh hơn, bằng hoặc chậm hơn tốc độ trung bình.","subQuestions":[],"solutionHtml":"Do va chạm dồn dập và liên tục, tốc độ của từng phân tử không ngừng thay đổi. Trong khối khí gồm rất nhiều phân tử, có phân tử chuyển động nhanh hơn, bằng hoặc nhỏ hơn tốc độ trung bình. Do đó tốc độ có tính thống kê.","rawSolution":"Do va chạm dồn dập và liên tục, tốc độ của từng phân tử không ngừng thay đổi. Trong khối khí gồm rất nhiều phân tử, có phân tử chuyển động nhanh hơn, bằng hoặc nhỏ hơn tốc độ trung bình. Do đó tốc độ có tính thống kê."}]},{"blockId":"single_8b22649a-8681-454c-80a7-0a71dcabe3a1_10","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"8b22649a-8681-454c-80a7-0a71dcabe3a1","type":"mcq","level":"H","chapterName":"","points":0.5,"textHtml":"Trong thí nghiệm quan sát chuyển động Brown của hạt khói trong ống thủy tinh, nếu tăng nhiệt độ của không khí trong ống thì hạt khói chuyển động như thế nào? Vì sao?","rawText":"Trong thí nghiệm quan sát chuyển động Brown của hạt khói trong ống thủy tinh, nếu tăng nhiệt độ của không khí trong ống thì hạt khói chuyển động như thế nào? Vì sao?","ownImageUrl":"","optionsHtml":["Chuyển động chậm đi vì không khí giãn nở ra.","Chuyển động nhanh hơn vì phân tử không khí chuyển động nhiệt hỗn loạn nhanh hơn, va chạm mạnh hơn vào hạt khói.","Dừng lại không chuyển động vì hạt khói bị nóng chảy.","Chuyển động theo đường thẳng tắp do nhiệt độ định hướng."],"optionsRaw":["Chuyển động chậm đi vì không khí giãn nở ra.","Chuyển động nhanh hơn vì phân tử không khí chuyển động nhiệt hỗn loạn nhanh hơn, va chạm mạnh hơn vào hạt khói.","Dừng lại không chuyển động vì hạt khói bị nóng chảy.","Chuyển động theo đường thẳng tắp do nhiệt độ định hướng."],"correctIndex":1,"correctAnswer":"Chuyển động nhanh hơn vì phân tử không khí chuyển động nhiệt hỗn loạn nhanh hơn, va chạm mạnh hơn vào hạt khói.","subQuestions":[],"solutionHtml":"Khi tăng nhiệt độ, các phân tử không khí chuyển động nhanh hơn, va chạm dồn dập và mạnh hơn vào các hạt khói làm hạt khói chuyển động hỗn loạn nhanh hơn.","rawSolution":"Khi tăng nhiệt độ, các phân tử không khí chuyển động nhanh hơn, va chạm dồn dập và mạnh hơn vào các hạt khói làm hạt khói chuyển động hỗn loạn nhanh hơn."}]},{"blockId":"single_b9df84d0-3e5a-4c3e-adef-fd412249f486_11","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"b9df84d0-3e5a-4c3e-adef-fd412249f486","type":"mcq","level":"H","chapterName":"","points":0.5,"textHtml":"Theo Bảng 8.1 trong SGK, hiện tượng thực tế làm cơ sở cho giả thuyết &quot;Khi chuyển động các phân tử khí va chạm với nhau và với thành bình&quot; là gì?","rawText":"Theo Bảng 8.1 trong SGK, hiện tượng thực tế làm cơ sở cho giả thuyết \"Khi chuyển động các phân tử khí va chạm với nhau và với thành bình\" là gì?","ownImageUrl":"","optionsHtml":["Chuyển động Brown trong không khí.","Chất khí gây áp suất lên thành bình chứa.","Sự thay đổi khối lượng riêng của chất khí.","Sự bay hơi của nước."],"optionsRaw":["Chuyển động Brown trong không khí.","Chất khí gây áp suất lên thành bình chứa.","Sự thay đổi khối lượng riêng của chất khí.","Sự bay hơi của nước."],"correctIndex":1,"correctAnswer":"Chất khí gây áp suất lên thành bình chứa.","subQuestions":[],"solutionHtml":"Sự va chạm của các phân tử khí lên thành bình tác dụng lực dồn dập lên thành bình, tạo nên áp suất của chất khí.","rawSolution":"Sự va chạm của các phân tử khí lên thành bình tác dụng lực dồn dập lên thành bình, tạo nên áp suất của chất khí."}]},{"blockId":"single_7c85e1d9-8b48-44ad-922b-2c794ccbc614_12","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"7c85e1d9-8b48-44ad-922b-2c794ccbc614","type":"mcq","level":"H","chapterName":"","points":0.5,"textHtml":"Sử dụng mô hình động học phân tử, hãy giải thích tại sao khi giảm thể tích của bình chứa và giữ nguyên nhiệt độ thì áp suất khí tác dụng lên thành bình tăng?","rawText":"Sử dụng mô hình động học phân tử, hãy giải thích tại sao khi giảm thể tích của bình chứa và giữ nguyên nhiệt độ thì áp suất khí tác dụng lên thành bình tăng?","ownImageUrl":"","optionsHtml":["Vì khi giảm thể tích, tốc độ các phân tử khí tăng lên.","Vì khi giảm thể tích, mật độ phân tử khí tăng làm số va chạm vào một đơn vị diện tích thành bình trong một đơn vị thời gian tăng lên.","Vì khi giảm thể tích, phân tử khí nở ra to hơn.","Vì lực liên kết giữa các phân tử khí đột ngột tăng mạnh."],"optionsRaw":["Vì khi giảm thể tích, tốc độ các phân tử khí tăng lên.","Vì khi giảm thể tích, mật độ phân tử khí tăng làm số va chạm vào một đơn vị diện tích thành bình trong một đơn vị thời gian tăng lên.","Vì khi giảm thể tích, phân tử khí nở ra to hơn.","Vì lực liên kết giữa các phân tử khí đột ngột tăng mạnh."],"correctIndex":1,"correctAnswer":"Vì khi giảm thể tích, mật độ phân tử khí tăng làm số va chạm vào một đơn vị diện tích thành bình trong một đơn vị thời gian tăng lên.","subQuestions":[],"solutionHtml":"Giữ nguyên nhiệt độ tức tốc độ trung bình phân tử không đổi. Giảm thể tích bình làm mật độ phân tử tăng, dẫn tới số lượt phân tử va chạm vào thành bình trong một đơn vị thời gian tăng lên $\\rightarrow$ áp suất tăng.","rawSolution":"Giữ nguyên nhiệt độ tức tốc độ trung bình phân tử không đổi. Giảm thể tích bình làm mật độ phân tử tăng, dẫn tới số lượt phân tử va chạm vào thành bình trong một đơn vị thời gian tăng lên $\\rightarrow$ áp suất tăng."}]},{"blockId":"single_32957fa2-653b-4a84-8376-5a79fbbe113a_13","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"32957fa2-653b-4a84-8376-5a79fbbe113a","type":"mcq","level":"H","chapterName":"","points":0.5,"textHtml":"Phát biểu nào sau đây KHÔNG ĐÚNG khi nói về mô hình khí lý tưởng?","rawText":"Phát biểu nào sau đây KHÔNG ĐÚNG khi nói về mô hình khí lý tưởng?","ownImageUrl":"","optionsHtml":["Coi các phân tử khí là các chất điểm.","Bỏ qua tương tác giữa các phân tử khí khi chưa va chạm.","Coi va chạm giữa các phân tử khí là hoàn toàn đàn hồi.","Coi lực tương tác giữa các phân tử khí khi chưa va chạm là rất lớn."],"optionsRaw":["Coi các phân tử khí là các chất điểm.","Bỏ qua tương tác giữa các phân tử khí khi chưa va chạm.","Coi va chạm giữa các phân tử khí là hoàn toàn đàn hồi.","Coi lực tương tác giữa các phân tử khí khi chưa va chạm là rất lớn."],"correctIndex":3,"correctAnswer":"Coi lực tương tác giữa các phân tử khí khi chưa va chạm là rất lớn.","subQuestions":[],"solutionHtml":"Mô hình khí lý tưởng BỎ QUA tương tác giữa các phân tử khi chưa va chạm (lực tương tác bằng 0 khi chưa va chạm). Do đó câu D là sai.","rawSolution":"Mô hình khí lý tưởng BỎ QUA tương tác giữa các phân tử khi chưa va chạm (lực tương tác bằng 0 khi chưa va chạm). Do đó câu D là sai."}]},{"blockId":"single_bf185f50-d40c-4ab2-8b8c-8a5d5c84768d_14","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"bf185f50-d40c-4ab2-8b8c-8a5d5c84768d","type":"mcq","level":"H","chapterName":"","points":0.5,"textHtml":"Khi quan sát các hạt bụi chuyển động trong vệt nắng chiếu qua cửa sổ vào phòng, nhận định nào sau đây là chính xác?","rawText":"Khi quan sát các hạt bụi chuyển động trong vệt nắng chiếu qua cửa sổ vào phòng, nhận định nào sau đây là chính xác?","ownImageUrl":"","optionsHtml":["Đó là chuyển động Brown của hạt bụi.","Đó KHÔNG phải chuyển động Brown, mà là do các dòng đối lưu không khí cuốn hạt bụi đi.","Đó là do ánh sáng đẩy hạt bụi chuyển động.","Đó là do trọng lực tác dụng lên hạt bụi thay đổi liên tục."],"optionsRaw":["Đó là chuyển động Brown của hạt bụi.","Đó KHÔNG phải chuyển động Brown, mà là do các dòng đối lưu không khí cuốn hạt bụi đi.","Đó là do ánh sáng đẩy hạt bụi chuyển động.","Đó là do trọng lực tác dụng lên hạt bụi thay đổi liên tục."],"correctIndex":1,"correctAnswer":"Đó KHÔNG phải chuyển động Brown, mà là do các dòng đối lưu không khí cuốn hạt bụi đi.","subQuestions":[],"solutionHtml":"SGK Bài 8 (Câu hỏi 3 trang 34) lưu ý: Hạt bụi trong vệt nắng chuyển động chủ yếu do dòng không khí (dòng đối lưu) cuốn đi, không phải chuyển động Brown của phân tử.","rawSolution":"SGK Bài 8 (Câu hỏi 3 trang 34) lưu ý: Hạt bụi trong vệt nắng chuyển động chủ yếu do dòng không khí (dòng đối lưu) cuốn đi, không phải chuyển động Brown của phân tử."}]},{"blockId":"single_72f176f4-b8f7-4abc-978f-e7c77333f050_15","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"72f176f4-b8f7-4abc-978f-e7c77333f050","type":"mcq","level":"VD","chapterName":"","points":0.5,"textHtml":"Một tập hợp gồm 5 phân tử khí có tốc độ lần lượt là $v_1 = 200$ m/s, $v_2 = 300$ m/s, $v_3 = 400$ m/s, $v_4 = 500$ m/s, $v_5 = 600$ m/s. Tốc độ trung bình $\\overline{v}$ của tập hợp 5 phân tử này là bao nhiêu?","rawText":"Một tập hợp gồm 5 phân tử khí có tốc độ lần lượt là $v_1 = 200$ m/s, $v_2 = 300$ m/s, $v_3 = 400$ m/s, $v_4 = 500$ m/s, $v_5 = 600$ m/s. Tốc độ trung bình $\\overline{v}$ của tập hợp 5 phân tử này là bao nhiêu?","ownImageUrl":"","optionsHtml":["$350$ m/s","$400$ m/s","$450$ m/s","$500$ m/s"],"optionsRaw":["$350$ m/s","$400$ m/s","$450$ m/s","$500$ m/s"],"correctIndex":1,"correctAnswer":"$400$ m/s","subQuestions":[],"solutionHtml":"Áp dụng công thức tốc độ trung bình: $\\overline{v} = \\frac{200 + 300 + 400 + 500 + 600}{5} = \\frac{2000}{5} = 400$ m/s.","rawSolution":"Áp dụng công thức tốc độ trung bình: $\\overline{v} = \\frac{200 + 300 + 400 + 500 + 600}{5} = \\frac{2000}{5} = 400$ m/s."}]},{"blockId":"single_2524f8c9-f77d-4dfc-b1ce-b053073029e7_16","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"2524f8c9-f77d-4dfc-b1ce-b053073029e7","type":"mcq","level":"VD","chapterName":"","points":0.5,"textHtml":"Cho biết khối lượng riêng của nước lỏng ở điều kiện thường là $\\rho_1 = 1000 kg/m^3$ và của hơi nước ở điều kiện chuẩn là $\\rho_2 = 0,8 kg/m^3$. Xét cùng một khối lượng nước, tỷ số khoảng cách trung bình giữa các phân tử hơi nước so với trong nước lỏng gấp khoảng bao nhiêu lần?","rawText":"Cho biết khối lượng riêng của nước lỏng ở điều kiện thường là $\\rho_1 = 1000 kg/m^3$ và của hơi nước ở điều kiện chuẩn là $\\rho_2 = 0,8 kg/m^3$. Xét cùng một khối lượng nước, tỷ số khoảng cách trung bình giữa các phân tử hơi nước so với trong nước lỏng gấp khoảng bao nhiêu lần?","ownImageUrl":"","optionsHtml":["Giống nhau.","Khoảng 10,8 lần.","Khoảng 125 lần.","Khoảng 1250 lần."],"optionsRaw":["Giống nhau.","Khoảng 10,8 lần.","Khoảng 125 lần.","Khoảng 1250 lần."],"correctIndex":1,"correctAnswer":"Khoảng 10,8 lần.","subQuestions":[],"solutionHtml":"Tỉ số thể tích: $\\frac{V_{hơi}}{V_{lỏng}} = \\frac{\\rho_1}{\\rho_2} = \\frac{1000}{0,8} = 1250$. Khoảng cách trung bình $r$ giữa các phân tử tỷ lệ với căn bậc ba của thể tích: $\\frac{r_{hơi}}{r_{lỏng}} = \\sqrt[3]{1250} \\approx 10,77 \\approx 10,8$ lần.","rawSolution":"Tỉ số thể tích: $\\frac{V_{hơi}}{V_{lỏng}} = \\frac{\\rho_1}{\\rho_2} = \\frac{1000}{0,8} = 1250$. Khoảng cách trung bình $r$ giữa các phân tử tỷ lệ với căn bậc ba của thể tích: $\\frac{r_{hơi}}{r_{lỏng}} = \\sqrt[3]{1250} \\approx 10,77 \\approx 10,8$ lần."}]},{"blockId":"single_54bc0fc5-d535-449c-80c2-e237c978fc07_17","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"54bc0fc5-d535-449c-80c2-e237c978fc07","type":"mcq","level":"VD","chapterName":"","points":0.5,"textHtml":"Một xilanh chứa một lượng khí xác định ban đầu có thể tích $V_1 = 4 lít$. Người ta nén đẳng nhiệt khối khí giảm thể tích xuống còn $V_2 = 1 lít$. Mật độ phân tử khí và áp suất khí tác dụng lên thành xilanh thay đổi thế nào?","rawText":"Một xilanh chứa một lượng khí xác định ban đầu có thể tích $V_1 = 4 lít$. Người ta nén đẳng nhiệt khối khí giảm thể tích xuống còn $V_2 = 1 lít$. Mật độ phân tử khí và áp suất khí tác dụng lên thành xilanh thay đổi thế nào?","ownImageUrl":"","optionsHtml":["Mật độ giảm 4 lần, áp suất giảm 4 lần.","Mật độ tăng 4 lần, áp suất tăng 4 lần.","Mật độ tăng 2 lần, áp suất tăng 4 lần.","Mật độ tăng 4 lần, áp suất không đổi."],"optionsRaw":["Mật độ giảm 4 lần, áp suất giảm 4 lần.","Mật độ tăng 4 lần, áp suất tăng 4 lần.","Mật độ tăng 2 lần, áp suất tăng 4 lần.","Mật độ tăng 4 lần, áp suất không đổi."],"correctIndex":1,"correctAnswer":"Mật độ tăng 4 lần, áp suất tăng 4 lần.","subQuestions":[],"solutionHtml":"Khi thể tích giảm 4 lần (từ 4 lít xuống 1 lít), số phân tử trong một đơn vị thể tích (mật độ) tăng 4 lần. Tần số va chạm của các phân tử lên đơn vị diện tích thành bình tăng 4 lần, do đó áp suất khí tăng 4 lần.","rawSolution":"Khi thể tích giảm 4 lần (từ 4 lít xuống 1 lít), số phân tử trong một đơn vị thể tích (mật độ) tăng 4 lần. Tần số va chạm của các phân tử lên đơn vị diện tích thành bình tăng 4 lần, do đó áp suất khí tăng 4 lần."}]},{"blockId":"single_b7c74d4b-3a02-4544-9d5e-e9de87e8048e_18","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"b7c74d4b-3a02-4544-9d5e-e9de87e8048e","type":"mcq","level":"VD","chapterName":"","points":0.5,"textHtml":"Theo thuyết động học phân tử, áp suất khí tác dụng lên thành bình tỉ lệ thuận với động năng trung bình của chuyển động nhiệt phân tử (tỉ lệ với $\\overline{v}^2$). Nếu một bình kín chứa khí được đun nóng làm tốc độ trung bình của các phân tử khí tăng từ $\\overline{v}_1$ lên $\\overline{v}_2 = 1,2\\overline{v}_1$ thì áp suất khí trong bình tăng lên bao nhiêu lần?","rawText":"Theo thuyết động học phân tử, áp suất khí tác dụng lên thành bình tỉ lệ thuận với động năng trung bình của chuyển động nhiệt phân tử (tỉ lệ với $\\overline{v}^2$). Nếu một bình kín chứa khí được đun nóng làm tốc độ trung bình của các phân tử khí tăng từ $\\overline{v}_1$ lên $\\overline{v}_2 = 1,2\\overline{v}_1$ thì áp suất khí trong bình tăng lên bao nhiêu lần?","ownImageUrl":"","optionsHtml":["$1,2$ lần","$1,44$ lần","$2,4$ lần","$1,728$ lần"],"optionsRaw":["$1,2$ lần","$1,44$ lần","$2,4$ lần","$1,728$ lần"],"correctIndex":1,"correctAnswer":"$1,44$ lần","subQuestions":[],"solutionHtml":"Do bình kín nên thể tích và mật độ phân tử không đổi. Áp suất tỉ lệ thuận với bình phương tốc độ trung bình: $\\frac{p_2}{p_1} = \\left(\\frac{\\overline{v}_2}{\\overline{v}_1}\\right)^2 = (1,2)^2 = 1,44$ lần.","rawSolution":"Do bình kín nên thể tích và mật độ phân tử không đổi. Áp suất tỉ lệ thuận với bình phương tốc độ trung bình: $\\frac{p_2}{p_1} = \\left(\\frac{\\overline{v}_2}{\\overline{v}_1}\\right)^2 = (1,2)^2 = 1,44$ lần."}]},{"blockId":"single_9791f597-f777-4d93-94df-2927f065b069_19","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"9791f597-f777-4d93-94df-2927f065b069","type":"mcq","level":"VD","chapterName":"","points":0.5,"textHtml":"Một nhóm 4 phân tử khí có tốc độ lần lượt là $v_1 = 300$ m/s, $v_2 = 400$ m/s, $v_3 = 500$ m/s, $v_4 = 800$ m/s. Tốc độ căn trung bình phương được tính bởi công thức $v_{rms} = \\sqrt{\\frac{v_1^2 + v_2^2 + v_3^2 + v_4^2}{4}}$. Tính độ lệch giữa tốc độ căn trung bình phương $v_{rms}$ và tốc độ trung bình $\\overline{v}$ của nhóm phân tử này ($\\Delta v = v_{rms} - \\overline{v}$).","rawText":"Một nhóm 4 phân tử khí có tốc độ lần lượt là $v_1 = 300$ m/s, $v_2 = 400$ m/s, $v_3 = 500$ m/s, $v_4 = 800$ m/s. Tốc độ căn trung bình phương được tính bởi công thức $v_{rms} = \\sqrt{\\frac{v_1^2 + v_2^2 + v_3^2 + v_4^2}{4}}$. Tính độ lệch giữa tốc độ căn trung bình phương $v_{rms}$ và tốc độ trung bình $\\overline{v}$ của nhóm phân tử này ($\\Delta v = v_{rms} - \\overline{v}$).","ownImageUrl":"","optionsHtml":["$\\Delta v = 0$ m/s","$\\Delta v = 33,85$ m/s","$\\Delta v = 50,00$ m/s","$\\Delta v = 25,50$ m/s"],"optionsRaw":["$\\Delta v = 0$ m/s","$\\Delta v = 33,85$ m/s","$\\Delta v = 50,00$ m/s","$\\Delta v = 25,50$ m/s"],"correctIndex":1,"correctAnswer":"$\\Delta v = 33,85$ m/s","subQuestions":[],"solutionHtml":"1. Tốc độ trung bình: $\\overline{v} = \\frac{300 + 400 + 500 + 800}{4} = 500$ m/s.<br>2. Tốc độ căn trung bình phương: $v_{rms} = \\sqrt{\\frac{300^2 + 400^2 + 500^2 + 800^2}{4}} = \\sqrt{\\frac{90000 + 160000 + 250000 + 640000}{4}} = \\sqrt{285000} \\approx 533,85$ m/s.<br>3. Độ lệch: $\\Delta v = 533,85 - 500 = 33,85$ m/s.","rawSolution":"1. Tốc độ trung bình: $\\overline{v} = \\frac{300 + 400 + 500 + 800}{4} = 500$ m/s.<br>2. Tốc độ căn trung bình phương: $v_{rms} = \\sqrt{\\frac{300^2 + 400^2 + 500^2 + 800^2}{4}} = \\sqrt{\\frac{90000 + 160000 + 250000 + 640000}{4}} = \\sqrt{285000} \\approx 533,85$ m/s.<br>3. Độ lệch: $\\Delta v = 533,85 - 500 = 33,85$ m/s."}]}]}</script>
+  <script>
+    (function() {
+      var dataEl = document.getElementById('edusync-runtime-data');
+      var EXAM = JSON.parse(dataEl.textContent || '{}');
+      var LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+      var TF_LABELS = ['a', 'b', 'c', 'd', 'e', 'f'];
+
+      function shuffle(arr) {
+        var copy = arr.slice();
+        for (var i = copy.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var tmp = copy[i]; copy[i] = copy[j]; copy[j] = tmp;
+        }
+        return copy;
+      }
+
+      var blocks = EXAM.shuffleQuestions ? shuffle(EXAM.blocks || []) : (EXAM.blocks || []);
+      var flatQuestions = [];
+      blocks.forEach(function(block) {
+        block.questions.forEach(function(q) {
+          if (q.type === 'mcq' && EXAM.shuffleOptions && Array.isArray(q.optionsHtml)) {
+            var tagged = q.optionsHtml.map(function(html, idx) {
+              return { html: html, raw: q.optionsRaw[idx], isCorrect: idx === q.correctIndex };
+            });
+            var mixed = shuffle(tagged);
+            q.optionsHtml = mixed.map(function(m) { return m.html; });
+            q.optionsRaw = mixed.map(function(m) { return m.raw; });
+            q.correctIndex = Math.max(0, mixed.findIndex(function(m) { return m.isCorrect; }));
+          }
+          q.displayNumber = flatQuestions.length + 1;
+          flatQuestions.push(q);
+        });
+      });
+
+      var userAnswers = {};
+      var submitted = false;
+      var durationLimit = (EXAM.durationMinutes || 0) > 0 ? EXAM.durationMinutes * 60 : 0;
+      var startTime = Date.now();
+      var timerHandle = null;
+
+      function fmtTime(sec) {
+        var s = Math.max(0, Math.floor(sec));
+        var m = Math.floor(s / 60);
+        var r = s % 60;
+        return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
+      }
+
+      function isQuestionAnswered(q) {
+        var ans = userAnswers[q.id];
+        if (q.type === 'mcq') return typeof ans === 'number';
+        if (q.type === 'short') return typeof ans === 'string' && ans.trim().length > 0;
+        if (q.type === 'group-tf') {
+          if (!ans || typeof ans !== 'object') return false;
+          return q.subQuestions.some(function(sq) { return ans[sq.id] === 'True' || ans[sq.id] === 'False'; });
+        }
+        return false;
+      }
+
+      function updateProgress() {
+        var done = flatQuestions.filter(isQuestionAnswered).length;
+        document.getElementById('progressLabel').textContent = done + '/' + flatQuestions.length;
+        document.getElementById('sidebarCount').textContent = 'Đã làm ' + done + '/' + flatQuestions.length;
+        flatQuestions.forEach(function(q) {
+          var pBtn = document.getElementById('pbtn_' + q.displayNumber);
+          if (!pBtn || submitted) return;
+          pBtn.className = 'p-btn mono' + (isQuestionAnswered(q) ? ' done' : '');
+        });
+      }
+
+      function buildQuestionEl(q) {
+        var card = document.createElement('article');
+        card.className = 'q-card';
+        card.id = 'qcard_' + q.displayNumber;
+
+        var header = document.createElement('div');
+        header.className = 'q-header';
+        var leftMeta = '<span class="q-num">Câu ' + q.displayNumber + '</span>';
+        var tags = [q.level ? ('Mức ' + q.level) : '', q.points + ' đ', q.chapterName || ''].filter(Boolean).join(' · ');
+        header.innerHTML = leftMeta + '<span id="qstatus_' + q.displayNumber + '" class="q-status">' + tags + '</span>';
+        card.appendChild(header);
+
+        var qTextEl = document.createElement('div');
+        qTextEl.className = 'q-text';
+        qTextEl.innerHTML = q.textHtml;
+        card.appendChild(qTextEl);
+
+        if (q.ownImageUrl) {
+          var fig = document.createElement('div');
+          fig.className = 'q-figure';
+          var img = document.createElement('img');
+          img.src = q.ownImageUrl;
+          img.alt = 'Hình minh họa câu ' + q.displayNumber;
+          fig.appendChild(img);
+          card.appendChild(fig);
+        }
+
+        if (q.type === 'mcq') {
+          var grid = document.createElement('div');
+          grid.className = 'options-grid';
+          q.optionsHtml.forEach(function(optHtml, optIdx) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'opt-btn';
+            btn.id = 'opt_' + q.id + '_' + optIdx;
+            btn.innerHTML = '<span class="opt-letter mono">' + (LETTERS[optIdx] || optIdx + 1) + '</span><span style="flex:1;">' + optHtml + '</span>';
+            btn.addEventListener('click', function() {
+              if (submitted) return;
+              userAnswers[q.id] = optIdx;
+              q.optionsHtml.forEach(function(_, i2) {
+                var el = document.getElementById('opt_' + q.id + '_' + i2);
+                if (el) el.classList.toggle('selected', i2 === optIdx);
+              });
+              updateProgress();
+            });
+            grid.appendChild(btn);
+          });
+          card.appendChild(grid);
+        } else if (q.type === 'group-tf') {
+          var list = document.createElement('div');
+          list.className = 'tf-list';
+          q.subQuestions.forEach(function(sq, sIdx) {
+            var row = document.createElement('div');
+            row.className = 'tf-row';
+            row.id = 'tfrow_' + sq.id;
+
+            var txt = document.createElement('div');
+            txt.className = 'tf-text';
+            txt.innerHTML = '<strong>' + (TF_LABELS[sIdx] || (sIdx + 1)) + ')</strong> ' + sq.textHtml;
+            row.appendChild(txt);
+
+            var actions = document.createElement('div');
+            actions.className = 'tf-actions';
+            ['True', 'False'].forEach(function(val) {
+              var b = document.createElement('button');
+              b.type = 'button';
+              b.className = 'tf-choice';
+              b.id = 'tfbtn_' + sq.id + '_' + val;
+              b.textContent = val === 'True' ? 'Đúng' : 'Sai';
+              b.addEventListener('click', function() {
+                if (submitted) return;
+                if (!userAnswers[q.id] || typeof userAnswers[q.id] !== 'object') userAnswers[q.id] = {};
+                userAnswers[q.id][sq.id] = val;
+                var bt = document.getElementById('tfbtn_' + sq.id + '_True');
+                var bf = document.getElementById('tfbtn_' + sq.id + '_False');
+                if (bt) bt.classList.toggle('active', val === 'True');
+                if (bf) bf.classList.toggle('active', val === 'False');
+                updateProgress();
+              });
+              actions.appendChild(b);
+            });
+            row.appendChild(actions);
+            list.appendChild(row);
+          });
+          card.appendChild(list);
+        } else {
+          var sBox = document.createElement('div');
+          sBox.className = 'short-box';
+          var inp = document.createElement('input');
+          inp.type = 'text';
+          inp.className = 'short-input';
+          inp.id = 'short_' + q.id;
+          inp.placeholder = 'Nhập đáp số (vd: 2.6 hoặc 36)';
+          inp.addEventListener('input', function() {
+            if (submitted) return;
+            userAnswers[q.id] = inp.value;
+            updateProgress();
+          });
+          var fb = document.createElement('span');
+          fb.id = 'shortfb_' + q.id;
+          fb.className = 'short-feedback';
+          sBox.appendChild(inp);
+          sBox.appendChild(fb);
+          card.appendChild(sBox);
+        }
+
+        if (q.solutionHtml) {
+          var sol = document.createElement('div');
+          sol.className = 'solution-box';
+          sol.id = 'sol_' + q.id;
+          sol.innerHTML = '<strong>Lời giải chi tiết:</strong><div style="margin-top:4px;">' + q.solutionHtml + '</div>';
+          card.appendChild(sol);
+        }
+
+        return card;
+      }
+
+      function renderExam() {
+        var root = document.getElementById('questionsRoot');
+        var pal = document.getElementById('paletteRoot');
+        root.innerHTML = '';
+        pal.innerHTML = '';
+
+        blocks.forEach(function(block) {
+          if (block.contextHtml || block.sharedImageUrl) {
+            var groupEl = document.createElement('section');
+            groupEl.className = 'context-group';
+
+            var head = document.createElement('div');
+            head.className = 'context-header';
+            var firstNum = block.questions[0].displayNumber;
+            var lastNum = block.questions[block.questions.length - 1].displayNumber;
+            var labelText = block.questions.length > 1
+              ? 'Dữ liệu dùng chung cho Câu ' + firstNum + ' – Câu ' + lastNum
+              : 'Dữ liệu đề bài (Câu ' + firstNum + ')';
+            var html = '<div class="context-label">' + labelText + '</div>';
+            if (block.contextHtml) {
+              html += '<div class="context-body">' + block.contextHtml + '</div>';
+            }
+            head.innerHTML = html;
+            if (block.sharedImageUrl) {
+              var fig = document.createElement('div');
+              fig.className = 'q-figure';
+              var img = document.createElement('img');
+              img.src = block.sharedImageUrl;
+              img.alt = labelText;
+              fig.appendChild(img);
+              head.appendChild(fig);
+            }
+            groupEl.appendChild(head);
+
+            var inner = document.createElement('div');
+            inner.className = 'context-questions';
+            block.questions.forEach(function(q) {
+              inner.appendChild(buildQuestionEl(q));
+            });
+            groupEl.appendChild(inner);
+            root.appendChild(groupEl);
+          } else {
+            block.questions.forEach(function(q) {
+              root.appendChild(buildQuestionEl(q));
+            });
+          }
+        });
+
+        flatQuestions.forEach(function(q) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'p-btn mono';
+          b.id = 'pbtn_' + q.displayNumber;
+          b.textContent = String(q.displayNumber);
+          b.addEventListener('click', function() {
+            var target = document.getElementById('qcard_' + q.displayNumber);
+            if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+          pal.appendChild(b);
+        });
+
+        updateProgress();
+        if (window.MathJax && window.MathJax.typesetPromise) {
+          window.MathJax.typesetPromise().catch(function() {});
+        }
+      }
+
+      function normalizeShort(val) {
+        return String(val || '').trim().replace(/,/g, '.').replace(/\s+/g, '').toLowerCase();
+      }
+
+      function isShortMatch(userVal, expectedVal) {
+        var u = normalizeShort(userVal);
+        var e = normalizeShort(expectedVal);
+        if (!u) return false;
+        if (u === e) return true;
+        var nu = parseFloat(u);
+        var ne = parseFloat(e);
+        if (!isNaN(nu) && !isNaN(ne) && String(nu) === u || !isNaN(nu) && !isNaN(ne)) {
+          if (/^-?\d+(?:\.\d+)?$/.test(u) && /^-?\d+(?:\.\d+)?$/.test(e)) {
+            return Math.abs(nu - ne) < 1e-6;
+          }
+        }
+        return false;
+      }
+
+      function gradeAndSubmit(force) {
+        if (submitted) return;
+        var answered = flatQuestions.filter(isQuestionAnswered).length;
+        if (!force && answered < flatQuestions.length) {
+          document.getElementById('confirmMsg').textContent =
+            'Bạn mới làm ' + answered + '/' + flatQuestions.length + ' câu. Bạn có chắc muốn nộp bài ngay?';
+          document.getElementById('confirmBar').classList.add('visible');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
+        document.getElementById('confirmBar').classList.remove('visible');
+        submitted = true;
+        if (timerHandle) clearInterval(timerHandle);
+
+        var totalScore = 0;
+        var maxScore = EXAM.maxScore || 10;
+        var correctQuestions = 0;
+        var answerDetails = [];
+
+        flatQuestions.forEach(function(q) {
+          var qCorrect = false;
+          var pBtn = document.getElementById('pbtn_' + q.displayNumber);
+          var stEl = document.getElementById('qstatus_' + q.displayNumber);
+          var solEl = document.getElementById('sol_' + q.id);
+          if (solEl) solEl.classList.add('visible');
+
+          if (q.type === 'mcq') {
+            var chosen = typeof userAnswers[q.id] === 'number' ? userAnswers[q.id] : -1;
+            qCorrect = chosen === q.correctIndex;
+            if (qCorrect) {
+              totalScore += q.points;
+              correctQuestions++;
+            }
+            q.optionsHtml.forEach(function(_, i) {
+              var ob = document.getElementById('opt_' + q.id + '_' + i);
+              if (!ob) return;
+              ob.disabled = true;
+              ob.classList.remove('selected');
+              if (i === q.correctIndex) ob.classList.add('correct');
+              else if (i === chosen) ob.classList.add('wrong');
+            });
+            if (stEl) {
+              stEl.textContent = qCorrect ? ('Đúng (+' + q.points + 'đ)') : 'Sai (0đ)';
+              stEl.className = 'q-status ' + (qCorrect ? 'ok' : 'bad');
+            }
+            answerDetails.push({
+              orderIndex: answerDetails.length,
+              questionText: 'Câu ' + q.displayNumber + ': ' + q.rawText,
+              options: q.optionsRaw,
+              selectedIndex: chosen,
+              correctIndex: q.correctIndex,
+              isCorrect: qCorrect,
+              explanation: q.rawSolution
+            });
+          } else if (q.type === 'group-tf') {
+            var tfMap = (userAnswers[q.id] && typeof userAnswers[q.id] === 'object') ? userAnswers[q.id] : {};
+            var rightSubs = 0;
+            q.subQuestions.forEach(function(sq, sIdx) {
+              var picked = tfMap[sq.id] || '';
+              var subOk = picked === sq.correctAnswer;
+              if (subOk) rightSubs++;
+              var row = document.getElementById('tfrow_' + sq.id);
+              if (row) row.classList.add(subOk ? 'ok' : 'bad');
+              ['True', 'False'].forEach(function(v) {
+                var btn = document.getElementById('tfbtn_' + sq.id + '_' + v);
+                if (!btn) return;
+                btn.disabled = true;
+                if (v === sq.correctAnswer) btn.classList.add('right-ans');
+              });
+              answerDetails.push({
+                orderIndex: answerDetails.length,
+                questionText: 'Câu ' + q.displayNumber + (TF_LABELS[sIdx] || '') + ': ' + sq.rawText,
+                options: ['Đúng', 'Sai'],
+                selectedIndex: picked === 'True' ? 0 : (picked === 'False' ? 1 : -1),
+                correctIndex: sq.correctAnswer === 'True' ? 0 : 1,
+                isCorrect: subOk,
+                explanation: sIdx === q.subQuestions.length - 1 ? q.rawSolution : ''
+              });
+            });
+            var earnedRatio = 0;
+            if (q.subQuestions.length === 4) {
+              earnedRatio = rightSubs === 1 ? 0.1 : rightSubs === 2 ? 0.25 : rightSubs === 3 ? 0.5 : rightSubs === 4 ? 1 : 0;
+            } else if (q.subQuestions.length > 0) {
+              earnedRatio = rightSubs / q.subQuestions.length;
+            }
+            var earned = Math.round(q.points * earnedRatio * 100) / 100;
+            totalScore += earned;
+            qCorrect = rightSubs === q.subQuestions.length;
+            if (qCorrect) correctQuestions++;
+            if (stEl) {
+              stEl.textContent = 'Đúng ' + rightSubs + '/' + q.subQuestions.length + ' ý (+' + earned + 'đ)';
+              stEl.className = 'q-status ' + (qCorrect ? 'ok' : 'bad');
+            }
+          } else {
+            var rawInput = document.getElementById('short_' + q.id);
+            var typed = rawInput ? rawInput.value.trim() : '';
+            if (rawInput) rawInput.disabled = true;
+            qCorrect = isShortMatch(typed, q.correctAnswer);
+            if (qCorrect) {
+              totalScore += q.points;
+              correctQuestions++;
+            }
+            var fbEl = document.getElementById('shortfb_' + q.id);
+            if (fbEl) {
+              fbEl.textContent = qCorrect
+                ? ('Chính xác (+' + q.points + 'đ)')
+                : ('Đáp án đúng: ' + q.correctAnswer);
+              fbEl.style.color = qCorrect ? 'var(--ok)' : 'var(--bad)';
+            }
+            if (stEl) {
+              stEl.textContent = qCorrect ? ('Đúng (+' + q.points + 'đ)') : 'Sai (0đ)';
+              stEl.className = 'q-status ' + (qCorrect ? 'ok' : 'bad');
+            }
+            answerDetails.push({
+              orderIndex: answerDetails.length,
+              questionText: 'Câu ' + q.displayNumber + ': ' + q.rawText,
+              options: ['Bài làm: ' + (typed || '(bỏ trống)'), 'Đáp án chuẩn: ' + q.correctAnswer],
+              selectedIndex: qCorrect ? 1 : 0,
+              correctIndex: 1,
+              isCorrect: qCorrect,
+              explanation: q.rawSolution
+            });
+          }
+
+          if (pBtn) {
+            pBtn.className = 'p-btn mono ' + (qCorrect ? 'ok' : 'bad');
+          }
+        });
+
+        totalScore = Math.round(totalScore * 100) / 100;
+        var pct = maxScore > 0 ? Math.round((totalScore / maxScore) * 1000) / 10 : 0;
+
+        document.getElementById('scoreText').textContent = totalScore + ' / ' + maxScore + ' điểm';
+        document.getElementById('correctText').textContent =
+          'Đúng hoàn toàn ' + correctQuestions + ' / ' + flatQuestions.length + ' câu (' + pct + '%)';
+        document.getElementById('resultScreen').classList.add('visible');
+        document.getElementById('topSubmitBtn').style.display = 'none';
+        document.getElementById('sideSubmitBtn').style.display = 'none';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+
+        if (window.MathJax && window.MathJax.typesetPromise) {
+          window.MathJax.typesetPromise().catch(function() {});
+        }
+
+        if (typeof window.EduSyncSubmitScore === 'function') {
+          window.EduSyncSubmitScore(totalScore, maxScore, correctQuestions, flatQuestions.length, answerDetails);
+        } else if (window.parent && window.parent !== window) {
+          window.parent.postMessage({
+            type: 'QUIZ_RESULT',
+            score: totalScore,
+            maxScore: maxScore,
+            correctCount: correctQuestions,
+            totalQuestions: flatQuestions.length,
+            answerDetails: answerDetails
+          }, '*');
+        }
+      }
+
+      document.getElementById('topSubmitBtn').addEventListener('click', function() { gradeAndSubmit(false); });
+      document.getElementById('sideSubmitBtn').addEventListener('click', function() { gradeAndSubmit(false); });
+      document.getElementById('confirmYesBtn').addEventListener('click', function() { gradeAndSubmit(true); });
+      document.getElementById('confirmCancelBtn').addEventListener('click', function() {
+        document.getElementById('confirmBar').classList.remove('visible');
+      });
+
+      function tickTimer() {
+        if (submitted) return;
+        var elapsed = Math.floor((Date.now() - startTime) / 1000);
+        var box = document.getElementById('timerBox');
+        if (durationLimit > 0) {
+          var rem = Math.max(0, durationLimit - elapsed);
+          box.textContent = fmtTime(rem);
+          box.classList.toggle('urgent', rem <= 60);
+          if (rem <= 0) gradeAndSubmit(true);
+        } else {
+          box.textContent = fmtTime(elapsed);
+        }
+      }
+
+      renderExam();
+      tickTimer();
+      timerHandle = setInterval(tickTimer, 1000);
+    })();
+  </script>
+</body>
+</html>
