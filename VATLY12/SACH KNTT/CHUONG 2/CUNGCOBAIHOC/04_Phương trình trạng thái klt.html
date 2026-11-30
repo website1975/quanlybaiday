@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Phương trình trạng thái klt</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true
+      },
+      options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre'] }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --accent-soft: #eff6ff;
+      --ok: #047857;
+      --ok-bg: #ecfdf5;
+      --ok-border: #6ee7b7;
+      --bad: #dc2626;
+      --bad-bg: #fef2f2;
+      --bad-border: #fca5a5;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace; font-variant-numeric: tabular-nums; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .exam-title { font-size: 16px; font-weight: 700; margin: 0; color: var(--text); }
+    .exam-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .topbar-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .timer-box {
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: #f1f5f9;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .timer-box.urgent {
+      background: var(--bad-bg);
+      color: var(--bad);
+      border: 1px solid var(--bad-border);
+    }
+    .btn {
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-secondary { background: #fff; border-color: #cbd5e1; color: #334155; }
+    .btn-secondary:hover { background: #f8fafc; }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 280px;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      .container { grid-template-columns: 1fr; }
+    }
+    .main-col { display: flex; flex-direction: column; gap: 18px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .result-card {
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-border);
+      border-radius: 12px;
+      padding: 20px;
+      display: none;
+    }
+    .result-card.visible { display: block; }
+    .result-score { font-size: 26px; font-weight: 700; color: var(--ok); margin: 4px 0; }
+    .result-sub { font-size: 13px; color: #065f46; }
+    .confirm-bar {
+      display: none;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 4px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: #92400e;
+    }
+    .confirm-bar.visible { display: flex; }
+    .context-group {
+      background: var(--surface);
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .context-header {
+      background: #f1f5f9;
+      border-bottom: 1px solid var(--border);
+      padding: 16px 20px;
+    }
+    .context-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    .context-body { font-size: 14px; color: #1e293b; }
+    .context-questions {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      background: #f8fafc;
+    }
+    .q-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      scroll-margin-top: 84px;
+    }
+    .q-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .q-num { font-size: 14px; font-weight: 700; color: var(--text); }
+    .q-status { font-weight: 600; }
+    .q-status.ok { color: var(--ok); }
+    .q-status.bad { color: var(--bad); }
+    .q-text { font-size: 15px; font-weight: 500; color: var(--text); margin-bottom: 14px; }
+    .q-figure {
+      margin: 12px 0;
+      text-align: center;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+    }
+    .q-figure img { max-width: 100%; max-height: 360px; height: auto; border-radius: 4px; }
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 640px) {
+      .options-grid { grid-template-columns: 1fr; }
+    }
+    .opt-btn {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      text-align: left;
+      padding: 11px 13px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      font-family: inherit;
+      font-size: 14px;
+      color: #1e293b;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: #94a3b8; background: #f8fafc; }
+    .opt-btn.selected { border-color: var(--accent); background: var(--accent-soft); color: #1e3a8a; font-weight: 500; }
+    .opt-btn.correct { border-color: var(--ok-border); background: var(--ok-bg); color: #064e3b; font-weight: 600; }
+    .opt-btn.wrong { border-color: var(--bad-border); background: var(--bad-bg); color: #7f1d1d; }
+    .opt-letter {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .opt-btn.selected .opt-letter { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .tf-list { display: flex; flex-direction: column; gap: 10px; }
+    .tf-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+    }
+    .tf-row.ok { border-color: var(--ok-border); background: var(--ok-bg); }
+    .tf-row.bad { border-color: var(--bad-border); background: var(--bad-bg); }
+    .tf-text { font-size: 14px; flex: 1; }
+    .tf-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .tf-choice {
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tf-choice.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .tf-choice.right-ans { border-color: var(--ok); color: var(--ok); }
+    .short-box { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .short-input {
+      width: 240px;
+      max-width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+    }
+    .short-input:focus { outline: 2px solid var(--accent); border-color: var(--accent); }
+    .short-feedback { font-size: 13px; font-weight: 600; }
+    .solution-box {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      font-size: 13px;
+      color: #334155;
+    }
+    .solution-box.visible { display: block; }
+    .sidebar {
+      position: sticky;
+      top: 76px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .palette-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+      margin: 12px 0 16px;
+    }
+    .p-btn {
+      height: 34px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      cursor: pointer;
+    }
+    .p-btn.done { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .p-btn.ok { background: var(--ok); color: #fff; border-color: var(--ok); }
+    .p-btn.bad { background: var(--bad); color: #fff; border-color: var(--bad); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <h1 class="exam-title">Phương trình trạng thái klt</h1>
+        <div class="exam-meta">Vật Lý · Khối 12 · chương 2: vật lý chất khí · 20 câu · Thang 10 điểm</div>
+      </div>
+      <div class="topbar-actions">
+        <span id="progressLabel" class="exam-meta mono">0/20</span>
+        <div id="timerBox" class="timer-box mono">00:00</div>
+        <button id="topSubmitBtn" type="button" class="btn btn-primary">Nộp bài</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <main class="main-col">
+      <div id="confirmBar" class="confirm-bar">
+        <span id="confirmMsg">Bạn vẫn còn câu chưa trả lời. Xác nhận nộp bài ngay?</span>
+        <div style="display:flex;gap:8px;">
+          <button id="confirmCancelBtn" type="button" class="btn btn-secondary">Làm tiếp</button>
+          <button id="confirmYesBtn" type="button" class="btn btn-primary">Xác nhận nộp</button>
+        </div>
+      </div>
+
+      <section id="resultScreen" class="result-card">
+        <div style="font-size:12px;font-weight:700;color:#047857;">KẾT QUẢ BÀI LÀM</div>
+        <div id="scoreText" class="result-score mono">0 / 10</div>
+        <div id="correctText" class="result-sub mono">0 / 20</div>
+        <div id="explanationsSection" class="result-sub" style="margin-top:6px;">
+          Xem lại từng câu và lời giải chi tiết ở bên dưới.
+        </div>
+      </section>
+
+      <div id="questionsRoot" class="main-col"></div>
+    </main>
+
+    <aside class="sidebar">
+      <div style="font-size:14px;font-weight:700;">Bảng câu hỏi</div>
+      <div id="sidebarCount" class="exam-meta mono">Đã làm 0/20</div>
+      <div id="paletteRoot" class="palette-grid"></div>
+      <button id="sideSubmitBtn" type="button" class="btn btn-primary" style="width:100%;">Nộp bài &amp; Chấm điểm</button>
+    </aside>
+  </div>
+
+  <script type="application/json" id="edusync-exam-json">{
+  "id": "d518ad2c-fc86-4440-af46-30b3a4207e03",
+  "title": "Phương trình trạng thái klt",
+  "subject": "Vật Lý",
+  "grade": "12",
+  "type": "test",
+  "category": "chương 2: vật lý chất khí",
+  "durationMinutes": 20,
+  "shuffleQuestions": false,
+  "shuffleOptions": false,
+  "questionCount": 20,
+  "questions": [
+    {
+      "id": "84c2b143-9d3c-43bc-b6b7-9a2e5181ac85",
+      "index": 1,
+      "type": "mcq",
+      "level": "B",
+      "text": "Các thông số trạng thái xác định trạng thái của một khối lượng khí xác định bao gồm những đại lượng nào sau đây?",
+      "options": [
+        "Thể tích $V$, áp suất $p$ và khối lượng $m$",
+        "Thể tích $V$, áp suất $p$ và nhiệt độ tuyệt đối $T$",
+        "Nhiệt độ $T$, khối lượng $m$ và áp suất $p$",
+        "Thể tích $V$, khối lượng $m$ và khối lượng riêng $\\rho$"
+      ],
+      "correctAnswer": "Thể tích $V$, áp suất $p$ và nhiệt độ tuyệt đối $T$",
+      "solution": "Trạng thái của một khối lượng khí xác định được xác định bởi ba thông số trạng thái: áp suất $p$, thể tích $V$ và nhiệt độ tuyệt đối $T$.",
+      "points": 0.5
+    },
+    {
+      "id": "de2d68ec-6596-40c7-8e6c-1d7f109f586d",
+      "index": 2,
+      "type": "mcq",
+      "level": "B",
+      "text": "Phương trình trạng thái của một khối lượng khí lí tưởng xác định có dạng nào dưới đây?",
+      "options": [
+        "$\\dfrac{p_1 V_1}{T_1} = \\dfrac{p_2 V_2}{T_2}$",
+        "$\\dfrac{p_1 T_1}{V_1} = \\dfrac{p_2 T_2}{V_2}$",
+        "$p_1 V_1 T_1 = p_2 V_2 T_2$",
+        "$\\dfrac{V_1 T_1}{p_1} = \\dfrac{V_2 T_2}{p_2}$"
+      ],
+      "correctAnswer": "$\\dfrac{p_1 V_1}{T_1} = \\dfrac{p_2 V_2}{T_2}$",
+      "solution": "Phương trình trạng thái của một khối lượng khí lí tưởng xác định là: $\\dfrac{p_1 V_1}{T_1} = \\dfrac{p_2 V_2}{T_2}$ hay $\\dfrac{pV}{T} = {hằng số}$.",
+      "points": 0.5
+    },
+    {
+      "id": "6f1a8295-faa8-4ba7-835d-349a5a444aa3",
+      "index": 3,
+      "type": "mcq",
+      "level": "B",
+      "text": "Trong phương trình Clapeyron $pV = nRT$, hằng số khí lí tưởng $R$ có giá trị bằng bao nhiêu khi các đại lượng đo theo đơn vị chuẩn SI?",
+      "options": [
+        "$R = 8,31 J/(mol\\cdotK)$",
+        "$R = 0,082 J/(mol\\cdotK)$",
+        "$R = 22,4 J/(mol\\cdotK)$",
+        "$R = 1,013 \\cdot 10^5 J/(mol\\cdotK)$"
+      ],
+      "correctAnswer": "$R = 8,31 J/(mol\\cdotK)$",
+      "solution": "Hằng số khí lí tưởng $R = 8,31 J/(mol\\cdotK)$, được tính từ 1 mol khí ở điều kiện tiêu chuẩn.",
+      "points": 0.5
+    },
+    {
+      "id": "989216b7-6946-4283-849a-cdb27176a833",
+      "index": 4,
+      "type": "mcq",
+      "level": "B",
+      "text": "Số mol $n$ của một khối lượng khí $m$ có khối lượng mol $M$ được xác định bởi công thức nào?",
+      "options": [
+        "$n = m \\cdot M$",
+        "$n = \\dfrac{m}{M}$",
+        "$n = \\dfrac{M}{m}$",
+        "$n = \\dfrac{m}{R}$"
+      ],
+      "correctAnswer": "$n = \\dfrac{m}{M}$",
+      "solution": "Số mol chất khí được tính bằng công thức $n = \\dfrac{m}{M}$, trong đó $m$ là khối lượng và $M$ là khối lượng mol.",
+      "points": 0.5
+    },
+    {
+      "id": "59cf8de7-8a1b-44ae-82e8-b3144bf47733",
+      "index": 5,
+      "type": "mcq",
+      "level": "B",
+      "text": "Ở điều kiện tiêu chuẩn (nhiệt độ $T = 273$ K, áp suất $p = 1,013 \\cdot 10^5$ Pa), thể tích của $1$ mol khí lí tưởng bất kì là bao nhiêu?",
+      "options": [
+        "$22,4 lít = 22,4 \\cdot 10^{-3} m^3$",
+        "$24,0 lít = 24,0 \\cdot 10^{-3} m^3$",
+        "$100 cm^3 = 10^{-4} m^3$",
+        "$1,013 m^3$"
+      ],
+      "correctAnswer": "$22,4 lít = 22,4 \\cdot 10^{-3} m^3$",
+      "solution": "Một mol của bất kì khí nào ở điều kiện tiêu chuẩn đều có thể tích $V = 22,4 \\cdot 10^{-3} m^3$ (tương ứng $22,4 lít$).",
+      "points": 0.5
+    },
+    {
+      "id": "91cc7315-4158-4b81-8ff7-6b7d0abfe866",
+      "index": 6,
+      "type": "mcq",
+      "level": "B",
+      "text": "Phương trình trạng thái $pV = nRT$ còn được mang tên nhà vật lí nào?",
+      "options": [
+        "Boyle",
+        "Charles",
+        "Clapeyron",
+        "Kelvin"
+      ],
+      "correctAnswer": "Clapeyron",
+      "solution": "Nhà vật lí Clapeyron (Cla-pây-rông) người Pháp là người lập ra phương trình $pV = nRT$ nên nó còn được gọi là phương trình Clapeyron.",
+      "points": 0.5
+    },
+    {
+      "id": "5d0e7304-febc-4c1e-ae8b-db854a78b3dc",
+      "index": 7,
+      "type": "mcq",
+      "level": "B",
+      "text": "Độ lớn của hằng số trong phương trình trạng thái $\\dfrac{pV}{T} = {hằng số}$ phụ thuộc vào yếu tố nào của khối khí?",
+      "options": [
+        "Chỉ phụ thuộc vào nhiệt độ khí",
+        "Chỉ phụ thuộc vào áp suất khí",
+        "Phụ thuộc vào lượng khí (khối lượng hoặc số mol) ta xét",
+        "Không phụ thuộc vào bất kì yếu tố nào"
+      ],
+      "correctAnswer": "Phụ thuộc vào lượng khí (khối lượng hoặc số mol) ta xét",
+      "solution": "Theo SGK Bài 11, độ lớn của hằng số trong phương trình $\\dfrac{pV}{T}$ phụ thuộc vào lượng khí (số mol hay khối lượng) mà ta xét.",
+      "points": 0.5
+    },
+    {
+      "id": "14a32cb9-ff6a-40a3-a645-cbe640e09f80",
+      "index": 8,
+      "type": "mcq",
+      "level": "B",
+      "text": "Đặc điểm của quá trình chuyển trạng thái của một lượng khí xác định từ trạng thái (1) sang trạng thái (2) là gì?",
+      "options": [
+        "Phụ thuộc hoàn toàn vào đường đi và cách thức chuyển trạng thái",
+        "Không phụ thuộc vào cách chuyển trạng thái mà chỉ phụ thuộc trạng thái đầu và trạng thái cuối",
+        "Chỉ đúng khi thực hiện qua quá trình đẳng nhiệt trước, đẳng áp sau",
+        "Chỉ đúng khi thể tích khí không đổi trong suốt quá trình"
+      ],
+      "correctAnswer": "Không phụ thuộc vào cách chuyển trạng thái mà chỉ phụ thuộc trạng thái đầu và trạng thái cuối",
+      "solution": "Quá trình biến đổi trạng thái của một lượng khí xác định không phụ thuộc vào cách thức chuyển trạng thái mà chỉ phụ thuộc vào trạng thái đầu và trạng thái cuối.",
+      "points": 0.5
+    },
+    {
+      "id": "4be170d8-3ff8-4abb-8228-461b5402d8fe",
+      "index": 9,
+      "type": "mcq",
+      "level": "H",
+      "text": "Từ phương trình trạng thái khí lí tưởng $\\dfrac{p_1 V_1}{T_1} = \\dfrac{p_2 V_2}{T_2}$, nếu giữ cho thể tích không đổi (quá trình đẳng tích $V_1 = V_2$), ta suy ra mối liên hệ nào?",
+      "options": [
+        "$p \\cdot T = {hằng số}$",
+        "$\\dfrac{p}{T} = {hằng số}$ (áp suất tỉ lệ thuận với nhiệt độ tuyệt đối)",
+        "$p_1 T_2 = p_2 T_1$",
+        "$p_1 p_2 = T_1 T_2$"
+      ],
+      "correctAnswer": "$\\dfrac{p}{T} = {hằng số}$ (áp suất tỉ lệ thuận với nhiệt độ tuyệt đối)",
+      "solution": "Khi $V_1 = V_2$, triệt tiêu $V$ hai tế ta có $\\dfrac{p_1}{T_1} = \\dfrac{p_2}{T_2} \\Rightarrow \\dfrac{p}{T} = {hằng số}$, áp suất tỉ lệ thuận với nhiệt độ tuyệt đối.",
+      "points": 0.5
+    },
+    {
+      "id": "61833a7d-2349-4906-84d4-ad131425a360",
+      "index": 10,
+      "type": "mcq",
+      "level": "H",
+      "text": "Tại sao phương trình $\\dfrac{pV}{T} = {hằng số}$ được gọi làphương trình trạng thái của khí lí tưởng' mà không gọi làphương trình trạng thái của chất khí?",
+      "options": [
+        "Vì các chất khí thực trong thực tế không bao giờ tuân theo các định luật khí",
+        "Vì chất khí thực chỉ tuân theo gần đúng các định luật Boyle, Charles ở điều kiện nhiệt độ, áp suất thông thường; chỉ có khí lí tưởng mới tuân theo chính xác",
+        "Vì phương trình này chỉ áp dụng cho khí nhẹ như Heli, Hydro",
+        "Vì phương trình chỉ đúng ở nhiệt độ rất cao và áp suất rất lớn"
+      ],
+      "correctAnswer": "Vì chất khí thực chỉ tuân theo gần đúng các định luật Boyle, Charles ở điều kiện nhiệt độ, áp suất thông thường; chỉ có khí lí tưởng mới tuân theo chính xác",
+      "solution": "Các khí thực chỉ tuân theo gần đúng các định luật về khí lí tưởng ở áp suất và nhiệt độ thông thường. Do đó phương trình này được gọi là phương trình trạng thái của khí lí tưởng.",
+      "points": 0.5
+    },
+    {
+      "id": "715ece90-8ce1-47e0-8677-a0e07e3ddfe6",
+      "index": 11,
+      "type": "mcq",
+      "level": "H",
+      "text": "Xét một khối khí lí tưởng chuyển từ trạng thái (1) $(p_1, V_1, T_1)$ qua trạng thái trung gian (1') $(p_2, V_1', T_1)$ bằng quá trình đẳng nhiệt. Công thức tính thể tích trung gian $V_1'$ là:",
+      "options": [
+        "$V_1' = \\dfrac{p_1 V_1}{p_2}$",
+        "$V_1' = \\dfrac{p_2 V_1}{p_1}$",
+        "$V_1' = \\dfrac{p_1 p_2}{V_1}$",
+        "$V_1' = \\dfrac{V_1 T_1}{p_2}$"
+      ],
+      "correctAnswer": "$V_1' = \\dfrac{p_1 V_1}{p_2}$",
+      "solution": "Vì từ (1) sang (1') là quá trình đẳng nhiệt (nhiệt độ $T_1$ không đổi), theo định luật Boyle: $p_1 V_1 = p_2 V_1' \\Rightarrow V_1' = \\dfrac{p_1 V_1}{p_2}$.",
+      "points": 0.5
+    },
+    {
+      "id": "c1dad816-facd-42db-a082-459e3fc9e9d9",
+      "index": 12,
+      "type": "mcq",
+      "level": "H",
+      "text": "Trong thiết bị túi khí an toàn trên ô tô (Hình 11.2 SGK), chất rắn $NaN_3$ bị kích thích phân hủy khi va chạm mạnh tạo ra khí nào để làm phồng túi?",
+      "options": [
+        "Khí Oxygen ($O_2$)",
+        "Khí Nitrogen ($N_2$)",
+        "Khí Carbon Dioxide ($CO_2$)",
+        "Khí Hydrogen ($H_2$)"
+      ],
+      "correctAnswer": "Khí Nitrogen ($N_2$)",
+      "solution": "Theo SGK, khi xe va chạm mạnh, cảm biến kích thích $NaN_3$ phân hủy tạo thành $Na$ và khí $N_2$. Khí $N_2$ làm phồng túi khí để bảo vệ người lái xe.",
+      "points": 0.5
+    },
+    {
+      "id": "b22c3ea1-058d-496e-b217-4bbfd25987a5",
+      "index": 13,
+      "type": "mcq",
+      "level": "H",
+      "text": "Bóng thám không được bơm khí hiếm nhẹ hơn không khí nhằm mục đích chính nào sau đây trong thực tế?",
+      "options": [
+        "Bay lên các tầng không khí để thu thập thông tin về nhiệt độ, độ ẩm, áp suất, tốc độ gió...",
+        "Đo lực hút Trái Đất ở các độ cao khác nhau",
+        "Tạo ra lực đẩy giúp các tàu vũ trụ phóng vào không gian",
+        "Hấp thụ các tia bức xạ tử ngoại từ Mặt Trời"
+      ],
+      "correctAnswer": "Bay lên các tầng không khí để thu thập thông tin về nhiệt độ, độ ẩm, áp suất, tốc độ gió...",
+      "solution": "SGK nêu rõ: Bóng thám không dùng để thu thập thông tin về môi trường không khí và thời tiết (nhiệt độ, độ ẩm, áp suất, tốc độ gió...).",
+      "points": 0.5
+    },
+    {
+      "id": "e4632753-86f3-4695-90ae-60bab28e29d0",
+      "index": 14,
+      "type": "mcq",
+      "level": "H",
+      "text": "Đơn vị của hằng số khí lí tưởng $R$ là $J/mol\\cdot$ K. Tích của áp suất $p$ (đơn vị $Pa = {N/m}^2$) và thể tích $V$ (đơn vị $m^3$) cho ra đơn vị tương đương nào?",
+      "options": [
+        "Newton (N)",
+        "Joule (J)",
+        "Watt (W)",
+        "Pascal (Pa)"
+      ],
+      "correctAnswer": "Joule (J)",
+      "solution": "Ta có: $p \\cdot V \\rightarrow (N/m^2) \\cdot {m}^3 = {N}\\cdotm = {Joule (J)}$. Do đó $pV$ đại diện cho năng lượng (công).",
+      "points": 0.5
+    },
+    {
+      "id": "e1cddc51-c7d4-4f76-8e4b-31bea2bdd204",
+      "index": 15,
+      "type": "mcq",
+      "level": "H",
+      "text": "Phương trình trạng thái của khí lí tưởng **không** được dùng trực tiếp cho ứng dụng nào dưới đây?",
+      "options": [
+        "Nghiên cứu chế tạo khí cầu, bình chứa khí, thiết bị lặn, máy điều hòa",
+        "Tính toán lượng khí sinh ra trong phản ứng hóa học để bơm túi khí ô tô",
+        "Tính vận tốc rơi tự do của một vật nặng trong chân không",
+        "Nghiên cứu sự thay đổi áp suất, nhiệt độ không khí để dự báo thời tiết"
+      ],
+      "correctAnswer": "Tính vận tốc rơi tự do của một vật nặng trong chân không",
+      "solution": "Chuyển động rơi tự do của vật nặng trong chân không liên quan đến động lực học và trọng lực, không thuộc phạm vi ứng dụng của phương trình trạng thái chất khí.",
+      "points": 0.5
+    },
+    {
+      "id": "58f57fc2-3444-4b57-a98f-cce85be942f8",
+      "index": 16,
+      "type": "mcq",
+      "level": "VD",
+      "text": "Một cái bơm chứa $100 cm^3$ không khí ở nhiệt độ $27^\\circ$ C và áp suất $10^5$ Pa. Tính áp suất của không khí trong bơm khi nó bị nén xuống còn $20 cm^3$ và tăng nhiệt độ lên đến $39^\\circ$ C. (Ví dụ SGK trang 45)",
+      "options": [
+        "$p_2 = 5,2 \\cdot 10^5$ Pa",
+        "$p_2 = 4,8 \\cdot 10^5$ Pa",
+        "$p_2 = 6,5 \\cdot 10^5$ Pa",
+        "$p_2 = 3,1 \\cdot 10^5$ Pa"
+      ],
+      "correctAnswer": "$p_2 = 5,2 \\cdot 10^5$ Pa",
+      "solution": "Trạng thái 1: $p_1 = 10^5 Pa, V_1 = 100 cm^3, T_1 = 273 + 27 = 300$ K.<br>Trạng thái 2: $V_2 = 20 cm^3, T_2 = 273 + 39 = 312$ K.<br>Áp dụng PT trạng thái: $p_2 = \\dfrac{p_1 V_1 T_2}{V_2 T_1} = \\dfrac{10^5 \\cdot 100 \\cdot 312}{20 \\cdot 300} = 5,2 \\cdot 10^5$ Pa.",
+      "points": 0.5
+    },
+    {
+      "id": "dbed24cf-2d5c-4bee-aa96-40e26726a541",
+      "index": 17,
+      "type": "mcq",
+      "level": "VD",
+      "text": "Tính áp suất của $1$ mol khí lí tưởng đựng trong một bình kín có thể tích $10 lít$ ($10 \\cdot 10^{-3} m^3$) ở nhiệt độ $27^\\circ$ C. Lấy $R = 8,31 J/(mol\\cdotK)$.",
+      "options": [
+        "$p \\approx 2,493 \\cdot 10^5$ Pa",
+        "$p \\approx 1,013 \\cdot 10^5$ Pa",
+        "$p \\approx 5,200 \\cdot 10^5$ Pa",
+        "$p \\approx 3,000 \\cdot 10^5$ Pa"
+      ],
+      "correctAnswer": "$p \\approx 2,493 \\cdot 10^5$ Pa",
+      "solution": "Ta có $T = 273 + 27 = 300$ K, $V = 10 \\cdot 10^{-3} m^3$, $n = 1$ mol.<br>Theo phương trình Clapeyron $pV = nRT \\Rightarrow p = \\dfrac{nRT}{V} = \\dfrac{1 \\cdot 8,31 \\cdot 300}{10 \\cdot 10^{-3}} = 249\\,300 Pa = 2,493 \\cdot 10^5$ Pa.",
+      "points": 0.5
+    },
+    {
+      "id": "d59b920b-7809-43a9-9f52-22d6ccf34082",
+      "index": 18,
+      "type": "mcq",
+      "level": "VD",
+      "text": "Khối lượng $m$ và thể tích $V$ ở điều kiện tiêu chuẩn ($T_0 = 273 K, p_0 = 1,013 \\cdot 10^5$ Pa) của $2$ mol khí Nitrogen $N_2$ (biết khối lượng mol $M = 28$ g/mol) bằng bao nhiêu?",
+      "options": [
+        "$m = 56$ g và $V = 44,8 lít$",
+        "$m = 28$ g và $V = 22,4 lít$",
+        "$m = 56$ g và $V = 22,4 lít$",
+        "$m = 14$ g và $V = 11,2 lít$"
+      ],
+      "correctAnswer": "$m = 56$ g và $V = 44,8 lít$",
+      "solution": "Khối lượng $m = n \\cdot M = 2 \\cdot 28 = 56$ g.<br>Ở ĐKTC, $1$ mol khí chiếm $22,4 lít$ nên $2$ mol khí chiếm $V = 2 \\cdot 22,4 = 44,8 lít$.",
+      "points": 0.5
+    },
+    {
+      "id": "f82fa487-e37f-4d7f-86f0-ade8be60d6bf",
+      "index": 19,
+      "type": "mcq",
+      "level": "VD",
+      "text": "Người ta muốn chế tạo một bóng thám không dạng hình cầu có thể tăng bán kính lên tới $R_2 = 10$ m khi bay ở tầng khí quyển có áp suất $p_2 = 0,3 \\cdot 10^5$ Pa và nhiệt độ $T_2 = 200$ K. Hỏi bán kính $R_1$ của bóng khi vừa bơm xong ở mặt đất phải bằng bao nhiêu? Biết bóng được bơm ở áp suất $p_1 = 1,02 \\cdot 10^5$ Pa và nhiệt độ $T_1 = 300$ K. (Bài 1 Em có thể - SGK Trang 47)",
+      "options": [
+        "$R_1 \\approx 7,61$ m",
+        "$R_1 \\approx 5,20$ m",
+        "$R_1 \\approx 8,45$ m",
+        "$R_1 \\approx 6,32$ m"
+      ],
+      "correctAnswer": "$R_1 \\approx 7,61$ m",
+      "solution": "Thể tích khối cầu $V = \\dfrac{4}{3}\\pi R^3$.<br>Theo phương trình trạng thái: $\\dfrac{p_1 V_1}{T_1} = \\dfrac{p_2 V_2}{T_2} \\Rightarrow \\dfrac{p_1 R_1^3}{T_1} = \\dfrac{p_2 R_2^3}{T_2}$.<br>Suy ra $R_1^3 = R_2^3 \\cdot \\dfrac{p_2}{p_1} \\cdot \\dfrac{T_1}{T_2} = 10^3 \\cdot \\dfrac{0,3 \\cdot 10^5}{1,02 \\cdot 10^5} \\cdot \\dfrac{300}{200} = 1000 \\cdot \\dfrac{0,3}{1,02} \\cdot 1,5 \\approx 441,18 m^3$.<br>Lấy căn bậc ba: $R_1 = \\sqrt[3]{441,18} \\approx 7,61$ m.",
+      "points": 0.5
+    },
+    {
+      "id": "060843a3-8a3b-42a1-a2a8-316fd83ac0a7",
+      "index": 20,
+      "type": "mcq",
+      "level": "VD",
+      "text": "Trong túi khí ô tô chứa $100$ g chất rắn $NaN_3$ (khối lượng mol $M = 65$ g/mol). Khi xảy ra va chạm, $NaN_3$ phân hủy theo phương trình: $2NaN_3 \\rightarrow 2Na + 3N_2$. Khí $N_2$ làm phồng túi khí đạt thể tích $V = 48 lít$ ($0,048 m^3$) ở nhiệt độ $30^\\circ$ C. Tính áp suất của khí $N_2$ trong túi khí khi đã phồng lên (Bỏ qua thể tích chất rắn và khí có sẵn). (Bài 2 Em có thể - SGK Trang 47)",
+      "options": [
+        "$p \\approx 1,21 \\cdot 10^5$ Pa",
+        "$p \\approx 2,45 \\cdot 10^5$ Pa",
+        "$p \\approx 0,85 \\cdot 10^5$ Pa",
+        "$p \\approx 3,10 \\cdot 10^5$ Pa"
+      ],
+      "correctAnswer": "$p \\approx 1,21 \\cdot 10^5$ Pa",
+      "solution": "1) Số mol $NaN_3$: $n_{NaN_3} = \\dfrac{100}{65} \\approx 1,5385$ mol.<br>2) Theo tỉ lệ phản ứng, số mol $N_2$ tạo thành: $n_{N_2} = \\dfrac{3}{2} n_{NaN_3} = 1,5 \\cdot 1,5385 \\approx 2,3077$ mol.<br>3) Nhiệt độ tuyệt đối: $T = 273 + 30 = 303$ K.<br>4) Áp suất khí $N_2$: $p = \\dfrac{n R T}{V} = \\dfrac{2,3077 \\cdot 8,31 \\cdot 303}{0,048} \\approx 121\\,054 Pa \\approx 1,21 \\cdot 10^5$ Pa.",
+      "points": 0.5
+    }
+  ]
+}</script>
+  <script id="edusync-runtime-data" type="application/json">{"examId":"d518ad2c-fc86-4440-af46-30b3a4207e03","title":"Phương trình trạng thái klt","subject":"Vật Lý","grade":"12","category":"chương 2: vật lý chất khí","durationMinutes":20,"maxScore":10,"shuffleQuestions":false,"shuffleOptions":false,"blocks":[{"blockId":"single_84c2b143-9d3c-43bc-b6b7-9a2e5181ac85_0","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"84c2b143-9d3c-43bc-b6b7-9a2e5181ac85","type":"mcq","level":"B","chapterName":"","points":0.5,"textHtml":"Các thông số trạng thái xác định trạng thái của một khối lượng khí xác định bao gồm những đại lượng nào sau đây?","rawText":"Các thông số trạng thái xác định trạng thái của một khối lượng khí xác định bao gồm những đại lượng nào sau đây?","ownImageUrl":"","optionsHtml":["Thể tích $V$, áp suất $p$ và khối lượng $m$","Thể tích $V$, áp suất $p$ và nhiệt độ tuyệt đối $T$","Nhiệt độ $T$, khối lượng $m$ và áp suất $p$","Thể tích $V$, khối lượng $m$ và khối lượng riêng $\\rho$"],"optionsRaw":["Thể tích $V$, áp suất $p$ và khối lượng $m$","Thể tích $V$, áp suất $p$ và nhiệt độ tuyệt đối $T$","Nhiệt độ $T$, khối lượng $m$ và áp suất $p$","Thể tích $V$, khối lượng $m$ và khối lượng riêng $\\rho$"],"correctIndex":1,"correctAnswer":"Thể tích $V$, áp suất $p$ và nhiệt độ tuyệt đối $T$","subQuestions":[],"solutionHtml":"Trạng thái của một khối lượng khí xác định được xác định bởi ba thông số trạng thái: áp suất $p$, thể tích $V$ và nhiệt độ tuyệt đối $T$.","rawSolution":"Trạng thái của một khối lượng khí xác định được xác định bởi ba thông số trạng thái: áp suất $p$, thể tích $V$ và nhiệt độ tuyệt đối $T$."}]},{"blockId":"single_de2d68ec-6596-40c7-8e6c-1d7f109f586d_1","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"de2d68ec-6596-40c7-8e6c-1d7f109f586d","type":"mcq","level":"B","chapterName":"","points":0.5,"textHtml":"Phương trình trạng thái của một khối lượng khí lí tưởng xác định có dạng nào dưới đây?","rawText":"Phương trình trạng thái của một khối lượng khí lí tưởng xác định có dạng nào dưới đây?","ownImageUrl":"","optionsHtml":["$\\dfrac{p_1 V_1}{T_1} = \\dfrac{p_2 V_2}{T_2}$","$\\dfrac{p_1 T_1}{V_1} = \\dfrac{p_2 T_2}{V_2}$","$p_1 V_1 T_1 = p_2 V_2 T_2$","$\\dfrac{V_1 T_1}{p_1} = \\dfrac{V_2 T_2}{p_2}$"],"optionsRaw":["$\\dfrac{p_1 V_1}{T_1} = \\dfrac{p_2 V_2}{T_2}$","$\\dfrac{p_1 T_1}{V_1} = \\dfrac{p_2 T_2}{V_2}$","$p_1 V_1 T_1 = p_2 V_2 T_2$","$\\dfrac{V_1 T_1}{p_1} = \\dfrac{V_2 T_2}{p_2}$"],"correctIndex":0,"correctAnswer":"$\\dfrac{p_1 V_1}{T_1} = \\dfrac{p_2 V_2}{T_2}$","subQuestions":[],"solutionHtml":"Phương trình trạng thái của một khối lượng khí lí tưởng xác định là: $\\dfrac{p_1 V_1}{T_1} = \\dfrac{p_2 V_2}{T_2}$ hay $\\dfrac{pV}{T} = {hằng số}$.","rawSolution":"Phương trình trạng thái của một khối lượng khí lí tưởng xác định là: $\\dfrac{p_1 V_1}{T_1} = \\dfrac{p_2 V_2}{T_2}$ hay $\\dfrac{pV}{T} = {hằng số}$."}]},{"blockId":"single_6f1a8295-faa8-4ba7-835d-349a5a444aa3_2","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"6f1a8295-faa8-4ba7-835d-349a5a444aa3","type":"mcq","level":"B","chapterName":"","points":0.5,"textHtml":"Trong phương trình Clapeyron $pV = nRT$, hằng số khí lí tưởng $R$ có giá trị bằng bao nhiêu khi các đại lượng đo theo đơn vị chuẩn SI?","rawText":"Trong phương trình Clapeyron $pV = nRT$, hằng số khí lí tưởng $R$ có giá trị bằng bao nhiêu khi các đại lượng đo theo đơn vị chuẩn SI?","ownImageUrl":"","optionsHtml":["$R = 8,31 J/(mol\\cdotK)$","$R = 0,082 J/(mol\\cdotK)$","$R = 22,4 J/(mol\\cdotK)$","$R = 1,013 \\cdot 10^5 J/(mol\\cdotK)$"],"optionsRaw":["$R = 8,31 J/(mol\\cdotK)$","$R = 0,082 J/(mol\\cdotK)$","$R = 22,4 J/(mol\\cdotK)$","$R = 1,013 \\cdot 10^5 J/(mol\\cdotK)$"],"correctIndex":0,"correctAnswer":"$R = 8,31 J/(mol\\cdotK)$","subQuestions":[],"solutionHtml":"Hằng số khí lí tưởng $R = 8,31 J/(mol\\cdotK)$, được tính từ 1 mol khí ở điều kiện tiêu chuẩn.","rawSolution":"Hằng số khí lí tưởng $R = 8,31 J/(mol\\cdotK)$, được tính từ 1 mol khí ở điều kiện tiêu chuẩn."}]},{"blockId":"single_989216b7-6946-4283-849a-cdb27176a833_3","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"989216b7-6946-4283-849a-cdb27176a833","type":"mcq","level":"B","chapterName":"","points":0.5,"textHtml":"Số mol $n$ của một khối lượng khí $m$ có khối lượng mol $M$ được xác định bởi công thức nào?","rawText":"Số mol $n$ của một khối lượng khí $m$ có khối lượng mol $M$ được xác định bởi công thức nào?","ownImageUrl":"","optionsHtml":["$n = m \\cdot M$","$n = \\dfrac{m}{M}$","$n = \\dfrac{M}{m}$","$n = \\dfrac{m}{R}$"],"optionsRaw":["$n = m \\cdot M$","$n = \\dfrac{m}{M}$","$n = \\dfrac{M}{m}$","$n = \\dfrac{m}{R}$"],"correctIndex":1,"correctAnswer":"$n = \\dfrac{m}{M}$","subQuestions":[],"solutionHtml":"Số mol chất khí được tính bằng công thức $n = \\dfrac{m}{M}$, trong đó $m$ là khối lượng và $M$ là khối lượng mol.","rawSolution":"Số mol chất khí được tính bằng công thức $n = \\dfrac{m}{M}$, trong đó $m$ là khối lượng và $M$ là khối lượng mol."}]},{"blockId":"single_59cf8de7-8a1b-44ae-82e8-b3144bf47733_4","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"59cf8de7-8a1b-44ae-82e8-b3144bf47733","type":"mcq","level":"B","chapterName":"","points":0.5,"textHtml":"Ở điều kiện tiêu chuẩn (nhiệt độ $T = 273$ K, áp suất $p = 1,013 \\cdot 10^5$ Pa), thể tích của $1$ mol khí lí tưởng bất kì là bao nhiêu?","rawText":"Ở điều kiện tiêu chuẩn (nhiệt độ $T = 273$ K, áp suất $p = 1,013 \\cdot 10^5$ Pa), thể tích của $1$ mol khí lí tưởng bất kì là bao nhiêu?","ownImageUrl":"","optionsHtml":["$22,4 lít = 22,4 \\cdot 10^{-3} m^3$","$24,0 lít = 24,0 \\cdot 10^{-3} m^3$","$100 cm^3 = 10^{-4} m^3$","$1,013 m^3$"],"optionsRaw":["$22,4 lít = 22,4 \\cdot 10^{-3} m^3$","$24,0 lít = 24,0 \\cdot 10^{-3} m^3$","$100 cm^3 = 10^{-4} m^3$","$1,013 m^3$"],"correctIndex":0,"correctAnswer":"$22,4 lít = 22,4 \\cdot 10^{-3} m^3$","subQuestions":[],"solutionHtml":"Một mol của bất kì khí nào ở điều kiện tiêu chuẩn đều có thể tích $V = 22,4 \\cdot 10^{-3} m^3$ (tương ứng $22,4 lít$).","rawSolution":"Một mol của bất kì khí nào ở điều kiện tiêu chuẩn đều có thể tích $V = 22,4 \\cdot 10^{-3} m^3$ (tương ứng $22,4 lít$)."}]},{"blockId":"single_91cc7315-4158-4b81-8ff7-6b7d0abfe866_5","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"91cc7315-4158-4b81-8ff7-6b7d0abfe866","type":"mcq","level":"B","chapterName":"","points":0.5,"textHtml":"Phương trình trạng thái $pV = nRT$ còn được mang tên nhà vật lí nào?","rawText":"Phương trình trạng thái $pV = nRT$ còn được mang tên nhà vật lí nào?","ownImageUrl":"","optionsHtml":["Boyle","Charles","Clapeyron","Kelvin"],"optionsRaw":["Boyle","Charles","Clapeyron","Kelvin"],"correctIndex":2,"correctAnswer":"Clapeyron","subQuestions":[],"solutionHtml":"Nhà vật lí Clapeyron (Cla-pây-rông) người Pháp là người lập ra phương trình $pV = nRT$ nên nó còn được gọi là phương trình Clapeyron.","rawSolution":"Nhà vật lí Clapeyron (Cla-pây-rông) người Pháp là người lập ra phương trình $pV = nRT$ nên nó còn được gọi là phương trình Clapeyron."}]},{"blockId":"single_5d0e7304-febc-4c1e-ae8b-db854a78b3dc_6","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"5d0e7304-febc-4c1e-ae8b-db854a78b3dc","type":"mcq","level":"B","chapterName":"","points":0.5,"textHtml":"Độ lớn của hằng số trong phương trình trạng thái $\\dfrac{pV}{T} = {hằng số}$ phụ thuộc vào yếu tố nào của khối khí?","rawText":"Độ lớn của hằng số trong phương trình trạng thái $\\dfrac{pV}{T} = {hằng số}$ phụ thuộc vào yếu tố nào của khối khí?","ownImageUrl":"","optionsHtml":["Chỉ phụ thuộc vào nhiệt độ khí","Chỉ phụ thuộc vào áp suất khí","Phụ thuộc vào lượng khí (khối lượng hoặc số mol) ta xét","Không phụ thuộc vào bất kì yếu tố nào"],"optionsRaw":["Chỉ phụ thuộc vào nhiệt độ khí","Chỉ phụ thuộc vào áp suất khí","Phụ thuộc vào lượng khí (khối lượng hoặc số mol) ta xét","Không phụ thuộc vào bất kì yếu tố nào"],"correctIndex":2,"correctAnswer":"Phụ thuộc vào lượng khí (khối lượng hoặc số mol) ta xét","subQuestions":[],"solutionHtml":"Theo SGK Bài 11, độ lớn của hằng số trong phương trình $\\dfrac{pV}{T}$ phụ thuộc vào lượng khí (số mol hay khối lượng) mà ta xét.","rawSolution":"Theo SGK Bài 11, độ lớn của hằng số trong phương trình $\\dfrac{pV}{T}$ phụ thuộc vào lượng khí (số mol hay khối lượng) mà ta xét."}]},{"blockId":"single_14a32cb9-ff6a-40a3-a645-cbe640e09f80_7","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"14a32cb9-ff6a-40a3-a645-cbe640e09f80","type":"mcq","level":"B","chapterName":"","points":0.5,"textHtml":"Đặc điểm của quá trình chuyển trạng thái của một lượng khí xác định từ trạng thái (1) sang trạng thái (2) là gì?","rawText":"Đặc điểm của quá trình chuyển trạng thái của một lượng khí xác định từ trạng thái (1) sang trạng thái (2) là gì?","ownImageUrl":"","optionsHtml":["Phụ thuộc hoàn toàn vào đường đi và cách thức chuyển trạng thái","Không phụ thuộc vào cách chuyển trạng thái mà chỉ phụ thuộc trạng thái đầu và trạng thái cuối","Chỉ đúng khi thực hiện qua quá trình đẳng nhiệt trước, đẳng áp sau","Chỉ đúng khi thể tích khí không đổi trong suốt quá trình"],"optionsRaw":["Phụ thuộc hoàn toàn vào đường đi và cách thức chuyển trạng thái","Không phụ thuộc vào cách chuyển trạng thái mà chỉ phụ thuộc trạng thái đầu và trạng thái cuối","Chỉ đúng khi thực hiện qua quá trình đẳng nhiệt trước, đẳng áp sau","Chỉ đúng khi thể tích khí không đổi trong suốt quá trình"],"correctIndex":1,"correctAnswer":"Không phụ thuộc vào cách chuyển trạng thái mà chỉ phụ thuộc trạng thái đầu và trạng thái cuối","subQuestions":[],"solutionHtml":"Quá trình biến đổi trạng thái của một lượng khí xác định không phụ thuộc vào cách thức chuyển trạng thái mà chỉ phụ thuộc vào trạng thái đầu và trạng thái cuối.","rawSolution":"Quá trình biến đổi trạng thái của một lượng khí xác định không phụ thuộc vào cách thức chuyển trạng thái mà chỉ phụ thuộc vào trạng thái đầu và trạng thái cuối."}]},{"blockId":"single_4be170d8-3ff8-4abb-8228-461b5402d8fe_8","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"4be170d8-3ff8-4abb-8228-461b5402d8fe","type":"mcq","level":"H","chapterName":"","points":0.5,"textHtml":"Từ phương trình trạng thái khí lí tưởng $\\dfrac{p_1 V_1}{T_1} = \\dfrac{p_2 V_2}{T_2}$, nếu giữ cho thể tích không đổi (quá trình đẳng tích $V_1 = V_2$), ta suy ra mối liên hệ nào?","rawText":"Từ phương trình trạng thái khí lí tưởng $\\dfrac{p_1 V_1}{T_1} = \\dfrac{p_2 V_2}{T_2}$, nếu giữ cho thể tích không đổi (quá trình đẳng tích $V_1 = V_2$), ta suy ra mối liên hệ nào?","ownImageUrl":"","optionsHtml":["$p \\cdot T = {hằng số}$","$\\dfrac{p}{T} = {hằng số}$ (áp suất tỉ lệ thuận với nhiệt độ tuyệt đối)","$p_1 T_2 = p_2 T_1$","$p_1 p_2 = T_1 T_2$"],"optionsRaw":["$p \\cdot T = {hằng số}$","$\\dfrac{p}{T} = {hằng số}$ (áp suất tỉ lệ thuận với nhiệt độ tuyệt đối)","$p_1 T_2 = p_2 T_1$","$p_1 p_2 = T_1 T_2$"],"correctIndex":1,"correctAnswer":"$\\dfrac{p}{T} = {hằng số}$ (áp suất tỉ lệ thuận với nhiệt độ tuyệt đối)","subQuestions":[],"solutionHtml":"Khi $V_1 = V_2$, triệt tiêu $V$ hai tế ta có $\\dfrac{p_1}{T_1} = \\dfrac{p_2}{T_2} \\Rightarrow \\dfrac{p}{T} = {hằng số}$, áp suất tỉ lệ thuận với nhiệt độ tuyệt đối.","rawSolution":"Khi $V_1 = V_2$, triệt tiêu $V$ hai tế ta có $\\dfrac{p_1}{T_1} = \\dfrac{p_2}{T_2} \\Rightarrow \\dfrac{p}{T} = {hằng số}$, áp suất tỉ lệ thuận với nhiệt độ tuyệt đối."}]},{"blockId":"single_61833a7d-2349-4906-84d4-ad131425a360_9","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"61833a7d-2349-4906-84d4-ad131425a360","type":"mcq","level":"H","chapterName":"","points":0.5,"textHtml":"Tại sao phương trình $\\dfrac{pV}{T} = {hằng số}$ được gọi làphương trình trạng thái của khí lí tưởng&#39; mà không gọi làphương trình trạng thái của chất khí?","rawText":"Tại sao phương trình $\\dfrac{pV}{T} = {hằng số}$ được gọi làphương trình trạng thái của khí lí tưởng' mà không gọi làphương trình trạng thái của chất khí?","ownImageUrl":"","optionsHtml":["Vì các chất khí thực trong thực tế không bao giờ tuân theo các định luật khí","Vì chất khí thực chỉ tuân theo gần đúng các định luật Boyle, Charles ở điều kiện nhiệt độ, áp suất thông thường; chỉ có khí lí tưởng mới tuân theo chính xác","Vì phương trình này chỉ áp dụng cho khí nhẹ như Heli, Hydro","Vì phương trình chỉ đúng ở nhiệt độ rất cao và áp suất rất lớn"],"optionsRaw":["Vì các chất khí thực trong thực tế không bao giờ tuân theo các định luật khí","Vì chất khí thực chỉ tuân theo gần đúng các định luật Boyle, Charles ở điều kiện nhiệt độ, áp suất thông thường; chỉ có khí lí tưởng mới tuân theo chính xác","Vì phương trình này chỉ áp dụng cho khí nhẹ như Heli, Hydro","Vì phương trình chỉ đúng ở nhiệt độ rất cao và áp suất rất lớn"],"correctIndex":1,"correctAnswer":"Vì chất khí thực chỉ tuân theo gần đúng các định luật Boyle, Charles ở điều kiện nhiệt độ, áp suất thông thường; chỉ có khí lí tưởng mới tuân theo chính xác","subQuestions":[],"solutionHtml":"Các khí thực chỉ tuân theo gần đúng các định luật về khí lí tưởng ở áp suất và nhiệt độ thông thường. Do đó phương trình này được gọi là phương trình trạng thái của khí lí tưởng.","rawSolution":"Các khí thực chỉ tuân theo gần đúng các định luật về khí lí tưởng ở áp suất và nhiệt độ thông thường. Do đó phương trình này được gọi là phương trình trạng thái của khí lí tưởng."}]},{"blockId":"single_715ece90-8ce1-47e0-8677-a0e07e3ddfe6_10","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"715ece90-8ce1-47e0-8677-a0e07e3ddfe6","type":"mcq","level":"H","chapterName":"","points":0.5,"textHtml":"Xét một khối khí lí tưởng chuyển từ trạng thái (1) $(p_1, V_1, T_1)$ qua trạng thái trung gian (1&#39;) $(p_2, V_1&#39;, T_1)$ bằng quá trình đẳng nhiệt. Công thức tính thể tích trung gian $V_1&#39;$ là:","rawText":"Xét một khối khí lí tưởng chuyển từ trạng thái (1) $(p_1, V_1, T_1)$ qua trạng thái trung gian (1') $(p_2, V_1', T_1)$ bằng quá trình đẳng nhiệt. Công thức tính thể tích trung gian $V_1'$ là:","ownImageUrl":"","optionsHtml":["$V_1&#39; = \\dfrac{p_1 V_1}{p_2}$","$V_1&#39; = \\dfrac{p_2 V_1}{p_1}$","$V_1&#39; = \\dfrac{p_1 p_2}{V_1}$","$V_1&#39; = \\dfrac{V_1 T_1}{p_2}$"],"optionsRaw":["$V_1' = \\dfrac{p_1 V_1}{p_2}$","$V_1' = \\dfrac{p_2 V_1}{p_1}$","$V_1' = \\dfrac{p_1 p_2}{V_1}$","$V_1' = \\dfrac{V_1 T_1}{p_2}$"],"correctIndex":0,"correctAnswer":"$V_1' = \\dfrac{p_1 V_1}{p_2}$","subQuestions":[],"solutionHtml":"Vì từ (1) sang (1&#39;) là quá trình đẳng nhiệt (nhiệt độ $T_1$ không đổi), theo định luật Boyle: $p_1 V_1 = p_2 V_1&#39; \\Rightarrow V_1&#39; = \\dfrac{p_1 V_1}{p_2}$.","rawSolution":"Vì từ (1) sang (1') là quá trình đẳng nhiệt (nhiệt độ $T_1$ không đổi), theo định luật Boyle: $p_1 V_1 = p_2 V_1' \\Rightarrow V_1' = \\dfrac{p_1 V_1}{p_2}$."}]},{"blockId":"single_c1dad816-facd-42db-a082-459e3fc9e9d9_11","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"c1dad816-facd-42db-a082-459e3fc9e9d9","type":"mcq","level":"H","chapterName":"","points":0.5,"textHtml":"Trong thiết bị túi khí an toàn trên ô tô (Hình 11.2 SGK), chất rắn $NaN_3$ bị kích thích phân hủy khi va chạm mạnh tạo ra khí nào để làm phồng túi?","rawText":"Trong thiết bị túi khí an toàn trên ô tô (Hình 11.2 SGK), chất rắn $NaN_3$ bị kích thích phân hủy khi va chạm mạnh tạo ra khí nào để làm phồng túi?","ownImageUrl":"","optionsHtml":["Khí Oxygen ($O_2$)","Khí Nitrogen ($N_2$)","Khí Carbon Dioxide ($CO_2$)","Khí Hydrogen ($H_2$)"],"optionsRaw":["Khí Oxygen ($O_2$)","Khí Nitrogen ($N_2$)","Khí Carbon Dioxide ($CO_2$)","Khí Hydrogen ($H_2$)"],"correctIndex":1,"correctAnswer":"Khí Nitrogen ($N_2$)","subQuestions":[],"solutionHtml":"Theo SGK, khi xe va chạm mạnh, cảm biến kích thích $NaN_3$ phân hủy tạo thành $Na$ và khí $N_2$. Khí $N_2$ làm phồng túi khí để bảo vệ người lái xe.","rawSolution":"Theo SGK, khi xe va chạm mạnh, cảm biến kích thích $NaN_3$ phân hủy tạo thành $Na$ và khí $N_2$. Khí $N_2$ làm phồng túi khí để bảo vệ người lái xe."}]},{"blockId":"single_b22c3ea1-058d-496e-b217-4bbfd25987a5_12","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"b22c3ea1-058d-496e-b217-4bbfd25987a5","type":"mcq","level":"H","chapterName":"","points":0.5,"textHtml":"Bóng thám không được bơm khí hiếm nhẹ hơn không khí nhằm mục đích chính nào sau đây trong thực tế?","rawText":"Bóng thám không được bơm khí hiếm nhẹ hơn không khí nhằm mục đích chính nào sau đây trong thực tế?","ownImageUrl":"","optionsHtml":["Bay lên các tầng không khí để thu thập thông tin về nhiệt độ, độ ẩm, áp suất, tốc độ gió...","Đo lực hút Trái Đất ở các độ cao khác nhau","Tạo ra lực đẩy giúp các tàu vũ trụ phóng vào không gian","Hấp thụ các tia bức xạ tử ngoại từ Mặt Trời"],"optionsRaw":["Bay lên các tầng không khí để thu thập thông tin về nhiệt độ, độ ẩm, áp suất, tốc độ gió...","Đo lực hút Trái Đất ở các độ cao khác nhau","Tạo ra lực đẩy giúp các tàu vũ trụ phóng vào không gian","Hấp thụ các tia bức xạ tử ngoại từ Mặt Trời"],"correctIndex":0,"correctAnswer":"Bay lên các tầng không khí để thu thập thông tin về nhiệt độ, độ ẩm, áp suất, tốc độ gió...","subQuestions":[],"solutionHtml":"SGK nêu rõ: Bóng thám không dùng để thu thập thông tin về môi trường không khí và thời tiết (nhiệt độ, độ ẩm, áp suất, tốc độ gió...).","rawSolution":"SGK nêu rõ: Bóng thám không dùng để thu thập thông tin về môi trường không khí và thời tiết (nhiệt độ, độ ẩm, áp suất, tốc độ gió...)."}]},{"blockId":"single_e4632753-86f3-4695-90ae-60bab28e29d0_13","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"e4632753-86f3-4695-90ae-60bab28e29d0","type":"mcq","level":"H","chapterName":"","points":0.5,"textHtml":"Đơn vị của hằng số khí lí tưởng $R$ là $J/mol\\cdot$ K. Tích của áp suất $p$ (đơn vị $Pa = {N/m}^2$) và thể tích $V$ (đơn vị $m^3$) cho ra đơn vị tương đương nào?","rawText":"Đơn vị của hằng số khí lí tưởng $R$ là $J/mol\\cdot$ K. Tích của áp suất $p$ (đơn vị $Pa = {N/m}^2$) và thể tích $V$ (đơn vị $m^3$) cho ra đơn vị tương đương nào?","ownImageUrl":"","optionsHtml":["Newton (N)","Joule (J)","Watt (W)","Pascal (Pa)"],"optionsRaw":["Newton (N)","Joule (J)","Watt (W)","Pascal (Pa)"],"correctIndex":1,"correctAnswer":"Joule (J)","subQuestions":[],"solutionHtml":"Ta có: $p \\cdot V \\rightarrow (N/m^2) \\cdot {m}^3 = {N}\\cdotm = {Joule (J)}$. Do đó $pV$ đại diện cho năng lượng (công).","rawSolution":"Ta có: $p \\cdot V \\rightarrow (N/m^2) \\cdot {m}^3 = {N}\\cdotm = {Joule (J)}$. Do đó $pV$ đại diện cho năng lượng (công)."}]},{"blockId":"single_e1cddc51-c7d4-4f76-8e4b-31bea2bdd204_14","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"e1cddc51-c7d4-4f76-8e4b-31bea2bdd204","type":"mcq","level":"H","chapterName":"","points":0.5,"textHtml":"Phương trình trạng thái của khí lí tưởng **không** được dùng trực tiếp cho ứng dụng nào dưới đây?","rawText":"Phương trình trạng thái của khí lí tưởng **không** được dùng trực tiếp cho ứng dụng nào dưới đây?","ownImageUrl":"","optionsHtml":["Nghiên cứu chế tạo khí cầu, bình chứa khí, thiết bị lặn, máy điều hòa","Tính toán lượng khí sinh ra trong phản ứng hóa học để bơm túi khí ô tô","Tính vận tốc rơi tự do của một vật nặng trong chân không","Nghiên cứu sự thay đổi áp suất, nhiệt độ không khí để dự báo thời tiết"],"optionsRaw":["Nghiên cứu chế tạo khí cầu, bình chứa khí, thiết bị lặn, máy điều hòa","Tính toán lượng khí sinh ra trong phản ứng hóa học để bơm túi khí ô tô","Tính vận tốc rơi tự do của một vật nặng trong chân không","Nghiên cứu sự thay đổi áp suất, nhiệt độ không khí để dự báo thời tiết"],"correctIndex":2,"correctAnswer":"Tính vận tốc rơi tự do của một vật nặng trong chân không","subQuestions":[],"solutionHtml":"Chuyển động rơi tự do của vật nặng trong chân không liên quan đến động lực học và trọng lực, không thuộc phạm vi ứng dụng của phương trình trạng thái chất khí.","rawSolution":"Chuyển động rơi tự do của vật nặng trong chân không liên quan đến động lực học và trọng lực, không thuộc phạm vi ứng dụng của phương trình trạng thái chất khí."}]},{"blockId":"single_58f57fc2-3444-4b57-a98f-cce85be942f8_15","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"58f57fc2-3444-4b57-a98f-cce85be942f8","type":"mcq","level":"VD","chapterName":"","points":0.5,"textHtml":"Một cái bơm chứa $100 cm^3$ không khí ở nhiệt độ $27^\\circ$ C và áp suất $10^5$ Pa. Tính áp suất của không khí trong bơm khi nó bị nén xuống còn $20 cm^3$ và tăng nhiệt độ lên đến $39^\\circ$ C. (Ví dụ SGK trang 45)","rawText":"Một cái bơm chứa $100 cm^3$ không khí ở nhiệt độ $27^\\circ$ C và áp suất $10^5$ Pa. Tính áp suất của không khí trong bơm khi nó bị nén xuống còn $20 cm^3$ và tăng nhiệt độ lên đến $39^\\circ$ C. (Ví dụ SGK trang 45)","ownImageUrl":"","optionsHtml":["$p_2 = 5,2 \\cdot 10^5$ Pa","$p_2 = 4,8 \\cdot 10^5$ Pa","$p_2 = 6,5 \\cdot 10^5$ Pa","$p_2 = 3,1 \\cdot 10^5$ Pa"],"optionsRaw":["$p_2 = 5,2 \\cdot 10^5$ Pa","$p_2 = 4,8 \\cdot 10^5$ Pa","$p_2 = 6,5 \\cdot 10^5$ Pa","$p_2 = 3,1 \\cdot 10^5$ Pa"],"correctIndex":0,"correctAnswer":"$p_2 = 5,2 \\cdot 10^5$ Pa","subQuestions":[],"solutionHtml":"Trạng thái 1: $p_1 = 10^5 Pa, V_1 = 100 cm^3, T_1 = 273 + 27 = 300$ K.<br>Trạng thái 2: $V_2 = 20 cm^3, T_2 = 273 + 39 = 312$ K.<br>Áp dụng PT trạng thái: $p_2 = \\dfrac{p_1 V_1 T_2}{V_2 T_1} = \\dfrac{10^5 \\cdot 100 \\cdot 312}{20 \\cdot 300} = 5,2 \\cdot 10^5$ Pa.","rawSolution":"Trạng thái 1: $p_1 = 10^5 Pa, V_1 = 100 cm^3, T_1 = 273 + 27 = 300$ K.<br>Trạng thái 2: $V_2 = 20 cm^3, T_2 = 273 + 39 = 312$ K.<br>Áp dụng PT trạng thái: $p_2 = \\dfrac{p_1 V_1 T_2}{V_2 T_1} = \\dfrac{10^5 \\cdot 100 \\cdot 312}{20 \\cdot 300} = 5,2 \\cdot 10^5$ Pa."}]},{"blockId":"single_dbed24cf-2d5c-4bee-aa96-40e26726a541_16","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"dbed24cf-2d5c-4bee-aa96-40e26726a541","type":"mcq","level":"VD","chapterName":"","points":0.5,"textHtml":"Tính áp suất của $1$ mol khí lí tưởng đựng trong một bình kín có thể tích $10 lít$ ($10 \\cdot 10^{-3} m^3$) ở nhiệt độ $27^\\circ$ C. Lấy $R = 8,31 J/(mol\\cdotK)$.","rawText":"Tính áp suất của $1$ mol khí lí tưởng đựng trong một bình kín có thể tích $10 lít$ ($10 \\cdot 10^{-3} m^3$) ở nhiệt độ $27^\\circ$ C. Lấy $R = 8,31 J/(mol\\cdotK)$.","ownImageUrl":"","optionsHtml":["$p \\approx 2,493 \\cdot 10^5$ Pa","$p \\approx 1,013 \\cdot 10^5$ Pa","$p \\approx 5,200 \\cdot 10^5$ Pa","$p \\approx 3,000 \\cdot 10^5$ Pa"],"optionsRaw":["$p \\approx 2,493 \\cdot 10^5$ Pa","$p \\approx 1,013 \\cdot 10^5$ Pa","$p \\approx 5,200 \\cdot 10^5$ Pa","$p \\approx 3,000 \\cdot 10^5$ Pa"],"correctIndex":0,"correctAnswer":"$p \\approx 2,493 \\cdot 10^5$ Pa","subQuestions":[],"solutionHtml":"Ta có $T = 273 + 27 = 300$ K, $V = 10 \\cdot 10^{-3} m^3$, $n = 1$ mol.<br>Theo phương trình Clapeyron $pV = nRT \\Rightarrow p = \\dfrac{nRT}{V} = \\dfrac{1 \\cdot 8,31 \\cdot 300}{10 \\cdot 10^{-3}} = 249\\,300 Pa = 2,493 \\cdot 10^5$ Pa.","rawSolution":"Ta có $T = 273 + 27 = 300$ K, $V = 10 \\cdot 10^{-3} m^3$, $n = 1$ mol.<br>Theo phương trình Clapeyron $pV = nRT \\Rightarrow p = \\dfrac{nRT}{V} = \\dfrac{1 \\cdot 8,31 \\cdot 300}{10 \\cdot 10^{-3}} = 249\\,300 Pa = 2,493 \\cdot 10^5$ Pa."}]},{"blockId":"single_d59b920b-7809-43a9-9f52-22d6ccf34082_17","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"d59b920b-7809-43a9-9f52-22d6ccf34082","type":"mcq","level":"VD","chapterName":"","points":0.5,"textHtml":"Khối lượng $m$ và thể tích $V$ ở điều kiện tiêu chuẩn ($T_0 = 273 K, p_0 = 1,013 \\cdot 10^5$ Pa) của $2$ mol khí Nitrogen $N_2$ (biết khối lượng mol $M = 28$ g/mol) bằng bao nhiêu?","rawText":"Khối lượng $m$ và thể tích $V$ ở điều kiện tiêu chuẩn ($T_0 = 273 K, p_0 = 1,013 \\cdot 10^5$ Pa) của $2$ mol khí Nitrogen $N_2$ (biết khối lượng mol $M = 28$ g/mol) bằng bao nhiêu?","ownImageUrl":"","optionsHtml":["$m = 56$ g và $V = 44,8 lít$","$m = 28$ g và $V = 22,4 lít$","$m = 56$ g và $V = 22,4 lít$","$m = 14$ g và $V = 11,2 lít$"],"optionsRaw":["$m = 56$ g và $V = 44,8 lít$","$m = 28$ g và $V = 22,4 lít$","$m = 56$ g và $V = 22,4 lít$","$m = 14$ g và $V = 11,2 lít$"],"correctIndex":0,"correctAnswer":"$m = 56$ g và $V = 44,8 lít$","subQuestions":[],"solutionHtml":"Khối lượng $m = n \\cdot M = 2 \\cdot 28 = 56$ g.<br>Ở ĐKTC, $1$ mol khí chiếm $22,4 lít$ nên $2$ mol khí chiếm $V = 2 \\cdot 22,4 = 44,8 lít$.","rawSolution":"Khối lượng $m = n \\cdot M = 2 \\cdot 28 = 56$ g.<br>Ở ĐKTC, $1$ mol khí chiếm $22,4 lít$ nên $2$ mol khí chiếm $V = 2 \\cdot 22,4 = 44,8 lít$."}]},{"blockId":"single_f82fa487-e37f-4d7f-86f0-ade8be60d6bf_18","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"f82fa487-e37f-4d7f-86f0-ade8be60d6bf","type":"mcq","level":"VD","chapterName":"","points":0.5,"textHtml":"Người ta muốn chế tạo một bóng thám không dạng hình cầu có thể tăng bán kính lên tới $R_2 = 10$ m khi bay ở tầng khí quyển có áp suất $p_2 = 0,3 \\cdot 10^5$ Pa và nhiệt độ $T_2 = 200$ K. Hỏi bán kính $R_1$ của bóng khi vừa bơm xong ở mặt đất phải bằng bao nhiêu? Biết bóng được bơm ở áp suất $p_1 = 1,02 \\cdot 10^5$ Pa và nhiệt độ $T_1 = 300$ K. (Bài 1 Em có thể - SGK Trang 47)","rawText":"Người ta muốn chế tạo một bóng thám không dạng hình cầu có thể tăng bán kính lên tới $R_2 = 10$ m khi bay ở tầng khí quyển có áp suất $p_2 = 0,3 \\cdot 10^5$ Pa và nhiệt độ $T_2 = 200$ K. Hỏi bán kính $R_1$ của bóng khi vừa bơm xong ở mặt đất phải bằng bao nhiêu? Biết bóng được bơm ở áp suất $p_1 = 1,02 \\cdot 10^5$ Pa và nhiệt độ $T_1 = 300$ K. (Bài 1 Em có thể - SGK Trang 47)","ownImageUrl":"","optionsHtml":["$R_1 \\approx 7,61$ m","$R_1 \\approx 5,20$ m","$R_1 \\approx 8,45$ m","$R_1 \\approx 6,32$ m"],"optionsRaw":["$R_1 \\approx 7,61$ m","$R_1 \\approx 5,20$ m","$R_1 \\approx 8,45$ m","$R_1 \\approx 6,32$ m"],"correctIndex":0,"correctAnswer":"$R_1 \\approx 7,61$ m","subQuestions":[],"solutionHtml":"Thể tích khối cầu $V = \\dfrac{4}{3}\\pi R^3$.<br>Theo phương trình trạng thái: $\\dfrac{p_1 V_1}{T_1} = \\dfrac{p_2 V_2}{T_2} \\Rightarrow \\dfrac{p_1 R_1^3}{T_1} = \\dfrac{p_2 R_2^3}{T_2}$.<br>Suy ra $R_1^3 = R_2^3 \\cdot \\dfrac{p_2}{p_1} \\cdot \\dfrac{T_1}{T_2} = 10^3 \\cdot \\dfrac{0,3 \\cdot 10^5}{1,02 \\cdot 10^5} \\cdot \\dfrac{300}{200} = 1000 \\cdot \\dfrac{0,3}{1,02} \\cdot 1,5 \\approx 441,18 m^3$.<br>Lấy căn bậc ba: $R_1 = \\sqrt[3]{441,18} \\approx 7,61$ m.","rawSolution":"Thể tích khối cầu $V = \\dfrac{4}{3}\\pi R^3$.<br>Theo phương trình trạng thái: $\\dfrac{p_1 V_1}{T_1} = \\dfrac{p_2 V_2}{T_2} \\Rightarrow \\dfrac{p_1 R_1^3}{T_1} = \\dfrac{p_2 R_2^3}{T_2}$.<br>Suy ra $R_1^3 = R_2^3 \\cdot \\dfrac{p_2}{p_1} \\cdot \\dfrac{T_1}{T_2} = 10^3 \\cdot \\dfrac{0,3 \\cdot 10^5}{1,02 \\cdot 10^5} \\cdot \\dfrac{300}{200} = 1000 \\cdot \\dfrac{0,3}{1,02} \\cdot 1,5 \\approx 441,18 m^3$.<br>Lấy căn bậc ba: $R_1 = \\sqrt[3]{441,18} \\approx 7,61$ m."}]},{"blockId":"single_060843a3-8a3b-42a1-a2a8-316fd83ac0a7_19","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"060843a3-8a3b-42a1-a2a8-316fd83ac0a7","type":"mcq","level":"VD","chapterName":"","points":0.5,"textHtml":"Trong túi khí ô tô chứa $100$ g chất rắn $NaN_3$ (khối lượng mol $M = 65$ g/mol). Khi xảy ra va chạm, $NaN_3$ phân hủy theo phương trình: $2NaN_3 \\rightarrow 2Na + 3N_2$. Khí $N_2$ làm phồng túi khí đạt thể tích $V = 48 lít$ ($0,048 m^3$) ở nhiệt độ $30^\\circ$ C. Tính áp suất của khí $N_2$ trong túi khí khi đã phồng lên (Bỏ qua thể tích chất rắn và khí có sẵn). (Bài 2 Em có thể - SGK Trang 47)","rawText":"Trong túi khí ô tô chứa $100$ g chất rắn $NaN_3$ (khối lượng mol $M = 65$ g/mol). Khi xảy ra va chạm, $NaN_3$ phân hủy theo phương trình: $2NaN_3 \\rightarrow 2Na + 3N_2$. Khí $N_2$ làm phồng túi khí đạt thể tích $V = 48 lít$ ($0,048 m^3$) ở nhiệt độ $30^\\circ$ C. Tính áp suất của khí $N_2$ trong túi khí khi đã phồng lên (Bỏ qua thể tích chất rắn và khí có sẵn). (Bài 2 Em có thể - SGK Trang 47)","ownImageUrl":"","optionsHtml":["$p \\approx 1,21 \\cdot 10^5$ Pa","$p \\approx 2,45 \\cdot 10^5$ Pa","$p \\approx 0,85 \\cdot 10^5$ Pa","$p \\approx 3,10 \\cdot 10^5$ Pa"],"optionsRaw":["$p \\approx 1,21 \\cdot 10^5$ Pa","$p \\approx 2,45 \\cdot 10^5$ Pa","$p \\approx 0,85 \\cdot 10^5$ Pa","$p \\approx 3,10 \\cdot 10^5$ Pa"],"correctIndex":0,"correctAnswer":"$p \\approx 1,21 \\cdot 10^5$ Pa","subQuestions":[],"solutionHtml":"1) Số mol $NaN_3$: $n_{NaN_3} = \\dfrac{100}{65} \\approx 1,5385$ mol.<br>2) Theo tỉ lệ phản ứng, số mol $N_2$ tạo thành: $n_{N_2} = \\dfrac{3}{2} n_{NaN_3} = 1,5 \\cdot 1,5385 \\approx 2,3077$ mol.<br>3) Nhiệt độ tuyệt đối: $T = 273 + 30 = 303$ K.<br>4) Áp suất khí $N_2$: $p = \\dfrac{n R T}{V} = \\dfrac{2,3077 \\cdot 8,31 \\cdot 303}{0,048} \\approx 121\\,054 Pa \\approx 1,21 \\cdot 10^5$ Pa.","rawSolution":"1) Số mol $NaN_3$: $n_{NaN_3} = \\dfrac{100}{65} \\approx 1,5385$ mol.<br>2) Theo tỉ lệ phản ứng, số mol $N_2$ tạo thành: $n_{N_2} = \\dfrac{3}{2} n_{NaN_3} = 1,5 \\cdot 1,5385 \\approx 2,3077$ mol.<br>3) Nhiệt độ tuyệt đối: $T = 273 + 30 = 303$ K.<br>4) Áp suất khí $N_2$: $p = \\dfrac{n R T}{V} = \\dfrac{2,3077 \\cdot 8,31 \\cdot 303}{0,048} \\approx 121\\,054 Pa \\approx 1,21 \\cdot 10^5$ Pa."}]}]}</script>
+  <script>
+    (function() {
+      var dataEl = document.getElementById('edusync-runtime-data');
+      var EXAM = JSON.parse(dataEl.textContent || '{}');
+      var LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+      var TF_LABELS = ['a', 'b', 'c', 'd', 'e', 'f'];
+
+      function shuffle(arr) {
+        var copy = arr.slice();
+        for (var i = copy.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var tmp = copy[i]; copy[i] = copy[j]; copy[j] = tmp;
+        }
+        return copy;
+      }
+
+      var blocks = EXAM.shuffleQuestions ? shuffle(EXAM.blocks || []) : (EXAM.blocks || []);
+      var flatQuestions = [];
+      blocks.forEach(function(block) {
+        block.questions.forEach(function(q) {
+          if (q.type === 'mcq' && EXAM.shuffleOptions && Array.isArray(q.optionsHtml)) {
+            var tagged = q.optionsHtml.map(function(html, idx) {
+              return { html: html, raw: q.optionsRaw[idx], isCorrect: idx === q.correctIndex };
+            });
+            var mixed = shuffle(tagged);
+            q.optionsHtml = mixed.map(function(m) { return m.html; });
+            q.optionsRaw = mixed.map(function(m) { return m.raw; });
+            q.correctIndex = Math.max(0, mixed.findIndex(function(m) { return m.isCorrect; }));
+          }
+          q.displayNumber = flatQuestions.length + 1;
+          flatQuestions.push(q);
+        });
+      });
+
+      var userAnswers = {};
+      var submitted = false;
+      var durationLimit = (EXAM.durationMinutes || 0) > 0 ? EXAM.durationMinutes * 60 : 0;
+      var startTime = Date.now();
+      var timerHandle = null;
+
+      function fmtTime(sec) {
+        var s = Math.max(0, Math.floor(sec));
+        var m = Math.floor(s / 60);
+        var r = s % 60;
+        return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
+      }
+
+      function isQuestionAnswered(q) {
+        var ans = userAnswers[q.id];
+        if (q.type === 'mcq') return typeof ans === 'number';
+        if (q.type === 'short') return typeof ans === 'string' && ans.trim().length > 0;
+        if (q.type === 'group-tf') {
+          if (!ans || typeof ans !== 'object') return false;
+          return q.subQuestions.some(function(sq) { return ans[sq.id] === 'True' || ans[sq.id] === 'False'; });
+        }
+        return false;
+      }
+
+      function updateProgress() {
+        var done = flatQuestions.filter(isQuestionAnswered).length;
+        document.getElementById('progressLabel').textContent = done + '/' + flatQuestions.length;
+        document.getElementById('sidebarCount').textContent = 'Đã làm ' + done + '/' + flatQuestions.length;
+        flatQuestions.forEach(function(q) {
+          var pBtn = document.getElementById('pbtn_' + q.displayNumber);
+          if (!pBtn || submitted) return;
+          pBtn.className = 'p-btn mono' + (isQuestionAnswered(q) ? ' done' : '');
+        });
+      }
+
+      function buildQuestionEl(q) {
+        var card = document.createElement('article');
+        card.className = 'q-card';
+        card.id = 'qcard_' + q.displayNumber;
+
+        var header = document.createElement('div');
+        header.className = 'q-header';
+        var leftMeta = '<span class="q-num">Câu ' + q.displayNumber + '</span>';
+        var tags = [q.level ? ('Mức ' + q.level) : '', q.points + ' đ', q.chapterName || ''].filter(Boolean).join(' · ');
+        header.innerHTML = leftMeta + '<span id="qstatus_' + q.displayNumber + '" class="q-status">' + tags + '</span>';
+        card.appendChild(header);
+
+        var qTextEl = document.createElement('div');
+        qTextEl.className = 'q-text';
+        qTextEl.innerHTML = q.textHtml;
+        card.appendChild(qTextEl);
+
+        if (q.ownImageUrl) {
+          var fig = document.createElement('div');
+          fig.className = 'q-figure';
+          var img = document.createElement('img');
+          img.src = q.ownImageUrl;
+          img.alt = 'Hình minh họa câu ' + q.displayNumber;
+          fig.appendChild(img);
+          card.appendChild(fig);
+        }
+
+        if (q.type === 'mcq') {
+          var grid = document.createElement('div');
+          grid.className = 'options-grid';
+          q.optionsHtml.forEach(function(optHtml, optIdx) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'opt-btn';
+            btn.id = 'opt_' + q.id + '_' + optIdx;
+            btn.innerHTML = '<span class="opt-letter mono">' + (LETTERS[optIdx] || optIdx + 1) + '</span><span style="flex:1;">' + optHtml + '</span>';
+            btn.addEventListener('click', function() {
+              if (submitted) return;
+              userAnswers[q.id] = optIdx;
+              q.optionsHtml.forEach(function(_, i2) {
+                var el = document.getElementById('opt_' + q.id + '_' + i2);
+                if (el) el.classList.toggle('selected', i2 === optIdx);
+              });
+              updateProgress();
+            });
+            grid.appendChild(btn);
+          });
+          card.appendChild(grid);
+        } else if (q.type === 'group-tf') {
+          var list = document.createElement('div');
+          list.className = 'tf-list';
+          q.subQuestions.forEach(function(sq, sIdx) {
+            var row = document.createElement('div');
+            row.className = 'tf-row';
+            row.id = 'tfrow_' + sq.id;
+
+            var txt = document.createElement('div');
+            txt.className = 'tf-text';
+            txt.innerHTML = '<strong>' + (TF_LABELS[sIdx] || (sIdx + 1)) + ')</strong> ' + sq.textHtml;
+            row.appendChild(txt);
+
+            var actions = document.createElement('div');
+            actions.className = 'tf-actions';
+            ['True', 'False'].forEach(function(val) {
+              var b = document.createElement('button');
+              b.type = 'button';
+              b.className = 'tf-choice';
+              b.id = 'tfbtn_' + sq.id + '_' + val;
+              b.textContent = val === 'True' ? 'Đúng' : 'Sai';
+              b.addEventListener('click', function() {
+                if (submitted) return;
+                if (!userAnswers[q.id] || typeof userAnswers[q.id] !== 'object') userAnswers[q.id] = {};
+                userAnswers[q.id][sq.id] = val;
+                var bt = document.getElementById('tfbtn_' + sq.id + '_True');
+                var bf = document.getElementById('tfbtn_' + sq.id + '_False');
+                if (bt) bt.classList.toggle('active', val === 'True');
+                if (bf) bf.classList.toggle('active', val === 'False');
+                updateProgress();
+              });
+              actions.appendChild(b);
+            });
+            row.appendChild(actions);
+            list.appendChild(row);
+          });
+          card.appendChild(list);
+        } else {
+          var sBox = document.createElement('div');
+          sBox.className = 'short-box';
+          var inp = document.createElement('input');
+          inp.type = 'text';
+          inp.className = 'short-input';
+          inp.id = 'short_' + q.id;
+          inp.placeholder = 'Nhập đáp số (vd: 2.6 hoặc 36)';
+          inp.addEventListener('input', function() {
+            if (submitted) return;
+            userAnswers[q.id] = inp.value;
+            updateProgress();
+          });
+          var fb = document.createElement('span');
+          fb.id = 'shortfb_' + q.id;
+          fb.className = 'short-feedback';
+          sBox.appendChild(inp);
+          sBox.appendChild(fb);
+          card.appendChild(sBox);
+        }
+
+        if (q.solutionHtml) {
+          var sol = document.createElement('div');
+          sol.className = 'solution-box';
+          sol.id = 'sol_' + q.id;
+          sol.innerHTML = '<strong>Lời giải chi tiết:</strong><div style="margin-top:4px;">' + q.solutionHtml + '</div>';
+          card.appendChild(sol);
+        }
+
+        return card;
+      }
+
+      function renderExam() {
+        var root = document.getElementById('questionsRoot');
+        var pal = document.getElementById('paletteRoot');
+        root.innerHTML = '';
+        pal.innerHTML = '';
+
+        blocks.forEach(function(block) {
+          if (block.contextHtml || block.sharedImageUrl) {
+            var groupEl = document.createElement('section');
+            groupEl.className = 'context-group';
+
+            var head = document.createElement('div');
+            head.className = 'context-header';
+            var firstNum = block.questions[0].displayNumber;
+            var lastNum = block.questions[block.questions.length - 1].displayNumber;
+            var labelText = block.questions.length > 1
+              ? 'Dữ liệu dùng chung cho Câu ' + firstNum + ' – Câu ' + lastNum
+              : 'Dữ liệu đề bài (Câu ' + firstNum + ')';
+            var html = '<div class="context-label">' + labelText + '</div>';
+            if (block.contextHtml) {
+              html += '<div class="context-body">' + block.contextHtml + '</div>';
+            }
+            head.innerHTML = html;
+            if (block.sharedImageUrl) {
+              var fig = document.createElement('div');
+              fig.className = 'q-figure';
+              var img = document.createElement('img');
+              img.src = block.sharedImageUrl;
+              img.alt = labelText;
+              fig.appendChild(img);
+              head.appendChild(fig);
+            }
+            groupEl.appendChild(head);
+
+            var inner = document.createElement('div');
+            inner.className = 'context-questions';
+            block.questions.forEach(function(q) {
+              inner.appendChild(buildQuestionEl(q));
+            });
+            groupEl.appendChild(inner);
+            root.appendChild(groupEl);
+          } else {
+            block.questions.forEach(function(q) {
+              root.appendChild(buildQuestionEl(q));
+            });
+          }
+        });
+
+        flatQuestions.forEach(function(q) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'p-btn mono';
+          b.id = 'pbtn_' + q.displayNumber;
+          b.textContent = String(q.displayNumber);
+          b.addEventListener('click', function() {
+            var target = document.getElementById('qcard_' + q.displayNumber);
+            if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+          pal.appendChild(b);
+        });
+
+        updateProgress();
+        if (window.MathJax && window.MathJax.typesetPromise) {
+          window.MathJax.typesetPromise().catch(function() {});
+        }
+      }
+
+      function normalizeShort(val) {
+        return String(val || '').trim().replace(/,/g, '.').replace(/\s+/g, '').toLowerCase();
+      }
+
+      function isShortMatch(userVal, expectedVal) {
+        var u = normalizeShort(userVal);
+        var e = normalizeShort(expectedVal);
+        if (!u) return false;
+        if (u === e) return true;
+        var nu = parseFloat(u);
+        var ne = parseFloat(e);
+        if (!isNaN(nu) && !isNaN(ne) && String(nu) === u || !isNaN(nu) && !isNaN(ne)) {
+          if (/^-?\d+(?:\.\d+)?$/.test(u) && /^-?\d+(?:\.\d+)?$/.test(e)) {
+            return Math.abs(nu - ne) < 1e-6;
+          }
+        }
+        return false;
+      }
+
+      function gradeAndSubmit(force) {
+        if (submitted) return;
+        var answered = flatQuestions.filter(isQuestionAnswered).length;
+        if (!force && answered < flatQuestions.length) {
+          document.getElementById('confirmMsg').textContent =
+            'Bạn mới làm ' + answered + '/' + flatQuestions.length + ' câu. Bạn có chắc muốn nộp bài ngay?';
+          document.getElementById('confirmBar').classList.add('visible');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
+        document.getElementById('confirmBar').classList.remove('visible');
+        submitted = true;
+        if (timerHandle) clearInterval(timerHandle);
+
+        var totalScore = 0;
+        var maxScore = EXAM.maxScore || 10;
+        var correctQuestions = 0;
+        var answerDetails = [];
+
+        flatQuestions.forEach(function(q) {
+          var qCorrect = false;
+          var pBtn = document.getElementById('pbtn_' + q.displayNumber);
+          var stEl = document.getElementById('qstatus_' + q.displayNumber);
+          var solEl = document.getElementById('sol_' + q.id);
+          if (solEl) solEl.classList.add('visible');
+
+          if (q.type === 'mcq') {
+            var chosen = typeof userAnswers[q.id] === 'number' ? userAnswers[q.id] : -1;
+            qCorrect = chosen === q.correctIndex;
+            if (qCorrect) {
+              totalScore += q.points;
+              correctQuestions++;
+            }
+            q.optionsHtml.forEach(function(_, i) {
+              var ob = document.getElementById('opt_' + q.id + '_' + i);
+              if (!ob) return;
+              ob.disabled = true;
+              ob.classList.remove('selected');
+              if (i === q.correctIndex) ob.classList.add('correct');
+              else if (i === chosen) ob.classList.add('wrong');
+            });
+            if (stEl) {
+              stEl.textContent = qCorrect ? ('Đúng (+' + q.points + 'đ)') : 'Sai (0đ)';
+              stEl.className = 'q-status ' + (qCorrect ? 'ok' : 'bad');
+            }
+            answerDetails.push({
+              orderIndex: answerDetails.length,
+              questionText: 'Câu ' + q.displayNumber + ': ' + q.rawText,
+              options: q.optionsRaw,
+              selectedIndex: chosen,
+              correctIndex: q.correctIndex,
+              isCorrect: qCorrect,
+              explanation: q.rawSolution
+            });
+          } else if (q.type === 'group-tf') {
+            var tfMap = (userAnswers[q.id] && typeof userAnswers[q.id] === 'object') ? userAnswers[q.id] : {};
+            var rightSubs = 0;
+            q.subQuestions.forEach(function(sq, sIdx) {
+              var picked = tfMap[sq.id] || '';
+              var subOk = picked === sq.correctAnswer;
+              if (subOk) rightSubs++;
+              var row = document.getElementById('tfrow_' + sq.id);
+              if (row) row.classList.add(subOk ? 'ok' : 'bad');
+              ['True', 'False'].forEach(function(v) {
+                var btn = document.getElementById('tfbtn_' + sq.id + '_' + v);
+                if (!btn) return;
+                btn.disabled = true;
+                if (v === sq.correctAnswer) btn.classList.add('right-ans');
+              });
+              answerDetails.push({
+                orderIndex: answerDetails.length,
+                questionText: 'Câu ' + q.displayNumber + (TF_LABELS[sIdx] || '') + ': ' + sq.rawText,
+                options: ['Đúng', 'Sai'],
+                selectedIndex: picked === 'True' ? 0 : (picked === 'False' ? 1 : -1),
+                correctIndex: sq.correctAnswer === 'True' ? 0 : 1,
+                isCorrect: subOk,
+                explanation: sIdx === q.subQuestions.length - 1 ? q.rawSolution : ''
+              });
+            });
+            var earnedRatio = 0;
+            if (q.subQuestions.length === 4) {
+              earnedRatio = rightSubs === 1 ? 0.1 : rightSubs === 2 ? 0.25 : rightSubs === 3 ? 0.5 : rightSubs === 4 ? 1 : 0;
+            } else if (q.subQuestions.length > 0) {
+              earnedRatio = rightSubs / q.subQuestions.length;
+            }
+            var earned = Math.round(q.points * earnedRatio * 100) / 100;
+            totalScore += earned;
+            qCorrect = rightSubs === q.subQuestions.length;
+            if (qCorrect) correctQuestions++;
+            if (stEl) {
+              stEl.textContent = 'Đúng ' + rightSubs + '/' + q.subQuestions.length + ' ý (+' + earned + 'đ)';
+              stEl.className = 'q-status ' + (qCorrect ? 'ok' : 'bad');
+            }
+          } else {
+            var rawInput = document.getElementById('short_' + q.id);
+            var typed = rawInput ? rawInput.value.trim() : '';
+            if (rawInput) rawInput.disabled = true;
+            qCorrect = isShortMatch(typed, q.correctAnswer);
+            if (qCorrect) {
+              totalScore += q.points;
+              correctQuestions++;
+            }
+            var fbEl = document.getElementById('shortfb_' + q.id);
+            if (fbEl) {
+              fbEl.textContent = qCorrect
+                ? ('Chính xác (+' + q.points + 'đ)')
+                : ('Đáp án đúng: ' + q.correctAnswer);
+              fbEl.style.color = qCorrect ? 'var(--ok)' : 'var(--bad)';
+            }
+            if (stEl) {
+              stEl.textContent = qCorrect ? ('Đúng (+' + q.points + 'đ)') : 'Sai (0đ)';
+              stEl.className = 'q-status ' + (qCorrect ? 'ok' : 'bad');
+            }
+            answerDetails.push({
+              orderIndex: answerDetails.length,
+              questionText: 'Câu ' + q.displayNumber + ': ' + q.rawText,
+              options: ['Bài làm: ' + (typed || '(bỏ trống)'), 'Đáp án chuẩn: ' + q.correctAnswer],
+              selectedIndex: qCorrect ? 1 : 0,
+              correctIndex: 1,
+              isCorrect: qCorrect,
+              explanation: q.rawSolution
+            });
+          }
+
+          if (pBtn) {
+            pBtn.className = 'p-btn mono ' + (qCorrect ? 'ok' : 'bad');
+          }
+        });
+
+        totalScore = Math.round(totalScore * 100) / 100;
+        var pct = maxScore > 0 ? Math.round((totalScore / maxScore) * 1000) / 10 : 0;
+
+        document.getElementById('scoreText').textContent = totalScore + ' / ' + maxScore + ' điểm';
+        document.getElementById('correctText').textContent =
+          'Đúng hoàn toàn ' + correctQuestions + ' / ' + flatQuestions.length + ' câu (' + pct + '%)';
+        document.getElementById('resultScreen').classList.add('visible');
+        document.getElementById('topSubmitBtn').style.display = 'none';
+        document.getElementById('sideSubmitBtn').style.display = 'none';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+
+        if (window.MathJax && window.MathJax.typesetPromise) {
+          window.MathJax.typesetPromise().catch(function() {});
+        }
+
+        if (typeof window.EduSyncSubmitScore === 'function') {
+          window.EduSyncSubmitScore(totalScore, maxScore, correctQuestions, flatQuestions.length, answerDetails);
+        } else if (window.parent && window.parent !== window) {
+          window.parent.postMessage({
+            type: 'QUIZ_RESULT',
+            score: totalScore,
+            maxScore: maxScore,
+            correctCount: correctQuestions,
+            totalQuestions: flatQuestions.length,
+            answerDetails: answerDetails
+          }, '*');
+        }
+      }
+
+      document.getElementById('topSubmitBtn').addEventListener('click', function() { gradeAndSubmit(false); });
+      document.getElementById('sideSubmitBtn').addEventListener('click', function() { gradeAndSubmit(false); });
+      document.getElementById('confirmYesBtn').addEventListener('click', function() { gradeAndSubmit(true); });
+      document.getElementById('confirmCancelBtn').addEventListener('click', function() {
+        document.getElementById('confirmBar').classList.remove('visible');
+      });
+
+      function tickTimer() {
+        if (submitted) return;
+        var elapsed = Math.floor((Date.now() - startTime) / 1000);
+        var box = document.getElementById('timerBox');
+        if (durationLimit > 0) {
+          var rem = Math.max(0, durationLimit - elapsed);
+          box.textContent = fmtTime(rem);
+          box.classList.toggle('urgent', rem <= 60);
+          if (rem <= 0) gradeAndSubmit(true);
+        } else {
+          box.textContent = fmtTime(elapsed);
+        }
+      }
+
+      renderExam();
+      tickTimer();
+      timerHandle = setInterval(tickTimer, 1000);
+    })();
+  </script>
+</body>
+</html>
