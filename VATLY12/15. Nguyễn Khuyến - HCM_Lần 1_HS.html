@@ -1,0 +1,1362 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nguyễn Khuyến – HCM Lần 1</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true
+      },
+      options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre'] }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --accent-soft: #eff6ff;
+      --ok: #047857;
+      --ok-bg: #ecfdf5;
+      --ok-border: #6ee7b7;
+      --bad: #dc2626;
+      --bad-bg: #fef2f2;
+      --bad-border: #fca5a5;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace; font-variant-numeric: tabular-nums; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .exam-title { font-size: 16px; font-weight: 700; margin: 0; color: var(--text); }
+    .exam-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .topbar-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .timer-box {
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: #f1f5f9;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .timer-box.urgent {
+      background: var(--bad-bg);
+      color: var(--bad);
+      border: 1px solid var(--bad-border);
+    }
+    .btn {
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-secondary { background: #fff; border-color: #cbd5e1; color: #334155; }
+    .btn-secondary:hover { background: #f8fafc; }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 280px;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      .container { grid-template-columns: 1fr; }
+    }
+    .main-col { display: flex; flex-direction: column; gap: 18px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .result-card {
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-border);
+      border-radius: 12px;
+      padding: 20px;
+      display: none;
+    }
+    .result-card.visible { display: block; }
+    .result-score { font-size: 26px; font-weight: 700; color: var(--ok); margin: 4px 0; }
+    .result-sub { font-size: 13px; color: #065f46; }
+    .confirm-bar {
+      display: none;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 4px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: #92400e;
+    }
+    .confirm-bar.visible { display: flex; }
+    .context-group {
+      background: var(--surface);
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .context-header {
+      background: #f1f5f9;
+      border-bottom: 1px solid var(--border);
+      padding: 16px 20px;
+    }
+    .context-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    .context-body { font-size: 14px; color: #1e293b; }
+    .context-questions {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      background: #f8fafc;
+    }
+    .q-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      scroll-margin-top: 84px;
+    }
+    .q-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .q-num { font-size: 14px; font-weight: 700; color: var(--text); }
+    .q-status { font-weight: 600; }
+    .q-status.ok { color: var(--ok); }
+    .q-status.bad { color: var(--bad); }
+    .q-text { font-size: 15px; font-weight: 500; color: var(--text); margin-bottom: 14px; }
+    .q-figure {
+      margin: 12px 0;
+      text-align: center;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+    }
+    .q-figure img { max-width: 100%; max-height: 360px; height: auto; border-radius: 4px; }
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 640px) {
+      .options-grid { grid-template-columns: 1fr; }
+    }
+    .opt-btn {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      text-align: left;
+      padding: 11px 13px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      font-family: inherit;
+      font-size: 14px;
+      color: #1e293b;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: #94a3b8; background: #f8fafc; }
+    .opt-btn.selected { border-color: var(--accent); background: var(--accent-soft); color: #1e3a8a; font-weight: 500; }
+    .opt-btn.correct { border-color: var(--ok-border); background: var(--ok-bg); color: #064e3b; font-weight: 600; }
+    .opt-btn.wrong { border-color: var(--bad-border); background: var(--bad-bg); color: #7f1d1d; }
+    .opt-letter {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .opt-btn.selected .opt-letter { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .tf-list { display: flex; flex-direction: column; gap: 10px; }
+    .tf-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+    }
+    .tf-row.ok { border-color: var(--ok-border); background: var(--ok-bg); }
+    .tf-row.bad { border-color: var(--bad-border); background: var(--bad-bg); }
+    .tf-text { font-size: 14px; flex: 1; }
+    .tf-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .tf-choice {
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tf-choice.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .tf-choice.right-ans { border-color: var(--ok); color: var(--ok); }
+    .short-box { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .short-input {
+      width: 240px;
+      max-width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+    }
+    .short-input:focus { outline: 2px solid var(--accent); border-color: var(--accent); }
+    .short-feedback { font-size: 13px; font-weight: 600; }
+    .solution-box {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      font-size: 13px;
+      color: #334155;
+    }
+    .solution-box.visible { display: block; }
+    .sidebar {
+      position: sticky;
+      top: 76px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .palette-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+      margin: 12px 0 16px;
+    }
+    .p-btn {
+      height: 34px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      cursor: pointer;
+    }
+    .p-btn.done { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .p-btn.ok { background: var(--ok); color: #fff; border-color: var(--ok); }
+    .p-btn.bad { background: var(--bad); color: #fff; border-color: var(--bad); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <h1 class="exam-title">Nguyễn Khuyến – HCM Lần 1</h1>
+        <div class="exam-meta">Vật lý · Khối 12 · ltđh 2027 · 28 câu · Thang 10 điểm</div>
+      </div>
+      <div class="topbar-actions">
+        <span id="progressLabel" class="exam-meta mono">0/28</span>
+        <div id="timerBox" class="timer-box mono">00:00</div>
+        <button id="topSubmitBtn" type="button" class="btn btn-primary">Nộp bài</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <main class="main-col">
+      <div id="confirmBar" class="confirm-bar">
+        <span id="confirmMsg">Bạn vẫn còn câu chưa trả lời. Xác nhận nộp bài ngay?</span>
+        <div style="display:flex;gap:8px;">
+          <button id="confirmCancelBtn" type="button" class="btn btn-secondary">Làm tiếp</button>
+          <button id="confirmYesBtn" type="button" class="btn btn-primary">Xác nhận nộp</button>
+        </div>
+      </div>
+
+      <section id="resultScreen" class="result-card">
+        <div style="font-size:12px;font-weight:700;color:#047857;">KẾT QUẢ BÀI LÀM</div>
+        <div id="scoreText" class="result-score mono">0 / 10</div>
+        <div id="correctText" class="result-sub mono">0 / 28</div>
+        <div id="explanationsSection" class="result-sub" style="margin-top:6px;">
+          Xem lại từng câu và lời giải chi tiết ở bên dưới.
+        </div>
+      </section>
+
+      <div id="questionsRoot" class="main-col"></div>
+    </main>
+
+    <aside class="sidebar">
+      <div style="font-size:14px;font-weight:700;">Bảng câu hỏi</div>
+      <div id="sidebarCount" class="exam-meta mono">Đã làm 0/28</div>
+      <div id="paletteRoot" class="palette-grid"></div>
+      <button id="sideSubmitBtn" type="button" class="btn btn-primary" style="width:100%;">Nộp bài &amp; Chấm điểm</button>
+    </aside>
+  </div>
+
+  <script type="application/json" id="edusync-exam-json">{
+  "id": "8e5f1c21-3edc-4a31-bf87-dc84d4d982da",
+  "title": "Nguyễn Khuyến – HCM Lần 1",
+  "subject": "Vật lý",
+  "grade": "12",
+  "type": "test",
+  "category": "ltđh 2027",
+  "durationMinutes": 50,
+  "shuffleQuestions": false,
+  "shuffleOptions": false,
+  "questionCount": 28,
+  "questions": [
+    {
+      "id": "168ca10f-a447-4d31-b81f-40f5688d0c49",
+      "index": 1,
+      "type": "mcq",
+      "level": "B",
+      "text": "Quá trình chuyển thể từ thể lỏng sang thể rắn được gọi là",
+      "options": [
+        "sự nóng chảy.",
+        "sự đông đặc.",
+        "sự hóa hơi.",
+        "sự sôi."
+      ],
+      "correctAnswer": "sự đông đặc.",
+      "solution": "Sự chuyển từ thể lỏng sang thể rắn được gọi là sự đông đặc.",
+      "points": 0.25,
+      "chapterName": "Đề thi ĐH 2027"
+    },
+    {
+      "id": "03401a45-0fde-4e02-8702-a7aa355b39bf",
+      "index": 2,
+      "type": "mcq",
+      "level": "B",
+      "text": "$J/(kg.K)$ là đơn vị của đại lượng nào dưới đây?",
+      "options": [
+        "Nội năng.",
+        "Nhiệt lượng.",
+        "Nhiệt dung riêng.",
+        "Nhiệt năng."
+      ],
+      "correctAnswer": "Nhiệt dung riêng.",
+      "solution": "Nhiệt dung riêng $c = \\frac{Q}{m\\Delta T}$ có đơn vị trong hệ SI là $J/(kg.K)$.",
+      "points": 0.25,
+      "chapterName": "Đề thi ĐH 2027"
+    },
+    {
+      "id": "570c8e9f-c0cf-4b94-ac99-2f8a3ebff70c",
+      "index": 3,
+      "type": "mcq",
+      "level": "H",
+      "text": "Hệ thức $\\Delta U=A+Q$ với $A>0$, $Q<0$ diễn tả đúng cho quá trình nào dưới đây?",
+      "options": [
+        "Nhận công và nội năng giảm.",
+        "Nhận nhiệt và sinh công.",
+        "Nhận công và tỏa nhiệt",
+        "Nhận công và nhận nhiệt."
+      ],
+      "correctAnswer": "Nhận công và tỏa nhiệt",
+      "solution": "Theo quy ước dấu của nguyên lí I nhiệt động lực học, $A > 0$ là vật nhận công và $Q < 0$ là vật tỏa nhiệt.",
+      "points": 0.25,
+      "chapterName": "Đề thi ĐH 2027"
+    },
+    {
+      "id": "f3f3d697-c3ca-43fd-b7ab-cf11381b0955",
+      "index": 4,
+      "type": "mcq",
+      "level": "H",
+      "text": "Chọn phát biểu sai. Một chất có khối lượng nhất định nhưng khi ở các thể khác nhau thì sẽ khác nhau về",
+      "options": [
+        "thể tích.",
+        "khối lượng riêng.",
+        "kích thước phân tử (nguyên tử)",
+        "trật tự sắp xếp phân tử (nguyên tử)."
+      ],
+      "correctAnswer": "kích thước phân tử (nguyên tử)",
+      "solution": "Kích thước của các phân tử/nguyên tử cấu tạo nên chất gần như không đổi khi chất chuyển thể; thể tích, khối lượng riêng và trật tự sắp xếp thay đổi.",
+      "points": 0.25,
+      "chapterName": "Đề thi ĐH 2027"
+    },
+    {
+      "id": "e07c4850-146f-4457-9c53-2a81e2025842",
+      "index": 5,
+      "type": "mcq",
+      "level": "B",
+      "text": "Một khối chất lỏng có đặc điểm nào sau đây?",
+      "options": [
+        "Có thể tích xác định nhưng không có hình dạng xác định.",
+        "Không có thể tích và hình dạng xác định.",
+        "Có hình dạng xác định nhưng không có thể tích xác định.",
+        "Có thể tích và hình dạng xác định."
+      ],
+      "correctAnswer": "Có thể tích xác định nhưng không có hình dạng xác định.",
+      "solution": "Chất lỏng có thể tích riêng xác định nhưng không có hình dạng riêng mà mang hình dạng của phần bình chứa nó.",
+      "points": 0.25,
+      "chapterName": "Đề thi ĐH 2027"
+    },
+    {
+      "id": "df75e1f8-fe0a-49b6-ba28-bc829fa7d00e",
+      "index": 6,
+      "type": "mcq",
+      "level": "B",
+      "text": "Định luật nào sau đây nói về mối liên hệ giữa thể tích và nhiệt độ của một khối khí nhất định khi áp suất không đổi?",
+      "options": [
+        "Định luật Dalton.",
+        "Định luật Charles.",
+        "Định luật Boyle.",
+        "Định luật Gay-luysac."
+      ],
+      "correctAnswer": "Định luật Charles.",
+      "solution": "Định luật Charles phát biểu về mối liên hệ giữa thể tích và nhiệt độ tuyệt đối của một lượng khí xác định ở áp suất không đổi.",
+      "points": 0.25,
+      "chapterName": "Đề thi ĐH 2027"
+    },
+    {
+      "id": "04f33921-49ec-454e-a869-d2f75e994597",
+      "index": 7,
+      "type": "mcq",
+      "level": "B",
+      "text": "Chọn câu sai khi nói về chất khí. Chất khí là chất có",
+      "options": [
+        "hình dạng và thể tích riêng.",
+        "khối lượng riêng nhỏ so với chất rắn và lỏng.",
+        "các phân tử chuyển động hỗn loạn không ngừng.",
+        "thể nén được dễ dàng."
+      ],
+      "correctAnswer": "hình dạng và thể tích riêng.",
+      "solution": "Chất khí không có hình dạng và thể tích riêng xác định.",
+      "points": 0.25,
+      "chapterName": "Đề thi ĐH 2027"
+    },
+    {
+      "id": "f80d842e-d9fd-42b2-b62f-8768b9b2de89",
+      "index": 8,
+      "type": "mcq",
+      "level": "B",
+      "text": "Với một khối khí lí tưởng xác định, phương trình trạng thái biểu diễn mối liên hệ giữa các đại lượng nào sau đây?",
+      "options": [
+        "Áp suất, thể tích và nhiệt độ tuyệt đối của khối khí.",
+        "Áp suất, thể tích và khối lượng của khối khí.",
+        "Thể tích, khối lượng và nhiệt độ tuyệt đối của khối khí.",
+        "Áp suất, khối lượng và nhiệt độ tuyệt đối của khối khí."
+      ],
+      "correctAnswer": "Áp suất, thể tích và nhiệt độ tuyệt đối của khối khí.",
+      "solution": "Phương trình trạng thái khí lí tưởng liên hệ giữa áp suất $p$, thể tích $V$ và nhiệt độ tuyệt đối $T$ ($\\frac{pV}{T} =$ const).",
+      "points": 0.25,
+      "chapterName": "Đề thi ĐH 2027"
+    },
+    {
+      "id": "57b03d6c-7d60-4c51-a6b5-777182722bef",
+      "index": 9,
+      "type": "mcq",
+      "level": "B",
+      "text": "Chuyển động hỗn loạn không ngừng của các hạt rất nhỏ dưới tác dụng của các phân tử chất lỏng, chất khí gọi là",
+      "options": [
+        "chuyển động Brown.",
+        "chuyển động Newton.",
+        "chuyển động Ampere.",
+        "chuyển động Volta."
+      ],
+      "correctAnswer": "chuyển động Brown.",
+      "solution": "Định nghĩa chuyển động Brown.",
+      "points": 0.25,
+      "chapterName": "Đề thi ĐH 2027"
+    },
+    {
+      "id": "9587d358-1d1f-4ef9-856b-e62c46faa21e",
+      "index": 10,
+      "type": "mcq",
+      "level": "H",
+      "text": "Một lượng khí lí tưởng xác định dãn nở đẳng áp trong xilanh kín. Phát biểu nào sau đây đúng?",
+      "options": [
+        "Khí thực hiện công và nội năng của khí tăng.",
+        "Khí thực hiện công và nội năng của khí giảm.",
+        "Khí nhận công và khoảng cách trung bình giữa các phân tử tăng.",
+        "Khí nhận công và động năng trung bình của các phân tử giảm."
+      ],
+      "correctAnswer": "Khí thực hiện công và nội năng của khí tăng.",
+      "solution": "Dãn nở đẳng áp làm thể tích tăng ($V$ tăng nên khí thực hiện công) và nhiệt độ tuyệt đối tăng ($T$ tăng nên nội năng tăng).",
+      "points": 0.25,
+      "chapterName": "Đề thi ĐH 2027"
+    },
+    {
+      "id": "9f746fdf-fa74-4cb0-b487-c2b0b006b39e",
+      "index": 11,
+      "type": "mcq",
+      "level": "B",
+      "text": "Đẳng quá trình là quá trình biến đổi trạng thái của một khối khí xác định trong đó",
+      "options": [
+        "chỉ có hai thông số biến đổi còn một thông số không đổi.",
+        "chỉ có một thông số biến đổi còn hai thông số không đổi.",
+        "cả ba thông số đều thay đổi.",
+        "cả ba thông số đều không đổi."
+      ],
+      "correctAnswer": "chỉ có hai thông số biến đổi còn một thông số không đổi.",
+      "solution": "Đẳng quá trình là quá trình biến đổi trạng thái mà trong đó một thông số trạng thái được giữ không đổi, hai thông số còn lại biến đổi.",
+      "points": 0.25,
+      "chapterName": "Đề thi ĐH 2027"
+    },
+    {
+      "id": "b5b6f27b-3795-444f-b9fd-1ba0f846a9da",
+      "index": 12,
+      "type": "mcq",
+      "level": "H",
+      "text": "Chọn phát biểu sai. Biết nhiệt độ nóng chảy và nhiệt nóng chảy riêng của một kim loại có thể giúp người ta",
+      "options": [
+        "ước tính năng lượng cần cung cấp khi nung chảy một lượng kim loại xác định.",
+        "lựa chọn chế độ nhiệt thích hợp trong quá trình nung chảy và đúc kim loại.",
+        "xác định nhiệt độ của kim loại sau khi nhận một nhiệt lượng bất kì.",
+        "ước tính thời gian cần thiết để nung chảy kim loại khi biết công suất cung cấp nhiệt của lò nung."
+      ],
+      "correctAnswer": "xác định nhiệt độ của kim loại sau khi nhận một nhiệt lượng bất kì.",
+      "solution": "Nhiệt độ của vật còn phụ thuộc nhiệt độ ban đầu, quá trình chuyển pha và nhiệt dung riêng/nhiệt lượng truyền mất mát nên không thể xác định mọi nhiệt độ sau một nhiệt lượng bất kì chỉ từ nhiệt độ và nhiệt nóng chảy riêng.",
+      "points": 0.25,
+      "chapterName": "Đề thi ĐH 2027"
+    },
+    {
+      "id": "43912412-23bb-49fd-9a41-2cace75aa25c",
+      "index": 13,
+      "type": "mcq",
+      "level": "B",
+      "text": "Đường nào mô tả quá trình đẳng tích?",
+      "options": [
+        "Hình H1.",
+        "Hình H2.",
+        "Hình H3.",
+        "Hình H4."
+      ],
+      "correctAnswer": "Hình H3.",
+      "solution": "Quá trình đẳng tích có thể tích không đổi nên trong hệ $(p, V)$ là đường thẳng vuông góc với trục $OV$ (Hình H1).",
+      "points": 0.25,
+      "imageUrl": "https://kosgiekqtutjegalbxyq.supabase.co/storage/v1/object/public/quiz-images/94bdcbd0-d27f-4e23-95ea-4886c9f1f88b.png",
+      "chapterName": "Đề thi ĐH 2027"
+    },
+    {
+      "id": "aca3fc91-b410-4036-b1cf-f151387e2c43",
+      "index": 14,
+      "type": "mcq",
+      "level": "H",
+      "text": "Một khối khí lí tưởng xác định biến đổi theo quá trình đẳng nhiệt từ trạng thái $1$ sang trạng thái $2$. Phát biểu nào sau đây là đúng?",
+      "options": [
+        "Khi thể tích của khối khí tăng thì mật độ phân tử của khí tăng.",
+        "Tích của áp suất và thể tích của khối khí không đổi.",
+        "Khoảng cách trung bình giữa các phân tử khí luôn không đổi.",
+        "Nội năng của khối khí thay đổi khi thể tích của khí thay đổi."
+      ],
+      "correctAnswer": "Tích của áp suất và thể tích của khối khí không đổi.",
+      "solution": "Theo định luật Boyle, với lượng khí lí tưởng xác định trong quá trình đẳng nhiệt, tích $pV$ không đổi.",
+      "points": 0.25,
+      "chapterName": "Đề thi ĐH 2027"
+    },
+    {
+      "id": "e0484aa0-7fa4-4d6b-9893-c890c212e5bd",
+      "index": 15,
+      "type": "mcq",
+      "level": "B",
+      "text": "Khi đo nhiệt độ của cùng một vật bằng các thang nhiệt độ khác nhau, phát biểu nào sau đây là đúng?",
+      "options": [
+        "Số chỉ nhiệt độ luôn giống nhau.",
+        "Số chỉ nhiệt độ có thể khác nhau do cách quy ước của mỗi thang nhiệt độ.",
+        "Nhiệt độ thực của vật thay đổi theo thang nhiệt độ được sử dụng.",
+        "Chỉ có thang Celsius mới dùng để đo nhiệt độ."
+      ],
+      "correctAnswer": "Số chỉ nhiệt độ có thể khác nhau do cách quy ước của mỗi thang nhiệt độ.",
+      "solution": "Mỗi thang nhiệt độ có điểm mốc và độ chia khác nhau nên số chỉ có thể khác nhau, còn mức độ nóng lạnh thực tế của vật không đổi.",
+      "points": 0.25,
+      "chapterName": "Đề thi ĐH 2027"
+    },
+    {
+      "id": "97052d04-d843-48e4-8876-c6605445adbe",
+      "index": 16,
+      "type": "mcq",
+      "level": "H",
+      "text": "Một nhóm học sinh dùng dây điện trở để đun nước trong nhiệt lượng kế. Nhiệt dung riêng của nước được xác định theo công thức: $c=\\frac{UIt}{m\\Delta T}$, trong đó $U$ là hiệu điện thế, $I$ là cường độ dòng điện, $t$ là thời gian đun, $m$ là khối lượng nước và $\\Delta T$ là độ tăng nhiệt độ của nước. Phát biểu nào sau đây là sai?",
+      "options": [
+        "Giá trị $c$ đo được bằng công thức trên lớn hơn giá trị thực.",
+        "Nhiệt độ nước càng lớn thì nhiệt lượng hao phí ra môi trường càng lớn.",
+        "Nhiệt dung riêng của nước tăng khi khối lượng nước giảm.",
+        "Nhiệt lượng dây điện trở tỏa ra tỉ lệ thuận với thời gian đun $t$."
+      ],
+      "correctAnswer": "Nhiệt dung riêng của nước tăng khi khối lượng nước giảm.",
+      "solution": "Nhiệt dung riêng là tính chất đặc trưng của chất lỏng, không phụ thuộc vào khối lượng nước $m$.",
+      "points": 0.25,
+      "imageUrl": "https://i.ibb.co/kVT25F1G/blob.png",
+      "chapterName": "Đề thi ĐH 2027"
+    },
+    {
+      "id": "3fb1d886-9f80-467b-9005-90e39e91debe",
+      "index": 17,
+      "type": "mcq",
+      "level": "H",
+      "text": "Khi đo nhiệt độ bằng nhiệt kế, cách làm nào sau đây cho kết quả đo đáng tin cậy nhất?",
+      "options": [
+        "Chọn nhiệt kế có giới hạn đo càng lớn càng tốt.",
+        "Đọc kết quả ngay khi nhiệt kế vừa tiếp xúc với vật.",
+        "Đo nhiều lần trong cùng điều kiện và xử lí các kết quả đo.",
+        "Chỉ cần sử dụng nhiệt kế có độ chia nhỏ nhất nhỏ là có thể loại bỏ sai số."
+      ],
+      "correctAnswer": "Đo nhiều lần trong cùng điều kiện và xử lí các kết quả đo.",
+      "solution": "Lặp lại phép đo nhiều lần trong cùng điều kiện và xử lí số liệu (tính giá trị trung bình, sai số) giúp giảm sai số ngẫu nhiên và tăng độ tin cậy.",
+      "points": 0.25,
+      "chapterName": "Đề thi ĐH 2027"
+    },
+    {
+      "id": "0fe5726a-fd08-4d26-8bd4-45d56e6c18b1",
+      "index": 18,
+      "type": "mcq",
+      "level": "H",
+      "text": "Học sinh sử dụng một xilanh chia độ và một áp kế như hình bên để nghiên cứu mối quan hệ giữa áp suất và thể tích của khí khi nhiệt độ không đổi. Học sinh thực hiện thao tác sau:\na. Đẩy pit-tông và ghi lại nhiều cặp giá trị thể tích trên xilanh và áp suất tương ứng trên áp kế.\nb. Bôi đều dầu bôi trơn lên pit-tông và di chuyển pit-tông đến toàn bộ thang đo của xilanh.\nc. Kết nối xilanh với áp kế.\nThứ tự đúng các thao tác là",
+      "options": [
+        "b, c, a.",
+        "b, a, c.",
+        "c, a, b.",
+        "c, b, a."
+      ],
+      "correctAnswer": "b, c, a.",
+      "solution": "Chuẩn bị bôi trơn và kiểm tra hành trình pít-tông (b), sau đó kết nối kín với áp kế (c), cuối cùng mới đẩy pít-tông và ghi số liệu (a).",
+      "points": 0.25,
+      "imageUrl": "https://i.ibb.co/S70NMNqX/blob.png",
+      "chapterName": "Đề thi ĐH 2027"
+    },
+    {
+      "id": "913b1f6c-8ad7-4890-89dd-4faa56e519e8",
+      "index": 19,
+      "type": "group-tf",
+      "level": "H",
+      "text": "Năm 1827, Robert Brown khi quan sát các hạt phấn hoa trong nước bằng kính hiển vi đã nhận thấy rằng chúng chuyển động không ngừng.",
+      "subQuestions": [
+        {
+          "id": "bf54d109-ed1f-47bf-bd86-3f913fc301a3",
+          "text": "Chuyển động hỗn loạn của các hạt phấn hoa và phân tử nước được gọi là chuyển động Brown.",
+          "level": "H",
+          "correctAnswer": "False"
+        },
+        {
+          "id": "7a4a0892-ff17-4e85-8605-38648e30a720",
+          "text": "Các hạt phấn hoa chuyển động với quỹ đạo là đường gấp khúc không theo một trật tự nào.",
+          "level": "H",
+          "correctAnswer": "True"
+        },
+        {
+          "id": "b77ec134-852f-4689-96e3-6e2551ad6b9b",
+          "text": "Các phân tử nước có kích thước lớn hơn nhiều so với hạt phấn hoa nên khi va đập sẽ làm hạt phấn hoa chuyển động hỗn loạn.",
+          "level": "H",
+          "correctAnswer": "False"
+        },
+        {
+          "id": "6123295f-0d97-49ab-a436-45d82ee42d30",
+          "text": "Nhiệt độ nước càng cao thì phân tử nước chuyển động càng nhanh và hỗn loạn hơn nên hạt phấn hoa cũng sẽ chuyển động nhanh hơn và hỗn loạn hơn.",
+          "level": "H",
+          "correctAnswer": "True"
+        }
+      ],
+      "solution": "a) Sai: Chuyển động Brown là chuyển động của các hạt nhẹ lơ lửng (hạt phấn hoa), không phải bản thân chuyển động của các phân tử nước. b) Đúng: Quỹ đạo của hạt phấn hoa là đường gấp khúc hỗn loạn. c) Sai: Phân tử nước có kích thước rất nhỏ so với hạt phấn hoa. d) Đúng: Nhiệt độ cao hơn làm phân tử nước chuyển động nhanh hơn nên va chạm mạnh hơn làm hạt phấn hoa chuyển động nhanh và hỗn loạn hơn.",
+      "points": 1,
+      "chapterName": "Đề thi ĐH 2027"
+    },
+    {
+      "id": "dd7fc343-1539-4a47-9131-8c13632413fb",
+      "index": 20,
+      "type": "group-tf",
+      "level": "H",
+      "text": "Các nội dung sau đề cập đến khí lí tưởng, phát biểu nào là đúng, phát biểu nào là sai?",
+      "subQuestions": [
+        {
+          "id": "9395decd-73b4-44ec-80fc-5259125d3659",
+          "text": "Có thể xem các phân tử khí lí tưởng là những chất điểm vì kích thước của chúng rất nhỏ so với khoảng cách trung bình giữa các phân tử.",
+          "level": "H",
+          "correctAnswer": "True"
+        },
+        {
+          "id": "7e05d8d1-a9ea-4433-a99b-4b12dd83f83f",
+          "text": "Giữa hai lần va chạm liên tiếp, các phân tử khí chuyển động gần như thẳng đều và có thể bỏ qua lực tương tác giữa chúng.",
+          "level": "H",
+          "correctAnswer": "True"
+        },
+        {
+          "id": "066be0f1-ed23-42b3-b7c4-2de59dea02e5",
+          "text": "Khi các phân tử khí lí tưởng va chạm với thành bình gây nên áp suất chất khí, va chạm được coi là hoàn toàn đàn hồi nên động lượng của mỗi phân tử khí được bảo toàn.",
+          "level": "H",
+          "correctAnswer": "False"
+        },
+        {
+          "id": "a9b14d19-97da-4391-bc33-bcc6537afff6",
+          "text": "Mô hình khí lí tưởng mô tả khí thực càng chính xác khi áp suất của khí càng lớn và nhiệt độ càng thấp.",
+          "level": "H",
+          "correctAnswer": "False"
+        }
+      ],
+      "solution": "a) Đúng: Giả thuyết mô hình khí lí tưởng. b) Đúng: Chuyển động thẳng đều giữa hai va chạm. c) Sai: Va chạm đàn hồi bảo toàn động năng của phân tử, nhưng động lượng của phân tử đổi hướng/độ biến thiên động lượng truyền cho thành bình nên động lượng riêng của từng phân tử không bảo toàn. d) Sai: Khí thực gần với khí lí tưởng nhất ở áp suất thấp và nhiệt độ cao.",
+      "points": 1,
+      "chapterName": "Đề thi ĐH 2027"
+    },
+    {
+      "id": "14310c40-6c07-4b8a-b2d7-7fe68ebd0234",
+      "index": 21,
+      "type": "group-tf",
+      "level": "VD",
+      "text": "Một thùng xốp có chứa nước và một lượng nước đá đang tan ở $0^{\\circ}$ C. Người ta dùng thùng xốp để ướp lạnh một số chai nước có nhiệt độ ban đầu $t>0^{\\circ}$ C. Sau một thời gian, hệ đạt trạng thái cân bằng nhiệt. Bỏ qua sự trao đổi nhiệt giữa hệ với môi trường và nhiệt dung của vỏ chai.",
+      "subQuestions": [
+        {
+          "id": "287fa5b8-3c5b-4376-bc2c-ca97316155d5",
+          "text": "Trong quá trình ướp lạnh, nước trong các chai truyền nhiệt lượng cho hỗn hợp nước và nước đá trong thùng.",
+          "level": "VD",
+          "correctAnswer": "True"
+        },
+        {
+          "id": "866bcf28-75ce-4d6b-a873-9727cd648629",
+          "text": "Trong thời gian nước đá đang nóng chảy, nước đá nhận nhiệt nhưng nhiệt độ của nước đá không thay đổi.",
+          "level": "VD",
+          "correctAnswer": "True"
+        },
+        {
+          "id": "df4ffaa9-5425-4798-b974-c8d2cf80e99e",
+          "text": "Nếu khi cân bằng nhiệt vẫn còn nước đá thì khối lượng nước đá đã tan $m$ được xác định từ phương trình: $M.c.t=m\\lambda$ trong đó $M$ là tổng khối lượng nước trong các chai, $c$ là nhiệt dung riêng của nước và $\\lambda$ là nhiệt nóng chảy riêng của nước đá",
+          "level": "VD",
+          "correctAnswer": "True"
+        },
+        {
+          "id": "3c3393f9-f3c8-431b-9568-578144a27677",
+          "text": "Khi hệ đã đạt cân bằng nhiệt và vẫn còn nước đá, nếu lấy một số chai nước ra khỏi thùng thì nhiệt độ của các chai còn lại sẽ tiếp tục giảm xuống dưới $0^{\\circ}$ C",
+          "level": "VD",
+          "correctAnswer": "False"
+        }
+      ],
+      "solution": "a) Đúng: Nước trong chai có nhiệt độ $t > 0^{\\circ}$ C cao hơn hỗn hợp nước - đá ở $0^{\\circ}$ C nên truyền nhiệt. b) Đúng: Nhiệt độ nóng chảy của nước đá giữ ở $0^{\\circ}$ C. c) Đúng: Nhiệt tỏa ra của nước trong chai hạ từ $t^{\\circ}$ C xuống $0^{\\circ}$ C bằng nhiệt nóng chảy của lượng đá tan $m$ (nếu cân bằng nhiệt tại $0^{\\circ}$ C). d) Sai: Hệ cân bằng nhiệt ở $0^{\\circ}$ C và vẫn còn đá nên nhiệt độ giữ ở $0^{\\circ}$ C, không giảm xuống dưới $0^{\\circ}$ C.",
+      "points": 1,
+      "imageUrl": "https://i.ibb.co/HfX6Yfd8/blob.png",
+      "chapterName": "Đề thi ĐH 2027"
+    },
+    {
+      "id": "c5e158f9-5a5c-4947-ac76-0b6ab491ed5e",
+      "index": 22,
+      "type": "group-tf",
+      "level": "VD",
+      "text": "Một học sinh tiến hành thí nghiệm khảo sát các định luật chất khí bằng cách sử dụng một xilanh trong suốt có vạch chia thể tích. Bên trong xilanh chứa một lượng không khí xác định, được nhốt kín bởi một pít-tông nhẹ, di chuyển không ma sát. Xilanh được kết nối đồng bộ với cảm biến áp suất và nhiệt kế điện tử. Thí nghiệm được tiến hành liên tục qua hai giai đoạn:\nGiai đoạn 1: Khối khí ban đầu có thể tích $V_{1}$, nhiệt độ $T_{1}$ và áp suất $p_{1}$. Học sinh ấn pít-tông thật chậm để thể tích khối khí giảm xuống còn $V_{2}$, trong khi vẫn duy trì nhiệt độ môi trường ổn định ở mức $T_{1}$\nGiai đoạn 2: Chốt chặt pít-tông ở vị trí $V_{2}$. Nhúng toàn bộ xilanh vào một chậu nước nóng để tăng nhiệt độ khối khí lên đến $T_{2}$ và đợi hệ đạt trạng thái cân bằng nhiệt.",
+      "subQuestions": [
+        {
+          "id": "9d57e5b5-0cd5-40e9-956b-4ff54040a1e9",
+          "text": "Trong giai đoạn 1, thao tác ấn pít-tông “thật chậm” giúp hệ có đủ thời gian trao đổi nhiệt với môi trường, do đó quá trình biến đổi trạng thái của lượng khí được xem là quá trình đẳng nhiệt.",
+          "level": "VD",
+          "correctAnswer": "True"
+        },
+        {
+          "id": "1b5992a1-e355-4fb6-8525-d073c7d7870f",
+          "text": "Ở giai đoạn (1), áp suất và thể tích khối khí liên hệ với nhau theo hệ thức: $p_{1}V_{1}=p_{2}V_{2}$.",
+          "level": "VD",
+          "correctAnswer": "True"
+        },
+        {
+          "id": "2bfbc18d-79d4-4b2d-8294-9166c787505c",
+          "text": "Trong giai đoạn 2, khối khí trải qua quá trình đẳng tích. Áp suất của khối khí sẽ tăng tỉ lệ thuận với sự gia tăng của nhiệt độ đo bằng thang Celsius",
+          "level": "VD",
+          "correctAnswer": "False"
+        },
+        {
+          "id": "1a2922aa-cfa5-468e-9c9b-0995863d191e",
+          "text": "Giả sử trong lúc thực hiện giai đoạn 2, gioăng cao su bị hở khiến một lượng nhỏ không khí bị rò rỉ ra ngoài. Khi hệ đạt cân bằng ở nhiệt độ $T_{3}$ giá trị biểu thức $\\frac{p_{3}V_{3}}{T_{3}}$ tính từ các số liệu cảm biến lúc này sẽ nhỏ hơn giá trị $\\frac{p_{2}V_{2}}{T_{2}}$ ở đầu giai đoạn 2.",
+          "level": "VD",
+          "correctAnswer": "True"
+        }
+      ],
+      "solution": "a) Đúng: Nén chậm giữ nhiệt độ không đổi ở $T_1$. b) Đúng: Đẳng nhiệt tuân theo định luật Boyle $p_1V_1 = p_2V_2$. c) Sai: Đẳng tích có áp suất tỉ lệ thuận với nhiệt độ tuyệt đối $T$ (Kelvin), không tỉ lệ thuận với nhiệt độ Celsius $t(^{\\circ}C)$. d) Đúng: Lượng khí thoát ra làm số mol $n$ giảm nên $\\frac{pV}{T} = nR$ giảm.",
+      "points": 1,
+      "imageUrl": "https://kosgiekqtutjegalbxyq.supabase.co/storage/v1/object/public/quiz-images/0e6591ee-3f84-4a67-8aaa-c58e21ce6bd5.png",
+      "chapterName": "Đề thi ĐH 2027"
+    },
+    {
+      "id": "60bdff20-11c5-4db8-bf5c-9f68f2504bc2",
+      "index": 23,
+      "type": "short",
+      "level": "VD",
+      "context": "Chiều cao của cột thủy ngân trong nhiệt kế thủy ngân thay đổi theo nhiệt độ. Ứng với hai vạch có nhiệt độ là $0^{\\circ}\\text{C}$ và $100^{\\circ}\\text{C}$ thì chiều cao của cột thủy ngân trong nhiệt kế là $2\\text{ cm}$ và $22\\text{ cm}$.",
+      "text": "Khi nhiệt độ tăng thêm $1^{\\circ}$ C, chiều cao cột thủy ngân trong nhiệt kế tăng thêm bao nhiêu milimét?",
+      "correctAnswer": "2",
+      "solution": "Khi nhiệt độ tăng $100^{\\circ}$ C, chiều cao cột thủy ngân tăng $22 - 2 = 20 cm = 200$ mm. Vậy ứng với $1^{\\circ}$ C, chiều cao tăng thêm $\\frac{200}{100} = 2$ mm.",
+      "points": 0.25,
+      "chapterName": "Đề thi ĐH 2027"
+    },
+    {
+      "id": "6440280a-a039-4fa1-a482-0922ec9b7686",
+      "index": 24,
+      "type": "short",
+      "level": "VD",
+      "context": "Chiều cao của cột thủy ngân trong nhiệt kế thủy ngân thay đổi theo nhiệt độ. Ứng với hai vạch có nhiệt độ là $0^{\\circ}\\text{C}$ và $100^{\\circ}\\text{C}$ thì chiều cao của cột thủy ngân trong nhiệt kế là $2\\text{ cm}$ và $22\\text{ cm}$.",
+      "text": "Khi sử dụng nhiệt kế này để đo nhiệt độ cơ thể của một em bé đang bị sốt thì thấy cột thủy ngân cao $9{,}9$ cm. Trong thang nhiệt độ Kelvin, nhiệt độ cơ thể em bé khi đó là bao nhiêu? Làm tròn kết quả đến hàng đơn vị.",
+      "correctAnswer": "313",
+      "solution": "Độ tăng chiều cao so với mốc $0^{\\circ}$ C là $9{,}9 - 2 = 7{,}9 cm = 79$ mm. Nhiệt độ Celsius là $t = \\frac{79}{2} = 39{,}5^{\\circ}$ C. Đổi sang thang Kelvin: $T = 39{,}5 + 273 = 312{,}5 K \\approx 313$ K.",
+      "points": 0.25,
+      "chapterName": "Đề thi ĐH 2027"
+    },
+    {
+      "id": "3a045d14-8b32-4fa3-8d99-e0a63ea0641f",
+      "index": 25,
+      "type": "short",
+      "level": "VD",
+      "context": "Một khối khí lý tưởng ban đầu có thể tích $10\\text{ lít}$, áp suất $5\\text{ atm}$, nhiệt độ $300\\text{ K}$ biến đổi trạng thái qua hai quá trình liên tiếp được biểu diễn bằng đồ thị hình bên.",
+      "text": "Thể tích của khối khí ở trạng thái $(3)$ là bao nhiêu lít?",
+      "correctAnswer": "25",
+      "solution": "Quá trình $(1) \\to (3)$ : $\\frac{p_1 \\times V_1}{T_1}=\\frac{p_3 \\times V_3}{T_3}\\Rightarrow V_3 = 25 l$",
+      "points": 0.25,
+      "imageUrl": "https://kosgiekqtutjegalbxyq.supabase.co/storage/v1/object/public/quiz-images/6127d3d2-fff2-4a7d-9762-08c4117c4e3c.png",
+      "chapterName": "Đề thi ĐH 2027"
+    },
+    {
+      "id": "162ed426-b776-462d-b080-ecd8880697fb",
+      "index": 26,
+      "type": "short",
+      "level": "VD",
+      "context": "Một khối khí lý tưởng ban đầu có thể tích $10\\text{ lít}$, áp suất $5\\text{ atm}$, nhiệt độ $300\\text{ K}$ biến đổi trạng thái qua hai quá trình liên tiếp được biểu diễn bằng đồ thị hình bên.",
+      "text": "Tính số mol của khối khí. Kết quả làm tròn đến hàng phần trăm.",
+      "correctAnswer": "2.03",
+      "solution": "Ở trạng thái $(1)$: $p_1 = 5 atm = 5 \\cdot 101325$ Pa (hoặc $5 \\cdot 1{,}013 \\cdot 10^5$ Pa), $V_1 = 10 lít = 10^{-2} m^3$, $T_1 = 300$ K, $R = 8{,}314 J/(mol.K)$. Số mol: $n = \\frac{p_1 V_1}{R T_1} \\approx \\frac{5 \\cdot 1{,}01325 \\cdot 10^5 \\cdot 0{,}01}{8{,}314 \\cdot 300} \\approx 2{,}03$ mol.",
+      "points": 0.25,
+      "chapterName": "Đề thi ĐH 2027"
+    },
+    {
+      "id": "ed575f69-1a96-4894-9a9e-6ff55a61784f",
+      "index": 27,
+      "type": "short",
+      "level": "VD",
+      "context": "Một bình có dung tích $3\\text{ lít}$, ban đầu chứa một lượng khí lí tưởng ở áp suất $1{,}5\\text{ atm}$ ở nhiệt độ $T$. Bình được nối với bình thứ hai có dung tích $6\\text{ lít}$, ban đầu được hút chân không. Bỏ qua thể tích ống nối. Coi nhiệt độ của khí không đổi trong quá trình hai bình thông nhau.",
+      "text": "Khi hệ đạt cân bằng, áp suất của khí bằng bao nhiêu atm?",
+      "correctAnswer": "0.5",
+      "solution": "Đẳng nhiệt: $p_1 V_1 = p_{cb} (V_1 + V_2) \\Rightarrow 1{,}5 \\cdot 3 = p_{cb} (3 + 6) \\Rightarrow 4{,}5 = 9 p_{cb} \\Rightarrow p_{cb} = 0{,}5$ atm.",
+      "points": 0.25,
+      "chapterName": "Đề thi ĐH 2027"
+    },
+    {
+      "id": "c7863b7f-a673-49a1-8318-5ae8e223e4cc",
+      "index": 28,
+      "type": "short",
+      "level": "VDC",
+      "context": "Một bình có dung tích $3\\text{ lít}$, ban đầu chứa một lượng khí lí tưởng ở áp suất $1{,}5\\text{ atm}$ ở nhiệt độ $T$. Bình được nối với bình thứ hai có dung tích $6\\text{ lít}$, ban đầu được hút chân không. Bỏ qua thể tích ống nối. Coi nhiệt độ của khí không đổi trong quá trình hai bình thông nhau.",
+      "text": "Sau khi hai bình thông nhau và đạt cân bằng, vẫn giữ chúng nối thông. Giữa ống nối thông có vách cách nhiệt. Giữ nhiệt độ khí trong bình thứ nhất không đổi ở $T$, đồng thời làm nóng khí trong bình thứ hai đến nhiệt độ $2T$. Khi hệ đạt trạng thái cân bằng mới, áp suất chung của khí trong hai bình bằng bao nhiêu atm?",
+      "correctAnswer": "0.75",
+      "solution": "Ở trạng thái cân bằng đầu, áp suất chung là $p_0 = 0{,}5$ atm. Số mol khí trong bình $1$ ($V_1 = 3$ L, nhiệt độ $T$): $n_1 = \\frac{p_0 V_1}{RT}$; trong bình $2$ ($V_2 = 6$ L, nhiệt độ $T$): $n_2 = \\frac{p_0 V_2}{RT}$. Khi bình $2$ lên nhiệt độ $2T$ và đạt áp suất chung $p'$, tổng số mol khí không đổi: $n_1 + n_2 = \\frac{p' V_1}{RT} + \\frac{p' V_2}{2RT} \\Rightarrow p_0(3 + 6) = p'\\left(3 + \\frac{6}{2}\\right) \\Rightarrow 0{,}5 \\cdot 9 = 6 p' \\Rightarrow p' = \\frac{4{,}5}{6} = 0{,}75$ atm.",
+      "points": 0.25,
+      "chapterName": "Đề thi ĐH 2027"
+    }
+  ]
+}</script>
+  <script id="edusync-runtime-data" type="application/json">{"examId":"8e5f1c21-3edc-4a31-bf87-dc84d4d982da","title":"Nguyễn Khuyến – HCM Lần 1","subject":"Vật lý","grade":"12","category":"ltđh 2027","durationMinutes":50,"maxScore":10,"shuffleQuestions":false,"shuffleOptions":false,"blocks":[{"blockId":"single_168ca10f-a447-4d31-b81f-40f5688d0c49_0","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"168ca10f-a447-4d31-b81f-40f5688d0c49","type":"mcq","level":"B","chapterName":"Đề thi ĐH 2027","points":0.25,"textHtml":"Quá trình chuyển thể từ thể lỏng sang thể rắn được gọi là","rawText":"Quá trình chuyển thể từ thể lỏng sang thể rắn được gọi là","ownImageUrl":"","optionsHtml":["sự nóng chảy.","sự đông đặc.","sự hóa hơi.","sự sôi."],"optionsRaw":["sự nóng chảy.","sự đông đặc.","sự hóa hơi.","sự sôi."],"correctIndex":1,"correctAnswer":"sự đông đặc.","subQuestions":[],"solutionHtml":"Sự chuyển từ thể lỏng sang thể rắn được gọi là sự đông đặc.","rawSolution":"Sự chuyển từ thể lỏng sang thể rắn được gọi là sự đông đặc."}]},{"blockId":"single_03401a45-0fde-4e02-8702-a7aa355b39bf_1","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"03401a45-0fde-4e02-8702-a7aa355b39bf","type":"mcq","level":"B","chapterName":"Đề thi ĐH 2027","points":0.25,"textHtml":"$J/(kg.K)$ là đơn vị của đại lượng nào dưới đây?","rawText":"$J/(kg.K)$ là đơn vị của đại lượng nào dưới đây?","ownImageUrl":"","optionsHtml":["Nội năng.","Nhiệt lượng.","Nhiệt dung riêng.","Nhiệt năng."],"optionsRaw":["Nội năng.","Nhiệt lượng.","Nhiệt dung riêng.","Nhiệt năng."],"correctIndex":2,"correctAnswer":"Nhiệt dung riêng.","subQuestions":[],"solutionHtml":"Nhiệt dung riêng $c = \\frac{Q}{m\\Delta T}$ có đơn vị trong hệ SI là $J/(kg.K)$.","rawSolution":"Nhiệt dung riêng $c = \\frac{Q}{m\\Delta T}$ có đơn vị trong hệ SI là $J/(kg.K)$."}]},{"blockId":"single_570c8e9f-c0cf-4b94-ac99-2f8a3ebff70c_2","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"570c8e9f-c0cf-4b94-ac99-2f8a3ebff70c","type":"mcq","level":"H","chapterName":"Đề thi ĐH 2027","points":0.25,"textHtml":"Hệ thức $\\Delta U=A+Q$ với $A&gt;0$, $Q&lt;0$ diễn tả đúng cho quá trình nào dưới đây?","rawText":"Hệ thức $\\Delta U=A+Q$ với $A>0$, $Q<0$ diễn tả đúng cho quá trình nào dưới đây?","ownImageUrl":"","optionsHtml":["Nhận công và nội năng giảm.","Nhận nhiệt và sinh công.","Nhận công và tỏa nhiệt","Nhận công và nhận nhiệt."],"optionsRaw":["Nhận công và nội năng giảm.","Nhận nhiệt và sinh công.","Nhận công và tỏa nhiệt","Nhận công và nhận nhiệt."],"correctIndex":2,"correctAnswer":"Nhận công và tỏa nhiệt","subQuestions":[],"solutionHtml":"Theo quy ước dấu của nguyên lí I nhiệt động lực học, $A &gt; 0$ là vật nhận công và $Q &lt; 0$ là vật tỏa nhiệt.","rawSolution":"Theo quy ước dấu của nguyên lí I nhiệt động lực học, $A > 0$ là vật nhận công và $Q < 0$ là vật tỏa nhiệt."}]},{"blockId":"single_f3f3d697-c3ca-43fd-b7ab-cf11381b0955_3","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"f3f3d697-c3ca-43fd-b7ab-cf11381b0955","type":"mcq","level":"H","chapterName":"Đề thi ĐH 2027","points":0.25,"textHtml":"Chọn phát biểu sai. Một chất có khối lượng nhất định nhưng khi ở các thể khác nhau thì sẽ khác nhau về","rawText":"Chọn phát biểu sai. Một chất có khối lượng nhất định nhưng khi ở các thể khác nhau thì sẽ khác nhau về","ownImageUrl":"","optionsHtml":["thể tích.","khối lượng riêng.","kích thước phân tử (nguyên tử)","trật tự sắp xếp phân tử (nguyên tử)."],"optionsRaw":["thể tích.","khối lượng riêng.","kích thước phân tử (nguyên tử)","trật tự sắp xếp phân tử (nguyên tử)."],"correctIndex":2,"correctAnswer":"kích thước phân tử (nguyên tử)","subQuestions":[],"solutionHtml":"Kích thước của các phân tử/nguyên tử cấu tạo nên chất gần như không đổi khi chất chuyển thể; thể tích, khối lượng riêng và trật tự sắp xếp thay đổi.","rawSolution":"Kích thước của các phân tử/nguyên tử cấu tạo nên chất gần như không đổi khi chất chuyển thể; thể tích, khối lượng riêng và trật tự sắp xếp thay đổi."}]},{"blockId":"single_e07c4850-146f-4457-9c53-2a81e2025842_4","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"e07c4850-146f-4457-9c53-2a81e2025842","type":"mcq","level":"B","chapterName":"Đề thi ĐH 2027","points":0.25,"textHtml":"Một khối chất lỏng có đặc điểm nào sau đây?","rawText":"Một khối chất lỏng có đặc điểm nào sau đây?","ownImageUrl":"","optionsHtml":["Có thể tích xác định nhưng không có hình dạng xác định.","Không có thể tích và hình dạng xác định.","Có hình dạng xác định nhưng không có thể tích xác định.","Có thể tích và hình dạng xác định."],"optionsRaw":["Có thể tích xác định nhưng không có hình dạng xác định.","Không có thể tích và hình dạng xác định.","Có hình dạng xác định nhưng không có thể tích xác định.","Có thể tích và hình dạng xác định."],"correctIndex":0,"correctAnswer":"Có thể tích xác định nhưng không có hình dạng xác định.","subQuestions":[],"solutionHtml":"Chất lỏng có thể tích riêng xác định nhưng không có hình dạng riêng mà mang hình dạng của phần bình chứa nó.","rawSolution":"Chất lỏng có thể tích riêng xác định nhưng không có hình dạng riêng mà mang hình dạng của phần bình chứa nó."}]},{"blockId":"single_df75e1f8-fe0a-49b6-ba28-bc829fa7d00e_5","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"df75e1f8-fe0a-49b6-ba28-bc829fa7d00e","type":"mcq","level":"B","chapterName":"Đề thi ĐH 2027","points":0.25,"textHtml":"Định luật nào sau đây nói về mối liên hệ giữa thể tích và nhiệt độ của một khối khí nhất định khi áp suất không đổi?","rawText":"Định luật nào sau đây nói về mối liên hệ giữa thể tích và nhiệt độ của một khối khí nhất định khi áp suất không đổi?","ownImageUrl":"","optionsHtml":["Định luật Dalton.","Định luật Charles.","Định luật Boyle.","Định luật Gay-luysac."],"optionsRaw":["Định luật Dalton.","Định luật Charles.","Định luật Boyle.","Định luật Gay-luysac."],"correctIndex":1,"correctAnswer":"Định luật Charles.","subQuestions":[],"solutionHtml":"Định luật Charles phát biểu về mối liên hệ giữa thể tích và nhiệt độ tuyệt đối của một lượng khí xác định ở áp suất không đổi.","rawSolution":"Định luật Charles phát biểu về mối liên hệ giữa thể tích và nhiệt độ tuyệt đối của một lượng khí xác định ở áp suất không đổi."}]},{"blockId":"single_04f33921-49ec-454e-a869-d2f75e994597_6","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"04f33921-49ec-454e-a869-d2f75e994597","type":"mcq","level":"B","chapterName":"Đề thi ĐH 2027","points":0.25,"textHtml":"Chọn câu sai khi nói về chất khí. Chất khí là chất có","rawText":"Chọn câu sai khi nói về chất khí. Chất khí là chất có","ownImageUrl":"","optionsHtml":["hình dạng và thể tích riêng.","khối lượng riêng nhỏ so với chất rắn và lỏng.","các phân tử chuyển động hỗn loạn không ngừng.","thể nén được dễ dàng."],"optionsRaw":["hình dạng và thể tích riêng.","khối lượng riêng nhỏ so với chất rắn và lỏng.","các phân tử chuyển động hỗn loạn không ngừng.","thể nén được dễ dàng."],"correctIndex":0,"correctAnswer":"hình dạng và thể tích riêng.","subQuestions":[],"solutionHtml":"Chất khí không có hình dạng và thể tích riêng xác định.","rawSolution":"Chất khí không có hình dạng và thể tích riêng xác định."}]},{"blockId":"single_f80d842e-d9fd-42b2-b62f-8768b9b2de89_7","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"f80d842e-d9fd-42b2-b62f-8768b9b2de89","type":"mcq","level":"B","chapterName":"Đề thi ĐH 2027","points":0.25,"textHtml":"Với một khối khí lí tưởng xác định, phương trình trạng thái biểu diễn mối liên hệ giữa các đại lượng nào sau đây?","rawText":"Với một khối khí lí tưởng xác định, phương trình trạng thái biểu diễn mối liên hệ giữa các đại lượng nào sau đây?","ownImageUrl":"","optionsHtml":["Áp suất, thể tích và nhiệt độ tuyệt đối của khối khí.","Áp suất, thể tích và khối lượng của khối khí.","Thể tích, khối lượng và nhiệt độ tuyệt đối của khối khí.","Áp suất, khối lượng và nhiệt độ tuyệt đối của khối khí."],"optionsRaw":["Áp suất, thể tích và nhiệt độ tuyệt đối của khối khí.","Áp suất, thể tích và khối lượng của khối khí.","Thể tích, khối lượng và nhiệt độ tuyệt đối của khối khí.","Áp suất, khối lượng và nhiệt độ tuyệt đối của khối khí."],"correctIndex":0,"correctAnswer":"Áp suất, thể tích và nhiệt độ tuyệt đối của khối khí.","subQuestions":[],"solutionHtml":"Phương trình trạng thái khí lí tưởng liên hệ giữa áp suất $p$, thể tích $V$ và nhiệt độ tuyệt đối $T$ ($\\frac{pV}{T} =$ const).","rawSolution":"Phương trình trạng thái khí lí tưởng liên hệ giữa áp suất $p$, thể tích $V$ và nhiệt độ tuyệt đối $T$ ($\\frac{pV}{T} =$ const)."}]},{"blockId":"single_57b03d6c-7d60-4c51-a6b5-777182722bef_8","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"57b03d6c-7d60-4c51-a6b5-777182722bef","type":"mcq","level":"B","chapterName":"Đề thi ĐH 2027","points":0.25,"textHtml":"Chuyển động hỗn loạn không ngừng của các hạt rất nhỏ dưới tác dụng của các phân tử chất lỏng, chất khí gọi là","rawText":"Chuyển động hỗn loạn không ngừng của các hạt rất nhỏ dưới tác dụng của các phân tử chất lỏng, chất khí gọi là","ownImageUrl":"","optionsHtml":["chuyển động Brown.","chuyển động Newton.","chuyển động Ampere.","chuyển động Volta."],"optionsRaw":["chuyển động Brown.","chuyển động Newton.","chuyển động Ampere.","chuyển động Volta."],"correctIndex":0,"correctAnswer":"chuyển động Brown.","subQuestions":[],"solutionHtml":"Định nghĩa chuyển động Brown.","rawSolution":"Định nghĩa chuyển động Brown."}]},{"blockId":"single_9587d358-1d1f-4ef9-856b-e62c46faa21e_9","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"9587d358-1d1f-4ef9-856b-e62c46faa21e","type":"mcq","level":"H","chapterName":"Đề thi ĐH 2027","points":0.25,"textHtml":"Một lượng khí lí tưởng xác định dãn nở đẳng áp trong xilanh kín. Phát biểu nào sau đây đúng?","rawText":"Một lượng khí lí tưởng xác định dãn nở đẳng áp trong xilanh kín. Phát biểu nào sau đây đúng?","ownImageUrl":"","optionsHtml":["Khí thực hiện công và nội năng của khí tăng.","Khí thực hiện công và nội năng của khí giảm.","Khí nhận công và khoảng cách trung bình giữa các phân tử tăng.","Khí nhận công và động năng trung bình của các phân tử giảm."],"optionsRaw":["Khí thực hiện công và nội năng của khí tăng.","Khí thực hiện công và nội năng của khí giảm.","Khí nhận công và khoảng cách trung bình giữa các phân tử tăng.","Khí nhận công và động năng trung bình của các phân tử giảm."],"correctIndex":0,"correctAnswer":"Khí thực hiện công và nội năng của khí tăng.","subQuestions":[],"solutionHtml":"Dãn nở đẳng áp làm thể tích tăng ($V$ tăng nên khí thực hiện công) và nhiệt độ tuyệt đối tăng ($T$ tăng nên nội năng tăng).","rawSolution":"Dãn nở đẳng áp làm thể tích tăng ($V$ tăng nên khí thực hiện công) và nhiệt độ tuyệt đối tăng ($T$ tăng nên nội năng tăng)."}]},{"blockId":"single_9f746fdf-fa74-4cb0-b487-c2b0b006b39e_10","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"9f746fdf-fa74-4cb0-b487-c2b0b006b39e","type":"mcq","level":"B","chapterName":"Đề thi ĐH 2027","points":0.25,"textHtml":"Đẳng quá trình là quá trình biến đổi trạng thái của một khối khí xác định trong đó","rawText":"Đẳng quá trình là quá trình biến đổi trạng thái của một khối khí xác định trong đó","ownImageUrl":"","optionsHtml":["chỉ có hai thông số biến đổi còn một thông số không đổi.","chỉ có một thông số biến đổi còn hai thông số không đổi.","cả ba thông số đều thay đổi.","cả ba thông số đều không đổi."],"optionsRaw":["chỉ có hai thông số biến đổi còn một thông số không đổi.","chỉ có một thông số biến đổi còn hai thông số không đổi.","cả ba thông số đều thay đổi.","cả ba thông số đều không đổi."],"correctIndex":0,"correctAnswer":"chỉ có hai thông số biến đổi còn một thông số không đổi.","subQuestions":[],"solutionHtml":"Đẳng quá trình là quá trình biến đổi trạng thái mà trong đó một thông số trạng thái được giữ không đổi, hai thông số còn lại biến đổi.","rawSolution":"Đẳng quá trình là quá trình biến đổi trạng thái mà trong đó một thông số trạng thái được giữ không đổi, hai thông số còn lại biến đổi."}]},{"blockId":"single_b5b6f27b-3795-444f-b9fd-1ba0f846a9da_11","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"b5b6f27b-3795-444f-b9fd-1ba0f846a9da","type":"mcq","level":"H","chapterName":"Đề thi ĐH 2027","points":0.25,"textHtml":"Chọn phát biểu sai. Biết nhiệt độ nóng chảy và nhiệt nóng chảy riêng của một kim loại có thể giúp người ta","rawText":"Chọn phát biểu sai. Biết nhiệt độ nóng chảy và nhiệt nóng chảy riêng của một kim loại có thể giúp người ta","ownImageUrl":"","optionsHtml":["ước tính năng lượng cần cung cấp khi nung chảy một lượng kim loại xác định.","lựa chọn chế độ nhiệt thích hợp trong quá trình nung chảy và đúc kim loại.","xác định nhiệt độ của kim loại sau khi nhận một nhiệt lượng bất kì.","ước tính thời gian cần thiết để nung chảy kim loại khi biết công suất cung cấp nhiệt của lò nung."],"optionsRaw":["ước tính năng lượng cần cung cấp khi nung chảy một lượng kim loại xác định.","lựa chọn chế độ nhiệt thích hợp trong quá trình nung chảy và đúc kim loại.","xác định nhiệt độ của kim loại sau khi nhận một nhiệt lượng bất kì.","ước tính thời gian cần thiết để nung chảy kim loại khi biết công suất cung cấp nhiệt của lò nung."],"correctIndex":2,"correctAnswer":"xác định nhiệt độ của kim loại sau khi nhận một nhiệt lượng bất kì.","subQuestions":[],"solutionHtml":"Nhiệt độ của vật còn phụ thuộc nhiệt độ ban đầu, quá trình chuyển pha và nhiệt dung riêng/nhiệt lượng truyền mất mát nên không thể xác định mọi nhiệt độ sau một nhiệt lượng bất kì chỉ từ nhiệt độ và nhiệt nóng chảy riêng.","rawSolution":"Nhiệt độ của vật còn phụ thuộc nhiệt độ ban đầu, quá trình chuyển pha và nhiệt dung riêng/nhiệt lượng truyền mất mát nên không thể xác định mọi nhiệt độ sau một nhiệt lượng bất kì chỉ từ nhiệt độ và nhiệt nóng chảy riêng."}]},{"blockId":"single_43912412-23bb-49fd-9a41-2cace75aa25c_12","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"43912412-23bb-49fd-9a41-2cace75aa25c","type":"mcq","level":"B","chapterName":"Đề thi ĐH 2027","points":0.25,"textHtml":"Đường nào mô tả quá trình đẳng tích?","rawText":"Đường nào mô tả quá trình đẳng tích?","ownImageUrl":"https://kosgiekqtutjegalbxyq.supabase.co/storage/v1/object/public/quiz-images/94bdcbd0-d27f-4e23-95ea-4886c9f1f88b.png","optionsHtml":["Hình H1.","Hình H2.","Hình H3.","Hình H4."],"optionsRaw":["Hình H1.","Hình H2.","Hình H3.","Hình H4."],"correctIndex":2,"correctAnswer":"Hình H3.","subQuestions":[],"solutionHtml":"Quá trình đẳng tích có thể tích không đổi nên trong hệ $(p, V)$ là đường thẳng vuông góc với trục $OV$ (Hình H1).","rawSolution":"Quá trình đẳng tích có thể tích không đổi nên trong hệ $(p, V)$ là đường thẳng vuông góc với trục $OV$ (Hình H1)."}]},{"blockId":"single_aca3fc91-b410-4036-b1cf-f151387e2c43_13","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"aca3fc91-b410-4036-b1cf-f151387e2c43","type":"mcq","level":"H","chapterName":"Đề thi ĐH 2027","points":0.25,"textHtml":"Một khối khí lí tưởng xác định biến đổi theo quá trình đẳng nhiệt từ trạng thái $1$ sang trạng thái $2$. Phát biểu nào sau đây là đúng?","rawText":"Một khối khí lí tưởng xác định biến đổi theo quá trình đẳng nhiệt từ trạng thái $1$ sang trạng thái $2$. Phát biểu nào sau đây là đúng?","ownImageUrl":"","optionsHtml":["Khi thể tích của khối khí tăng thì mật độ phân tử của khí tăng.","Tích của áp suất và thể tích của khối khí không đổi.","Khoảng cách trung bình giữa các phân tử khí luôn không đổi.","Nội năng của khối khí thay đổi khi thể tích của khí thay đổi."],"optionsRaw":["Khi thể tích của khối khí tăng thì mật độ phân tử của khí tăng.","Tích của áp suất và thể tích của khối khí không đổi.","Khoảng cách trung bình giữa các phân tử khí luôn không đổi.","Nội năng của khối khí thay đổi khi thể tích của khí thay đổi."],"correctIndex":1,"correctAnswer":"Tích của áp suất và thể tích của khối khí không đổi.","subQuestions":[],"solutionHtml":"Theo định luật Boyle, với lượng khí lí tưởng xác định trong quá trình đẳng nhiệt, tích $pV$ không đổi.","rawSolution":"Theo định luật Boyle, với lượng khí lí tưởng xác định trong quá trình đẳng nhiệt, tích $pV$ không đổi."}]},{"blockId":"single_e0484aa0-7fa4-4d6b-9893-c890c212e5bd_14","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"e0484aa0-7fa4-4d6b-9893-c890c212e5bd","type":"mcq","level":"B","chapterName":"Đề thi ĐH 2027","points":0.25,"textHtml":"Khi đo nhiệt độ của cùng một vật bằng các thang nhiệt độ khác nhau, phát biểu nào sau đây là đúng?","rawText":"Khi đo nhiệt độ của cùng một vật bằng các thang nhiệt độ khác nhau, phát biểu nào sau đây là đúng?","ownImageUrl":"","optionsHtml":["Số chỉ nhiệt độ luôn giống nhau.","Số chỉ nhiệt độ có thể khác nhau do cách quy ước của mỗi thang nhiệt độ.","Nhiệt độ thực của vật thay đổi theo thang nhiệt độ được sử dụng.","Chỉ có thang Celsius mới dùng để đo nhiệt độ."],"optionsRaw":["Số chỉ nhiệt độ luôn giống nhau.","Số chỉ nhiệt độ có thể khác nhau do cách quy ước của mỗi thang nhiệt độ.","Nhiệt độ thực của vật thay đổi theo thang nhiệt độ được sử dụng.","Chỉ có thang Celsius mới dùng để đo nhiệt độ."],"correctIndex":1,"correctAnswer":"Số chỉ nhiệt độ có thể khác nhau do cách quy ước của mỗi thang nhiệt độ.","subQuestions":[],"solutionHtml":"Mỗi thang nhiệt độ có điểm mốc và độ chia khác nhau nên số chỉ có thể khác nhau, còn mức độ nóng lạnh thực tế của vật không đổi.","rawSolution":"Mỗi thang nhiệt độ có điểm mốc và độ chia khác nhau nên số chỉ có thể khác nhau, còn mức độ nóng lạnh thực tế của vật không đổi."}]},{"blockId":"single_97052d04-d843-48e4-8876-c6605445adbe_15","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"97052d04-d843-48e4-8876-c6605445adbe","type":"mcq","level":"H","chapterName":"Đề thi ĐH 2027","points":0.25,"textHtml":"Một nhóm học sinh dùng dây điện trở để đun nước trong nhiệt lượng kế. Nhiệt dung riêng của nước được xác định theo công thức: $c=\\frac{UIt}{m\\Delta T}$, trong đó $U$ là hiệu điện thế, $I$ là cường độ dòng điện, $t$ là thời gian đun, $m$ là khối lượng nước và $\\Delta T$ là độ tăng nhiệt độ của nước. Phát biểu nào sau đây là sai?","rawText":"Một nhóm học sinh dùng dây điện trở để đun nước trong nhiệt lượng kế. Nhiệt dung riêng của nước được xác định theo công thức: $c=\\frac{UIt}{m\\Delta T}$, trong đó $U$ là hiệu điện thế, $I$ là cường độ dòng điện, $t$ là thời gian đun, $m$ là khối lượng nước và $\\Delta T$ là độ tăng nhiệt độ của nước. Phát biểu nào sau đây là sai?","ownImageUrl":"https://i.ibb.co/kVT25F1G/blob.png","optionsHtml":["Giá trị $c$ đo được bằng công thức trên lớn hơn giá trị thực.","Nhiệt độ nước càng lớn thì nhiệt lượng hao phí ra môi trường càng lớn.","Nhiệt dung riêng của nước tăng khi khối lượng nước giảm.","Nhiệt lượng dây điện trở tỏa ra tỉ lệ thuận với thời gian đun $t$."],"optionsRaw":["Giá trị $c$ đo được bằng công thức trên lớn hơn giá trị thực.","Nhiệt độ nước càng lớn thì nhiệt lượng hao phí ra môi trường càng lớn.","Nhiệt dung riêng của nước tăng khi khối lượng nước giảm.","Nhiệt lượng dây điện trở tỏa ra tỉ lệ thuận với thời gian đun $t$."],"correctIndex":2,"correctAnswer":"Nhiệt dung riêng của nước tăng khi khối lượng nước giảm.","subQuestions":[],"solutionHtml":"Nhiệt dung riêng là tính chất đặc trưng của chất lỏng, không phụ thuộc vào khối lượng nước $m$.","rawSolution":"Nhiệt dung riêng là tính chất đặc trưng của chất lỏng, không phụ thuộc vào khối lượng nước $m$."}]},{"blockId":"single_3fb1d886-9f80-467b-9005-90e39e91debe_16","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"3fb1d886-9f80-467b-9005-90e39e91debe","type":"mcq","level":"H","chapterName":"Đề thi ĐH 2027","points":0.25,"textHtml":"Khi đo nhiệt độ bằng nhiệt kế, cách làm nào sau đây cho kết quả đo đáng tin cậy nhất?","rawText":"Khi đo nhiệt độ bằng nhiệt kế, cách làm nào sau đây cho kết quả đo đáng tin cậy nhất?","ownImageUrl":"","optionsHtml":["Chọn nhiệt kế có giới hạn đo càng lớn càng tốt.","Đọc kết quả ngay khi nhiệt kế vừa tiếp xúc với vật.","Đo nhiều lần trong cùng điều kiện và xử lí các kết quả đo.","Chỉ cần sử dụng nhiệt kế có độ chia nhỏ nhất nhỏ là có thể loại bỏ sai số."],"optionsRaw":["Chọn nhiệt kế có giới hạn đo càng lớn càng tốt.","Đọc kết quả ngay khi nhiệt kế vừa tiếp xúc với vật.","Đo nhiều lần trong cùng điều kiện và xử lí các kết quả đo.","Chỉ cần sử dụng nhiệt kế có độ chia nhỏ nhất nhỏ là có thể loại bỏ sai số."],"correctIndex":2,"correctAnswer":"Đo nhiều lần trong cùng điều kiện và xử lí các kết quả đo.","subQuestions":[],"solutionHtml":"Lặp lại phép đo nhiều lần trong cùng điều kiện và xử lí số liệu (tính giá trị trung bình, sai số) giúp giảm sai số ngẫu nhiên và tăng độ tin cậy.","rawSolution":"Lặp lại phép đo nhiều lần trong cùng điều kiện và xử lí số liệu (tính giá trị trung bình, sai số) giúp giảm sai số ngẫu nhiên và tăng độ tin cậy."}]},{"blockId":"single_0fe5726a-fd08-4d26-8bd4-45d56e6c18b1_17","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"0fe5726a-fd08-4d26-8bd4-45d56e6c18b1","type":"mcq","level":"H","chapterName":"Đề thi ĐH 2027","points":0.25,"textHtml":"Học sinh sử dụng một xilanh chia độ và một áp kế như hình bên để nghiên cứu mối quan hệ giữa áp suất và thể tích của khí khi nhiệt độ không đổi. Học sinh thực hiện thao tác sau:<br>a. Đẩy pit-tông và ghi lại nhiều cặp giá trị thể tích trên xilanh và áp suất tương ứng trên áp kế.<br>b. Bôi đều dầu bôi trơn lên pit-tông và di chuyển pit-tông đến toàn bộ thang đo của xilanh.<br>c. Kết nối xilanh với áp kế.<br>Thứ tự đúng các thao tác là","rawText":"Học sinh sử dụng một xilanh chia độ và một áp kế như hình bên để nghiên cứu mối quan hệ giữa áp suất và thể tích của khí khi nhiệt độ không đổi. Học sinh thực hiện thao tác sau:\na. Đẩy pit-tông và ghi lại nhiều cặp giá trị thể tích trên xilanh và áp suất tương ứng trên áp kế.\nb. Bôi đều dầu bôi trơn lên pit-tông và di chuyển pit-tông đến toàn bộ thang đo của xilanh.\nc. Kết nối xilanh với áp kế.\nThứ tự đúng các thao tác là","ownImageUrl":"https://i.ibb.co/S70NMNqX/blob.png","optionsHtml":["b, c, a.","b, a, c.","c, a, b.","c, b, a."],"optionsRaw":["b, c, a.","b, a, c.","c, a, b.","c, b, a."],"correctIndex":0,"correctAnswer":"b, c, a.","subQuestions":[],"solutionHtml":"Chuẩn bị bôi trơn và kiểm tra hành trình pít-tông (b), sau đó kết nối kín với áp kế (c), cuối cùng mới đẩy pít-tông và ghi số liệu (a).","rawSolution":"Chuẩn bị bôi trơn và kiểm tra hành trình pít-tông (b), sau đó kết nối kín với áp kế (c), cuối cùng mới đẩy pít-tông và ghi số liệu (a)."}]},{"blockId":"single_913b1f6c-8ad7-4890-89dd-4faa56e519e8_18","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"913b1f6c-8ad7-4890-89dd-4faa56e519e8","type":"group-tf","level":"H","chapterName":"Đề thi ĐH 2027","points":1,"textHtml":"Năm 1827, Robert Brown khi quan sát các hạt phấn hoa trong nước bằng kính hiển vi đã nhận thấy rằng chúng chuyển động không ngừng.","rawText":"Năm 1827, Robert Brown khi quan sát các hạt phấn hoa trong nước bằng kính hiển vi đã nhận thấy rằng chúng chuyển động không ngừng.","ownImageUrl":"","optionsHtml":[],"optionsRaw":[],"correctIndex":0,"correctAnswer":"","subQuestions":[{"id":"bf54d109-ed1f-47bf-bd86-3f913fc301a3","level":"H","textHtml":"Chuyển động hỗn loạn của các hạt phấn hoa và phân tử nước được gọi là chuyển động Brown.","rawText":"Chuyển động hỗn loạn của các hạt phấn hoa và phân tử nước được gọi là chuyển động Brown.","correctAnswer":"False"},{"id":"7a4a0892-ff17-4e85-8605-38648e30a720","level":"H","textHtml":"Các hạt phấn hoa chuyển động với quỹ đạo là đường gấp khúc không theo một trật tự nào.","rawText":"Các hạt phấn hoa chuyển động với quỹ đạo là đường gấp khúc không theo một trật tự nào.","correctAnswer":"True"},{"id":"b77ec134-852f-4689-96e3-6e2551ad6b9b","level":"H","textHtml":"Các phân tử nước có kích thước lớn hơn nhiều so với hạt phấn hoa nên khi va đập sẽ làm hạt phấn hoa chuyển động hỗn loạn.","rawText":"Các phân tử nước có kích thước lớn hơn nhiều so với hạt phấn hoa nên khi va đập sẽ làm hạt phấn hoa chuyển động hỗn loạn.","correctAnswer":"False"},{"id":"6123295f-0d97-49ab-a436-45d82ee42d30","level":"H","textHtml":"Nhiệt độ nước càng cao thì phân tử nước chuyển động càng nhanh và hỗn loạn hơn nên hạt phấn hoa cũng sẽ chuyển động nhanh hơn và hỗn loạn hơn.","rawText":"Nhiệt độ nước càng cao thì phân tử nước chuyển động càng nhanh và hỗn loạn hơn nên hạt phấn hoa cũng sẽ chuyển động nhanh hơn và hỗn loạn hơn.","correctAnswer":"True"}],"solutionHtml":"a) Sai: Chuyển động Brown là chuyển động của các hạt nhẹ lơ lửng (hạt phấn hoa), không phải bản thân chuyển động của các phân tử nước. b) Đúng: Quỹ đạo của hạt phấn hoa là đường gấp khúc hỗn loạn. c) Sai: Phân tử nước có kích thước rất nhỏ so với hạt phấn hoa. d) Đúng: Nhiệt độ cao hơn làm phân tử nước chuyển động nhanh hơn nên va chạm mạnh hơn làm hạt phấn hoa chuyển động nhanh và hỗn loạn hơn.","rawSolution":"a) Sai: Chuyển động Brown là chuyển động của các hạt nhẹ lơ lửng (hạt phấn hoa), không phải bản thân chuyển động của các phân tử nước. b) Đúng: Quỹ đạo của hạt phấn hoa là đường gấp khúc hỗn loạn. c) Sai: Phân tử nước có kích thước rất nhỏ so với hạt phấn hoa. d) Đúng: Nhiệt độ cao hơn làm phân tử nước chuyển động nhanh hơn nên va chạm mạnh hơn làm hạt phấn hoa chuyển động nhanh và hỗn loạn hơn."}]},{"blockId":"single_dd7fc343-1539-4a47-9131-8c13632413fb_19","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"dd7fc343-1539-4a47-9131-8c13632413fb","type":"group-tf","level":"H","chapterName":"Đề thi ĐH 2027","points":1,"textHtml":"Các nội dung sau đề cập đến khí lí tưởng, phát biểu nào là đúng, phát biểu nào là sai?","rawText":"Các nội dung sau đề cập đến khí lí tưởng, phát biểu nào là đúng, phát biểu nào là sai?","ownImageUrl":"","optionsHtml":[],"optionsRaw":[],"correctIndex":0,"correctAnswer":"","subQuestions":[{"id":"9395decd-73b4-44ec-80fc-5259125d3659","level":"H","textHtml":"Có thể xem các phân tử khí lí tưởng là những chất điểm vì kích thước của chúng rất nhỏ so với khoảng cách trung bình giữa các phân tử.","rawText":"Có thể xem các phân tử khí lí tưởng là những chất điểm vì kích thước của chúng rất nhỏ so với khoảng cách trung bình giữa các phân tử.","correctAnswer":"True"},{"id":"7e05d8d1-a9ea-4433-a99b-4b12dd83f83f","level":"H","textHtml":"Giữa hai lần va chạm liên tiếp, các phân tử khí chuyển động gần như thẳng đều và có thể bỏ qua lực tương tác giữa chúng.","rawText":"Giữa hai lần va chạm liên tiếp, các phân tử khí chuyển động gần như thẳng đều và có thể bỏ qua lực tương tác giữa chúng.","correctAnswer":"True"},{"id":"066be0f1-ed23-42b3-b7c4-2de59dea02e5","level":"H","textHtml":"Khi các phân tử khí lí tưởng va chạm với thành bình gây nên áp suất chất khí, va chạm được coi là hoàn toàn đàn hồi nên động lượng của mỗi phân tử khí được bảo toàn.","rawText":"Khi các phân tử khí lí tưởng va chạm với thành bình gây nên áp suất chất khí, va chạm được coi là hoàn toàn đàn hồi nên động lượng của mỗi phân tử khí được bảo toàn.","correctAnswer":"False"},{"id":"a9b14d19-97da-4391-bc33-bcc6537afff6","level":"H","textHtml":"Mô hình khí lí tưởng mô tả khí thực càng chính xác khi áp suất của khí càng lớn và nhiệt độ càng thấp.","rawText":"Mô hình khí lí tưởng mô tả khí thực càng chính xác khi áp suất của khí càng lớn và nhiệt độ càng thấp.","correctAnswer":"False"}],"solutionHtml":"a) Đúng: Giả thuyết mô hình khí lí tưởng. b) Đúng: Chuyển động thẳng đều giữa hai va chạm. c) Sai: Va chạm đàn hồi bảo toàn động năng của phân tử, nhưng động lượng của phân tử đổi hướng/độ biến thiên động lượng truyền cho thành bình nên động lượng riêng của từng phân tử không bảo toàn. d) Sai: Khí thực gần với khí lí tưởng nhất ở áp suất thấp và nhiệt độ cao.","rawSolution":"a) Đúng: Giả thuyết mô hình khí lí tưởng. b) Đúng: Chuyển động thẳng đều giữa hai va chạm. c) Sai: Va chạm đàn hồi bảo toàn động năng của phân tử, nhưng động lượng của phân tử đổi hướng/độ biến thiên động lượng truyền cho thành bình nên động lượng riêng của từng phân tử không bảo toàn. d) Sai: Khí thực gần với khí lí tưởng nhất ở áp suất thấp và nhiệt độ cao."}]},{"blockId":"single_14310c40-6c07-4b8a-b2d7-7fe68ebd0234_20","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"14310c40-6c07-4b8a-b2d7-7fe68ebd0234","type":"group-tf","level":"VD","chapterName":"Đề thi ĐH 2027","points":1,"textHtml":"Một thùng xốp có chứa nước và một lượng nước đá đang tan ở $0^{\\circ}$ C. Người ta dùng thùng xốp để ướp lạnh một số chai nước có nhiệt độ ban đầu $t&gt;0^{\\circ}$ C. Sau một thời gian, hệ đạt trạng thái cân bằng nhiệt. Bỏ qua sự trao đổi nhiệt giữa hệ với môi trường và nhiệt dung của vỏ chai.","rawText":"Một thùng xốp có chứa nước và một lượng nước đá đang tan ở $0^{\\circ}$ C. Người ta dùng thùng xốp để ướp lạnh một số chai nước có nhiệt độ ban đầu $t>0^{\\circ}$ C. Sau một thời gian, hệ đạt trạng thái cân bằng nhiệt. Bỏ qua sự trao đổi nhiệt giữa hệ với môi trường và nhiệt dung của vỏ chai.","ownImageUrl":"https://i.ibb.co/HfX6Yfd8/blob.png","optionsHtml":[],"optionsRaw":[],"correctIndex":0,"correctAnswer":"","subQuestions":[{"id":"287fa5b8-3c5b-4376-bc2c-ca97316155d5","level":"VD","textHtml":"Trong quá trình ướp lạnh, nước trong các chai truyền nhiệt lượng cho hỗn hợp nước và nước đá trong thùng.","rawText":"Trong quá trình ướp lạnh, nước trong các chai truyền nhiệt lượng cho hỗn hợp nước và nước đá trong thùng.","correctAnswer":"True"},{"id":"866bcf28-75ce-4d6b-a873-9727cd648629","level":"VD","textHtml":"Trong thời gian nước đá đang nóng chảy, nước đá nhận nhiệt nhưng nhiệt độ của nước đá không thay đổi.","rawText":"Trong thời gian nước đá đang nóng chảy, nước đá nhận nhiệt nhưng nhiệt độ của nước đá không thay đổi.","correctAnswer":"True"},{"id":"df4ffaa9-5425-4798-b974-c8d2cf80e99e","level":"VD","textHtml":"Nếu khi cân bằng nhiệt vẫn còn nước đá thì khối lượng nước đá đã tan $m$ được xác định từ phương trình: $M.c.t=m\\lambda$ trong đó $M$ là tổng khối lượng nước trong các chai, $c$ là nhiệt dung riêng của nước và $\\lambda$ là nhiệt nóng chảy riêng của nước đá","rawText":"Nếu khi cân bằng nhiệt vẫn còn nước đá thì khối lượng nước đá đã tan $m$ được xác định từ phương trình: $M.c.t=m\\lambda$ trong đó $M$ là tổng khối lượng nước trong các chai, $c$ là nhiệt dung riêng của nước và $\\lambda$ là nhiệt nóng chảy riêng của nước đá","correctAnswer":"True"},{"id":"3c3393f9-f3c8-431b-9568-578144a27677","level":"VD","textHtml":"Khi hệ đã đạt cân bằng nhiệt và vẫn còn nước đá, nếu lấy một số chai nước ra khỏi thùng thì nhiệt độ của các chai còn lại sẽ tiếp tục giảm xuống dưới $0^{\\circ}$ C","rawText":"Khi hệ đã đạt cân bằng nhiệt và vẫn còn nước đá, nếu lấy một số chai nước ra khỏi thùng thì nhiệt độ của các chai còn lại sẽ tiếp tục giảm xuống dưới $0^{\\circ}$ C","correctAnswer":"False"}],"solutionHtml":"a) Đúng: Nước trong chai có nhiệt độ $t &gt; 0^{\\circ}$ C cao hơn hỗn hợp nước - đá ở $0^{\\circ}$ C nên truyền nhiệt. b) Đúng: Nhiệt độ nóng chảy của nước đá giữ ở $0^{\\circ}$ C. c) Đúng: Nhiệt tỏa ra của nước trong chai hạ từ $t^{\\circ}$ C xuống $0^{\\circ}$ C bằng nhiệt nóng chảy của lượng đá tan $m$ (nếu cân bằng nhiệt tại $0^{\\circ}$ C). d) Sai: Hệ cân bằng nhiệt ở $0^{\\circ}$ C và vẫn còn đá nên nhiệt độ giữ ở $0^{\\circ}$ C, không giảm xuống dưới $0^{\\circ}$ C.","rawSolution":"a) Đúng: Nước trong chai có nhiệt độ $t > 0^{\\circ}$ C cao hơn hỗn hợp nước - đá ở $0^{\\circ}$ C nên truyền nhiệt. b) Đúng: Nhiệt độ nóng chảy của nước đá giữ ở $0^{\\circ}$ C. c) Đúng: Nhiệt tỏa ra của nước trong chai hạ từ $t^{\\circ}$ C xuống $0^{\\circ}$ C bằng nhiệt nóng chảy của lượng đá tan $m$ (nếu cân bằng nhiệt tại $0^{\\circ}$ C). d) Sai: Hệ cân bằng nhiệt ở $0^{\\circ}$ C và vẫn còn đá nên nhiệt độ giữ ở $0^{\\circ}$ C, không giảm xuống dưới $0^{\\circ}$ C."}]},{"blockId":"single_c5e158f9-5a5c-4947-ac76-0b6ab491ed5e_21","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"c5e158f9-5a5c-4947-ac76-0b6ab491ed5e","type":"group-tf","level":"VD","chapterName":"Đề thi ĐH 2027","points":1,"textHtml":"Một học sinh tiến hành thí nghiệm khảo sát các định luật chất khí bằng cách sử dụng một xilanh trong suốt có vạch chia thể tích. Bên trong xilanh chứa một lượng không khí xác định, được nhốt kín bởi một pít-tông nhẹ, di chuyển không ma sát. Xilanh được kết nối đồng bộ với cảm biến áp suất và nhiệt kế điện tử. Thí nghiệm được tiến hành liên tục qua hai giai đoạn:<br>Giai đoạn 1: Khối khí ban đầu có thể tích $V_{1}$, nhiệt độ $T_{1}$ và áp suất $p_{1}$. Học sinh ấn pít-tông thật chậm để thể tích khối khí giảm xuống còn $V_{2}$, trong khi vẫn duy trì nhiệt độ môi trường ổn định ở mức $T_{1}$<br>Giai đoạn 2: Chốt chặt pít-tông ở vị trí $V_{2}$. Nhúng toàn bộ xilanh vào một chậu nước nóng để tăng nhiệt độ khối khí lên đến $T_{2}$ và đợi hệ đạt trạng thái cân bằng nhiệt.","rawText":"Một học sinh tiến hành thí nghiệm khảo sát các định luật chất khí bằng cách sử dụng một xilanh trong suốt có vạch chia thể tích. Bên trong xilanh chứa một lượng không khí xác định, được nhốt kín bởi một pít-tông nhẹ, di chuyển không ma sát. Xilanh được kết nối đồng bộ với cảm biến áp suất và nhiệt kế điện tử. Thí nghiệm được tiến hành liên tục qua hai giai đoạn:\nGiai đoạn 1: Khối khí ban đầu có thể tích $V_{1}$, nhiệt độ $T_{1}$ và áp suất $p_{1}$. Học sinh ấn pít-tông thật chậm để thể tích khối khí giảm xuống còn $V_{2}$, trong khi vẫn duy trì nhiệt độ môi trường ổn định ở mức $T_{1}$\nGiai đoạn 2: Chốt chặt pít-tông ở vị trí $V_{2}$. Nhúng toàn bộ xilanh vào một chậu nước nóng để tăng nhiệt độ khối khí lên đến $T_{2}$ và đợi hệ đạt trạng thái cân bằng nhiệt.","ownImageUrl":"https://kosgiekqtutjegalbxyq.supabase.co/storage/v1/object/public/quiz-images/0e6591ee-3f84-4a67-8aaa-c58e21ce6bd5.png","optionsHtml":[],"optionsRaw":[],"correctIndex":0,"correctAnswer":"","subQuestions":[{"id":"9d57e5b5-0cd5-40e9-956b-4ff54040a1e9","level":"VD","textHtml":"Trong giai đoạn 1, thao tác ấn pít-tông “thật chậm” giúp hệ có đủ thời gian trao đổi nhiệt với môi trường, do đó quá trình biến đổi trạng thái của lượng khí được xem là quá trình đẳng nhiệt.","rawText":"Trong giai đoạn 1, thao tác ấn pít-tông “thật chậm” giúp hệ có đủ thời gian trao đổi nhiệt với môi trường, do đó quá trình biến đổi trạng thái của lượng khí được xem là quá trình đẳng nhiệt.","correctAnswer":"True"},{"id":"1b5992a1-e355-4fb6-8525-d073c7d7870f","level":"VD","textHtml":"Ở giai đoạn (1), áp suất và thể tích khối khí liên hệ với nhau theo hệ thức: $p_{1}V_{1}=p_{2}V_{2}$.","rawText":"Ở giai đoạn (1), áp suất và thể tích khối khí liên hệ với nhau theo hệ thức: $p_{1}V_{1}=p_{2}V_{2}$.","correctAnswer":"True"},{"id":"2bfbc18d-79d4-4b2d-8294-9166c787505c","level":"VD","textHtml":"Trong giai đoạn 2, khối khí trải qua quá trình đẳng tích. Áp suất của khối khí sẽ tăng tỉ lệ thuận với sự gia tăng của nhiệt độ đo bằng thang Celsius","rawText":"Trong giai đoạn 2, khối khí trải qua quá trình đẳng tích. Áp suất của khối khí sẽ tăng tỉ lệ thuận với sự gia tăng của nhiệt độ đo bằng thang Celsius","correctAnswer":"False"},{"id":"1a2922aa-cfa5-468e-9c9b-0995863d191e","level":"VD","textHtml":"Giả sử trong lúc thực hiện giai đoạn 2, gioăng cao su bị hở khiến một lượng nhỏ không khí bị rò rỉ ra ngoài. Khi hệ đạt cân bằng ở nhiệt độ $T_{3}$ giá trị biểu thức $\\frac{p_{3}V_{3}}{T_{3}}$ tính từ các số liệu cảm biến lúc này sẽ nhỏ hơn giá trị $\\frac{p_{2}V_{2}}{T_{2}}$ ở đầu giai đoạn 2.","rawText":"Giả sử trong lúc thực hiện giai đoạn 2, gioăng cao su bị hở khiến một lượng nhỏ không khí bị rò rỉ ra ngoài. Khi hệ đạt cân bằng ở nhiệt độ $T_{3}$ giá trị biểu thức $\\frac{p_{3}V_{3}}{T_{3}}$ tính từ các số liệu cảm biến lúc này sẽ nhỏ hơn giá trị $\\frac{p_{2}V_{2}}{T_{2}}$ ở đầu giai đoạn 2.","correctAnswer":"True"}],"solutionHtml":"a) Đúng: Nén chậm giữ nhiệt độ không đổi ở $T_1$. b) Đúng: Đẳng nhiệt tuân theo định luật Boyle $p_1V_1 = p_2V_2$. c) Sai: Đẳng tích có áp suất tỉ lệ thuận với nhiệt độ tuyệt đối $T$ (Kelvin), không tỉ lệ thuận với nhiệt độ Celsius $t(^{\\circ}C)$. d) Đúng: Lượng khí thoát ra làm số mol $n$ giảm nên $\\frac{pV}{T} = nR$ giảm.","rawSolution":"a) Đúng: Nén chậm giữ nhiệt độ không đổi ở $T_1$. b) Đúng: Đẳng nhiệt tuân theo định luật Boyle $p_1V_1 = p_2V_2$. c) Sai: Đẳng tích có áp suất tỉ lệ thuận với nhiệt độ tuyệt đối $T$ (Kelvin), không tỉ lệ thuận với nhiệt độ Celsius $t(^{\\circ}C)$. d) Đúng: Lượng khí thoát ra làm số mol $n$ giảm nên $\\frac{pV}{T} = nR$ giảm."}]},{"blockId":"group_60bdff20-11c5-4db8-bf5c-9f68f2504bc2_22","isSharedGroup":true,"contextHtml":"Chiều cao của cột thủy ngân trong nhiệt kế thủy ngân thay đổi theo nhiệt độ. Ứng với hai vạch có nhiệt độ là $0^{\\circ}\\text{C}$ và $100^{\\circ}\\text{C}$ thì chiều cao của cột thủy ngân trong nhiệt kế là $2\\text{ cm}$ và $22\\text{ cm}$.","sharedImageUrl":"","questions":[{"id":"60bdff20-11c5-4db8-bf5c-9f68f2504bc2","type":"short","level":"VD","chapterName":"Đề thi ĐH 2027","points":0.25,"textHtml":"Khi nhiệt độ tăng thêm $1^{\\circ}$ C, chiều cao cột thủy ngân trong nhiệt kế tăng thêm bao nhiêu milimét?","rawText":"Khi nhiệt độ tăng thêm $1^{\\circ}$ C, chiều cao cột thủy ngân trong nhiệt kế tăng thêm bao nhiêu milimét?","ownImageUrl":"","optionsHtml":[],"optionsRaw":[],"correctIndex":0,"correctAnswer":"2","subQuestions":[],"solutionHtml":"Khi nhiệt độ tăng $100^{\\circ}$ C, chiều cao cột thủy ngân tăng $22 - 2 = 20 cm = 200$ mm. Vậy ứng với $1^{\\circ}$ C, chiều cao tăng thêm $\\frac{200}{100} = 2$ mm.","rawSolution":"Khi nhiệt độ tăng $100^{\\circ}$ C, chiều cao cột thủy ngân tăng $22 - 2 = 20 cm = 200$ mm. Vậy ứng với $1^{\\circ}$ C, chiều cao tăng thêm $\\frac{200}{100} = 2$ mm."},{"id":"6440280a-a039-4fa1-a482-0922ec9b7686","type":"short","level":"VD","chapterName":"Đề thi ĐH 2027","points":0.25,"textHtml":"Khi sử dụng nhiệt kế này để đo nhiệt độ cơ thể của một em bé đang bị sốt thì thấy cột thủy ngân cao $9{,}9$ cm. Trong thang nhiệt độ Kelvin, nhiệt độ cơ thể em bé khi đó là bao nhiêu? Làm tròn kết quả đến hàng đơn vị.","rawText":"Khi sử dụng nhiệt kế này để đo nhiệt độ cơ thể của một em bé đang bị sốt thì thấy cột thủy ngân cao $9{,}9$ cm. Trong thang nhiệt độ Kelvin, nhiệt độ cơ thể em bé khi đó là bao nhiêu? Làm tròn kết quả đến hàng đơn vị.","ownImageUrl":"","optionsHtml":[],"optionsRaw":[],"correctIndex":0,"correctAnswer":"313","subQuestions":[],"solutionHtml":"Độ tăng chiều cao so với mốc $0^{\\circ}$ C là $9{,}9 - 2 = 7{,}9 cm = 79$ mm. Nhiệt độ Celsius là $t = \\frac{79}{2} = 39{,}5^{\\circ}$ C. Đổi sang thang Kelvin: $T = 39{,}5 + 273 = 312{,}5 K \\approx 313$ K.","rawSolution":"Độ tăng chiều cao so với mốc $0^{\\circ}$ C là $9{,}9 - 2 = 7{,}9 cm = 79$ mm. Nhiệt độ Celsius là $t = \\frac{79}{2} = 39{,}5^{\\circ}$ C. Đổi sang thang Kelvin: $T = 39{,}5 + 273 = 312{,}5 K \\approx 313$ K."}]},{"blockId":"group_3a045d14-8b32-4fa3-8d99-e0a63ea0641f_24","isSharedGroup":true,"contextHtml":"Một khối khí lý tưởng ban đầu có thể tích $10\\text{ lít}$, áp suất $5\\text{ atm}$, nhiệt độ $300\\text{ K}$ biến đổi trạng thái qua hai quá trình liên tiếp được biểu diễn bằng đồ thị hình bên.","sharedImageUrl":"https://kosgiekqtutjegalbxyq.supabase.co/storage/v1/object/public/quiz-images/6127d3d2-fff2-4a7d-9762-08c4117c4e3c.png","questions":[{"id":"3a045d14-8b32-4fa3-8d99-e0a63ea0641f","type":"short","level":"VD","chapterName":"Đề thi ĐH 2027","points":0.25,"textHtml":"Thể tích của khối khí ở trạng thái $(3)$ là bao nhiêu lít?","rawText":"Thể tích của khối khí ở trạng thái $(3)$ là bao nhiêu lít?","ownImageUrl":"","optionsHtml":[],"optionsRaw":[],"correctIndex":0,"correctAnswer":"25","subQuestions":[],"solutionHtml":"Quá trình $(1) \\to (3)$ : $\\frac{p_1 \\times V_1}{T_1}=\\frac{p_3 \\times V_3}{T_3}\\Rightarrow V_3 = 25 l$","rawSolution":"Quá trình $(1) \\to (3)$ : $\\frac{p_1 \\times V_1}{T_1}=\\frac{p_3 \\times V_3}{T_3}\\Rightarrow V_3 = 25 l$"},{"id":"162ed426-b776-462d-b080-ecd8880697fb","type":"short","level":"VD","chapterName":"Đề thi ĐH 2027","points":0.25,"textHtml":"Tính số mol của khối khí. Kết quả làm tròn đến hàng phần trăm.","rawText":"Tính số mol của khối khí. Kết quả làm tròn đến hàng phần trăm.","ownImageUrl":"","optionsHtml":[],"optionsRaw":[],"correctIndex":0,"correctAnswer":"2.03","subQuestions":[],"solutionHtml":"Ở trạng thái $(1)$: $p_1 = 5 atm = 5 \\cdot 101325$ Pa (hoặc $5 \\cdot 1{,}013 \\cdot 10^5$ Pa), $V_1 = 10 lít = 10^{-2} m^3$, $T_1 = 300$ K, $R = 8{,}314 J/(mol.K)$. Số mol: $n = \\frac{p_1 V_1}{R T_1} \\approx \\frac{5 \\cdot 1{,}01325 \\cdot 10^5 \\cdot 0{,}01}{8{,}314 \\cdot 300} \\approx 2{,}03$ mol.","rawSolution":"Ở trạng thái $(1)$: $p_1 = 5 atm = 5 \\cdot 101325$ Pa (hoặc $5 \\cdot 1{,}013 \\cdot 10^5$ Pa), $V_1 = 10 lít = 10^{-2} m^3$, $T_1 = 300$ K, $R = 8{,}314 J/(mol.K)$. Số mol: $n = \\frac{p_1 V_1}{R T_1} \\approx \\frac{5 \\cdot 1{,}01325 \\cdot 10^5 \\cdot 0{,}01}{8{,}314 \\cdot 300} \\approx 2{,}03$ mol."}]},{"blockId":"group_ed575f69-1a96-4894-9a9e-6ff55a61784f_26","isSharedGroup":true,"contextHtml":"Một bình có dung tích $3\\text{ lít}$, ban đầu chứa một lượng khí lí tưởng ở áp suất $1{,}5\\text{ atm}$ ở nhiệt độ $T$. Bình được nối với bình thứ hai có dung tích $6\\text{ lít}$, ban đầu được hút chân không. Bỏ qua thể tích ống nối. Coi nhiệt độ của khí không đổi trong quá trình hai bình thông nhau.","sharedImageUrl":"","questions":[{"id":"ed575f69-1a96-4894-9a9e-6ff55a61784f","type":"short","level":"VD","chapterName":"Đề thi ĐH 2027","points":0.25,"textHtml":"Khi hệ đạt cân bằng, áp suất của khí bằng bao nhiêu atm?","rawText":"Khi hệ đạt cân bằng, áp suất của khí bằng bao nhiêu atm?","ownImageUrl":"","optionsHtml":[],"optionsRaw":[],"correctIndex":0,"correctAnswer":"0.5","subQuestions":[],"solutionHtml":"Đẳng nhiệt: $p_1 V_1 = p_{cb} (V_1 + V_2) \\Rightarrow 1{,}5 \\cdot 3 = p_{cb} (3 + 6) \\Rightarrow 4{,}5 = 9 p_{cb} \\Rightarrow p_{cb} = 0{,}5$ atm.","rawSolution":"Đẳng nhiệt: $p_1 V_1 = p_{cb} (V_1 + V_2) \\Rightarrow 1{,}5 \\cdot 3 = p_{cb} (3 + 6) \\Rightarrow 4{,}5 = 9 p_{cb} \\Rightarrow p_{cb} = 0{,}5$ atm."},{"id":"c7863b7f-a673-49a1-8318-5ae8e223e4cc","type":"short","level":"VDC","chapterName":"Đề thi ĐH 2027","points":0.25,"textHtml":"Sau khi hai bình thông nhau và đạt cân bằng, vẫn giữ chúng nối thông. Giữa ống nối thông có vách cách nhiệt. Giữ nhiệt độ khí trong bình thứ nhất không đổi ở $T$, đồng thời làm nóng khí trong bình thứ hai đến nhiệt độ $2T$. Khi hệ đạt trạng thái cân bằng mới, áp suất chung của khí trong hai bình bằng bao nhiêu atm?","rawText":"Sau khi hai bình thông nhau và đạt cân bằng, vẫn giữ chúng nối thông. Giữa ống nối thông có vách cách nhiệt. Giữ nhiệt độ khí trong bình thứ nhất không đổi ở $T$, đồng thời làm nóng khí trong bình thứ hai đến nhiệt độ $2T$. Khi hệ đạt trạng thái cân bằng mới, áp suất chung của khí trong hai bình bằng bao nhiêu atm?","ownImageUrl":"","optionsHtml":[],"optionsRaw":[],"correctIndex":0,"correctAnswer":"0.75","subQuestions":[],"solutionHtml":"Ở trạng thái cân bằng đầu, áp suất chung là $p_0 = 0{,}5$ atm. Số mol khí trong bình $1$ ($V_1 = 3$ L, nhiệt độ $T$): $n_1 = \\frac{p_0 V_1}{RT}$; trong bình $2$ ($V_2 = 6$ L, nhiệt độ $T$): $n_2 = \\frac{p_0 V_2}{RT}$. Khi bình $2$ lên nhiệt độ $2T$ và đạt áp suất chung $p&#39;$, tổng số mol khí không đổi: $n_1 + n_2 = \\frac{p&#39; V_1}{RT} + \\frac{p&#39; V_2}{2RT} \\Rightarrow p_0(3 + 6) = p&#39;\\left(3 + \\frac{6}{2}\\right) \\Rightarrow 0{,}5 \\cdot 9 = 6 p&#39; \\Rightarrow p&#39; = \\frac{4{,}5}{6} = 0{,}75$ atm.","rawSolution":"Ở trạng thái cân bằng đầu, áp suất chung là $p_0 = 0{,}5$ atm. Số mol khí trong bình $1$ ($V_1 = 3$ L, nhiệt độ $T$): $n_1 = \\frac{p_0 V_1}{RT}$; trong bình $2$ ($V_2 = 6$ L, nhiệt độ $T$): $n_2 = \\frac{p_0 V_2}{RT}$. Khi bình $2$ lên nhiệt độ $2T$ và đạt áp suất chung $p'$, tổng số mol khí không đổi: $n_1 + n_2 = \\frac{p' V_1}{RT} + \\frac{p' V_2}{2RT} \\Rightarrow p_0(3 + 6) = p'\\left(3 + \\frac{6}{2}\\right) \\Rightarrow 0{,}5 \\cdot 9 = 6 p' \\Rightarrow p' = \\frac{4{,}5}{6} = 0{,}75$ atm."}]}]}</script>
+  <script>
+    (function() {
+      var dataEl = document.getElementById('edusync-runtime-data');
+      var EXAM = JSON.parse(dataEl.textContent || '{}');
+      var LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+      var TF_LABELS = ['a', 'b', 'c', 'd', 'e', 'f'];
+
+      function shuffle(arr) {
+        var copy = arr.slice();
+        for (var i = copy.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var tmp = copy[i]; copy[i] = copy[j]; copy[j] = tmp;
+        }
+        return copy;
+      }
+
+      var blocks = EXAM.shuffleQuestions ? shuffle(EXAM.blocks || []) : (EXAM.blocks || []);
+      var flatQuestions = [];
+      blocks.forEach(function(block) {
+        block.questions.forEach(function(q) {
+          if (q.type === 'mcq' && EXAM.shuffleOptions && Array.isArray(q.optionsHtml)) {
+            var tagged = q.optionsHtml.map(function(html, idx) {
+              return { html: html, raw: q.optionsRaw[idx], isCorrect: idx === q.correctIndex };
+            });
+            var mixed = shuffle(tagged);
+            q.optionsHtml = mixed.map(function(m) { return m.html; });
+            q.optionsRaw = mixed.map(function(m) { return m.raw; });
+            q.correctIndex = Math.max(0, mixed.findIndex(function(m) { return m.isCorrect; }));
+          }
+          q.displayNumber = flatQuestions.length + 1;
+          flatQuestions.push(q);
+        });
+      });
+
+      var userAnswers = {};
+      var submitted = false;
+      var durationLimit = (EXAM.durationMinutes || 0) > 0 ? EXAM.durationMinutes * 60 : 0;
+      var startTime = Date.now();
+      var timerHandle = null;
+
+      function fmtTime(sec) {
+        var s = Math.max(0, Math.floor(sec));
+        var m = Math.floor(s / 60);
+        var r = s % 60;
+        return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
+      }
+
+      function isQuestionAnswered(q) {
+        var ans = userAnswers[q.id];
+        if (q.type === 'mcq') return typeof ans === 'number';
+        if (q.type === 'short') return typeof ans === 'string' && ans.trim().length > 0;
+        if (q.type === 'group-tf') {
+          if (!ans || typeof ans !== 'object') return false;
+          return q.subQuestions.some(function(sq) { return ans[sq.id] === 'True' || ans[sq.id] === 'False'; });
+        }
+        return false;
+      }
+
+      function updateProgress() {
+        var done = flatQuestions.filter(isQuestionAnswered).length;
+        document.getElementById('progressLabel').textContent = done + '/' + flatQuestions.length;
+        document.getElementById('sidebarCount').textContent = 'Đã làm ' + done + '/' + flatQuestions.length;
+        flatQuestions.forEach(function(q) {
+          var pBtn = document.getElementById('pbtn_' + q.displayNumber);
+          if (!pBtn || submitted) return;
+          pBtn.className = 'p-btn mono' + (isQuestionAnswered(q) ? ' done' : '');
+        });
+      }
+
+      function buildQuestionEl(q) {
+        var card = document.createElement('article');
+        card.className = 'q-card';
+        card.id = 'qcard_' + q.displayNumber;
+
+        var header = document.createElement('div');
+        header.className = 'q-header';
+        var leftMeta = '<span class="q-num">Câu ' + q.displayNumber + '</span>';
+        var tags = [q.level ? ('Mức ' + q.level) : '', q.points + ' đ', q.chapterName || ''].filter(Boolean).join(' · ');
+        header.innerHTML = leftMeta + '<span id="qstatus_' + q.displayNumber + '" class="q-status">' + tags + '</span>';
+        card.appendChild(header);
+
+        var qTextEl = document.createElement('div');
+        qTextEl.className = 'q-text';
+        qTextEl.innerHTML = q.textHtml;
+        card.appendChild(qTextEl);
+
+        if (q.ownImageUrl) {
+          var fig = document.createElement('div');
+          fig.className = 'q-figure';
+          var img = document.createElement('img');
+          img.src = q.ownImageUrl;
+          img.alt = 'Hình minh họa câu ' + q.displayNumber;
+          fig.appendChild(img);
+          card.appendChild(fig);
+        }
+
+        if (q.type === 'mcq') {
+          var grid = document.createElement('div');
+          grid.className = 'options-grid';
+          q.optionsHtml.forEach(function(optHtml, optIdx) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'opt-btn';
+            btn.id = 'opt_' + q.id + '_' + optIdx;
+            btn.innerHTML = '<span class="opt-letter mono">' + (LETTERS[optIdx] || optIdx + 1) + '</span><span style="flex:1;">' + optHtml + '</span>';
+            btn.addEventListener('click', function() {
+              if (submitted) return;
+              userAnswers[q.id] = optIdx;
+              q.optionsHtml.forEach(function(_, i2) {
+                var el = document.getElementById('opt_' + q.id + '_' + i2);
+                if (el) el.classList.toggle('selected', i2 === optIdx);
+              });
+              updateProgress();
+            });
+            grid.appendChild(btn);
+          });
+          card.appendChild(grid);
+        } else if (q.type === 'group-tf') {
+          var list = document.createElement('div');
+          list.className = 'tf-list';
+          q.subQuestions.forEach(function(sq, sIdx) {
+            var row = document.createElement('div');
+            row.className = 'tf-row';
+            row.id = 'tfrow_' + sq.id;
+
+            var txt = document.createElement('div');
+            txt.className = 'tf-text';
+            txt.innerHTML = '<strong>' + (TF_LABELS[sIdx] || (sIdx + 1)) + ')</strong> ' + sq.textHtml;
+            row.appendChild(txt);
+
+            var actions = document.createElement('div');
+            actions.className = 'tf-actions';
+            ['True', 'False'].forEach(function(val) {
+              var b = document.createElement('button');
+              b.type = 'button';
+              b.className = 'tf-choice';
+              b.id = 'tfbtn_' + sq.id + '_' + val;
+              b.textContent = val === 'True' ? 'Đúng' : 'Sai';
+              b.addEventListener('click', function() {
+                if (submitted) return;
+                if (!userAnswers[q.id] || typeof userAnswers[q.id] !== 'object') userAnswers[q.id] = {};
+                userAnswers[q.id][sq.id] = val;
+                var bt = document.getElementById('tfbtn_' + sq.id + '_True');
+                var bf = document.getElementById('tfbtn_' + sq.id + '_False');
+                if (bt) bt.classList.toggle('active', val === 'True');
+                if (bf) bf.classList.toggle('active', val === 'False');
+                updateProgress();
+              });
+              actions.appendChild(b);
+            });
+            row.appendChild(actions);
+            list.appendChild(row);
+          });
+          card.appendChild(list);
+        } else {
+          var sBox = document.createElement('div');
+          sBox.className = 'short-box';
+          var inp = document.createElement('input');
+          inp.type = 'text';
+          inp.className = 'short-input';
+          inp.id = 'short_' + q.id;
+          inp.placeholder = 'Nhập đáp số (vd: 2.6 hoặc 36)';
+          inp.addEventListener('input', function() {
+            if (submitted) return;
+            userAnswers[q.id] = inp.value;
+            updateProgress();
+          });
+          var fb = document.createElement('span');
+          fb.id = 'shortfb_' + q.id;
+          fb.className = 'short-feedback';
+          sBox.appendChild(inp);
+          sBox.appendChild(fb);
+          card.appendChild(sBox);
+        }
+
+        if (q.solutionHtml) {
+          var sol = document.createElement('div');
+          sol.className = 'solution-box';
+          sol.id = 'sol_' + q.id;
+          sol.innerHTML = '<strong>Lời giải chi tiết:</strong><div style="margin-top:4px;">' + q.solutionHtml + '</div>';
+          card.appendChild(sol);
+        }
+
+        return card;
+      }
+
+      function renderExam() {
+        var root = document.getElementById('questionsRoot');
+        var pal = document.getElementById('paletteRoot');
+        root.innerHTML = '';
+        pal.innerHTML = '';
+
+        blocks.forEach(function(block) {
+          if (block.contextHtml || block.sharedImageUrl) {
+            var groupEl = document.createElement('section');
+            groupEl.className = 'context-group';
+
+            var head = document.createElement('div');
+            head.className = 'context-header';
+            var firstNum = block.questions[0].displayNumber;
+            var lastNum = block.questions[block.questions.length - 1].displayNumber;
+            var labelText = block.questions.length > 1
+              ? 'Dữ liệu dùng chung cho Câu ' + firstNum + ' – Câu ' + lastNum
+              : 'Dữ liệu đề bài (Câu ' + firstNum + ')';
+            var html = '<div class="context-label">' + labelText + '</div>';
+            if (block.contextHtml) {
+              html += '<div class="context-body">' + block.contextHtml + '</div>';
+            }
+            head.innerHTML = html;
+            if (block.sharedImageUrl) {
+              var fig = document.createElement('div');
+              fig.className = 'q-figure';
+              var img = document.createElement('img');
+              img.src = block.sharedImageUrl;
+              img.alt = labelText;
+              fig.appendChild(img);
+              head.appendChild(fig);
+            }
+            groupEl.appendChild(head);
+
+            var inner = document.createElement('div');
+            inner.className = 'context-questions';
+            block.questions.forEach(function(q) {
+              inner.appendChild(buildQuestionEl(q));
+            });
+            groupEl.appendChild(inner);
+            root.appendChild(groupEl);
+          } else {
+            block.questions.forEach(function(q) {
+              root.appendChild(buildQuestionEl(q));
+            });
+          }
+        });
+
+        flatQuestions.forEach(function(q) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'p-btn mono';
+          b.id = 'pbtn_' + q.displayNumber;
+          b.textContent = String(q.displayNumber);
+          b.addEventListener('click', function() {
+            var target = document.getElementById('qcard_' + q.displayNumber);
+            if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+          pal.appendChild(b);
+        });
+
+        updateProgress();
+        if (window.MathJax && window.MathJax.typesetPromise) {
+          window.MathJax.typesetPromise().catch(function() {});
+        }
+      }
+
+      function normalizeShort(val) {
+        return String(val || '').trim().replace(/,/g, '.').replace(/\s+/g, '').toLowerCase();
+      }
+
+      function isShortMatch(userVal, expectedVal) {
+        var u = normalizeShort(userVal);
+        var e = normalizeShort(expectedVal);
+        if (!u) return false;
+        if (u === e) return true;
+        var nu = parseFloat(u);
+        var ne = parseFloat(e);
+        if (!isNaN(nu) && !isNaN(ne) && String(nu) === u || !isNaN(nu) && !isNaN(ne)) {
+          if (/^-?\d+(?:\.\d+)?$/.test(u) && /^-?\d+(?:\.\d+)?$/.test(e)) {
+            return Math.abs(nu - ne) < 1e-6;
+          }
+        }
+        return false;
+      }
+
+      function gradeAndSubmit(force) {
+        if (submitted) return;
+        var answered = flatQuestions.filter(isQuestionAnswered).length;
+        if (!force && answered < flatQuestions.length) {
+          document.getElementById('confirmMsg').textContent =
+            'Bạn mới làm ' + answered + '/' + flatQuestions.length + ' câu. Bạn có chắc muốn nộp bài ngay?';
+          document.getElementById('confirmBar').classList.add('visible');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
+        document.getElementById('confirmBar').classList.remove('visible');
+        submitted = true;
+        if (timerHandle) clearInterval(timerHandle);
+
+        var totalScore = 0;
+        var maxScore = EXAM.maxScore || 10;
+        var correctQuestions = 0;
+        var answerDetails = [];
+
+        flatQuestions.forEach(function(q) {
+          var qCorrect = false;
+          var pBtn = document.getElementById('pbtn_' + q.displayNumber);
+          var stEl = document.getElementById('qstatus_' + q.displayNumber);
+          var solEl = document.getElementById('sol_' + q.id);
+          if (solEl) solEl.classList.add('visible');
+
+          if (q.type === 'mcq') {
+            var chosen = typeof userAnswers[q.id] === 'number' ? userAnswers[q.id] : -1;
+            qCorrect = chosen === q.correctIndex;
+            if (qCorrect) {
+              totalScore += q.points;
+              correctQuestions++;
+            }
+            q.optionsHtml.forEach(function(_, i) {
+              var ob = document.getElementById('opt_' + q.id + '_' + i);
+              if (!ob) return;
+              ob.disabled = true;
+              ob.classList.remove('selected');
+              if (i === q.correctIndex) ob.classList.add('correct');
+              else if (i === chosen) ob.classList.add('wrong');
+            });
+            if (stEl) {
+              stEl.textContent = qCorrect ? ('Đúng (+' + q.points + 'đ)') : 'Sai (0đ)';
+              stEl.className = 'q-status ' + (qCorrect ? 'ok' : 'bad');
+            }
+            answerDetails.push({
+              orderIndex: answerDetails.length,
+              questionText: 'Câu ' + q.displayNumber + ': ' + q.rawText,
+              options: q.optionsRaw,
+              selectedIndex: chosen,
+              correctIndex: q.correctIndex,
+              isCorrect: qCorrect,
+              explanation: q.rawSolution
+            });
+          } else if (q.type === 'group-tf') {
+            var tfMap = (userAnswers[q.id] && typeof userAnswers[q.id] === 'object') ? userAnswers[q.id] : {};
+            var rightSubs = 0;
+            q.subQuestions.forEach(function(sq, sIdx) {
+              var picked = tfMap[sq.id] || '';
+              var subOk = picked === sq.correctAnswer;
+              if (subOk) rightSubs++;
+              var row = document.getElementById('tfrow_' + sq.id);
+              if (row) row.classList.add(subOk ? 'ok' : 'bad');
+              ['True', 'False'].forEach(function(v) {
+                var btn = document.getElementById('tfbtn_' + sq.id + '_' + v);
+                if (!btn) return;
+                btn.disabled = true;
+                if (v === sq.correctAnswer) btn.classList.add('right-ans');
+              });
+              answerDetails.push({
+                orderIndex: answerDetails.length,
+                questionText: 'Câu ' + q.displayNumber + (TF_LABELS[sIdx] || '') + ': ' + sq.rawText,
+                options: ['Đúng', 'Sai'],
+                selectedIndex: picked === 'True' ? 0 : (picked === 'False' ? 1 : -1),
+                correctIndex: sq.correctAnswer === 'True' ? 0 : 1,
+                isCorrect: subOk,
+                explanation: sIdx === q.subQuestions.length - 1 ? q.rawSolution : ''
+              });
+            });
+            var earnedRatio = 0;
+            if (q.subQuestions.length === 4) {
+              earnedRatio = rightSubs === 1 ? 0.1 : rightSubs === 2 ? 0.25 : rightSubs === 3 ? 0.5 : rightSubs === 4 ? 1 : 0;
+            } else if (q.subQuestions.length > 0) {
+              earnedRatio = rightSubs / q.subQuestions.length;
+            }
+            var earned = Math.round(q.points * earnedRatio * 100) / 100;
+            totalScore += earned;
+            qCorrect = rightSubs === q.subQuestions.length;
+            if (qCorrect) correctQuestions++;
+            if (stEl) {
+              stEl.textContent = 'Đúng ' + rightSubs + '/' + q.subQuestions.length + ' ý (+' + earned + 'đ)';
+              stEl.className = 'q-status ' + (qCorrect ? 'ok' : 'bad');
+            }
+          } else {
+            var rawInput = document.getElementById('short_' + q.id);
+            var typed = rawInput ? rawInput.value.trim() : '';
+            if (rawInput) rawInput.disabled = true;
+            qCorrect = isShortMatch(typed, q.correctAnswer);
+            if (qCorrect) {
+              totalScore += q.points;
+              correctQuestions++;
+            }
+            var fbEl = document.getElementById('shortfb_' + q.id);
+            if (fbEl) {
+              fbEl.textContent = qCorrect
+                ? ('Chính xác (+' + q.points + 'đ)')
+                : ('Đáp án đúng: ' + q.correctAnswer);
+              fbEl.style.color = qCorrect ? 'var(--ok)' : 'var(--bad)';
+            }
+            if (stEl) {
+              stEl.textContent = qCorrect ? ('Đúng (+' + q.points + 'đ)') : 'Sai (0đ)';
+              stEl.className = 'q-status ' + (qCorrect ? 'ok' : 'bad');
+            }
+            answerDetails.push({
+              orderIndex: answerDetails.length,
+              questionText: 'Câu ' + q.displayNumber + ': ' + q.rawText,
+              options: ['Bài làm: ' + (typed || '(bỏ trống)'), 'Đáp án chuẩn: ' + q.correctAnswer],
+              selectedIndex: qCorrect ? 1 : 0,
+              correctIndex: 1,
+              isCorrect: qCorrect,
+              explanation: q.rawSolution
+            });
+          }
+
+          if (pBtn) {
+            pBtn.className = 'p-btn mono ' + (qCorrect ? 'ok' : 'bad');
+          }
+        });
+
+        totalScore = Math.round(totalScore * 100) / 100;
+        var pct = maxScore > 0 ? Math.round((totalScore / maxScore) * 1000) / 10 : 0;
+
+        document.getElementById('scoreText').textContent = totalScore + ' / ' + maxScore + ' điểm';
+        document.getElementById('correctText').textContent =
+          'Đúng hoàn toàn ' + correctQuestions + ' / ' + flatQuestions.length + ' câu (' + pct + '%)';
+        document.getElementById('resultScreen').classList.add('visible');
+        document.getElementById('topSubmitBtn').style.display = 'none';
+        document.getElementById('sideSubmitBtn').style.display = 'none';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+
+        if (window.MathJax && window.MathJax.typesetPromise) {
+          window.MathJax.typesetPromise().catch(function() {});
+        }
+
+        if (typeof window.EduSyncSubmitScore === 'function') {
+          window.EduSyncSubmitScore(totalScore, maxScore, correctQuestions, flatQuestions.length, answerDetails);
+        } else if (window.parent && window.parent !== window) {
+          window.parent.postMessage({
+            type: 'QUIZ_RESULT',
+            score: totalScore,
+            maxScore: maxScore,
+            correctCount: correctQuestions,
+            totalQuestions: flatQuestions.length,
+            answerDetails: answerDetails
+          }, '*');
+        }
+      }
+
+      document.getElementById('topSubmitBtn').addEventListener('click', function() { gradeAndSubmit(false); });
+      document.getElementById('sideSubmitBtn').addEventListener('click', function() { gradeAndSubmit(false); });
+      document.getElementById('confirmYesBtn').addEventListener('click', function() { gradeAndSubmit(true); });
+      document.getElementById('confirmCancelBtn').addEventListener('click', function() {
+        document.getElementById('confirmBar').classList.remove('visible');
+      });
+
+      function tickTimer() {
+        if (submitted) return;
+        var elapsed = Math.floor((Date.now() - startTime) / 1000);
+        var box = document.getElementById('timerBox');
+        if (durationLimit > 0) {
+          var rem = Math.max(0, durationLimit - elapsed);
+          box.textContent = fmtTime(rem);
+          box.classList.toggle('urgent', rem <= 60);
+          if (rem <= 0) gradeAndSubmit(true);
+        } else {
+          box.textContent = fmtTime(elapsed);
+        }
+      }
+
+      renderExam();
+      tickTimer();
+      timerHandle = setInterval(tickTimer, 1000);
+    })();
+  </script>
+</body>
+</html>
