@@ -1,0 +1,1354 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>đề ÔN số 2</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true
+      },
+      options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre'] }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --accent-soft: #eff6ff;
+      --ok: #047857;
+      --ok-bg: #ecfdf5;
+      --ok-border: #6ee7b7;
+      --bad: #dc2626;
+      --bad-bg: #fef2f2;
+      --bad-border: #fca5a5;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace; font-variant-numeric: tabular-nums; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .exam-title { font-size: 16px; font-weight: 700; margin: 0; color: var(--text); }
+    .exam-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .topbar-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .timer-box {
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: #f1f5f9;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .timer-box.urgent {
+      background: var(--bad-bg);
+      color: var(--bad);
+      border: 1px solid var(--bad-border);
+    }
+    .btn {
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-secondary { background: #fff; border-color: #cbd5e1; color: #334155; }
+    .btn-secondary:hover { background: #f8fafc; }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 280px;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      .container { grid-template-columns: 1fr; }
+    }
+    .main-col { display: flex; flex-direction: column; gap: 18px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .result-card {
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-border);
+      border-radius: 12px;
+      padding: 20px;
+      display: none;
+    }
+    .result-card.visible { display: block; }
+    .result-score { font-size: 26px; font-weight: 700; color: var(--ok); margin: 4px 0; }
+    .result-sub { font-size: 13px; color: #065f46; }
+    .confirm-bar {
+      display: none;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 4px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: #92400e;
+    }
+    .confirm-bar.visible { display: flex; }
+    .context-group {
+      background: var(--surface);
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .context-header {
+      background: #f1f5f9;
+      border-bottom: 1px solid var(--border);
+      padding: 16px 20px;
+    }
+    .context-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    .context-body { font-size: 14px; color: #1e293b; }
+    .context-questions {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      background: #f8fafc;
+    }
+    .q-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      scroll-margin-top: 84px;
+    }
+    .q-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .q-num { font-size: 14px; font-weight: 700; color: var(--text); }
+    .q-status { font-weight: 600; }
+    .q-status.ok { color: var(--ok); }
+    .q-status.bad { color: var(--bad); }
+    .q-text { font-size: 15px; font-weight: 500; color: var(--text); margin-bottom: 14px; }
+    .q-figure {
+      margin: 12px 0;
+      text-align: center;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+    }
+    .q-figure img { max-width: 100%; max-height: 360px; height: auto; border-radius: 4px; }
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 640px) {
+      .options-grid { grid-template-columns: 1fr; }
+    }
+    .opt-btn {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      text-align: left;
+      padding: 11px 13px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      font-family: inherit;
+      font-size: 14px;
+      color: #1e293b;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: #94a3b8; background: #f8fafc; }
+    .opt-btn.selected { border-color: var(--accent); background: var(--accent-soft); color: #1e3a8a; font-weight: 500; }
+    .opt-btn.correct { border-color: var(--ok-border); background: var(--ok-bg); color: #064e3b; font-weight: 600; }
+    .opt-btn.wrong { border-color: var(--bad-border); background: var(--bad-bg); color: #7f1d1d; }
+    .opt-letter {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .opt-btn.selected .opt-letter { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .tf-list { display: flex; flex-direction: column; gap: 10px; }
+    .tf-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+    }
+    .tf-row.ok { border-color: var(--ok-border); background: var(--ok-bg); }
+    .tf-row.bad { border-color: var(--bad-border); background: var(--bad-bg); }
+    .tf-text { font-size: 14px; flex: 1; }
+    .tf-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .tf-choice {
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tf-choice.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .tf-choice.right-ans { border-color: var(--ok); color: var(--ok); }
+    .short-box { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .short-input {
+      width: 240px;
+      max-width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+    }
+    .short-input:focus { outline: 2px solid var(--accent); border-color: var(--accent); }
+    .short-feedback { font-size: 13px; font-weight: 600; }
+    .solution-box {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      font-size: 13px;
+      color: #334155;
+    }
+    .solution-box.visible { display: block; }
+    .sidebar {
+      position: sticky;
+      top: 76px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .palette-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+      margin: 12px 0 16px;
+    }
+    .p-btn {
+      height: 34px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      cursor: pointer;
+    }
+    .p-btn.done { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .p-btn.ok { background: var(--ok); color: #fff; border-color: var(--ok); }
+    .p-btn.bad { background: var(--bad); color: #fff; border-color: var(--bad); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <h1 class="exam-title">đề ÔN số 2</h1>
+        <div class="exam-meta">Vật lý · Khối 12 · ktck 1 · 28 câu · Thang 10 điểm</div>
+      </div>
+      <div class="topbar-actions">
+        <span id="progressLabel" class="exam-meta mono">0/28</span>
+        <div id="timerBox" class="timer-box mono">00:00</div>
+        <button id="topSubmitBtn" type="button" class="btn btn-primary">Nộp bài</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <main class="main-col">
+      <div id="confirmBar" class="confirm-bar">
+        <span id="confirmMsg">Bạn vẫn còn câu chưa trả lời. Xác nhận nộp bài ngay?</span>
+        <div style="display:flex;gap:8px;">
+          <button id="confirmCancelBtn" type="button" class="btn btn-secondary">Làm tiếp</button>
+          <button id="confirmYesBtn" type="button" class="btn btn-primary">Xác nhận nộp</button>
+        </div>
+      </div>
+
+      <section id="resultScreen" class="result-card">
+        <div style="font-size:12px;font-weight:700;color:#047857;">KẾT QUẢ BÀI LÀM</div>
+        <div id="scoreText" class="result-score mono">0 / 10</div>
+        <div id="correctText" class="result-sub mono">0 / 28</div>
+        <div id="explanationsSection" class="result-sub" style="margin-top:6px;">
+          Xem lại từng câu và lời giải chi tiết ở bên dưới.
+        </div>
+      </section>
+
+      <div id="questionsRoot" class="main-col"></div>
+    </main>
+
+    <aside class="sidebar">
+      <div style="font-size:14px;font-weight:700;">Bảng câu hỏi</div>
+      <div id="sidebarCount" class="exam-meta mono">Đã làm 0/28</div>
+      <div id="paletteRoot" class="palette-grid"></div>
+      <button id="sideSubmitBtn" type="button" class="btn btn-primary" style="width:100%;">Nộp bài &amp; Chấm điểm</button>
+    </aside>
+  </div>
+
+  <script type="application/json" id="edusync-exam-json">{
+  "id": "2d1a707d-99eb-4cd5-b521-f9192c31305b",
+  "title": "đề ÔN số 2",
+  "subject": "Vật lý",
+  "grade": "12",
+  "type": "test",
+  "category": "ktck 1",
+  "durationMinutes": 50,
+  "shuffleQuestions": false,
+  "shuffleOptions": false,
+  "questionCount": 28,
+  "questions": [
+    {
+      "id": "3dcbd9e9-4624-475a-bb15-e8ebfa8cf7f6",
+      "index": 1,
+      "type": "mcq",
+      "level": "H",
+      "text": "Cho nhiệt độ nóng chảy của một số chất như bảng sau:\n- Thép: $1300^\\circ$ C\n- Đồng: $1083^\\circ$ C\n- Chì: $327^\\circ$ C\n- Kẽm: $420^\\circ$ C\nKhi thả một thỏi thép, một thỏi kẽm và một thỏi chì vào đồng đang nóng chảy. Thỏi kim loại nào nóng chảy theo đồng?",
+      "options": [
+        "Thép.",
+        "Chì và kẽm.",
+        "Thép và chì.",
+        "Cả ba thỏi thép, kẽm và chì."
+      ],
+      "correctAnswer": "Chì và kẽm.",
+      "solution": "Đồng nóng chảy ở $1083^\\circ$ C. Vì nhiệt độ này cao hơn nhiệt độ nóng chảy của chì ($327^\\circ$ C) và kẽm ($420^\\circ$ C) nên chì và kẽm sẽ nóng chảy. Thép có nhiệt độ nóng chảy $1300^\\circ C > 1083^\\circ$ C nên chưa nóng chảy.",
+      "points": 0.25,
+      "chapterName": "Chương 1: vật lý nhiệt"
+    },
+    {
+      "id": "b4357ab3-af09-411e-aa4f-ebbfab4c952e",
+      "index": 2,
+      "type": "mcq",
+      "level": "B",
+      "text": "Trong sơ đồ chuyển thể của chất, các vòng tròn nhỏ tượng trưng cho các phân tử, các mũi tên từ trái sang phải chỉ sự thay đổi cách sắp xếp các phân tử ở các thể khác nhau của chất. Phương án nào sau đây là đúng?",
+      "options": [
+        "là quá trình biến đổi từ thể rắn sang thể lỏng, Y là quá trình biến đổi từ thể lỏng sang thể khí.",
+        "là quá trình biến đổi từ thể lỏng sang thể khí, Y là quá trình biến đổi từ thể khí sang thể lỏng.",
+        "là quá trình biến đổi từ thể rắn sang thể khí, Y là quá trình biến đổi từ thể khí sang thể lỏng.",
+        "là quá trình biến đổi từ thể khí sang thể lỏng, Y là quá trình biến đổi từ thể lỏng sang thể rắn."
+      ],
+      "correctAnswer": "là quá trình biến đổi từ thể rắn sang thể lỏng, Y là quá trình biến đổi từ thể lỏng sang thể khí.",
+      "solution": "Khoảng cách phân tử tăng dần từ Rắn -> Lỏng -> Khí. Do đó X là quá trình chuyển từ rắn sang lỏng (nóng chảy), Y là chuyển từ lỏng sang khí (hóa hơi).",
+      "points": 0.25,
+      "imageUrl": "https://i.ibb.co/HpkfXhkS/blob.jpg",
+      "chapterName": "Chương 1: vật lý nhiệt"
+    },
+    {
+      "id": "ce33e49f-9715-42de-abae-42898ba06223",
+      "index": 3,
+      "type": "mcq",
+      "level": "B",
+      "text": "Nhà bác học nào sau đây là người đầu tiên giải thích đầy đủ về chuyển động của hạt phấn hoa trong thí nghiệm của Brown?",
+      "options": [
+        "Isaac Newton",
+        "Galileo Galilei",
+        "Brown",
+        "Einstein"
+      ],
+      "correctAnswer": "Einstein",
+      "solution": "Năm 1905, Albert Einstein đã giải thích đầy đủ chuyển động Brown bằng lý thuyết động học phân tử.",
+      "points": 0.25,
+      "chapterName": "chương 2: vật lý chất khí"
+    },
+    {
+      "id": "f60e74f7-1a1f-48d8-83d5-243e8ef539e2",
+      "index": 4,
+      "type": "mcq",
+      "level": "B",
+      "text": "Hạt phấn hoa chuyển động không ngừng trong nước về mọi phía trong chuyển động Brown là do:",
+      "options": [
+        "nguyên tử phấn hoa chuyển động hỗn độn không ngừng.",
+        "phân tử nước chuyển động hỗn độn không ngừng va chạm vào các hạt phấn hoa.",
+        "phân tử phấn hoa chuyển động hỗn độn không ngừng.",
+        "Cả ba lí do trên."
+      ],
+      "correctAnswer": "phân tử nước chuyển động hỗn độn không ngừng va chạm vào các hạt phấn hoa.",
+      "solution": "Các phân tử nước chuyển động nhiệt hỗn độn không ngừng, va chạm không đối xứng vào hạt phấn hoa khiến hạt phấn hoa chuyển động hỗn độn.",
+      "points": 0.25,
+      "chapterName": "chương 2: vật lý chất khí"
+    },
+    {
+      "id": "e5ac7319-f373-4a2c-8af5-2e9f83ca64a6",
+      "index": 5,
+      "type": "mcq",
+      "level": "B",
+      "text": "Khi nói về quá trình biến đổi đẳng nhiệt của một lượng khí lí tưởng xác định. Phát biểu nào sau đây là sai?",
+      "options": [
+        "Thể tích khối khí tăng thì áp suất tăng.",
+        "Thể tích khối khí tăng thì áp suất giảm.",
+        "Áp suất khối khí tỉ lệ nghịch với thể tích của nó.",
+        "Thể tích khối khí giảm thì áp suất tăng."
+      ],
+      "correctAnswer": "Thể tích khối khí tăng thì áp suất tăng.",
+      "solution": "Theo định luật Boyle, trong quá trình đẳng nhiệt, áp suất tỉ lệ nghịch với thể tích ($p \\sim \\frac{1}{V}$). Do đó khi thể tích tăng thì áp suất phải giảm.",
+      "points": 0.25,
+      "chapterName": "chương 2: vật lý chất khí"
+    },
+    {
+      "id": "dc958534-80ff-4348-8f60-dbc3d76bc201",
+      "index": 6,
+      "type": "mcq",
+      "level": "H",
+      "text": "Ở một thể tích và nhiệt độ nhất định, áp suất của một chất khí:",
+      "options": [
+        "thay đổi tỉ lệ nghịch với khối lượng của nó.",
+        "thay đổi tỉ lệ nghịch với số mol của nó.",
+        "thay đổi tỉ lệ thuận theo khối lượng của nó.",
+        "không phụ thuộc vào khối lượng của nó."
+      ],
+      "correctAnswer": "thay đổi tỉ lệ thuận theo khối lượng của nó.",
+      "solution": "Từ phương trình trạng thái $p V = \\frac{m}{M} R T \\Rightarrow p = \\frac{R T}{M V} \\cdot m$. Với $V, T$ không đổi, $p$ tỉ lệ thuận với khối lượng $m$.",
+      "points": 0.25,
+      "chapterName": "chương 2: vật lý chất khí"
+    },
+    {
+      "id": "f718ee66-f79e-4ca4-b6a4-bb3b938ed0c2",
+      "index": 7,
+      "type": "mcq",
+      "level": "H",
+      "text": "Chọn câu sai: Động năng tịnh tiến trung bình của phân tử chất khí:",
+      "options": [
+        "tỉ lệ nghịch với khối lượng mol của nó.",
+        "tỉ lệ thuận với khối lượng của nó.",
+        "tỉ lệ thuận với nhiệt độ tuyệt đối.",
+        "không phụ thuộc vào khối lượng của nó."
+      ],
+      "correctAnswer": "tỉ lệ thuận với khối lượng của nó.",
+      "solution": "Động năng tịnh tiến trung bình $E_k = \\frac{3}{2} k T$, chỉ phụ thuộc vào nhiệt độ tuyệt đối $T$, không phụ thuộc vào khối lượng phân tử.",
+      "points": 0.25,
+      "chapterName": "chương 2: vật lý chất khí"
+    },
+    {
+      "id": "836ea8e5-e45f-4c0c-a1e7-91a9ea49b0d5",
+      "index": 8,
+      "type": "mcq",
+      "level": "B",
+      "text": "Hệ thức nào sau đây diễn tả sai định luật Boyle?",
+      "options": [
+        "$p V = {hằng số}$",
+        "$p_1 V_1 = p_2 V_2$",
+        "$\\frac{p_1}{V_1} = \\frac{p_2}{V_2}$",
+        "$\\frac{p_1}{V_2} = \\frac{p_2}{V_1}$"
+      ],
+      "correctAnswer": "$\\frac{p_1}{V_1} = \\frac{p_2}{V_2}$",
+      "solution": "Vì $p$ và $V$ tỉ lệ nghịch nên $p_1 V_1 = p_2 V_2 \\Rightarrow \\frac{p_1}{p_2} = \\frac{V_2}{V_1}$. Hệ thức $\\frac{p_1}{V_1} = \\frac{p_2}{V_2}$ là sai.",
+      "points": 0.25,
+      "chapterName": "chương 2: vật lý chất khí"
+    },
+    {
+      "id": "79a593c2-9aa7-497e-a41c-730f6117d8f1",
+      "index": 9,
+      "type": "mcq",
+      "level": "H",
+      "text": "Đồ thị biểu diễn hai đường đẳng nhiệt của cùng một lượng khí lí tưởng. Mối quan hệ về nhiệt độ của hai đường đẳng nhiệt $T_1$ và $T_2$ là?",
+      "options": [
+        "$T_2 > T_1$",
+        "$T_2 = T_1$",
+        "$T_2 < T_1$",
+        "$T_2 \\le T_1$"
+      ],
+      "correctAnswer": "$T_2 > T_1$",
+      "solution": "Đường đẳng nhiệt nằm phía trên xa gốc tọa độ hơn ứng với nhiệt độ cao hơn, do đó $T_2 > T_1$.",
+      "points": 0.25,
+      "imageUrl": "https://i.ibb.co/QvXsn1m5/blob.jpg",
+      "chapterName": "chương 2: vật lý chất khí"
+    },
+    {
+      "id": "f8027e22-17ce-4cd0-98d2-f253ac5635f6",
+      "index": 10,
+      "type": "mcq",
+      "level": "B",
+      "text": "Công thức nào sau đây là của tốc độ toàn phương trung bình $v_{rms}$ (tốc độ căn quân phương) của phân tử chất khí:",
+      "options": [
+        "$v_{rms} = \\sqrt{\\frac{3RT}{2M}}$",
+        "$v_{rms} = \\sqrt{\\frac{3RT}{M}}$",
+        "$v_{rms} = \\sqrt{\\frac{2RT}{M}}$",
+        "$v_{rms} = \\sqrt{\\frac{8RT}{\\pi M}}$"
+      ],
+      "correctAnswer": "$v_{rms} = \\sqrt{\\frac{3RT}{M}}$",
+      "solution": "Tốc độ căn quân phương được tính theo công thức chuẩn $v_{rms} = \\sqrt{\\frac{3RT}{M}}$.",
+      "points": 0.25,
+      "chapterName": "chương 2: vật lý chất khí"
+    },
+    {
+      "id": "a77ecbf4-8040-4262-bb4b-1774208dd76e",
+      "index": 11,
+      "type": "mcq",
+      "level": "H",
+      "text": "Hệ thức nào sau đây cho biết mối liên hệ giữa khối lượng riêng $\\rho$ và áp suất $p$ của một khối lượng khí lí tưởng xác định trong quá trình biến đổi đẳng nhiệt?",
+      "options": [
+        "$\\frac{\\rho_1}{p_1} = \\frac{\\rho_2}{p_2}$",
+        "$\\frac{\\rho_1}{p_1} = \\frac{2\\rho_2}{p_2}$",
+        "$\\frac{\\rho_1}{p_1} = \\frac{1}{2}\\frac{\\rho_2}{p_2}$",
+        "$\\frac{\\rho_1}{p_2} = \\frac{\\rho_2}{p_1}$"
+      ],
+      "correctAnswer": "$\\frac{\\rho_1}{p_1} = \\frac{\\rho_2}{p_2}$",
+      "solution": "Vì $\\rho = \\frac{m}{V} \\Rightarrow V = \\frac{m}{\\rho}$. Định luật Boyle: $p V = {const} \\Rightarrow \\frac{p}{\\rho} = {const} \\Rightarrow \\frac{\\rho_1}{p_1} = \\frac{\\rho_2}{p_2}$.",
+      "points": 0.25,
+      "chapterName": "chương 2: vật lý chất khí"
+    },
+    {
+      "id": "9b38093a-59e4-410e-a7a7-36a1e5396ede",
+      "index": 12,
+      "type": "mcq",
+      "level": "VD",
+      "text": "Cho biết nước đá có nhiệt nóng chảy riêng là $\\lambda = 3.4 \\cdot 10^5$ J/kg và nhiệt dung riêng $c = 2.09 \\cdot 10^3 J/kg\\cdot K$. Để làm nóng chảy cục nước đá khối lượng $50$ g và đang có nhiệt độ $-20^circ$ C, người ta sử dụng một nguồn điện có công suất $1000$ W. Bỏ qua sự trao đổi nhiệt với môi trường xung quanh, thời gian để lượng nước đá trên tan hoàn toàn là:",
+      "options": [
+        "36 s",
+        "1900 s",
+        "19 s",
+        "29 s"
+      ],
+      "correctAnswer": "19 s",
+      "solution": "Nhiệt lượng cần cung cấp: $Q = m c \\Delta t + m \\lambda = 0.05 \\cdot 2090 \\cdot 20 + 0.05 \\cdot 3.4 \\cdot 10^5 = 2090 + 17000 = 19090$ J. Thời gian $t = \\frac{Q}{\\mathcal{P}} = \\frac{19090}{1000} = 19.09 s \\approx 19$ s.",
+      "points": 0.25,
+      "chapterName": "Chương 1: vật lý nhiệt"
+    },
+    {
+      "id": "2469a1c7-921f-48db-b341-c263d9ea9a02",
+      "index": 13,
+      "type": "mcq",
+      "level": "VD",
+      "text": "Cung cấp nhiệt lượng $8 \\cdot 10^6$ J cho $5 lít$ nước ở nhiệt độ $30^circ$ C. Biết nhiệt hóa hơi riêng của nước ở $100^circ$ C là $L = 2.26 \\cdot 10^6$ J/kg, nhiệt dung riêng của nước là $4200 J/kg\\cdot K$. Nước có hóa hơi hoàn toàn hay không? Nếu không tìm khối lượng nước còn lại.",
+      "options": [
+        "Nước hóa hơi hoàn toàn",
+        "Nước chưa hóa hơi hết, khối lượng nước còn lại là 2.11 lít",
+        "Nước chưa sôi, khối lượng nước còn lại là 5 lít",
+        "Nước chưa hóa hơi hết, khối lượng nước còn lại là 1.5 lít"
+      ],
+      "correctAnswer": "Nước chưa hóa hơi hết, khối lượng nước còn lại là 2.11 lít",
+      "solution": "Nhiệt lượng đun nước từ $30^circ$ C lên $100^circ$ C: $Q_1 = m c \\Delta t = 5 \\cdot 4200 \\cdot 70 = 1.47 \\cdot 10^6$ J. Nhiệt lượng còn dư hóa hơi nước: $Q_2 = Q - Q_1 = 8 \\cdot 10^6 - 1.47 \\cdot 10^6 = 6.53 \\cdot 10^6$ J. Khối lượng nước bị hóa hơi: $m_{hh} = \\frac{Q_2}{L} = \\frac{6.53 \\cdot 10^6}{2.26 \\cdot 10^6} \\approx 2.889$ kg. Khối lượng nước còn lại: $m_{cl} = 5 - 2.889 = 2.111 kg \\approx 2.11 lít$.",
+      "points": 0.25,
+      "chapterName": "Chương 1: vật lý nhiệt"
+    },
+    {
+      "id": "f764b13d-f589-4c89-a09d-fba9e3c8b528",
+      "index": 14,
+      "type": "mcq",
+      "level": "H",
+      "text": "Trong xilanh của một động cơ đốt trong có $2 dm^3$ hỗn hợp khí dưới áp suất $1$ atm và nhiệt độ $47^circ$ C. Pít tông nén xuống làm cho thể tích của hỗn hợp khí chỉ còn $0.2 dm^3$ và áp suất tăng lên tới $15$ atm. Hỗn hợp khí nén có nhiệt độ là:",
+      "options": [
+        "$212^circ$ C",
+        "$207^circ$ C",
+        "$523^circ$ C",
+        "$573^\\circ$ C"
+      ],
+      "correctAnswer": "$207^circ$ C",
+      "solution": "Áp dụng phương trình trạng thái: $\\frac{p_1 V_1}{T_1} = \\frac{p_2 V_2}{T_2} \\Rightarrow \\frac{1 \\cdot 2}{320} = \\frac{15 \\cdot 0.2}{T_2} \\Rightarrow T_2 = 480 K \\Rightarrow t_2 = 480 - 273 = 207^{\\circ}C$",
+      "points": 0.25,
+      "chapterName": "chương 2: vật lý chất khí"
+    },
+    {
+      "id": "4f94b983-b444-4413-968f-34266be16a21",
+      "index": 15,
+      "type": "mcq",
+      "level": "VD",
+      "text": "Một bình cầu thể tích $45 cm^3$ chứa khí lí tưởng được nối với một ống khí hình trụ tiết diện $0.1 cm^2$ một đầu được chặn bởi giọt thủy ngân. Ở nhiệt độ $20^circ$ C chiều dài cột khí trong ống là $10$ cm. Xác định chiều dài của cột không khí trong ống khi nhiệt độ tăng đến $25^circ$ C biết rằng áp suất của khí quyển là không đổi.",
+      "options": [
+        "12.4 cm",
+        "16.2 cm",
+        "17.8 cm",
+        "25.2 cm"
+      ],
+      "correctAnswer": "17.8 cm",
+      "solution": "$V_1 = 45 + 0.1 \\cdot 10 = 46 cm^3$, $T_1 = 293$ K. $T_2 = 298$ K. Quá trình đẳng áp: $\\frac{V_1}{T_1} = \\frac{V_2}{T_2} \\Rightarrow V_2 = 46 \\cdot \\frac{298}{293} \\approx 46.785 cm^3$. Chiều dài cột khí mới $l_2 = \\frac{V_2 - 45}{S} = \\frac{1.785}{0.1} = 17.85 cm \\approx 17.8$ cm.",
+      "points": 0.25,
+      "chapterName": "chương 2: vật lý chất khí"
+    },
+    {
+      "id": "7b732fb4-7ebd-456b-b622-ab18eafb2625",
+      "index": 16,
+      "type": "mcq",
+      "level": "VD",
+      "text": "Nếu áp suất của một lượng khí xác định tăng thêm $2 \\cdot 10^5$ Pa thì thể tích giảm 3 lít. Nếu áp suất tăng thêm $5 \\cdot 10^5$ Pa thì thể tích giảm 5 lít. Tìm áp suất và thể tích ban đầu của khí, biết nhiệt độ khí không đổi.",
+      "options": [
+        "$2 \\cdot 10^5$ Pa; 8 lít",
+        "$4 \\cdot 10^5$ Pa; 9 lít",
+        "$4 \\cdot 10^5$ Pa; 12 lít",
+        "$2 \\cdot 10^5$ Pa; 12 lít"
+      ],
+      "correctAnswer": "$4 \\cdot 10^5$ Pa; 9 lít",
+      "solution": "Đúng đẳng nhiệt: $p_0 V_0 = (p_0 + 2\\cdot 10^5)(V_0 - 3) = (p_0 + 5\\cdot 10^5)(V_0 - 5)$. Giải hệ phương trình ta được $p_0 = 4 \\cdot 10^5$ Pa và $V_0 = 9 lít$.",
+      "points": 0.25,
+      "chapterName": "chương 2: vật lý chất khí"
+    },
+    {
+      "id": "d2973e1c-4174-4c53-b738-492ac9964c50",
+      "index": 17,
+      "type": "mcq",
+      "level": "VD",
+      "text": "Lấy $2.5$ mol khí lí tưởng ở nhiệt độ $300$ K. Nung nóng đẳng áp lượng khí này cho đến khi thể tích của nó bằng 1.5 lần thể tích lúc đầu. Nhiệt lượng cung cấp cho khí trong quá trình này là $7200$ J. Tính độ tăng nội năng.",
+      "options": [
+        "7,02kJ",
+        "4,02kJ",
+        "4,08 kJ",
+        "7,08kJ"
+      ],
+      "correctAnswer": "4,08 kJ",
+      "solution": "Vì $V_2 = 1.5 V_1 \\Rightarrow T_2 = 1.5 T_1 = 450 K \\Rightarrow \\Delta T = 150$ K. Công khí thực hiện $A' = p \\Delta V = n R \\Delta T = 2.5 \\cdot 8.31 \\cdot 150 = 3116.25$ J. Theo ĐL I Nhiệt động lực học: $\\Delta U = Q - A' = 7200 - 3116.25 = 4083.75 J \\approx 4.08$ kJ.",
+      "points": 0.25,
+      "chapterName": "chương 2: vật lý chất khí"
+    },
+    {
+      "id": "801759a0-af4c-42c9-bd12-5898a04084d9",
+      "index": 18,
+      "type": "mcq",
+      "level": "H",
+      "text": "Khối lượng riêng của một chất khí bằng $0.6 kg/m^3$, vận tốc căn quân phương của chúng là $500$ m/s. Áp suất mà khí đó tác dụng lên thành bình là:",
+      "options": [
+        "30 Pa",
+        "60 kPa",
+        "50 kPa",
+        "120 kPa"
+      ],
+      "correctAnswer": "50 kPa",
+      "solution": "Công thức áp suất chất khí: $p = \\frac{1}{3} \\rho v_{rms}^2 = \\frac{1}{3} \\cdot 0.6 \\cdot 500^2 = 50000 Pa = 50$ kPa.",
+      "points": 0.25,
+      "chapterName": "chương 2: vật lý chất khí"
+    },
+    {
+      "id": "5db47cdc-fb8a-4bfb-b329-1eac017f7558",
+      "index": 19,
+      "type": "group-tf",
+      "level": "H",
+      "text": "Cho đồ thị thể tích theo nhiệt độ Celsius của hai khối khí A và B có thể tích biến đổi theo nhiệt độ như hình vẽ.",
+      "subQuestions": [
+        {
+          "id": "6e0dc17f-04a7-4a66-8b5c-1f25f0325124",
+          "text": "Hai đường biểu diễn đều cắt trục Ot tại điểm $-273.15^circ$ C.",
+          "level": "B",
+          "correctAnswer": "True"
+        },
+        {
+          "id": "a2da8ecc-b4ea-46f7-b106-6aaea56e2b96",
+          "text": "Khi $t = 0^circ$ C thể tích của khối khí (1) lớn hơn thể tích của khối khí (2).",
+          "level": "B",
+          "correctAnswer": "True"
+        },
+        {
+          "id": "5b7517ec-90e1-4ca5-9061-efa6582c1ef3",
+          "text": "Áp suất của hai khối khí tỉ lệ thuận với nhiệt độ $t^circ$ C.",
+          "level": "H",
+          "correctAnswer": "False"
+        },
+        {
+          "id": "efd51588-381d-4c21-937b-5e704f3719cf",
+          "text": "Khi tăng nhiệt độ, thể tích của khối khí (1) tăng chậm hơn thể tích của khối khí (2).",
+          "level": "H",
+          "correctAnswer": "False"
+        }
+      ],
+      "solution": "a) Đúng: Đường kéo dài gặp trục nhiệt độ tại $-273.15^circ$ C. b) Đúng: Tại $t=0^circ$ C, tung độ của (1) nằm trên (2). c) Sai: Tỉ lệ thuận với nhiệt độ tuyệt đối $T$, không phải $t^circ$ C. d) Sai: Độ dốc đường (1) lớn hơn nên tăng nhanh hơn.",
+      "points": 1,
+      "imageUrl": "https://i.ibb.co/DDhBq0rH/blob.jpg",
+      "chapterName": "chương 2: vật lý chất khí"
+    },
+    {
+      "id": "7df9df20-53a7-41e1-843b-890bd0083d50",
+      "index": 20,
+      "type": "group-tf",
+      "level": "H",
+      "text": "Một khối khí ở trạng thái (1) có áp suất $p_1 = 3 \\cdot 10^3$ Pa, thể tích $V_1 = 0.002 m^3$, nhiệt độ $t_1 = 27^\\circ$ C được nung nóng đẳng áp đến trạng thái (2) có thể tích $V_2 = 0.003 m^3$, nhiệt độ $T_2$.",
+      "subQuestions": [
+        {
+          "id": "87664c2e-9485-4c7d-bb93-741f7b0b78b0",
+          "text": "Áp suất khối khí của hai trạng thái là như nhau ($p_1 = p_2$).",
+          "level": "B",
+          "correctAnswer": "True"
+        },
+        {
+          "id": "d532696f-e962-41b3-97bd-8651076619a8",
+          "text": "Nhiệt độ khí ở trạng thái (2) bằng $450$ K.",
+          "level": "H",
+          "correctAnswer": "True"
+        },
+        {
+          "id": "09b72b5c-dcf2-469b-8a53-1337e2f6cb67",
+          "text": "Công mà khí thực hiện được có độ lớn là $3$ J.",
+          "level": "H",
+          "correctAnswer": "False"
+        },
+        {
+          "id": "eb5b0828-666a-4e5a-b636-6f695be4f8fd",
+          "text": "Nếu nhiệt lượng mà khí nhận được là $10$ J thì độ biến thiên nội năng của khí là $7$ J.",
+          "level": "H",
+          "correctAnswer": "False"
+        }
+      ],
+      "solution": "a) Đúng (đẳng áp). b) Đúng ($T_2 = T_1 \\frac{V_2}{V_1} = 300 \\cdot \\frac{3}{2} = 450$ K). c) Đúng ($A = p \\Delta V = 3 \\cdot 10^3 \\cdot (0.003 - 0.002) = 3$ J). d) Đúng ($\\Delta U = Q - A = 10 - 3 = 7$ J).",
+      "points": 1,
+      "chapterName": "chương 2: vật lý chất khí"
+    },
+    {
+      "id": "24e75fb5-bf0a-4992-8a5a-1d78628fa47e",
+      "index": 21,
+      "type": "group-tf",
+      "level": "VDC",
+      "text": "Một khối khí đơn nguyên tử lý tưởng chứa trong xilanh có pittong nhẹ, diện tích $S = 8 \\cdot 10^{-3} m^2$. Một đầu pittong gắn lò xo độ cứng $k = 8000$ N/m. Ban đầu pittong cân bằng, lò xo không biến dạng, $T_1 = 300$ K, $V_1 = 2.4 \\cdot 10^{-3} m^3$. Khí nung nóng đến khi pittong dịch chuyển $x = 0.1$ m. Cho $p_0 = 10^5 N/m^2$.",
+      "subQuestions": [
+        {
+          "id": "314d0f2f-5a64-4ead-9aa2-f292e7b6549e",
+          "text": "Thể tích của khối khí sau khi bị nung nóng là $3.2 \\cdot 10^{-3} m^3$.",
+          "level": "H",
+          "correctAnswer": "True"
+        },
+        {
+          "id": "6622886d-325f-4895-a811-90c8b1560a71",
+          "text": "Áp suất của khí trong xilanh sau khi bị nung nóng là $1 \\cdot 10^5 N/m^2$.",
+          "level": "VD",
+          "correctAnswer": "False"
+        },
+        {
+          "id": "69824efe-71bd-4e8d-b621-70b2016d48fd",
+          "text": "Nhiệt độ cuối cùng của khí là $800$ K.",
+          "level": "VD",
+          "correctAnswer": "True"
+        },
+        {
+          "id": "5225df38-493a-4670-8099-14f88992f0f5",
+          "text": "Nhiệt lượng mà khối khí nhận được là $720$ J.",
+          "level": "VDC",
+          "correctAnswer": "True"
+        }
+      ],
+      "solution": "a) $V_2 = V_1 + S x = 2.4 \\cdot 10^{-3} + 8 \\cdot 10^{-3} \\cdot 0.1 = 3.2 \\cdot 10^{-3} m^3$ (Đúng). b) $p_2 = p_0 + \\frac{k x}{S} = 10^5 + \\frac{8000 \\cdot 0.1}{8 \\cdot 10^{-3}} = 2 \\cdot 10^5 N/m^2$ (Sai). c) $\\frac{p_1 V_1}{T_1} = \\frac{p_2 V_2}{T_2} \\Rightarrow \\frac{10^5 \\cdot 2.4 \\cdot 10^{-3}}{300} = \\frac{2 \\cdot 10^5 \\cdot 3.2 \\cdot 10^{-3}}{T_2} \\Rightarrow T_2 = 800$ K (Đúng).",
+      "points": 1,
+      "imageUrl": "https://i.ibb.co/FksZPHYD/blob.jpg",
+      "chapterName": "chương 2: vật lý chất khí"
+    },
+    {
+      "id": "9dc90737-5b1f-463b-9ad4-66182b97dcfc",
+      "index": 22,
+      "type": "group-tf",
+      "level": "H",
+      "text": "Một xilanh cách nhiệt nằm ngang chia thành 2 ngăn bởi pit-tông cách nhiệt dịch chuyển không ma sát. Ban đầu hệ cân bằng. Làm nóng khí ở ngăn 1, pit-tông dịch về ngăn 2.",
+      "subQuestions": [
+        {
+          "id": "70120970-5221-4954-8c62-bc7c4a543a2e",
+          "text": "Nhiệt lượng mà khối khí ở ngăn 1 nhận được lớn hơn độ tăng nội năng của nó.",
+          "level": "H",
+          "correctAnswer": "False"
+        },
+        {
+          "id": "5a423c32-50e2-4ae1-a2ee-1ebb429dff4b",
+          "text": "Khối khí ở ngăn 2 nhận công.",
+          "level": "H",
+          "correctAnswer": "True"
+        },
+        {
+          "id": "b7928c84-e6ba-4556-a35b-a663a546011f",
+          "text": "Khối khí ở ngăn 1 nén, khối khí ở ngăn 2 bị giãn.",
+          "level": "H",
+          "correctAnswer": "False"
+        },
+        {
+          "id": "a9eafef6-9bf6-4372-97e8-ace9f838faa3",
+          "text": "Nhiệt độ của khối khí ở ngăn 2 tăng.",
+          "level": "H",
+          "correctAnswer": "True"
+        }
+      ],
+      "solution": "a) Đúng vì $Q_1 = \\Delta U_1 + A' < \\Delta U_1 $ (A'<0) . b) Đúng vì ngăn 2 bị nén. c) Sai vì ngăn 2 nén. d) Đúng vì ngăn 2 bị nén đoạn nhiệt nên nội năng và nhiệt độ tăng.",
+      "points": 1,
+      "chapterName": "chương 2: vật lý chất khí"
+    },
+    {
+      "id": "9f495f84-4e1b-464e-8661-499a70134ae5",
+      "index": 23,
+      "type": "short",
+      "level": "H",
+      "text": "Một khối khí lý tưởng có $p_1 = 10^5$ Pa, $V_1 = 15 lít$, $t_1 = 27^circ$ C được đun nóng đẳng áp đến $t_2 = 77^circ$ C. Công của khí thực hiện khi dãn nở đẳng áp bằng bao nhiêu Joules (J)?",
+      "correctAnswer": "250",
+      "solution": "Quá trình đẳng áp: $\\frac{V_1}{T_1} = \\frac{V_2}{T_2} \\Rightarrow V_2 = 15 \\cdot \\frac{350}{300} = 17.5 lít$. Độ biến thiên thể tích $\\Delta V = 2.5 lít = 2.5 \\cdot 10^{-3} m^3$. Công thực hiện: $A = p \\Delta V = 10^5 \\cdot 2.5 \\cdot 10^{-3} = 250$ J.",
+      "points": 0.25,
+      "chapterName": "chương 2: vật lý chất khí"
+    },
+    {
+      "id": "bb30a7a7-9ea4-4ac0-b651-be64b0eece3a",
+      "index": 24,
+      "type": "short",
+      "level": "VD",
+      "text": "Một quả khí cầu thả ở mực nước biển có $t_1 = 15^circ$ C, $p_1 = 1.01 \\cdot 10^5$ Pa, thể tích $V_1 = 13 m^3$. Khi lên độ cao $32$ km, $t_2 = -44.5^circ$ C, $p_2 = 868$ Pa. Thể tích khí Helium lúc này là bao nhiêu $m^3$? (Làm tròn đến phần nguyên)",
+      "correctAnswer": "1203",
+      "solution": "Áp dụng phương trình trạng thái: $\\frac{p_1 V_1}{T_1} = \\frac{p_2 V_2}{T_2} \\Rightarrow \\frac{1.01 \\cdot 10^5 \\cdot 13}{288.15} = \\frac{868 \\cdot V_2}{228.65} \\Rightarrow V_2 \\approx 1203.2 m^3 \\approx 1203 m^3$.",
+      "points": 0.25,
+      "chapterName": "chương 2: vật lý chất khí"
+    },
+    {
+      "id": "e4bb7125-3caa-4055-a943-d1c186e828bc",
+      "index": 25,
+      "type": "short",
+      "level": "H",
+      "text": "Ở đỉnh Everest áp suất không khí là $30$ kPa, nhiệt độ $-30^circ$ C. Biết $M = 28.8$ g/mol, $R = 8.31 J/mol\\cdot K$. Tính khối lượng riêng không khí $kg/m^3$ (làm tròn 2 chữ số thập phân).",
+      "correctAnswer": "0.43",
+      "solution": "Từ $p = \\frac{\\rho}{M} R T \\Rightarrow \\rho = \\frac{p M}{R T} = \\frac{30000 \\cdot 0.0288}{8.31 \\cdot 243.15} \\approx 0.4276 kg/m^3 \\approx 0.43 kg/m^3$.",
+      "points": 0.25,
+      "chapterName": "chương 2: vật lý chất khí"
+    },
+    {
+      "id": "6b8bdf87-16f3-4d2c-a33f-ffc1c7eb9a31",
+      "index": 26,
+      "type": "short",
+      "level": "VD",
+      "text": "Bình $2 lít$ chứa $50$ g khí áp suất $100$ kPa. Khối lượng phân tử $8 \\cdot 10^{-26}$ kg. Động năng tịnh tiến trung bình là $x \\cdot 10^{-22}$ J. Tìm $x$ (làm tròn 1 chữ số thập phân).",
+      "correctAnswer": "4.8",
+      "solution": "Tổng số phân tử $N = \\frac{m}{m_0} = \\frac{0.05}{8 \\cdot 10^{-26}} = 6.25 \\cdot 10^{24}$. Mật độ $n_0 = \\frac{N}{V} = 3.125 \\cdot 10^{27} m^{-3}$. Áp suất $p = \\frac{2}{3} n_0 E_k \\Rightarrow E_k = \\frac{3 p}{2 n_0} = \\frac{3 \\cdot 10^5}{2 \\cdot 3.125 \\cdot 10^{27}} = 4.8 \\cdot 10^{-23} J = 0.48 \\cdot 10^{-22} J \\Rightarrow x = 4.8$.",
+      "points": 0.25,
+      "chapterName": "chương 2: vật lý chất khí"
+    },
+    {
+      "id": "5d12ecd9-7848-4062-9f47-35fe397b1d2a",
+      "index": 27,
+      "type": "short",
+      "level": "VD",
+      "text": "Hạ nhiệt độ cơ thể người $70$ kg từ $37^circ$ C xuống $32^circ$ C bằng nước đá $0^circ$ C. Cho $c = 3480 J/kg\\cdot K$, $\\lambda = 334 \\cdot 10^3$ J/kg. Lượng nước đá tối thiểu cần dùng là bao nhiêu kg? (Làm tròn 2 chữ số thập phân).",
+      "correctAnswer": "3.65",
+      "solution": "Nhiệt lượng tỏa ra từ cơ thể: $Q = m c \\Delta t = 70 \\cdot 3480 \\cdot (37 - 32) = 1218000$ J. Lượng nước đá tan: $m_{đá} = \\frac{Q}{\\lambda} = \\frac{1218000}{334000} \\approx 3.6467 kg \\approx 3.65$ kg.",
+      "points": 0.25,
+      "chapterName": "Chương 1: vật lý nhiệt"
+    },
+    {
+      "id": "700d18ba-7052-4395-8f00-00948b734f06",
+      "index": 28,
+      "type": "short",
+      "level": "VDC",
+      "text": "Ống thủy tinh dài $L = 80$ cm nằm ngang, cột thủy ngân $h = 20$ cm ở giữa. Khi nghiêng góc $45^circ$, cột thủy ngân dịch $l = 4$ cm. Tính áp suất không khí trong ống khi nằm ngang (cmHg, làm tròn 1 chữ số thập phân).",
+      "correctAnswer": "37.5",
+      "solution": "Khi nằm ngang: Mỗi bên dài $l_0 = 30$ cm, áp suất $p_0$. Khi nghiêng $45^circ$: Ngăn trên $l_1 = 34$ cm, $p_1 = p_0 \\frac{30}{34}$. Ngăn dưới $l_2 = 26$ cm, $p_2 = p_0 \\frac{30}{26}$. Cân bằng: $p_2 = p_1 + h \\sin 45^circ \\Rightarrow p_0 \\cdot 30 \\cdot (\\frac{1}{26} - \\frac{1}{34}) = 20 \\cdot \\frac{\\sqrt{2}}{2} \\Rightarrow p_0 \\approx 37.5$ cmHg.",
+      "points": 0.25,
+      "chapterName": "chương 2: vật lý chất khí"
+    }
+  ]
+}</script>
+  <script id="edusync-runtime-data" type="application/json">{"examId":"2d1a707d-99eb-4cd5-b521-f9192c31305b","title":"đề ÔN số 2","subject":"Vật lý","grade":"12","category":"ktck 1","durationMinutes":50,"maxScore":10,"shuffleQuestions":false,"shuffleOptions":false,"blocks":[{"blockId":"single_3dcbd9e9-4624-475a-bb15-e8ebfa8cf7f6_0","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"3dcbd9e9-4624-475a-bb15-e8ebfa8cf7f6","type":"mcq","level":"H","chapterName":"Chương 1: vật lý nhiệt","points":0.25,"textHtml":"Cho nhiệt độ nóng chảy của một số chất như bảng sau:<br>- Thép: $1300^\\circ$ C<br>- Đồng: $1083^\\circ$ C<br>- Chì: $327^\\circ$ C<br>- Kẽm: $420^\\circ$ C<br>Khi thả một thỏi thép, một thỏi kẽm và một thỏi chì vào đồng đang nóng chảy. Thỏi kim loại nào nóng chảy theo đồng?","rawText":"Cho nhiệt độ nóng chảy của một số chất như bảng sau:\n- Thép: $1300^\\circ$ C\n- Đồng: $1083^\\circ$ C\n- Chì: $327^\\circ$ C\n- Kẽm: $420^\\circ$ C\nKhi thả một thỏi thép, một thỏi kẽm và một thỏi chì vào đồng đang nóng chảy. Thỏi kim loại nào nóng chảy theo đồng?","ownImageUrl":"","optionsHtml":["Thép.","Chì và kẽm.","Thép và chì.","Cả ba thỏi thép, kẽm và chì."],"optionsRaw":["Thép.","Chì và kẽm.","Thép và chì.","Cả ba thỏi thép, kẽm và chì."],"correctIndex":1,"correctAnswer":"Chì và kẽm.","subQuestions":[],"solutionHtml":"Đồng nóng chảy ở $1083^\\circ$ C. Vì nhiệt độ này cao hơn nhiệt độ nóng chảy của chì ($327^\\circ$ C) và kẽm ($420^\\circ$ C) nên chì và kẽm sẽ nóng chảy. Thép có nhiệt độ nóng chảy $1300^\\circ C &gt; 1083^\\circ$ C nên chưa nóng chảy.","rawSolution":"Đồng nóng chảy ở $1083^\\circ$ C. Vì nhiệt độ này cao hơn nhiệt độ nóng chảy của chì ($327^\\circ$ C) và kẽm ($420^\\circ$ C) nên chì và kẽm sẽ nóng chảy. Thép có nhiệt độ nóng chảy $1300^\\circ C > 1083^\\circ$ C nên chưa nóng chảy."}]},{"blockId":"single_b4357ab3-af09-411e-aa4f-ebbfab4c952e_1","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"b4357ab3-af09-411e-aa4f-ebbfab4c952e","type":"mcq","level":"B","chapterName":"Chương 1: vật lý nhiệt","points":0.25,"textHtml":"Trong sơ đồ chuyển thể của chất, các vòng tròn nhỏ tượng trưng cho các phân tử, các mũi tên từ trái sang phải chỉ sự thay đổi cách sắp xếp các phân tử ở các thể khác nhau của chất. Phương án nào sau đây là đúng?","rawText":"Trong sơ đồ chuyển thể của chất, các vòng tròn nhỏ tượng trưng cho các phân tử, các mũi tên từ trái sang phải chỉ sự thay đổi cách sắp xếp các phân tử ở các thể khác nhau của chất. Phương án nào sau đây là đúng?","ownImageUrl":"https://i.ibb.co/HpkfXhkS/blob.jpg","optionsHtml":["là quá trình biến đổi từ thể rắn sang thể lỏng, Y là quá trình biến đổi từ thể lỏng sang thể khí.","là quá trình biến đổi từ thể lỏng sang thể khí, Y là quá trình biến đổi từ thể khí sang thể lỏng.","là quá trình biến đổi từ thể rắn sang thể khí, Y là quá trình biến đổi từ thể khí sang thể lỏng.","là quá trình biến đổi từ thể khí sang thể lỏng, Y là quá trình biến đổi từ thể lỏng sang thể rắn."],"optionsRaw":["là quá trình biến đổi từ thể rắn sang thể lỏng, Y là quá trình biến đổi từ thể lỏng sang thể khí.","là quá trình biến đổi từ thể lỏng sang thể khí, Y là quá trình biến đổi từ thể khí sang thể lỏng.","là quá trình biến đổi từ thể rắn sang thể khí, Y là quá trình biến đổi từ thể khí sang thể lỏng.","là quá trình biến đổi từ thể khí sang thể lỏng, Y là quá trình biến đổi từ thể lỏng sang thể rắn."],"correctIndex":0,"correctAnswer":"là quá trình biến đổi từ thể rắn sang thể lỏng, Y là quá trình biến đổi từ thể lỏng sang thể khí.","subQuestions":[],"solutionHtml":"Khoảng cách phân tử tăng dần từ Rắn -&gt; Lỏng -&gt; Khí. Do đó X là quá trình chuyển từ rắn sang lỏng (nóng chảy), Y là chuyển từ lỏng sang khí (hóa hơi).","rawSolution":"Khoảng cách phân tử tăng dần từ Rắn -> Lỏng -> Khí. Do đó X là quá trình chuyển từ rắn sang lỏng (nóng chảy), Y là chuyển từ lỏng sang khí (hóa hơi)."}]},{"blockId":"single_ce33e49f-9715-42de-abae-42898ba06223_2","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"ce33e49f-9715-42de-abae-42898ba06223","type":"mcq","level":"B","chapterName":"chương 2: vật lý chất khí","points":0.25,"textHtml":"Nhà bác học nào sau đây là người đầu tiên giải thích đầy đủ về chuyển động của hạt phấn hoa trong thí nghiệm của Brown?","rawText":"Nhà bác học nào sau đây là người đầu tiên giải thích đầy đủ về chuyển động của hạt phấn hoa trong thí nghiệm của Brown?","ownImageUrl":"","optionsHtml":["Isaac Newton","Galileo Galilei","Brown","Einstein"],"optionsRaw":["Isaac Newton","Galileo Galilei","Brown","Einstein"],"correctIndex":3,"correctAnswer":"Einstein","subQuestions":[],"solutionHtml":"Năm 1905, Albert Einstein đã giải thích đầy đủ chuyển động Brown bằng lý thuyết động học phân tử.","rawSolution":"Năm 1905, Albert Einstein đã giải thích đầy đủ chuyển động Brown bằng lý thuyết động học phân tử."}]},{"blockId":"single_f60e74f7-1a1f-48d8-83d5-243e8ef539e2_3","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"f60e74f7-1a1f-48d8-83d5-243e8ef539e2","type":"mcq","level":"B","chapterName":"chương 2: vật lý chất khí","points":0.25,"textHtml":"Hạt phấn hoa chuyển động không ngừng trong nước về mọi phía trong chuyển động Brown là do:","rawText":"Hạt phấn hoa chuyển động không ngừng trong nước về mọi phía trong chuyển động Brown là do:","ownImageUrl":"","optionsHtml":["nguyên tử phấn hoa chuyển động hỗn độn không ngừng.","phân tử nước chuyển động hỗn độn không ngừng va chạm vào các hạt phấn hoa.","phân tử phấn hoa chuyển động hỗn độn không ngừng.","Cả ba lí do trên."],"optionsRaw":["nguyên tử phấn hoa chuyển động hỗn độn không ngừng.","phân tử nước chuyển động hỗn độn không ngừng va chạm vào các hạt phấn hoa.","phân tử phấn hoa chuyển động hỗn độn không ngừng.","Cả ba lí do trên."],"correctIndex":1,"correctAnswer":"phân tử nước chuyển động hỗn độn không ngừng va chạm vào các hạt phấn hoa.","subQuestions":[],"solutionHtml":"Các phân tử nước chuyển động nhiệt hỗn độn không ngừng, va chạm không đối xứng vào hạt phấn hoa khiến hạt phấn hoa chuyển động hỗn độn.","rawSolution":"Các phân tử nước chuyển động nhiệt hỗn độn không ngừng, va chạm không đối xứng vào hạt phấn hoa khiến hạt phấn hoa chuyển động hỗn độn."}]},{"blockId":"single_e5ac7319-f373-4a2c-8af5-2e9f83ca64a6_4","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"e5ac7319-f373-4a2c-8af5-2e9f83ca64a6","type":"mcq","level":"B","chapterName":"chương 2: vật lý chất khí","points":0.25,"textHtml":"Khi nói về quá trình biến đổi đẳng nhiệt của một lượng khí lí tưởng xác định. Phát biểu nào sau đây là sai?","rawText":"Khi nói về quá trình biến đổi đẳng nhiệt của một lượng khí lí tưởng xác định. Phát biểu nào sau đây là sai?","ownImageUrl":"","optionsHtml":["Thể tích khối khí tăng thì áp suất tăng.","Thể tích khối khí tăng thì áp suất giảm.","Áp suất khối khí tỉ lệ nghịch với thể tích của nó.","Thể tích khối khí giảm thì áp suất tăng."],"optionsRaw":["Thể tích khối khí tăng thì áp suất tăng.","Thể tích khối khí tăng thì áp suất giảm.","Áp suất khối khí tỉ lệ nghịch với thể tích của nó.","Thể tích khối khí giảm thì áp suất tăng."],"correctIndex":0,"correctAnswer":"Thể tích khối khí tăng thì áp suất tăng.","subQuestions":[],"solutionHtml":"Theo định luật Boyle, trong quá trình đẳng nhiệt, áp suất tỉ lệ nghịch với thể tích ($p \\sim \\frac{1}{V}$). Do đó khi thể tích tăng thì áp suất phải giảm.","rawSolution":"Theo định luật Boyle, trong quá trình đẳng nhiệt, áp suất tỉ lệ nghịch với thể tích ($p \\sim \\frac{1}{V}$). Do đó khi thể tích tăng thì áp suất phải giảm."}]},{"blockId":"single_dc958534-80ff-4348-8f60-dbc3d76bc201_5","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"dc958534-80ff-4348-8f60-dbc3d76bc201","type":"mcq","level":"H","chapterName":"chương 2: vật lý chất khí","points":0.25,"textHtml":"Ở một thể tích và nhiệt độ nhất định, áp suất của một chất khí:","rawText":"Ở một thể tích và nhiệt độ nhất định, áp suất của một chất khí:","ownImageUrl":"","optionsHtml":["thay đổi tỉ lệ nghịch với khối lượng của nó.","thay đổi tỉ lệ nghịch với số mol của nó.","thay đổi tỉ lệ thuận theo khối lượng của nó.","không phụ thuộc vào khối lượng của nó."],"optionsRaw":["thay đổi tỉ lệ nghịch với khối lượng của nó.","thay đổi tỉ lệ nghịch với số mol của nó.","thay đổi tỉ lệ thuận theo khối lượng của nó.","không phụ thuộc vào khối lượng của nó."],"correctIndex":2,"correctAnswer":"thay đổi tỉ lệ thuận theo khối lượng của nó.","subQuestions":[],"solutionHtml":"Từ phương trình trạng thái $p V = \\frac{m}{M} R T \\Rightarrow p = \\frac{R T}{M V} \\cdot m$. Với $V, T$ không đổi, $p$ tỉ lệ thuận với khối lượng $m$.","rawSolution":"Từ phương trình trạng thái $p V = \\frac{m}{M} R T \\Rightarrow p = \\frac{R T}{M V} \\cdot m$. Với $V, T$ không đổi, $p$ tỉ lệ thuận với khối lượng $m$."}]},{"blockId":"single_f718ee66-f79e-4ca4-b6a4-bb3b938ed0c2_6","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"f718ee66-f79e-4ca4-b6a4-bb3b938ed0c2","type":"mcq","level":"H","chapterName":"chương 2: vật lý chất khí","points":0.25,"textHtml":"Chọn câu sai: Động năng tịnh tiến trung bình của phân tử chất khí:","rawText":"Chọn câu sai: Động năng tịnh tiến trung bình của phân tử chất khí:","ownImageUrl":"","optionsHtml":["tỉ lệ nghịch với khối lượng mol của nó.","tỉ lệ thuận với khối lượng của nó.","tỉ lệ thuận với nhiệt độ tuyệt đối.","không phụ thuộc vào khối lượng của nó."],"optionsRaw":["tỉ lệ nghịch với khối lượng mol của nó.","tỉ lệ thuận với khối lượng của nó.","tỉ lệ thuận với nhiệt độ tuyệt đối.","không phụ thuộc vào khối lượng của nó."],"correctIndex":1,"correctAnswer":"tỉ lệ thuận với khối lượng của nó.","subQuestions":[],"solutionHtml":"Động năng tịnh tiến trung bình $E_k = \\frac{3}{2} k T$, chỉ phụ thuộc vào nhiệt độ tuyệt đối $T$, không phụ thuộc vào khối lượng phân tử.","rawSolution":"Động năng tịnh tiến trung bình $E_k = \\frac{3}{2} k T$, chỉ phụ thuộc vào nhiệt độ tuyệt đối $T$, không phụ thuộc vào khối lượng phân tử."}]},{"blockId":"single_836ea8e5-e45f-4c0c-a1e7-91a9ea49b0d5_7","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"836ea8e5-e45f-4c0c-a1e7-91a9ea49b0d5","type":"mcq","level":"B","chapterName":"chương 2: vật lý chất khí","points":0.25,"textHtml":"Hệ thức nào sau đây diễn tả sai định luật Boyle?","rawText":"Hệ thức nào sau đây diễn tả sai định luật Boyle?","ownImageUrl":"","optionsHtml":["$p V = {hằng số}$","$p_1 V_1 = p_2 V_2$","$\\frac{p_1}{V_1} = \\frac{p_2}{V_2}$","$\\frac{p_1}{V_2} = \\frac{p_2}{V_1}$"],"optionsRaw":["$p V = {hằng số}$","$p_1 V_1 = p_2 V_2$","$\\frac{p_1}{V_1} = \\frac{p_2}{V_2}$","$\\frac{p_1}{V_2} = \\frac{p_2}{V_1}$"],"correctIndex":2,"correctAnswer":"$\\frac{p_1}{V_1} = \\frac{p_2}{V_2}$","subQuestions":[],"solutionHtml":"Vì $p$ và $V$ tỉ lệ nghịch nên $p_1 V_1 = p_2 V_2 \\Rightarrow \\frac{p_1}{p_2} = \\frac{V_2}{V_1}$. Hệ thức $\\frac{p_1}{V_1} = \\frac{p_2}{V_2}$ là sai.","rawSolution":"Vì $p$ và $V$ tỉ lệ nghịch nên $p_1 V_1 = p_2 V_2 \\Rightarrow \\frac{p_1}{p_2} = \\frac{V_2}{V_1}$. Hệ thức $\\frac{p_1}{V_1} = \\frac{p_2}{V_2}$ là sai."}]},{"blockId":"single_79a593c2-9aa7-497e-a41c-730f6117d8f1_8","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"79a593c2-9aa7-497e-a41c-730f6117d8f1","type":"mcq","level":"H","chapterName":"chương 2: vật lý chất khí","points":0.25,"textHtml":"Đồ thị biểu diễn hai đường đẳng nhiệt của cùng một lượng khí lí tưởng. Mối quan hệ về nhiệt độ của hai đường đẳng nhiệt $T_1$ và $T_2$ là?","rawText":"Đồ thị biểu diễn hai đường đẳng nhiệt của cùng một lượng khí lí tưởng. Mối quan hệ về nhiệt độ của hai đường đẳng nhiệt $T_1$ và $T_2$ là?","ownImageUrl":"https://i.ibb.co/QvXsn1m5/blob.jpg","optionsHtml":["$T_2 &gt; T_1$","$T_2 = T_1$","$T_2 &lt; T_1$","$T_2 \\le T_1$"],"optionsRaw":["$T_2 > T_1$","$T_2 = T_1$","$T_2 < T_1$","$T_2 \\le T_1$"],"correctIndex":0,"correctAnswer":"$T_2 > T_1$","subQuestions":[],"solutionHtml":"Đường đẳng nhiệt nằm phía trên xa gốc tọa độ hơn ứng với nhiệt độ cao hơn, do đó $T_2 &gt; T_1$.","rawSolution":"Đường đẳng nhiệt nằm phía trên xa gốc tọa độ hơn ứng với nhiệt độ cao hơn, do đó $T_2 > T_1$."}]},{"blockId":"single_f8027e22-17ce-4cd0-98d2-f253ac5635f6_9","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"f8027e22-17ce-4cd0-98d2-f253ac5635f6","type":"mcq","level":"B","chapterName":"chương 2: vật lý chất khí","points":0.25,"textHtml":"Công thức nào sau đây là của tốc độ toàn phương trung bình $v_{rms}$ (tốc độ căn quân phương) của phân tử chất khí:","rawText":"Công thức nào sau đây là của tốc độ toàn phương trung bình $v_{rms}$ (tốc độ căn quân phương) của phân tử chất khí:","ownImageUrl":"","optionsHtml":["$v_{rms} = \\sqrt{\\frac{3RT}{2M}}$","$v_{rms} = \\sqrt{\\frac{3RT}{M}}$","$v_{rms} = \\sqrt{\\frac{2RT}{M}}$","$v_{rms} = \\sqrt{\\frac{8RT}{\\pi M}}$"],"optionsRaw":["$v_{rms} = \\sqrt{\\frac{3RT}{2M}}$","$v_{rms} = \\sqrt{\\frac{3RT}{M}}$","$v_{rms} = \\sqrt{\\frac{2RT}{M}}$","$v_{rms} = \\sqrt{\\frac{8RT}{\\pi M}}$"],"correctIndex":1,"correctAnswer":"$v_{rms} = \\sqrt{\\frac{3RT}{M}}$","subQuestions":[],"solutionHtml":"Tốc độ căn quân phương được tính theo công thức chuẩn $v_{rms} = \\sqrt{\\frac{3RT}{M}}$.","rawSolution":"Tốc độ căn quân phương được tính theo công thức chuẩn $v_{rms} = \\sqrt{\\frac{3RT}{M}}$."}]},{"blockId":"single_a77ecbf4-8040-4262-bb4b-1774208dd76e_10","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"a77ecbf4-8040-4262-bb4b-1774208dd76e","type":"mcq","level":"H","chapterName":"chương 2: vật lý chất khí","points":0.25,"textHtml":"Hệ thức nào sau đây cho biết mối liên hệ giữa khối lượng riêng $\\rho$ và áp suất $p$ của một khối lượng khí lí tưởng xác định trong quá trình biến đổi đẳng nhiệt?","rawText":"Hệ thức nào sau đây cho biết mối liên hệ giữa khối lượng riêng $\\rho$ và áp suất $p$ của một khối lượng khí lí tưởng xác định trong quá trình biến đổi đẳng nhiệt?","ownImageUrl":"","optionsHtml":["$\\frac{\\rho_1}{p_1} = \\frac{\\rho_2}{p_2}$","$\\frac{\\rho_1}{p_1} = \\frac{2\\rho_2}{p_2}$","$\\frac{\\rho_1}{p_1} = \\frac{1}{2}\\frac{\\rho_2}{p_2}$","$\\frac{\\rho_1}{p_2} = \\frac{\\rho_2}{p_1}$"],"optionsRaw":["$\\frac{\\rho_1}{p_1} = \\frac{\\rho_2}{p_2}$","$\\frac{\\rho_1}{p_1} = \\frac{2\\rho_2}{p_2}$","$\\frac{\\rho_1}{p_1} = \\frac{1}{2}\\frac{\\rho_2}{p_2}$","$\\frac{\\rho_1}{p_2} = \\frac{\\rho_2}{p_1}$"],"correctIndex":0,"correctAnswer":"$\\frac{\\rho_1}{p_1} = \\frac{\\rho_2}{p_2}$","subQuestions":[],"solutionHtml":"Vì $\\rho = \\frac{m}{V} \\Rightarrow V = \\frac{m}{\\rho}$. Định luật Boyle: $p V = {const} \\Rightarrow \\frac{p}{\\rho} = {const} \\Rightarrow \\frac{\\rho_1}{p_1} = \\frac{\\rho_2}{p_2}$.","rawSolution":"Vì $\\rho = \\frac{m}{V} \\Rightarrow V = \\frac{m}{\\rho}$. Định luật Boyle: $p V = {const} \\Rightarrow \\frac{p}{\\rho} = {const} \\Rightarrow \\frac{\\rho_1}{p_1} = \\frac{\\rho_2}{p_2}$."}]},{"blockId":"single_9b38093a-59e4-410e-a7a7-36a1e5396ede_11","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"9b38093a-59e4-410e-a7a7-36a1e5396ede","type":"mcq","level":"VD","chapterName":"Chương 1: vật lý nhiệt","points":0.25,"textHtml":"Cho biết nước đá có nhiệt nóng chảy riêng là $\\lambda = 3.4 \\cdot 10^5$ J/kg và nhiệt dung riêng $c = 2.09 \\cdot 10^3 J/kg\\cdot K$. Để làm nóng chảy cục nước đá khối lượng $50$ g và đang có nhiệt độ $-20^circ$ C, người ta sử dụng một nguồn điện có công suất $1000$ W. Bỏ qua sự trao đổi nhiệt với môi trường xung quanh, thời gian để lượng nước đá trên tan hoàn toàn là:","rawText":"Cho biết nước đá có nhiệt nóng chảy riêng là $\\lambda = 3.4 \\cdot 10^5$ J/kg và nhiệt dung riêng $c = 2.09 \\cdot 10^3 J/kg\\cdot K$. Để làm nóng chảy cục nước đá khối lượng $50$ g và đang có nhiệt độ $-20^circ$ C, người ta sử dụng một nguồn điện có công suất $1000$ W. Bỏ qua sự trao đổi nhiệt với môi trường xung quanh, thời gian để lượng nước đá trên tan hoàn toàn là:","ownImageUrl":"","optionsHtml":["36 s","1900 s","19 s","29 s"],"optionsRaw":["36 s","1900 s","19 s","29 s"],"correctIndex":2,"correctAnswer":"19 s","subQuestions":[],"solutionHtml":"Nhiệt lượng cần cung cấp: $Q = m c \\Delta t + m \\lambda = 0.05 \\cdot 2090 \\cdot 20 + 0.05 \\cdot 3.4 \\cdot 10^5 = 2090 + 17000 = 19090$ J. Thời gian $t = \\frac{Q}{\\mathcal{P}} = \\frac{19090}{1000} = 19.09 s \\approx 19$ s.","rawSolution":"Nhiệt lượng cần cung cấp: $Q = m c \\Delta t + m \\lambda = 0.05 \\cdot 2090 \\cdot 20 + 0.05 \\cdot 3.4 \\cdot 10^5 = 2090 + 17000 = 19090$ J. Thời gian $t = \\frac{Q}{\\mathcal{P}} = \\frac{19090}{1000} = 19.09 s \\approx 19$ s."}]},{"blockId":"single_2469a1c7-921f-48db-b341-c263d9ea9a02_12","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"2469a1c7-921f-48db-b341-c263d9ea9a02","type":"mcq","level":"VD","chapterName":"Chương 1: vật lý nhiệt","points":0.25,"textHtml":"Cung cấp nhiệt lượng $8 \\cdot 10^6$ J cho $5 lít$ nước ở nhiệt độ $30^circ$ C. Biết nhiệt hóa hơi riêng của nước ở $100^circ$ C là $L = 2.26 \\cdot 10^6$ J/kg, nhiệt dung riêng của nước là $4200 J/kg\\cdot K$. Nước có hóa hơi hoàn toàn hay không? Nếu không tìm khối lượng nước còn lại.","rawText":"Cung cấp nhiệt lượng $8 \\cdot 10^6$ J cho $5 lít$ nước ở nhiệt độ $30^circ$ C. Biết nhiệt hóa hơi riêng của nước ở $100^circ$ C là $L = 2.26 \\cdot 10^6$ J/kg, nhiệt dung riêng của nước là $4200 J/kg\\cdot K$. Nước có hóa hơi hoàn toàn hay không? Nếu không tìm khối lượng nước còn lại.","ownImageUrl":"","optionsHtml":["Nước hóa hơi hoàn toàn","Nước chưa hóa hơi hết, khối lượng nước còn lại là 2.11 lít","Nước chưa sôi, khối lượng nước còn lại là 5 lít","Nước chưa hóa hơi hết, khối lượng nước còn lại là 1.5 lít"],"optionsRaw":["Nước hóa hơi hoàn toàn","Nước chưa hóa hơi hết, khối lượng nước còn lại là 2.11 lít","Nước chưa sôi, khối lượng nước còn lại là 5 lít","Nước chưa hóa hơi hết, khối lượng nước còn lại là 1.5 lít"],"correctIndex":1,"correctAnswer":"Nước chưa hóa hơi hết, khối lượng nước còn lại là 2.11 lít","subQuestions":[],"solutionHtml":"Nhiệt lượng đun nước từ $30^circ$ C lên $100^circ$ C: $Q_1 = m c \\Delta t = 5 \\cdot 4200 \\cdot 70 = 1.47 \\cdot 10^6$ J. Nhiệt lượng còn dư hóa hơi nước: $Q_2 = Q - Q_1 = 8 \\cdot 10^6 - 1.47 \\cdot 10^6 = 6.53 \\cdot 10^6$ J. Khối lượng nước bị hóa hơi: $m_{hh} = \\frac{Q_2}{L} = \\frac{6.53 \\cdot 10^6}{2.26 \\cdot 10^6} \\approx 2.889$ kg. Khối lượng nước còn lại: $m_{cl} = 5 - 2.889 = 2.111 kg \\approx 2.11 lít$.","rawSolution":"Nhiệt lượng đun nước từ $30^circ$ C lên $100^circ$ C: $Q_1 = m c \\Delta t = 5 \\cdot 4200 \\cdot 70 = 1.47 \\cdot 10^6$ J. Nhiệt lượng còn dư hóa hơi nước: $Q_2 = Q - Q_1 = 8 \\cdot 10^6 - 1.47 \\cdot 10^6 = 6.53 \\cdot 10^6$ J. Khối lượng nước bị hóa hơi: $m_{hh} = \\frac{Q_2}{L} = \\frac{6.53 \\cdot 10^6}{2.26 \\cdot 10^6} \\approx 2.889$ kg. Khối lượng nước còn lại: $m_{cl} = 5 - 2.889 = 2.111 kg \\approx 2.11 lít$."}]},{"blockId":"single_f764b13d-f589-4c89-a09d-fba9e3c8b528_13","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"f764b13d-f589-4c89-a09d-fba9e3c8b528","type":"mcq","level":"H","chapterName":"chương 2: vật lý chất khí","points":0.25,"textHtml":"Trong xilanh của một động cơ đốt trong có $2 dm^3$ hỗn hợp khí dưới áp suất $1$ atm và nhiệt độ $47^circ$ C. Pít tông nén xuống làm cho thể tích của hỗn hợp khí chỉ còn $0.2 dm^3$ và áp suất tăng lên tới $15$ atm. Hỗn hợp khí nén có nhiệt độ là:","rawText":"Trong xilanh của một động cơ đốt trong có $2 dm^3$ hỗn hợp khí dưới áp suất $1$ atm và nhiệt độ $47^circ$ C. Pít tông nén xuống làm cho thể tích của hỗn hợp khí chỉ còn $0.2 dm^3$ và áp suất tăng lên tới $15$ atm. Hỗn hợp khí nén có nhiệt độ là:","ownImageUrl":"","optionsHtml":["$212^circ$ C","$207^circ$ C","$523^circ$ C","$573^\\circ$ C"],"optionsRaw":["$212^circ$ C","$207^circ$ C","$523^circ$ C","$573^\\circ$ C"],"correctIndex":1,"correctAnswer":"$207^circ$ C","subQuestions":[],"solutionHtml":"Áp dụng phương trình trạng thái: $\\frac{p_1 V_1}{T_1} = \\frac{p_2 V_2}{T_2} \\Rightarrow \\frac{1 \\cdot 2}{320} = \\frac{15 \\cdot 0.2}{T_2} \\Rightarrow T_2 = 480 K \\Rightarrow t_2 = 480 - 273 = 207^{\\circ}C$","rawSolution":"Áp dụng phương trình trạng thái: $\\frac{p_1 V_1}{T_1} = \\frac{p_2 V_2}{T_2} \\Rightarrow \\frac{1 \\cdot 2}{320} = \\frac{15 \\cdot 0.2}{T_2} \\Rightarrow T_2 = 480 K \\Rightarrow t_2 = 480 - 273 = 207^{\\circ}C$"}]},{"blockId":"single_4f94b983-b444-4413-968f-34266be16a21_14","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"4f94b983-b444-4413-968f-34266be16a21","type":"mcq","level":"VD","chapterName":"chương 2: vật lý chất khí","points":0.25,"textHtml":"Một bình cầu thể tích $45 cm^3$ chứa khí lí tưởng được nối với một ống khí hình trụ tiết diện $0.1 cm^2$ một đầu được chặn bởi giọt thủy ngân. Ở nhiệt độ $20^circ$ C chiều dài cột khí trong ống là $10$ cm. Xác định chiều dài của cột không khí trong ống khi nhiệt độ tăng đến $25^circ$ C biết rằng áp suất của khí quyển là không đổi.","rawText":"Một bình cầu thể tích $45 cm^3$ chứa khí lí tưởng được nối với một ống khí hình trụ tiết diện $0.1 cm^2$ một đầu được chặn bởi giọt thủy ngân. Ở nhiệt độ $20^circ$ C chiều dài cột khí trong ống là $10$ cm. Xác định chiều dài của cột không khí trong ống khi nhiệt độ tăng đến $25^circ$ C biết rằng áp suất của khí quyển là không đổi.","ownImageUrl":"","optionsHtml":["12.4 cm","16.2 cm","17.8 cm","25.2 cm"],"optionsRaw":["12.4 cm","16.2 cm","17.8 cm","25.2 cm"],"correctIndex":2,"correctAnswer":"17.8 cm","subQuestions":[],"solutionHtml":"$V_1 = 45 + 0.1 \\cdot 10 = 46 cm^3$, $T_1 = 293$ K. $T_2 = 298$ K. Quá trình đẳng áp: $\\frac{V_1}{T_1} = \\frac{V_2}{T_2} \\Rightarrow V_2 = 46 \\cdot \\frac{298}{293} \\approx 46.785 cm^3$. Chiều dài cột khí mới $l_2 = \\frac{V_2 - 45}{S} = \\frac{1.785}{0.1} = 17.85 cm \\approx 17.8$ cm.","rawSolution":"$V_1 = 45 + 0.1 \\cdot 10 = 46 cm^3$, $T_1 = 293$ K. $T_2 = 298$ K. Quá trình đẳng áp: $\\frac{V_1}{T_1} = \\frac{V_2}{T_2} \\Rightarrow V_2 = 46 \\cdot \\frac{298}{293} \\approx 46.785 cm^3$. Chiều dài cột khí mới $l_2 = \\frac{V_2 - 45}{S} = \\frac{1.785}{0.1} = 17.85 cm \\approx 17.8$ cm."}]},{"blockId":"single_7b732fb4-7ebd-456b-b622-ab18eafb2625_15","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"7b732fb4-7ebd-456b-b622-ab18eafb2625","type":"mcq","level":"VD","chapterName":"chương 2: vật lý chất khí","points":0.25,"textHtml":"Nếu áp suất của một lượng khí xác định tăng thêm $2 \\cdot 10^5$ Pa thì thể tích giảm 3 lít. Nếu áp suất tăng thêm $5 \\cdot 10^5$ Pa thì thể tích giảm 5 lít. Tìm áp suất và thể tích ban đầu của khí, biết nhiệt độ khí không đổi.","rawText":"Nếu áp suất của một lượng khí xác định tăng thêm $2 \\cdot 10^5$ Pa thì thể tích giảm 3 lít. Nếu áp suất tăng thêm $5 \\cdot 10^5$ Pa thì thể tích giảm 5 lít. Tìm áp suất và thể tích ban đầu của khí, biết nhiệt độ khí không đổi.","ownImageUrl":"","optionsHtml":["$2 \\cdot 10^5$ Pa; 8 lít","$4 \\cdot 10^5$ Pa; 9 lít","$4 \\cdot 10^5$ Pa; 12 lít","$2 \\cdot 10^5$ Pa; 12 lít"],"optionsRaw":["$2 \\cdot 10^5$ Pa; 8 lít","$4 \\cdot 10^5$ Pa; 9 lít","$4 \\cdot 10^5$ Pa; 12 lít","$2 \\cdot 10^5$ Pa; 12 lít"],"correctIndex":1,"correctAnswer":"$4 \\cdot 10^5$ Pa; 9 lít","subQuestions":[],"solutionHtml":"Đúng đẳng nhiệt: $p_0 V_0 = (p_0 + 2\\cdot 10^5)(V_0 - 3) = (p_0 + 5\\cdot 10^5)(V_0 - 5)$. Giải hệ phương trình ta được $p_0 = 4 \\cdot 10^5$ Pa và $V_0 = 9 lít$.","rawSolution":"Đúng đẳng nhiệt: $p_0 V_0 = (p_0 + 2\\cdot 10^5)(V_0 - 3) = (p_0 + 5\\cdot 10^5)(V_0 - 5)$. Giải hệ phương trình ta được $p_0 = 4 \\cdot 10^5$ Pa và $V_0 = 9 lít$."}]},{"blockId":"single_d2973e1c-4174-4c53-b738-492ac9964c50_16","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"d2973e1c-4174-4c53-b738-492ac9964c50","type":"mcq","level":"VD","chapterName":"chương 2: vật lý chất khí","points":0.25,"textHtml":"Lấy $2.5$ mol khí lí tưởng ở nhiệt độ $300$ K. Nung nóng đẳng áp lượng khí này cho đến khi thể tích của nó bằng 1.5 lần thể tích lúc đầu. Nhiệt lượng cung cấp cho khí trong quá trình này là $7200$ J. Tính độ tăng nội năng.","rawText":"Lấy $2.5$ mol khí lí tưởng ở nhiệt độ $300$ K. Nung nóng đẳng áp lượng khí này cho đến khi thể tích của nó bằng 1.5 lần thể tích lúc đầu. Nhiệt lượng cung cấp cho khí trong quá trình này là $7200$ J. Tính độ tăng nội năng.","ownImageUrl":"","optionsHtml":["7,02kJ","4,02kJ","4,08 kJ","7,08kJ"],"optionsRaw":["7,02kJ","4,02kJ","4,08 kJ","7,08kJ"],"correctIndex":2,"correctAnswer":"4,08 kJ","subQuestions":[],"solutionHtml":"Vì $V_2 = 1.5 V_1 \\Rightarrow T_2 = 1.5 T_1 = 450 K \\Rightarrow \\Delta T = 150$ K. Công khí thực hiện $A&#39; = p \\Delta V = n R \\Delta T = 2.5 \\cdot 8.31 \\cdot 150 = 3116.25$ J. Theo ĐL I Nhiệt động lực học: $\\Delta U = Q - A&#39; = 7200 - 3116.25 = 4083.75 J \\approx 4.08$ kJ.","rawSolution":"Vì $V_2 = 1.5 V_1 \\Rightarrow T_2 = 1.5 T_1 = 450 K \\Rightarrow \\Delta T = 150$ K. Công khí thực hiện $A' = p \\Delta V = n R \\Delta T = 2.5 \\cdot 8.31 \\cdot 150 = 3116.25$ J. Theo ĐL I Nhiệt động lực học: $\\Delta U = Q - A' = 7200 - 3116.25 = 4083.75 J \\approx 4.08$ kJ."}]},{"blockId":"single_801759a0-af4c-42c9-bd12-5898a04084d9_17","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"801759a0-af4c-42c9-bd12-5898a04084d9","type":"mcq","level":"H","chapterName":"chương 2: vật lý chất khí","points":0.25,"textHtml":"Khối lượng riêng của một chất khí bằng $0.6 kg/m^3$, vận tốc căn quân phương của chúng là $500$ m/s. Áp suất mà khí đó tác dụng lên thành bình là:","rawText":"Khối lượng riêng của một chất khí bằng $0.6 kg/m^3$, vận tốc căn quân phương của chúng là $500$ m/s. Áp suất mà khí đó tác dụng lên thành bình là:","ownImageUrl":"","optionsHtml":["30 Pa","60 kPa","50 kPa","120 kPa"],"optionsRaw":["30 Pa","60 kPa","50 kPa","120 kPa"],"correctIndex":2,"correctAnswer":"50 kPa","subQuestions":[],"solutionHtml":"Công thức áp suất chất khí: $p = \\frac{1}{3} \\rho v_{rms}^2 = \\frac{1}{3} \\cdot 0.6 \\cdot 500^2 = 50000 Pa = 50$ kPa.","rawSolution":"Công thức áp suất chất khí: $p = \\frac{1}{3} \\rho v_{rms}^2 = \\frac{1}{3} \\cdot 0.6 \\cdot 500^2 = 50000 Pa = 50$ kPa."}]},{"blockId":"single_5db47cdc-fb8a-4bfb-b329-1eac017f7558_18","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"5db47cdc-fb8a-4bfb-b329-1eac017f7558","type":"group-tf","level":"H","chapterName":"chương 2: vật lý chất khí","points":1,"textHtml":"Cho đồ thị thể tích theo nhiệt độ Celsius của hai khối khí A và B có thể tích biến đổi theo nhiệt độ như hình vẽ.","rawText":"Cho đồ thị thể tích theo nhiệt độ Celsius của hai khối khí A và B có thể tích biến đổi theo nhiệt độ như hình vẽ.","ownImageUrl":"https://i.ibb.co/DDhBq0rH/blob.jpg","optionsHtml":[],"optionsRaw":[],"correctIndex":0,"correctAnswer":"","subQuestions":[{"id":"6e0dc17f-04a7-4a66-8b5c-1f25f0325124","level":"B","textHtml":"Hai đường biểu diễn đều cắt trục Ot tại điểm $-273.15^circ$ C.","rawText":"Hai đường biểu diễn đều cắt trục Ot tại điểm $-273.15^circ$ C.","correctAnswer":"True"},{"id":"a2da8ecc-b4ea-46f7-b106-6aaea56e2b96","level":"B","textHtml":"Khi $t = 0^circ$ C thể tích của khối khí (1) lớn hơn thể tích của khối khí (2).","rawText":"Khi $t = 0^circ$ C thể tích của khối khí (1) lớn hơn thể tích của khối khí (2).","correctAnswer":"True"},{"id":"5b7517ec-90e1-4ca5-9061-efa6582c1ef3","level":"H","textHtml":"Áp suất của hai khối khí tỉ lệ thuận với nhiệt độ $t^circ$ C.","rawText":"Áp suất của hai khối khí tỉ lệ thuận với nhiệt độ $t^circ$ C.","correctAnswer":"False"},{"id":"efd51588-381d-4c21-937b-5e704f3719cf","level":"H","textHtml":"Khi tăng nhiệt độ, thể tích của khối khí (1) tăng chậm hơn thể tích của khối khí (2).","rawText":"Khi tăng nhiệt độ, thể tích của khối khí (1) tăng chậm hơn thể tích của khối khí (2).","correctAnswer":"False"}],"solutionHtml":"a) Đúng: Đường kéo dài gặp trục nhiệt độ tại $-273.15^circ$ C. b) Đúng: Tại $t=0^circ$ C, tung độ của (1) nằm trên (2). c) Sai: Tỉ lệ thuận với nhiệt độ tuyệt đối $T$, không phải $t^circ$ C. d) Sai: Độ dốc đường (1) lớn hơn nên tăng nhanh hơn.","rawSolution":"a) Đúng: Đường kéo dài gặp trục nhiệt độ tại $-273.15^circ$ C. b) Đúng: Tại $t=0^circ$ C, tung độ của (1) nằm trên (2). c) Sai: Tỉ lệ thuận với nhiệt độ tuyệt đối $T$, không phải $t^circ$ C. d) Sai: Độ dốc đường (1) lớn hơn nên tăng nhanh hơn."}]},{"blockId":"single_7df9df20-53a7-41e1-843b-890bd0083d50_19","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"7df9df20-53a7-41e1-843b-890bd0083d50","type":"group-tf","level":"H","chapterName":"chương 2: vật lý chất khí","points":1,"textHtml":"Một khối khí ở trạng thái (1) có áp suất $p_1 = 3 \\cdot 10^3$ Pa, thể tích $V_1 = 0.002 m^3$, nhiệt độ $t_1 = 27^\\circ$ C được nung nóng đẳng áp đến trạng thái (2) có thể tích $V_2 = 0.003 m^3$, nhiệt độ $T_2$.","rawText":"Một khối khí ở trạng thái (1) có áp suất $p_1 = 3 \\cdot 10^3$ Pa, thể tích $V_1 = 0.002 m^3$, nhiệt độ $t_1 = 27^\\circ$ C được nung nóng đẳng áp đến trạng thái (2) có thể tích $V_2 = 0.003 m^3$, nhiệt độ $T_2$.","ownImageUrl":"","optionsHtml":[],"optionsRaw":[],"correctIndex":0,"correctAnswer":"","subQuestions":[{"id":"87664c2e-9485-4c7d-bb93-741f7b0b78b0","level":"B","textHtml":"Áp suất khối khí của hai trạng thái là như nhau ($p_1 = p_2$).","rawText":"Áp suất khối khí của hai trạng thái là như nhau ($p_1 = p_2$).","correctAnswer":"True"},{"id":"d532696f-e962-41b3-97bd-8651076619a8","level":"H","textHtml":"Nhiệt độ khí ở trạng thái (2) bằng $450$ K.","rawText":"Nhiệt độ khí ở trạng thái (2) bằng $450$ K.","correctAnswer":"True"},{"id":"09b72b5c-dcf2-469b-8a53-1337e2f6cb67","level":"H","textHtml":"Công mà khí thực hiện được có độ lớn là $3$ J.","rawText":"Công mà khí thực hiện được có độ lớn là $3$ J.","correctAnswer":"False"},{"id":"eb5b0828-666a-4e5a-b636-6f695be4f8fd","level":"H","textHtml":"Nếu nhiệt lượng mà khí nhận được là $10$ J thì độ biến thiên nội năng của khí là $7$ J.","rawText":"Nếu nhiệt lượng mà khí nhận được là $10$ J thì độ biến thiên nội năng của khí là $7$ J.","correctAnswer":"False"}],"solutionHtml":"a) Đúng (đẳng áp). b) Đúng ($T_2 = T_1 \\frac{V_2}{V_1} = 300 \\cdot \\frac{3}{2} = 450$ K). c) Đúng ($A = p \\Delta V = 3 \\cdot 10^3 \\cdot (0.003 - 0.002) = 3$ J). d) Đúng ($\\Delta U = Q - A = 10 - 3 = 7$ J).","rawSolution":"a) Đúng (đẳng áp). b) Đúng ($T_2 = T_1 \\frac{V_2}{V_1} = 300 \\cdot \\frac{3}{2} = 450$ K). c) Đúng ($A = p \\Delta V = 3 \\cdot 10^3 \\cdot (0.003 - 0.002) = 3$ J). d) Đúng ($\\Delta U = Q - A = 10 - 3 = 7$ J)."}]},{"blockId":"single_24e75fb5-bf0a-4992-8a5a-1d78628fa47e_20","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"24e75fb5-bf0a-4992-8a5a-1d78628fa47e","type":"group-tf","level":"VDC","chapterName":"chương 2: vật lý chất khí","points":1,"textHtml":"Một khối khí đơn nguyên tử lý tưởng chứa trong xilanh có pittong nhẹ, diện tích $S = 8 \\cdot 10^{-3} m^2$. Một đầu pittong gắn lò xo độ cứng $k = 8000$ N/m. Ban đầu pittong cân bằng, lò xo không biến dạng, $T_1 = 300$ K, $V_1 = 2.4 \\cdot 10^{-3} m^3$. Khí nung nóng đến khi pittong dịch chuyển $x = 0.1$ m. Cho $p_0 = 10^5 N/m^2$.","rawText":"Một khối khí đơn nguyên tử lý tưởng chứa trong xilanh có pittong nhẹ, diện tích $S = 8 \\cdot 10^{-3} m^2$. Một đầu pittong gắn lò xo độ cứng $k = 8000$ N/m. Ban đầu pittong cân bằng, lò xo không biến dạng, $T_1 = 300$ K, $V_1 = 2.4 \\cdot 10^{-3} m^3$. Khí nung nóng đến khi pittong dịch chuyển $x = 0.1$ m. Cho $p_0 = 10^5 N/m^2$.","ownImageUrl":"https://i.ibb.co/FksZPHYD/blob.jpg","optionsHtml":[],"optionsRaw":[],"correctIndex":0,"correctAnswer":"","subQuestions":[{"id":"314d0f2f-5a64-4ead-9aa2-f292e7b6549e","level":"H","textHtml":"Thể tích của khối khí sau khi bị nung nóng là $3.2 \\cdot 10^{-3} m^3$.","rawText":"Thể tích của khối khí sau khi bị nung nóng là $3.2 \\cdot 10^{-3} m^3$.","correctAnswer":"True"},{"id":"6622886d-325f-4895-a811-90c8b1560a71","level":"VD","textHtml":"Áp suất của khí trong xilanh sau khi bị nung nóng là $1 \\cdot 10^5 N/m^2$.","rawText":"Áp suất của khí trong xilanh sau khi bị nung nóng là $1 \\cdot 10^5 N/m^2$.","correctAnswer":"False"},{"id":"69824efe-71bd-4e8d-b621-70b2016d48fd","level":"VD","textHtml":"Nhiệt độ cuối cùng của khí là $800$ K.","rawText":"Nhiệt độ cuối cùng của khí là $800$ K.","correctAnswer":"True"},{"id":"5225df38-493a-4670-8099-14f88992f0f5","level":"VDC","textHtml":"Nhiệt lượng mà khối khí nhận được là $720$ J.","rawText":"Nhiệt lượng mà khối khí nhận được là $720$ J.","correctAnswer":"True"}],"solutionHtml":"a) $V_2 = V_1 + S x = 2.4 \\cdot 10^{-3} + 8 \\cdot 10^{-3} \\cdot 0.1 = 3.2 \\cdot 10^{-3} m^3$ (Đúng). b) $p_2 = p_0 + \\frac{k x}{S} = 10^5 + \\frac{8000 \\cdot 0.1}{8 \\cdot 10^{-3}} = 2 \\cdot 10^5 N/m^2$ (Sai). c) $\\frac{p_1 V_1}{T_1} = \\frac{p_2 V_2}{T_2} \\Rightarrow \\frac{10^5 \\cdot 2.4 \\cdot 10^{-3}}{300} = \\frac{2 \\cdot 10^5 \\cdot 3.2 \\cdot 10^{-3}}{T_2} \\Rightarrow T_2 = 800$ K (Đúng).","rawSolution":"a) $V_2 = V_1 + S x = 2.4 \\cdot 10^{-3} + 8 \\cdot 10^{-3} \\cdot 0.1 = 3.2 \\cdot 10^{-3} m^3$ (Đúng). b) $p_2 = p_0 + \\frac{k x}{S} = 10^5 + \\frac{8000 \\cdot 0.1}{8 \\cdot 10^{-3}} = 2 \\cdot 10^5 N/m^2$ (Sai). c) $\\frac{p_1 V_1}{T_1} = \\frac{p_2 V_2}{T_2} \\Rightarrow \\frac{10^5 \\cdot 2.4 \\cdot 10^{-3}}{300} = \\frac{2 \\cdot 10^5 \\cdot 3.2 \\cdot 10^{-3}}{T_2} \\Rightarrow T_2 = 800$ K (Đúng)."}]},{"blockId":"single_9dc90737-5b1f-463b-9ad4-66182b97dcfc_21","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"9dc90737-5b1f-463b-9ad4-66182b97dcfc","type":"group-tf","level":"H","chapterName":"chương 2: vật lý chất khí","points":1,"textHtml":"Một xilanh cách nhiệt nằm ngang chia thành 2 ngăn bởi pit-tông cách nhiệt dịch chuyển không ma sát. Ban đầu hệ cân bằng. Làm nóng khí ở ngăn 1, pit-tông dịch về ngăn 2.","rawText":"Một xilanh cách nhiệt nằm ngang chia thành 2 ngăn bởi pit-tông cách nhiệt dịch chuyển không ma sát. Ban đầu hệ cân bằng. Làm nóng khí ở ngăn 1, pit-tông dịch về ngăn 2.","ownImageUrl":"","optionsHtml":[],"optionsRaw":[],"correctIndex":0,"correctAnswer":"","subQuestions":[{"id":"70120970-5221-4954-8c62-bc7c4a543a2e","level":"H","textHtml":"Nhiệt lượng mà khối khí ở ngăn 1 nhận được lớn hơn độ tăng nội năng của nó.","rawText":"Nhiệt lượng mà khối khí ở ngăn 1 nhận được lớn hơn độ tăng nội năng của nó.","correctAnswer":"False"},{"id":"5a423c32-50e2-4ae1-a2ee-1ebb429dff4b","level":"H","textHtml":"Khối khí ở ngăn 2 nhận công.","rawText":"Khối khí ở ngăn 2 nhận công.","correctAnswer":"True"},{"id":"b7928c84-e6ba-4556-a35b-a663a546011f","level":"H","textHtml":"Khối khí ở ngăn 1 nén, khối khí ở ngăn 2 bị giãn.","rawText":"Khối khí ở ngăn 1 nén, khối khí ở ngăn 2 bị giãn.","correctAnswer":"False"},{"id":"a9eafef6-9bf6-4372-97e8-ace9f838faa3","level":"H","textHtml":"Nhiệt độ của khối khí ở ngăn 2 tăng.","rawText":"Nhiệt độ của khối khí ở ngăn 2 tăng.","correctAnswer":"True"}],"solutionHtml":"a) Đúng vì $Q_1 = \\Delta U_1 + A&#39; &lt; \\Delta U_1 $ (A&#39;&lt;0) . b) Đúng vì ngăn 2 bị nén. c) Sai vì ngăn 2 nén. d) Đúng vì ngăn 2 bị nén đoạn nhiệt nên nội năng và nhiệt độ tăng.","rawSolution":"a) Đúng vì $Q_1 = \\Delta U_1 + A' < \\Delta U_1 $ (A'<0) . b) Đúng vì ngăn 2 bị nén. c) Sai vì ngăn 2 nén. d) Đúng vì ngăn 2 bị nén đoạn nhiệt nên nội năng và nhiệt độ tăng."}]},{"blockId":"single_9f495f84-4e1b-464e-8661-499a70134ae5_22","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"9f495f84-4e1b-464e-8661-499a70134ae5","type":"short","level":"H","chapterName":"chương 2: vật lý chất khí","points":0.25,"textHtml":"Một khối khí lý tưởng có $p_1 = 10^5$ Pa, $V_1 = 15 lít$, $t_1 = 27^circ$ C được đun nóng đẳng áp đến $t_2 = 77^circ$ C. Công của khí thực hiện khi dãn nở đẳng áp bằng bao nhiêu Joules (J)?","rawText":"Một khối khí lý tưởng có $p_1 = 10^5$ Pa, $V_1 = 15 lít$, $t_1 = 27^circ$ C được đun nóng đẳng áp đến $t_2 = 77^circ$ C. Công của khí thực hiện khi dãn nở đẳng áp bằng bao nhiêu Joules (J)?","ownImageUrl":"","optionsHtml":[],"optionsRaw":[],"correctIndex":0,"correctAnswer":"250","subQuestions":[],"solutionHtml":"Quá trình đẳng áp: $\\frac{V_1}{T_1} = \\frac{V_2}{T_2} \\Rightarrow V_2 = 15 \\cdot \\frac{350}{300} = 17.5 lít$. Độ biến thiên thể tích $\\Delta V = 2.5 lít = 2.5 \\cdot 10^{-3} m^3$. Công thực hiện: $A = p \\Delta V = 10^5 \\cdot 2.5 \\cdot 10^{-3} = 250$ J.","rawSolution":"Quá trình đẳng áp: $\\frac{V_1}{T_1} = \\frac{V_2}{T_2} \\Rightarrow V_2 = 15 \\cdot \\frac{350}{300} = 17.5 lít$. Độ biến thiên thể tích $\\Delta V = 2.5 lít = 2.5 \\cdot 10^{-3} m^3$. Công thực hiện: $A = p \\Delta V = 10^5 \\cdot 2.5 \\cdot 10^{-3} = 250$ J."}]},{"blockId":"single_bb30a7a7-9ea4-4ac0-b651-be64b0eece3a_23","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"bb30a7a7-9ea4-4ac0-b651-be64b0eece3a","type":"short","level":"VD","chapterName":"chương 2: vật lý chất khí","points":0.25,"textHtml":"Một quả khí cầu thả ở mực nước biển có $t_1 = 15^circ$ C, $p_1 = 1.01 \\cdot 10^5$ Pa, thể tích $V_1 = 13 m^3$. Khi lên độ cao $32$ km, $t_2 = -44.5^circ$ C, $p_2 = 868$ Pa. Thể tích khí Helium lúc này là bao nhiêu $m^3$? (Làm tròn đến phần nguyên)","rawText":"Một quả khí cầu thả ở mực nước biển có $t_1 = 15^circ$ C, $p_1 = 1.01 \\cdot 10^5$ Pa, thể tích $V_1 = 13 m^3$. Khi lên độ cao $32$ km, $t_2 = -44.5^circ$ C, $p_2 = 868$ Pa. Thể tích khí Helium lúc này là bao nhiêu $m^3$? (Làm tròn đến phần nguyên)","ownImageUrl":"","optionsHtml":[],"optionsRaw":[],"correctIndex":0,"correctAnswer":"1203","subQuestions":[],"solutionHtml":"Áp dụng phương trình trạng thái: $\\frac{p_1 V_1}{T_1} = \\frac{p_2 V_2}{T_2} \\Rightarrow \\frac{1.01 \\cdot 10^5 \\cdot 13}{288.15} = \\frac{868 \\cdot V_2}{228.65} \\Rightarrow V_2 \\approx 1203.2 m^3 \\approx 1203 m^3$.","rawSolution":"Áp dụng phương trình trạng thái: $\\frac{p_1 V_1}{T_1} = \\frac{p_2 V_2}{T_2} \\Rightarrow \\frac{1.01 \\cdot 10^5 \\cdot 13}{288.15} = \\frac{868 \\cdot V_2}{228.65} \\Rightarrow V_2 \\approx 1203.2 m^3 \\approx 1203 m^3$."}]},{"blockId":"single_e4bb7125-3caa-4055-a943-d1c186e828bc_24","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"e4bb7125-3caa-4055-a943-d1c186e828bc","type":"short","level":"H","chapterName":"chương 2: vật lý chất khí","points":0.25,"textHtml":"Ở đỉnh Everest áp suất không khí là $30$ kPa, nhiệt độ $-30^circ$ C. Biết $M = 28.8$ g/mol, $R = 8.31 J/mol\\cdot K$. Tính khối lượng riêng không khí $kg/m^3$ (làm tròn 2 chữ số thập phân).","rawText":"Ở đỉnh Everest áp suất không khí là $30$ kPa, nhiệt độ $-30^circ$ C. Biết $M = 28.8$ g/mol, $R = 8.31 J/mol\\cdot K$. Tính khối lượng riêng không khí $kg/m^3$ (làm tròn 2 chữ số thập phân).","ownImageUrl":"","optionsHtml":[],"optionsRaw":[],"correctIndex":0,"correctAnswer":"0.43","subQuestions":[],"solutionHtml":"Từ $p = \\frac{\\rho}{M} R T \\Rightarrow \\rho = \\frac{p M}{R T} = \\frac{30000 \\cdot 0.0288}{8.31 \\cdot 243.15} \\approx 0.4276 kg/m^3 \\approx 0.43 kg/m^3$.","rawSolution":"Từ $p = \\frac{\\rho}{M} R T \\Rightarrow \\rho = \\frac{p M}{R T} = \\frac{30000 \\cdot 0.0288}{8.31 \\cdot 243.15} \\approx 0.4276 kg/m^3 \\approx 0.43 kg/m^3$."}]},{"blockId":"single_6b8bdf87-16f3-4d2c-a33f-ffc1c7eb9a31_25","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"6b8bdf87-16f3-4d2c-a33f-ffc1c7eb9a31","type":"short","level":"VD","chapterName":"chương 2: vật lý chất khí","points":0.25,"textHtml":"Bình $2 lít$ chứa $50$ g khí áp suất $100$ kPa. Khối lượng phân tử $8 \\cdot 10^{-26}$ kg. Động năng tịnh tiến trung bình là $x \\cdot 10^{-22}$ J. Tìm $x$ (làm tròn 1 chữ số thập phân).","rawText":"Bình $2 lít$ chứa $50$ g khí áp suất $100$ kPa. Khối lượng phân tử $8 \\cdot 10^{-26}$ kg. Động năng tịnh tiến trung bình là $x \\cdot 10^{-22}$ J. Tìm $x$ (làm tròn 1 chữ số thập phân).","ownImageUrl":"","optionsHtml":[],"optionsRaw":[],"correctIndex":0,"correctAnswer":"4.8","subQuestions":[],"solutionHtml":"Tổng số phân tử $N = \\frac{m}{m_0} = \\frac{0.05}{8 \\cdot 10^{-26}} = 6.25 \\cdot 10^{24}$. Mật độ $n_0 = \\frac{N}{V} = 3.125 \\cdot 10^{27} m^{-3}$. Áp suất $p = \\frac{2}{3} n_0 E_k \\Rightarrow E_k = \\frac{3 p}{2 n_0} = \\frac{3 \\cdot 10^5}{2 \\cdot 3.125 \\cdot 10^{27}} = 4.8 \\cdot 10^{-23} J = 0.48 \\cdot 10^{-22} J \\Rightarrow x = 4.8$.","rawSolution":"Tổng số phân tử $N = \\frac{m}{m_0} = \\frac{0.05}{8 \\cdot 10^{-26}} = 6.25 \\cdot 10^{24}$. Mật độ $n_0 = \\frac{N}{V} = 3.125 \\cdot 10^{27} m^{-3}$. Áp suất $p = \\frac{2}{3} n_0 E_k \\Rightarrow E_k = \\frac{3 p}{2 n_0} = \\frac{3 \\cdot 10^5}{2 \\cdot 3.125 \\cdot 10^{27}} = 4.8 \\cdot 10^{-23} J = 0.48 \\cdot 10^{-22} J \\Rightarrow x = 4.8$."}]},{"blockId":"single_5d12ecd9-7848-4062-9f47-35fe397b1d2a_26","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"5d12ecd9-7848-4062-9f47-35fe397b1d2a","type":"short","level":"VD","chapterName":"Chương 1: vật lý nhiệt","points":0.25,"textHtml":"Hạ nhiệt độ cơ thể người $70$ kg từ $37^circ$ C xuống $32^circ$ C bằng nước đá $0^circ$ C. Cho $c = 3480 J/kg\\cdot K$, $\\lambda = 334 \\cdot 10^3$ J/kg. Lượng nước đá tối thiểu cần dùng là bao nhiêu kg? (Làm tròn 2 chữ số thập phân).","rawText":"Hạ nhiệt độ cơ thể người $70$ kg từ $37^circ$ C xuống $32^circ$ C bằng nước đá $0^circ$ C. Cho $c = 3480 J/kg\\cdot K$, $\\lambda = 334 \\cdot 10^3$ J/kg. Lượng nước đá tối thiểu cần dùng là bao nhiêu kg? (Làm tròn 2 chữ số thập phân).","ownImageUrl":"","optionsHtml":[],"optionsRaw":[],"correctIndex":0,"correctAnswer":"3.65","subQuestions":[],"solutionHtml":"Nhiệt lượng tỏa ra từ cơ thể: $Q = m c \\Delta t = 70 \\cdot 3480 \\cdot (37 - 32) = 1218000$ J. Lượng nước đá tan: $m_{đá} = \\frac{Q}{\\lambda} = \\frac{1218000}{334000} \\approx 3.6467 kg \\approx 3.65$ kg.","rawSolution":"Nhiệt lượng tỏa ra từ cơ thể: $Q = m c \\Delta t = 70 \\cdot 3480 \\cdot (37 - 32) = 1218000$ J. Lượng nước đá tan: $m_{đá} = \\frac{Q}{\\lambda} = \\frac{1218000}{334000} \\approx 3.6467 kg \\approx 3.65$ kg."}]},{"blockId":"single_700d18ba-7052-4395-8f00-00948b734f06_27","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"700d18ba-7052-4395-8f00-00948b734f06","type":"short","level":"VDC","chapterName":"chương 2: vật lý chất khí","points":0.25,"textHtml":"Ống thủy tinh dài $L = 80$ cm nằm ngang, cột thủy ngân $h = 20$ cm ở giữa. Khi nghiêng góc $45^circ$, cột thủy ngân dịch $l = 4$ cm. Tính áp suất không khí trong ống khi nằm ngang (cmHg, làm tròn 1 chữ số thập phân).","rawText":"Ống thủy tinh dài $L = 80$ cm nằm ngang, cột thủy ngân $h = 20$ cm ở giữa. Khi nghiêng góc $45^circ$, cột thủy ngân dịch $l = 4$ cm. Tính áp suất không khí trong ống khi nằm ngang (cmHg, làm tròn 1 chữ số thập phân).","ownImageUrl":"","optionsHtml":[],"optionsRaw":[],"correctIndex":0,"correctAnswer":"37.5","subQuestions":[],"solutionHtml":"Khi nằm ngang: Mỗi bên dài $l_0 = 30$ cm, áp suất $p_0$. Khi nghiêng $45^circ$: Ngăn trên $l_1 = 34$ cm, $p_1 = p_0 \\frac{30}{34}$. Ngăn dưới $l_2 = 26$ cm, $p_2 = p_0 \\frac{30}{26}$. Cân bằng: $p_2 = p_1 + h \\sin 45^circ \\Rightarrow p_0 \\cdot 30 \\cdot (\\frac{1}{26} - \\frac{1}{34}) = 20 \\cdot \\frac{\\sqrt{2}}{2} \\Rightarrow p_0 \\approx 37.5$ cmHg.","rawSolution":"Khi nằm ngang: Mỗi bên dài $l_0 = 30$ cm, áp suất $p_0$. Khi nghiêng $45^circ$: Ngăn trên $l_1 = 34$ cm, $p_1 = p_0 \\frac{30}{34}$. Ngăn dưới $l_2 = 26$ cm, $p_2 = p_0 \\frac{30}{26}$. Cân bằng: $p_2 = p_1 + h \\sin 45^circ \\Rightarrow p_0 \\cdot 30 \\cdot (\\frac{1}{26} - \\frac{1}{34}) = 20 \\cdot \\frac{\\sqrt{2}}{2} \\Rightarrow p_0 \\approx 37.5$ cmHg."}]}]}</script>
+  <script>
+    (function() {
+      var dataEl = document.getElementById('edusync-runtime-data');
+      var EXAM = JSON.parse(dataEl.textContent || '{}');
+      var LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+      var TF_LABELS = ['a', 'b', 'c', 'd', 'e', 'f'];
+
+      function shuffle(arr) {
+        var copy = arr.slice();
+        for (var i = copy.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var tmp = copy[i]; copy[i] = copy[j]; copy[j] = tmp;
+        }
+        return copy;
+      }
+
+      var blocks = EXAM.shuffleQuestions ? shuffle(EXAM.blocks || []) : (EXAM.blocks || []);
+      var flatQuestions = [];
+      blocks.forEach(function(block) {
+        block.questions.forEach(function(q) {
+          if (q.type === 'mcq' && EXAM.shuffleOptions && Array.isArray(q.optionsHtml)) {
+            var tagged = q.optionsHtml.map(function(html, idx) {
+              return { html: html, raw: q.optionsRaw[idx], isCorrect: idx === q.correctIndex };
+            });
+            var mixed = shuffle(tagged);
+            q.optionsHtml = mixed.map(function(m) { return m.html; });
+            q.optionsRaw = mixed.map(function(m) { return m.raw; });
+            q.correctIndex = Math.max(0, mixed.findIndex(function(m) { return m.isCorrect; }));
+          }
+          q.displayNumber = flatQuestions.length + 1;
+          flatQuestions.push(q);
+        });
+      });
+
+      var userAnswers = {};
+      var submitted = false;
+      var durationLimit = (EXAM.durationMinutes || 0) > 0 ? EXAM.durationMinutes * 60 : 0;
+      var startTime = Date.now();
+      var timerHandle = null;
+
+      function fmtTime(sec) {
+        var s = Math.max(0, Math.floor(sec));
+        var m = Math.floor(s / 60);
+        var r = s % 60;
+        return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
+      }
+
+      function isQuestionAnswered(q) {
+        var ans = userAnswers[q.id];
+        if (q.type === 'mcq') return typeof ans === 'number';
+        if (q.type === 'short') return typeof ans === 'string' && ans.trim().length > 0;
+        if (q.type === 'group-tf') {
+          if (!ans || typeof ans !== 'object') return false;
+          return q.subQuestions.some(function(sq) { return ans[sq.id] === 'True' || ans[sq.id] === 'False'; });
+        }
+        return false;
+      }
+
+      function updateProgress() {
+        var done = flatQuestions.filter(isQuestionAnswered).length;
+        document.getElementById('progressLabel').textContent = done + '/' + flatQuestions.length;
+        document.getElementById('sidebarCount').textContent = 'Đã làm ' + done + '/' + flatQuestions.length;
+        flatQuestions.forEach(function(q) {
+          var pBtn = document.getElementById('pbtn_' + q.displayNumber);
+          if (!pBtn || submitted) return;
+          pBtn.className = 'p-btn mono' + (isQuestionAnswered(q) ? ' done' : '');
+        });
+      }
+
+      function buildQuestionEl(q) {
+        var card = document.createElement('article');
+        card.className = 'q-card';
+        card.id = 'qcard_' + q.displayNumber;
+
+        var header = document.createElement('div');
+        header.className = 'q-header';
+        var leftMeta = '<span class="q-num">Câu ' + q.displayNumber + '</span>';
+        var tags = [q.level ? ('Mức ' + q.level) : '', q.points + ' đ', q.chapterName || ''].filter(Boolean).join(' · ');
+        header.innerHTML = leftMeta + '<span id="qstatus_' + q.displayNumber + '" class="q-status">' + tags + '</span>';
+        card.appendChild(header);
+
+        var qTextEl = document.createElement('div');
+        qTextEl.className = 'q-text';
+        qTextEl.innerHTML = q.textHtml;
+        card.appendChild(qTextEl);
+
+        if (q.ownImageUrl) {
+          var fig = document.createElement('div');
+          fig.className = 'q-figure';
+          var img = document.createElement('img');
+          img.src = q.ownImageUrl;
+          img.alt = 'Hình minh họa câu ' + q.displayNumber;
+          fig.appendChild(img);
+          card.appendChild(fig);
+        }
+
+        if (q.type === 'mcq') {
+          var grid = document.createElement('div');
+          grid.className = 'options-grid';
+          q.optionsHtml.forEach(function(optHtml, optIdx) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'opt-btn';
+            btn.id = 'opt_' + q.id + '_' + optIdx;
+            btn.innerHTML = '<span class="opt-letter mono">' + (LETTERS[optIdx] || optIdx + 1) + '</span><span style="flex:1;">' + optHtml + '</span>';
+            btn.addEventListener('click', function() {
+              if (submitted) return;
+              userAnswers[q.id] = optIdx;
+              q.optionsHtml.forEach(function(_, i2) {
+                var el = document.getElementById('opt_' + q.id + '_' + i2);
+                if (el) el.classList.toggle('selected', i2 === optIdx);
+              });
+              updateProgress();
+            });
+            grid.appendChild(btn);
+          });
+          card.appendChild(grid);
+        } else if (q.type === 'group-tf') {
+          var list = document.createElement('div');
+          list.className = 'tf-list';
+          q.subQuestions.forEach(function(sq, sIdx) {
+            var row = document.createElement('div');
+            row.className = 'tf-row';
+            row.id = 'tfrow_' + sq.id;
+
+            var txt = document.createElement('div');
+            txt.className = 'tf-text';
+            txt.innerHTML = '<strong>' + (TF_LABELS[sIdx] || (sIdx + 1)) + ')</strong> ' + sq.textHtml;
+            row.appendChild(txt);
+
+            var actions = document.createElement('div');
+            actions.className = 'tf-actions';
+            ['True', 'False'].forEach(function(val) {
+              var b = document.createElement('button');
+              b.type = 'button';
+              b.className = 'tf-choice';
+              b.id = 'tfbtn_' + sq.id + '_' + val;
+              b.textContent = val === 'True' ? 'Đúng' : 'Sai';
+              b.addEventListener('click', function() {
+                if (submitted) return;
+                if (!userAnswers[q.id] || typeof userAnswers[q.id] !== 'object') userAnswers[q.id] = {};
+                userAnswers[q.id][sq.id] = val;
+                var bt = document.getElementById('tfbtn_' + sq.id + '_True');
+                var bf = document.getElementById('tfbtn_' + sq.id + '_False');
+                if (bt) bt.classList.toggle('active', val === 'True');
+                if (bf) bf.classList.toggle('active', val === 'False');
+                updateProgress();
+              });
+              actions.appendChild(b);
+            });
+            row.appendChild(actions);
+            list.appendChild(row);
+          });
+          card.appendChild(list);
+        } else {
+          var sBox = document.createElement('div');
+          sBox.className = 'short-box';
+          var inp = document.createElement('input');
+          inp.type = 'text';
+          inp.className = 'short-input';
+          inp.id = 'short_' + q.id;
+          inp.placeholder = 'Nhập đáp số (vd: 2.6 hoặc 36)';
+          inp.addEventListener('input', function() {
+            if (submitted) return;
+            userAnswers[q.id] = inp.value;
+            updateProgress();
+          });
+          var fb = document.createElement('span');
+          fb.id = 'shortfb_' + q.id;
+          fb.className = 'short-feedback';
+          sBox.appendChild(inp);
+          sBox.appendChild(fb);
+          card.appendChild(sBox);
+        }
+
+        if (q.solutionHtml) {
+          var sol = document.createElement('div');
+          sol.className = 'solution-box';
+          sol.id = 'sol_' + q.id;
+          sol.innerHTML = '<strong>Lời giải chi tiết:</strong><div style="margin-top:4px;">' + q.solutionHtml + '</div>';
+          card.appendChild(sol);
+        }
+
+        return card;
+      }
+
+      function renderExam() {
+        var root = document.getElementById('questionsRoot');
+        var pal = document.getElementById('paletteRoot');
+        root.innerHTML = '';
+        pal.innerHTML = '';
+
+        blocks.forEach(function(block) {
+          if (block.contextHtml || block.sharedImageUrl) {
+            var groupEl = document.createElement('section');
+            groupEl.className = 'context-group';
+
+            var head = document.createElement('div');
+            head.className = 'context-header';
+            var firstNum = block.questions[0].displayNumber;
+            var lastNum = block.questions[block.questions.length - 1].displayNumber;
+            var labelText = block.questions.length > 1
+              ? 'Dữ liệu dùng chung cho Câu ' + firstNum + ' – Câu ' + lastNum
+              : 'Dữ liệu đề bài (Câu ' + firstNum + ')';
+            var html = '<div class="context-label">' + labelText + '</div>';
+            if (block.contextHtml) {
+              html += '<div class="context-body">' + block.contextHtml + '</div>';
+            }
+            head.innerHTML = html;
+            if (block.sharedImageUrl) {
+              var fig = document.createElement('div');
+              fig.className = 'q-figure';
+              var img = document.createElement('img');
+              img.src = block.sharedImageUrl;
+              img.alt = labelText;
+              fig.appendChild(img);
+              head.appendChild(fig);
+            }
+            groupEl.appendChild(head);
+
+            var inner = document.createElement('div');
+            inner.className = 'context-questions';
+            block.questions.forEach(function(q) {
+              inner.appendChild(buildQuestionEl(q));
+            });
+            groupEl.appendChild(inner);
+            root.appendChild(groupEl);
+          } else {
+            block.questions.forEach(function(q) {
+              root.appendChild(buildQuestionEl(q));
+            });
+          }
+        });
+
+        flatQuestions.forEach(function(q) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'p-btn mono';
+          b.id = 'pbtn_' + q.displayNumber;
+          b.textContent = String(q.displayNumber);
+          b.addEventListener('click', function() {
+            var target = document.getElementById('qcard_' + q.displayNumber);
+            if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+          pal.appendChild(b);
+        });
+
+        updateProgress();
+        if (window.MathJax && window.MathJax.typesetPromise) {
+          window.MathJax.typesetPromise().catch(function() {});
+        }
+      }
+
+      function normalizeShort(val) {
+        return String(val || '').trim().replace(/,/g, '.').replace(/\s+/g, '').toLowerCase();
+      }
+
+      function isShortMatch(userVal, expectedVal) {
+        var u = normalizeShort(userVal);
+        var e = normalizeShort(expectedVal);
+        if (!u) return false;
+        if (u === e) return true;
+        var nu = parseFloat(u);
+        var ne = parseFloat(e);
+        if (!isNaN(nu) && !isNaN(ne) && String(nu) === u || !isNaN(nu) && !isNaN(ne)) {
+          if (/^-?\d+(?:\.\d+)?$/.test(u) && /^-?\d+(?:\.\d+)?$/.test(e)) {
+            return Math.abs(nu - ne) < 1e-6;
+          }
+        }
+        return false;
+      }
+
+      function gradeAndSubmit(force) {
+        if (submitted) return;
+        var answered = flatQuestions.filter(isQuestionAnswered).length;
+        if (!force && answered < flatQuestions.length) {
+          document.getElementById('confirmMsg').textContent =
+            'Bạn mới làm ' + answered + '/' + flatQuestions.length + ' câu. Bạn có chắc muốn nộp bài ngay?';
+          document.getElementById('confirmBar').classList.add('visible');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
+        document.getElementById('confirmBar').classList.remove('visible');
+        submitted = true;
+        if (timerHandle) clearInterval(timerHandle);
+
+        var totalScore = 0;
+        var maxScore = EXAM.maxScore || 10;
+        var correctQuestions = 0;
+        var answerDetails = [];
+
+        flatQuestions.forEach(function(q) {
+          var qCorrect = false;
+          var pBtn = document.getElementById('pbtn_' + q.displayNumber);
+          var stEl = document.getElementById('qstatus_' + q.displayNumber);
+          var solEl = document.getElementById('sol_' + q.id);
+          if (solEl) solEl.classList.add('visible');
+
+          if (q.type === 'mcq') {
+            var chosen = typeof userAnswers[q.id] === 'number' ? userAnswers[q.id] : -1;
+            qCorrect = chosen === q.correctIndex;
+            if (qCorrect) {
+              totalScore += q.points;
+              correctQuestions++;
+            }
+            q.optionsHtml.forEach(function(_, i) {
+              var ob = document.getElementById('opt_' + q.id + '_' + i);
+              if (!ob) return;
+              ob.disabled = true;
+              ob.classList.remove('selected');
+              if (i === q.correctIndex) ob.classList.add('correct');
+              else if (i === chosen) ob.classList.add('wrong');
+            });
+            if (stEl) {
+              stEl.textContent = qCorrect ? ('Đúng (+' + q.points + 'đ)') : 'Sai (0đ)';
+              stEl.className = 'q-status ' + (qCorrect ? 'ok' : 'bad');
+            }
+            answerDetails.push({
+              orderIndex: answerDetails.length,
+              questionText: 'Câu ' + q.displayNumber + ': ' + q.rawText,
+              options: q.optionsRaw,
+              selectedIndex: chosen,
+              correctIndex: q.correctIndex,
+              isCorrect: qCorrect,
+              explanation: q.rawSolution
+            });
+          } else if (q.type === 'group-tf') {
+            var tfMap = (userAnswers[q.id] && typeof userAnswers[q.id] === 'object') ? userAnswers[q.id] : {};
+            var rightSubs = 0;
+            q.subQuestions.forEach(function(sq, sIdx) {
+              var picked = tfMap[sq.id] || '';
+              var subOk = picked === sq.correctAnswer;
+              if (subOk) rightSubs++;
+              var row = document.getElementById('tfrow_' + sq.id);
+              if (row) row.classList.add(subOk ? 'ok' : 'bad');
+              ['True', 'False'].forEach(function(v) {
+                var btn = document.getElementById('tfbtn_' + sq.id + '_' + v);
+                if (!btn) return;
+                btn.disabled = true;
+                if (v === sq.correctAnswer) btn.classList.add('right-ans');
+              });
+              answerDetails.push({
+                orderIndex: answerDetails.length,
+                questionText: 'Câu ' + q.displayNumber + (TF_LABELS[sIdx] || '') + ': ' + sq.rawText,
+                options: ['Đúng', 'Sai'],
+                selectedIndex: picked === 'True' ? 0 : (picked === 'False' ? 1 : -1),
+                correctIndex: sq.correctAnswer === 'True' ? 0 : 1,
+                isCorrect: subOk,
+                explanation: sIdx === q.subQuestions.length - 1 ? q.rawSolution : ''
+              });
+            });
+            var earnedRatio = 0;
+            if (q.subQuestions.length === 4) {
+              earnedRatio = rightSubs === 1 ? 0.1 : rightSubs === 2 ? 0.25 : rightSubs === 3 ? 0.5 : rightSubs === 4 ? 1 : 0;
+            } else if (q.subQuestions.length > 0) {
+              earnedRatio = rightSubs / q.subQuestions.length;
+            }
+            var earned = Math.round(q.points * earnedRatio * 100) / 100;
+            totalScore += earned;
+            qCorrect = rightSubs === q.subQuestions.length;
+            if (qCorrect) correctQuestions++;
+            if (stEl) {
+              stEl.textContent = 'Đúng ' + rightSubs + '/' + q.subQuestions.length + ' ý (+' + earned + 'đ)';
+              stEl.className = 'q-status ' + (qCorrect ? 'ok' : 'bad');
+            }
+          } else {
+            var rawInput = document.getElementById('short_' + q.id);
+            var typed = rawInput ? rawInput.value.trim() : '';
+            if (rawInput) rawInput.disabled = true;
+            qCorrect = isShortMatch(typed, q.correctAnswer);
+            if (qCorrect) {
+              totalScore += q.points;
+              correctQuestions++;
+            }
+            var fbEl = document.getElementById('shortfb_' + q.id);
+            if (fbEl) {
+              fbEl.textContent = qCorrect
+                ? ('Chính xác (+' + q.points + 'đ)')
+                : ('Đáp án đúng: ' + q.correctAnswer);
+              fbEl.style.color = qCorrect ? 'var(--ok)' : 'var(--bad)';
+            }
+            if (stEl) {
+              stEl.textContent = qCorrect ? ('Đúng (+' + q.points + 'đ)') : 'Sai (0đ)';
+              stEl.className = 'q-status ' + (qCorrect ? 'ok' : 'bad');
+            }
+            answerDetails.push({
+              orderIndex: answerDetails.length,
+              questionText: 'Câu ' + q.displayNumber + ': ' + q.rawText,
+              options: ['Bài làm: ' + (typed || '(bỏ trống)'), 'Đáp án chuẩn: ' + q.correctAnswer],
+              selectedIndex: qCorrect ? 1 : 0,
+              correctIndex: 1,
+              isCorrect: qCorrect,
+              explanation: q.rawSolution
+            });
+          }
+
+          if (pBtn) {
+            pBtn.className = 'p-btn mono ' + (qCorrect ? 'ok' : 'bad');
+          }
+        });
+
+        totalScore = Math.round(totalScore * 100) / 100;
+        var pct = maxScore > 0 ? Math.round((totalScore / maxScore) * 1000) / 10 : 0;
+
+        document.getElementById('scoreText').textContent = totalScore + ' / ' + maxScore + ' điểm';
+        document.getElementById('correctText').textContent =
+          'Đúng hoàn toàn ' + correctQuestions + ' / ' + flatQuestions.length + ' câu (' + pct + '%)';
+        document.getElementById('resultScreen').classList.add('visible');
+        document.getElementById('topSubmitBtn').style.display = 'none';
+        document.getElementById('sideSubmitBtn').style.display = 'none';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+
+        if (window.MathJax && window.MathJax.typesetPromise) {
+          window.MathJax.typesetPromise().catch(function() {});
+        }
+
+        if (typeof window.EduSyncSubmitScore === 'function') {
+          window.EduSyncSubmitScore(totalScore, maxScore, correctQuestions, flatQuestions.length, answerDetails);
+        } else if (window.parent && window.parent !== window) {
+          window.parent.postMessage({
+            type: 'QUIZ_RESULT',
+            score: totalScore,
+            maxScore: maxScore,
+            correctCount: correctQuestions,
+            totalQuestions: flatQuestions.length,
+            answerDetails: answerDetails
+          }, '*');
+        }
+      }
+
+      document.getElementById('topSubmitBtn').addEventListener('click', function() { gradeAndSubmit(false); });
+      document.getElementById('sideSubmitBtn').addEventListener('click', function() { gradeAndSubmit(false); });
+      document.getElementById('confirmYesBtn').addEventListener('click', function() { gradeAndSubmit(true); });
+      document.getElementById('confirmCancelBtn').addEventListener('click', function() {
+        document.getElementById('confirmBar').classList.remove('visible');
+      });
+
+      function tickTimer() {
+        if (submitted) return;
+        var elapsed = Math.floor((Date.now() - startTime) / 1000);
+        var box = document.getElementById('timerBox');
+        if (durationLimit > 0) {
+          var rem = Math.max(0, durationLimit - elapsed);
+          box.textContent = fmtTime(rem);
+          box.classList.toggle('urgent', rem <= 60);
+          if (rem <= 0) gradeAndSubmit(true);
+        } else {
+          box.textContent = fmtTime(elapsed);
+        }
+      }
+
+      renderExam();
+      tickTimer();
+      timerHandle = setInterval(tickTimer, 1000);
+    })();
+  </script>
+</body>
+</html>
