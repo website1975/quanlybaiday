@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Máy Phát Điện Xoay Chiều</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true
+      },
+      options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre'] }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --accent-soft: #eff6ff;
+      --ok: #047857;
+      --ok-bg: #ecfdf5;
+      --ok-border: #6ee7b7;
+      --bad: #dc2626;
+      --bad-bg: #fef2f2;
+      --bad-border: #fca5a5;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace; font-variant-numeric: tabular-nums; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .exam-title { font-size: 16px; font-weight: 700; margin: 0; color: var(--text); }
+    .exam-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .topbar-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .timer-box {
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: #f1f5f9;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .timer-box.urgent {
+      background: var(--bad-bg);
+      color: var(--bad);
+      border: 1px solid var(--bad-border);
+    }
+    .btn {
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-secondary { background: #fff; border-color: #cbd5e1; color: #334155; }
+    .btn-secondary:hover { background: #f8fafc; }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 280px;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      .container { grid-template-columns: 1fr; }
+    }
+    .main-col { display: flex; flex-direction: column; gap: 18px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .result-card {
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-border);
+      border-radius: 12px;
+      padding: 20px;
+      display: none;
+    }
+    .result-card.visible { display: block; }
+    .result-score { font-size: 26px; font-weight: 700; color: var(--ok); margin: 4px 0; }
+    .result-sub { font-size: 13px; color: #065f46; }
+    .confirm-bar {
+      display: none;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 4px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: #92400e;
+    }
+    .confirm-bar.visible { display: flex; }
+    .context-group {
+      background: var(--surface);
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .context-header {
+      background: #f1f5f9;
+      border-bottom: 1px solid var(--border);
+      padding: 16px 20px;
+    }
+    .context-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    .context-body { font-size: 14px; color: #1e293b; }
+    .context-questions {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      background: #f8fafc;
+    }
+    .q-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      scroll-margin-top: 84px;
+    }
+    .q-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .q-num { font-size: 14px; font-weight: 700; color: var(--text); }
+    .q-status { font-weight: 600; }
+    .q-status.ok { color: var(--ok); }
+    .q-status.bad { color: var(--bad); }
+    .q-text { font-size: 15px; font-weight: 500; color: var(--text); margin-bottom: 14px; }
+    .q-figure {
+      margin: 12px 0;
+      text-align: center;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+    }
+    .q-figure img { max-width: 100%; max-height: 360px; height: auto; border-radius: 4px; }
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 640px) {
+      .options-grid { grid-template-columns: 1fr; }
+    }
+    .opt-btn {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      text-align: left;
+      padding: 11px 13px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      font-family: inherit;
+      font-size: 14px;
+      color: #1e293b;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: #94a3b8; background: #f8fafc; }
+    .opt-btn.selected { border-color: var(--accent); background: var(--accent-soft); color: #1e3a8a; font-weight: 500; }
+    .opt-btn.correct { border-color: var(--ok-border); background: var(--ok-bg); color: #064e3b; font-weight: 600; }
+    .opt-btn.wrong { border-color: var(--bad-border); background: var(--bad-bg); color: #7f1d1d; }
+    .opt-letter {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .opt-btn.selected .opt-letter { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .tf-list { display: flex; flex-direction: column; gap: 10px; }
+    .tf-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+    }
+    .tf-row.ok { border-color: var(--ok-border); background: var(--ok-bg); }
+    .tf-row.bad { border-color: var(--bad-border); background: var(--bad-bg); }
+    .tf-text { font-size: 14px; flex: 1; }
+    .tf-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .tf-choice {
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tf-choice.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .tf-choice.right-ans { border-color: var(--ok); color: var(--ok); }
+    .short-box { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .short-input {
+      width: 240px;
+      max-width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+    }
+    .short-input:focus { outline: 2px solid var(--accent); border-color: var(--accent); }
+    .short-feedback { font-size: 13px; font-weight: 600; }
+    .solution-box {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      font-size: 13px;
+      color: #334155;
+    }
+    .solution-box.visible { display: block; }
+    .sidebar {
+      position: sticky;
+      top: 76px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .palette-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+      margin: 12px 0 16px;
+    }
+    .p-btn {
+      height: 34px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      cursor: pointer;
+    }
+    .p-btn.done { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .p-btn.ok { background: var(--ok); color: #fff; border-color: var(--ok); }
+    .p-btn.bad { background: var(--bad); color: #fff; border-color: var(--bad); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <h1 class="exam-title">Máy Phát Điện Xoay Chiều</h1>
+        <div class="exam-meta">Vật Lý · Khối 12 · chương 3: vật lý từ trường · 20 câu · Thang 10 điểm</div>
+      </div>
+      <div class="topbar-actions">
+        <span id="progressLabel" class="exam-meta mono">0/20</span>
+        <div id="timerBox" class="timer-box mono">00:00</div>
+        <button id="topSubmitBtn" type="button" class="btn btn-primary">Nộp bài</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <main class="main-col">
+      <div id="confirmBar" class="confirm-bar">
+        <span id="confirmMsg">Bạn vẫn còn câu chưa trả lời. Xác nhận nộp bài ngay?</span>
+        <div style="display:flex;gap:8px;">
+          <button id="confirmCancelBtn" type="button" class="btn btn-secondary">Làm tiếp</button>
+          <button id="confirmYesBtn" type="button" class="btn btn-primary">Xác nhận nộp</button>
+        </div>
+      </div>
+
+      <section id="resultScreen" class="result-card">
+        <div style="font-size:12px;font-weight:700;color:#047857;">KẾT QUẢ BÀI LÀM</div>
+        <div id="scoreText" class="result-score mono">0 / 10</div>
+        <div id="correctText" class="result-sub mono">0 / 20</div>
+        <div id="explanationsSection" class="result-sub" style="margin-top:6px;">
+          Xem lại từng câu và lời giải chi tiết ở bên dưới.
+        </div>
+      </section>
+
+      <div id="questionsRoot" class="main-col"></div>
+    </main>
+
+    <aside class="sidebar">
+      <div style="font-size:14px;font-weight:700;">Bảng câu hỏi</div>
+      <div id="sidebarCount" class="exam-meta mono">Đã làm 0/20</div>
+      <div id="paletteRoot" class="palette-grid"></div>
+      <button id="sideSubmitBtn" type="button" class="btn btn-primary" style="width:100%;">Nộp bài &amp; Chấm điểm</button>
+    </aside>
+  </div>
+
+  <script type="application/json" id="edusync-exam-json">{
+  "id": "fa9f7086-4760-4263-aeaf-bb91b3abd455",
+  "title": "Máy Phát Điện Xoay Chiều",
+  "subject": "Vật Lý",
+  "grade": "12",
+  "type": "test",
+  "category": "chương 3: vật lý từ trường",
+  "durationMinutes": 20,
+  "shuffleQuestions": false,
+  "shuffleOptions": false,
+  "questionCount": 20,
+  "questions": [
+    {
+      "id": "fb4d02dd-c51a-46b4-bf53-977b75931103",
+      "index": 1,
+      "type": "mcq",
+      "level": "B",
+      "text": "Nguyên tắc tạo ra dòng điện xoay chiều dựa trên hiện tượng vật lý nào sau đây?",
+      "options": [
+        "Hiện tượng tự cảm",
+        "Hiện tượng cảm ứng điện từ",
+        "Hiện tượng bức xạ điện từ",
+        "Hiện tượng cộng hưởng điện"
+      ],
+      "correctAnswer": "Hiện tượng cảm ứng điện từ",
+      "solution": "Theo SGK Bài 17, nguyên tắc tạo ra dòng điện xoay chiều dựa trên hiện tượng cảm ứng điện từ: làm cho từ thông qua khung dây dẫn biến thiên điều hoà theo thời gian.",
+      "points": 0.5,
+      "chapterName": "chương 3: vật lý từ trường"
+    },
+    {
+      "id": "539ba71d-588b-4a29-9c32-e9fc876e47f6",
+      "index": 2,
+      "type": "mcq",
+      "level": "B",
+      "text": "Trong máy phát điện xoay chiều, bộ phận đặt cố định được gọi là gì?",
+      "options": [
+        "Rôto",
+        "Stato",
+        "Vành khuyên",
+        "Chổi quét"
+      ],
+      "correctAnswer": "Stato",
+      "solution": "Một trong hai bộ phận chính của máy phát điện xoay chiều được đặt cố định gọi là stato, phần quay quanh một trục gọi là rôto.",
+      "points": 0.5,
+      "chapterName": "chương 3: vật lý từ trường"
+    },
+    {
+      "id": "52b8724b-8351-4133-8f84-274e3bb7ce93",
+      "index": 3,
+      "type": "mcq",
+      "level": "B",
+      "text": "Bộ phận có tác dụng tạo ra từ trường trong máy phát điện xoay chiều được gọi là gì?",
+      "options": [
+        "Phần ứng",
+        "Phần cảm",
+        "Chổi quét",
+        "Mạch ngoài"
+      ],
+      "correctAnswer": "Phần cảm",
+      "solution": "Phần cảm là nam châm điện hoặc nam châm vĩnh cửu dùng để tạo ra từ trường.",
+      "points": 0.5,
+      "chapterName": "chương 3: vật lý từ trường"
+    },
+    {
+      "id": "07f3e25f-60e9-4480-a9f2-60bc5b4ff9fe",
+      "index": 4,
+      "type": "mcq",
+      "level": "B",
+      "text": "Bộ phận trong đó xuất hiện suất điện động cảm ứng khi máy phát điện xoay chiều hoạt động gọi là gì?",
+      "options": [
+        "Phần cảm",
+        "Phần ứng",
+        "Cặp cực",
+        "Stato"
+      ],
+      "correctAnswer": "Phần ứng",
+      "solution": "Phần ứng là các cuộn dây dẫn, trong đó xuất hiện suất điện động cảm ứng khi máy phát điện hoạt động.",
+      "points": 0.5,
+      "chapterName": "chương 3: vật lý từ trường"
+    },
+    {
+      "id": "ec4ccbd2-09a5-4941-8ec9-25cbdc8d2359",
+      "index": 5,
+      "type": "mcq",
+      "level": "B",
+      "text": "Cường độ dòng điện hiệu dụng $I$ và cường độ dòng điện cực đại $I_0$ của dòng điện xoay chiều liên hệ với nhau theo công thức nào?",
+      "options": [
+        "$I = I_0 \\cdot \\sqrt{2}$",
+        "$I = \\frac{I_0}{\\sqrt{2}}$",
+        "$I = \\frac{I_0}{2}$",
+        "$I = 2 I_0$"
+      ],
+      "correctAnswer": "$I = \\frac{I_0}{\\sqrt{2}}$",
+      "solution": "Giá trị hiệu dụng của cường độ dòng điện xoay chiều được xác định bởi $I = \\frac{I_0}{\\sqrt{2}}$.",
+      "points": 0.5,
+      "chapterName": "chương 3: vật lý từ trường"
+    },
+    {
+      "id": "2bee1591-432a-49ad-9bf1-16a0231c303f",
+      "index": 6,
+      "type": "mcq",
+      "level": "B",
+      "text": "Một khung dây phẳng có $N$ vòng dây, diện tích mỗi vòng là $S$, quay đều với tốc độ góc $\\omega$ trong từ trường đều $B$ (với trục quay vuông góc với $\\vec{B}$). Biểu thức suất điện động cực đại $E_0$ xuất hiện trong khung dây là:",
+      "options": [
+        "$E_0 = NBS\\omega$",
+        "$E_0 = \\frac{BS\\omega}{N}$",
+        "$E_0 = \\frac{NBS}{\\omega}$",
+        "$E_0 = NBS$"
+      ],
+      "correctAnswer": "$E_0 = NBS\\omega$",
+      "solution": "Nếu khung dây dẫn MNPQ có $N$ vòng dây thì suất điện động cực đại của khung dây là $E_0 = NBS\\omega$.",
+      "points": 0.5,
+      "chapterName": "chương 3: vật lý từ trường"
+    },
+    {
+      "id": "ce51be11-bb1a-44c3-81b4-f5e2881130ef",
+      "index": 7,
+      "type": "mcq",
+      "level": "B",
+      "text": "Trong máy phát điện xoay chiều ba pha, ba cuộn dây giống nhau ở phần ứng được đặt trên vòng tròn lệch nhau một góc bao nhiêu?",
+      "options": [
+        "$60^\\circ$",
+        "$90^\\circ$",
+        "$120^\\circ$",
+        "$180^\\circ$"
+      ],
+      "correctAnswer": "$120^\\circ$",
+      "solution": "Ba cuộn dây đặt trên vòng tròn lệch nhau $120^\\circ$ (hay $\\frac{2\\pi}{3}$ rad).",
+      "points": 0.5,
+      "chapterName": "chương 3: vật lý từ trường"
+    },
+    {
+      "id": "bc8badfc-eb37-4fc7-a7db-1573e4d19985",
+      "index": 8,
+      "type": "mcq",
+      "level": "B",
+      "text": "Đại lượng nào sau đây đặc trưng cho khoảng thời gian để dòng điện xoay chiều thực hiện được một dao động toàn phần?",
+      "options": [
+        "Tần số góc $\\omega$",
+        "Pha ban đầu $\\varphi$",
+        "Chu kỳ $T$",
+        "Tần số $f$"
+      ],
+      "correctAnswer": "Chu kỳ $T$",
+      "solution": "Chu kỳ $T$ là khoảng thời gian dòng điện xoay chiều thực hiện được một dao động toàn phần, liên hệ với tần số góc bởi $T = \\frac{2\\pi}{\\omega}$.",
+      "points": 0.5,
+      "chapterName": "chương 3: vật lý từ trường"
+    },
+    {
+      "id": "2ab7d4f3-4bb7-4843-a991-440a48378bbe",
+      "index": 9,
+      "type": "mcq",
+      "level": "H",
+      "text": "Một dòng điện xoay chiều có biểu thức cường độ tức thời $i = 4\\cos\\left(100\\pi t + \\frac{\\pi}{3}\\right) (A)$. Giá trị hiệu dụng $I$ và tần số $f$ của dòng điện này lần lượt là:",
+      "options": [
+        "$I = 4$ A; $f = 100$ Hz",
+        "$I = 2\\sqrt{2}$ A; $f = 50$ Hz",
+        "$I = 2\\sqrt{2}$ A; $f = 100$ Hz",
+        "$I = 4$ A; $f = 50$ Hz"
+      ],
+      "correctAnswer": "$I = 2\\sqrt{2}$ A; $f = 50$ Hz",
+      "solution": "Ta có $I_0 = 4 A \\Rightarrow I = \\frac{4}{\\sqrt{2}} = 2\\sqrt{2}$ A. Tần số góc $\\omega = 100\\pi rad/s \\Rightarrow f = \\frac{\\omega}{2\\pi} = 50$ Hz.",
+      "points": 0.5,
+      "chapterName": "chương 3: vật lý từ trường"
+    },
+    {
+      "id": "dad0ca42-757d-4a61-be5f-a6297b9443f1",
+      "index": 10,
+      "type": "mcq",
+      "level": "H",
+      "text": "Vì sao ở các máy phát điện xoay chiều công suất lớn, người ta thường chế tạo stato là cuộn dây (phần ứng) và rôto là nam châm (phần cảm)?",
+      "options": [
+        "Để làm cho khung dây nhẹ hơn và dễ quay hơn",
+        "Để tăng thêm tần số dòng điện xoay chiều phát ra",
+        "Không cần dùng vành khuyên và chổi quét, tránh hiện tượng mài mòn và tia lửa điện khi dẫn dòng điện cực lớn ra ngoài",
+        "Để tránh dòng điện Foucault làm nóng nam châm"
+      ],
+      "correctAnswer": "Không cần dùng vành khuyên và chổi quét, tránh hiện tượng mài mòn và tia lửa điện khi dẫn dòng điện cực lớn ra ngoài",
+      "solution": "Khi chế tạo máy công suất lớn có stato là cuộn dây cố định, dòng điện phát ra được dẫn trực tiếp ra ngoài mà không qua vành khuyên và chổi quét, tránh mài mòn và hư hỏng do dòng điện lớn.",
+      "points": 0.5,
+      "chapterName": "chương 3: vật lý từ trường"
+    },
+    {
+      "id": "fc5169fa-5d48-4353-bfc3-d50d78304b16",
+      "index": 11,
+      "type": "mcq",
+      "level": "H",
+      "text": "Một khung dây phẳng quay đều quanh trục vuông góc với các đường sức từ của một từ trường đều. Tại thời điểm từ thông gửi qua khung dây đạt giá trị cực đại $\\Phi_0$, suất điện động cảm ứng trong khung dây có giá trị bằng bao nhiêu?",
+      "options": [
+        "Giá trị cực đại $E_0$",
+        "Giá trị bằng $0$",
+        "Giá trị hiệu dụng $E = \\frac{E_0}{\\sqrt{2}}$",
+        "Giá trị $-E_0$"
+      ],
+      "correctAnswer": "Giá trị bằng $0$",
+      "solution": "Suất điện động biến thiên vuông pha so với từ thông ($e = -\\Phi'$). Khi từ thông qua khung đạt cực đại $\\Phi = \\Phi_0$ thì suất điện động cảm ứng bằng $0$.",
+      "points": 0.5,
+      "chapterName": "chương 3: vật lý từ trường"
+    },
+    {
+      "id": "0e60fece-8250-453b-8718-a16707a5b29e",
+      "index": 12,
+      "type": "mcq",
+      "level": "H",
+      "text": "Điện áp xoay chiều giữa hai đầu một đoạn mạch có biểu thức $u = 220\\sqrt{2}\\cos\\left(100\\pi t - \\frac{\\pi}{6}\\right) (V)$. Điện áp hiệu dụng $U$ và pha ban đầu của điện áp $\\varphi_u$ là:",
+      "options": [
+        "$U = 220\\sqrt{2}$ V; $\\varphi_u = -\\frac{\\pi}{6}$ rad",
+        "$U = 220$ V; $\\varphi_u = -\\frac{\\pi}{6}$ rad",
+        "$U = 220$ V; $\\varphi_u = 100\\pi t$ rad",
+        "$U = 110\\sqrt{2}$ V; $\\varphi_u = \\frac{\\pi}{6}$ rad"
+      ],
+      "correctAnswer": "$U = 220$ V; $\\varphi_u = -\\frac{\\pi}{6}$ rad",
+      "solution": "Giá trị cực đại $U_0 = 220\\sqrt{2} V \\Rightarrow U = \\frac{U_0}{\\sqrt{2}} = 220$ V. Pha ban đầu $\\varphi_u = -\\frac{\\pi}{6}$ rad.",
+      "points": 0.5,
+      "chapterName": "chương 3: vật lý từ trường"
+    },
+    {
+      "id": "b929be24-a119-4b14-8ea6-9c3a27e01898",
+      "index": 13,
+      "type": "mcq",
+      "level": "H",
+      "text": "Trong máy phát điện xoay chiều ba pha, ba suất điện động cảm ứng tạo ra ở ba cuộn dây phần ứng có đặc điểm nào sau đây?",
+      "options": [
+        "Cùng biên độ, cùng tần số và cùng pha với nhau",
+        "Cùng biên độ, cùng tần số và lệch pha nhau từng đôi một góc $\\frac{2\\pi}{3}$ rad",
+        "Khác biên độ nhưng cùng tần số và cùng pha",
+        "Cùng biên độ nhưng tần số lệch nhau $120$ Hz"
+      ],
+      "correctAnswer": "Cùng biên độ, cùng tần số và lệch pha nhau từng đôi một góc $\\frac{2\\pi}{3}$ rad",
+      "solution": "Ba suất điện động xoay chiều ở ba cuộn dây của máy phát điện ba pha có cùng biên độ $E_0$, cùng tần số $f$ và lệch pha nhau từng đôi một góc $\\frac{2\\pi}{3}$ rad ($120^\\circ$).",
+      "points": 0.5,
+      "chapterName": "chương 3: vật lý từ trường"
+    },
+    {
+      "id": "11943425-161e-4725-980a-ee68f765a750",
+      "index": 14,
+      "type": "mcq",
+      "level": "H",
+      "text": "Điện áp tức thời giữa hai đầu một thiết bị điện sinh hoạt là $u = 220\\sqrt{2}\\cos(100\\pi t) (V)$. Số chỉ của vôn kế xoay chiều khi đo điện áp hai đầu thiết bị này là bao nhiêu?",
+      "options": [
+        "$220\\sqrt{2}$ V",
+        "$440$ V",
+        "$220$ V",
+        "$0$ V"
+      ],
+      "correctAnswer": "$220$ V",
+      "solution": "Các dụng cụ đo điện xoay chiều (vôn kế, ampe kế) luôn hiển thị giá trị hiệu dụng. Điện áp hiệu dụng $U = \\frac{U_0}{\\sqrt{2}} = \\frac{220\\sqrt{2}}{\\sqrt{2}} = 220$ V.",
+      "points": 0.5,
+      "chapterName": "chương 3: vật lý từ trường"
+    },
+    {
+      "id": "d61f50a1-1647-41cc-a677-0537d528da7e",
+      "index": 15,
+      "type": "mcq",
+      "level": "H",
+      "text": "Hành vi nào sau đây vi phạm quy tắc an toàn khi sử dụng dòng điện xoay chiều trong gia đình?",
+      "options": [
+        "Lắp đặt thiết bị đóng ngắt điện (aptomat) phù hợp với công suất mạng điện",
+        "Ngắt nguồn điện trước khi sửa chữa hoặc bảo trì thiết bị điện",
+        "Dùng vật kim loại nhọn, trần cắm trực tiếp vào ổ cắm điện",
+        "Kiểm tra định kỳ dây dẫn điện để tránh hiện tượng rò rỉ điện"
+      ],
+      "correctAnswer": "Dùng vật kim loại nhọn, trần cắm trực tiếp vào ổ cắm điện",
+      "solution": "Cắm vật kim loại trần vào ổ cắm gây nguy cơ điện giật nguy hiểm đến tính mạng, vi phạm nghiêm trọng quy tắc an toàn điện.",
+      "points": 0.5,
+      "chapterName": "chương 3: vật lý từ trường"
+    },
+    {
+      "id": "98125b66-e3e1-42d1-af9d-74195ba33d41",
+      "index": 16,
+      "type": "mcq",
+      "level": "VD",
+      "text": "Một khung dây dẫn phẳng gồm $N = 100$ vòng dây, diện tích mỗi vòng $S = 50 cm^2 = 0,005 m^2$, quay đều với tốc độ góc $\\omega = 100\\pi$ rad/s quanh một trục vuông góc với các đường sức của một từ trường đều $B = 0,2$ T. Suất điện động hiệu dụng xuất hiện trong khung dây có giá trị xấp xỉ bằng:",
+      "options": [
+        "$31,42$ V",
+        "$22,21$ V",
+        "$44,43$ V",
+        "$15,71$ V"
+      ],
+      "correctAnswer": "$22,21$ V",
+      "solution": "Suất điện động cực đại: $E_0 = NBS\\omega = 100 \\times 0,2 \\times 0,005 \\times 100\\pi = 10\\pi V \\approx 31,416$ V. Suất điện động hiệu dụng: $E = \\frac{E_0}{\\sqrt{2}} = \\frac{10\\pi}{\\sqrt{2}} \\approx 22,21$ V.",
+      "points": 0.5,
+      "chapterName": "chương 3: vật lý từ trường"
+    },
+    {
+      "id": "8248ebf2-cdc4-4c20-8375-06c3eef519e9",
+      "index": 17,
+      "type": "mcq",
+      "level": "VD",
+      "text": "Cho dòng điện xoay chiều có cường độ $i = 2\\sqrt{2}\\cos(100\\pi t) (A)$ chạy qua một điện trở thuần $R = 50\\ \\Omega$. Nhiệt lượng tỏa ra trên điện trở $R$ trong thời gian $t = 1 phút$ là:",
+      "options": [
+        "$24000$ J",
+        "$12000$ J",
+        "$6000$ J",
+        "$1200$ J"
+      ],
+      "correctAnswer": "$12000$ J",
+      "solution": "Cường độ dòng điện hiệu dụng: $I = \\frac{2\\sqrt{2}}{\\sqrt{2}} = 2$ A. Thời gian $t = 1 phút = 60$ s. Nhiệt lượng tỏa ra: $Q = I^2 R t = 2^2 \\times 50 \\times 60 = 4 \\times 50 \\times 60 = 12000 J = 12$ kJ.",
+      "points": 0.5,
+      "chapterName": "chương 3: vật lý từ trường"
+    },
+    {
+      "id": "0090b4de-ec66-4c23-b767-d04b65eea358",
+      "index": 18,
+      "type": "mcq",
+      "level": "VD",
+      "text": "Một máy phát điện xoay chiều một pha có phần ứng gồm $N = 200$ vòng dây, diện tích mỗi vòng $S = 100 cm^2 = 0,01 m^2$. Rôto quay trong từ trường đều $B = 0,1$ T với tốc độ $n = 3000 vòng/phút$. Suất điện động cực đại do máy phát ra có giá trị xấp xỉ bằng:",
+      "options": [
+        "$62,83$ V",
+        "$31,42$ V",
+        "$125,66$ V",
+        "$88,85$ V"
+      ],
+      "correctAnswer": "$62,83$ V",
+      "solution": "Tốc độ góc: $\\omega = \\frac{3000 \\times 2\\pi}{60} = 100\\pi$ rad/s. Suất điện động cực đại: $E_0 = NBS\\omega = 200 \\times 0,1 \\times 0,01 \\times 100\\pi = 20\\pi \\approx 62,83$ V.",
+      "points": 0.5,
+      "chapterName": "chương 3: vật lý từ trường"
+    },
+    {
+      "id": "3dfdd975-89a9-49ec-9939-6f06f99d763e",
+      "index": 19,
+      "type": "mcq",
+      "level": "VD",
+      "text": "Một khung dây phẳng quay đều quanh trục $OO'$ vuông góc với đường sức từ của từ trường đều $B$. Suất điện động cảm ứng xuất hiện trong khung có biểu thức $e = 220\\sqrt{2}\\cos\\left(100\\pi t - \\frac{\\pi}{2}\\right) (V)$. Tại thời điểm $t = \\frac{1}{300}$ s, giá trị suất điện động tức thời $e$ bằng:",
+      "options": [
+        "$110\\sqrt{6} V \\approx 269,41$ V",
+        "$-110\\sqrt{6}$ V",
+        "$220\\sqrt{2}$ V",
+        "$110\\sqrt{2}$ V"
+      ],
+      "correctAnswer": "$110\\sqrt{6} V \\approx 269,41$ V",
+      "solution": "Thay $t = \\frac{1}{300}$ s vào biểu thức suất điện động: $e = 220\\sqrt{2}\\cos\\left(100\\pi \\cdot \\frac{1}{300} - \\frac{\\pi}{2}\\right) = 220\\sqrt{2}\\cos\\left(\\frac{\\pi}{3} - \\frac{\\pi}{2}\\right) = 220\\sqrt{2}\\cos\\left(-\\frac{\\pi}{6}\\right)$. Vì $\\cos\\left(-\\frac{\\pi}{6}\\right) = \\frac{\\sqrt{3}}{2}$ nên $e = 220\\sqrt{2} \\cdot \\frac{\\sqrt{3}}{2} = 110\\sqrt{6} V \\approx 269,41$ V.",
+      "points": 0.5,
+      "chapterName": "chương 3: vật lý từ trường"
+    },
+    {
+      "id": "c10dafb7-3a7f-4b2f-a428-83a770d74a0d",
+      "index": 20,
+      "type": "mcq",
+      "level": "VD",
+      "text": "Trong một máy phát điện xoay chiều ba pha, suất điện động cực đại ở mỗi cuộn dây là $E_0 = 100$ V. Tại thời điểm $t$, suất điện động ở cuộn dây thứ nhất đạt giá trị cực đại $e_1 = 100$ V. Khi đó, suất điện động tức thời ở cuộn dây thứ hai ($e_2$) và cuộn dây thứ ba ($e_3$) có giá trị lần lượt là:",
+      "options": [
+        "$e_2 = -50$ V; $e_3 = -50$ V",
+        "$e_2 = 50$ V; $e_3 = -50$ V",
+        "$e_2 = -50\\sqrt{3}$ V; $e_3 = 50\\sqrt{3}$ V",
+        "$e_2 = 0$ V; $e_3 = -100$ V"
+      ],
+      "correctAnswer": "$e_2 = -50$ V; $e_3 = -50$ V",
+      "solution": "Ba suất điện động lệch pha nhau $\\frac{2\\pi}{3}$ rad: $e_1 = E_0\\cos(\\omega t) = 100 V \\Rightarrow \\cos(\\omega t) = 1 \\Rightarrow \\omega t = 0$. $e_2 = E_0\\cos\\left(\\omega t + \\frac{2\\pi}{3}\\right) = 100\\cos\\left(\\frac{2\\pi}{3}\\right) = -50$ V. $e_3 = E_0\\cos\\left(\\omega t - \\frac{2\\pi}{3}\\right) = 100\\cos\\left(-\\frac{2\\pi}{3}\\right) = -50$ V.",
+      "points": 0.5,
+      "chapterName": "chương 3: vật lý từ trường"
+    }
+  ]
+}</script>
+  <script id="edusync-runtime-data" type="application/json">{"examId":"fa9f7086-4760-4263-aeaf-bb91b3abd455","title":"Máy Phát Điện Xoay Chiều","subject":"Vật Lý","grade":"12","category":"chương 3: vật lý từ trường","durationMinutes":20,"maxScore":10,"shuffleQuestions":false,"shuffleOptions":false,"blocks":[{"blockId":"single_fb4d02dd-c51a-46b4-bf53-977b75931103_0","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"fb4d02dd-c51a-46b4-bf53-977b75931103","type":"mcq","level":"B","chapterName":"chương 3: vật lý từ trường","points":0.5,"textHtml":"Nguyên tắc tạo ra dòng điện xoay chiều dựa trên hiện tượng vật lý nào sau đây?","rawText":"Nguyên tắc tạo ra dòng điện xoay chiều dựa trên hiện tượng vật lý nào sau đây?","ownImageUrl":"","optionsHtml":["Hiện tượng tự cảm","Hiện tượng cảm ứng điện từ","Hiện tượng bức xạ điện từ","Hiện tượng cộng hưởng điện"],"optionsRaw":["Hiện tượng tự cảm","Hiện tượng cảm ứng điện từ","Hiện tượng bức xạ điện từ","Hiện tượng cộng hưởng điện"],"correctIndex":1,"correctAnswer":"Hiện tượng cảm ứng điện từ","subQuestions":[],"solutionHtml":"Theo SGK Bài 17, nguyên tắc tạo ra dòng điện xoay chiều dựa trên hiện tượng cảm ứng điện từ: làm cho từ thông qua khung dây dẫn biến thiên điều hoà theo thời gian.","rawSolution":"Theo SGK Bài 17, nguyên tắc tạo ra dòng điện xoay chiều dựa trên hiện tượng cảm ứng điện từ: làm cho từ thông qua khung dây dẫn biến thiên điều hoà theo thời gian."}]},{"blockId":"single_539ba71d-588b-4a29-9c32-e9fc876e47f6_1","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"539ba71d-588b-4a29-9c32-e9fc876e47f6","type":"mcq","level":"B","chapterName":"chương 3: vật lý từ trường","points":0.5,"textHtml":"Trong máy phát điện xoay chiều, bộ phận đặt cố định được gọi là gì?","rawText":"Trong máy phát điện xoay chiều, bộ phận đặt cố định được gọi là gì?","ownImageUrl":"","optionsHtml":["Rôto","Stato","Vành khuyên","Chổi quét"],"optionsRaw":["Rôto","Stato","Vành khuyên","Chổi quét"],"correctIndex":1,"correctAnswer":"Stato","subQuestions":[],"solutionHtml":"Một trong hai bộ phận chính của máy phát điện xoay chiều được đặt cố định gọi là stato, phần quay quanh một trục gọi là rôto.","rawSolution":"Một trong hai bộ phận chính của máy phát điện xoay chiều được đặt cố định gọi là stato, phần quay quanh một trục gọi là rôto."}]},{"blockId":"single_52b8724b-8351-4133-8f84-274e3bb7ce93_2","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"52b8724b-8351-4133-8f84-274e3bb7ce93","type":"mcq","level":"B","chapterName":"chương 3: vật lý từ trường","points":0.5,"textHtml":"Bộ phận có tác dụng tạo ra từ trường trong máy phát điện xoay chiều được gọi là gì?","rawText":"Bộ phận có tác dụng tạo ra từ trường trong máy phát điện xoay chiều được gọi là gì?","ownImageUrl":"","optionsHtml":["Phần ứng","Phần cảm","Chổi quét","Mạch ngoài"],"optionsRaw":["Phần ứng","Phần cảm","Chổi quét","Mạch ngoài"],"correctIndex":1,"correctAnswer":"Phần cảm","subQuestions":[],"solutionHtml":"Phần cảm là nam châm điện hoặc nam châm vĩnh cửu dùng để tạo ra từ trường.","rawSolution":"Phần cảm là nam châm điện hoặc nam châm vĩnh cửu dùng để tạo ra từ trường."}]},{"blockId":"single_07f3e25f-60e9-4480-a9f2-60bc5b4ff9fe_3","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"07f3e25f-60e9-4480-a9f2-60bc5b4ff9fe","type":"mcq","level":"B","chapterName":"chương 3: vật lý từ trường","points":0.5,"textHtml":"Bộ phận trong đó xuất hiện suất điện động cảm ứng khi máy phát điện xoay chiều hoạt động gọi là gì?","rawText":"Bộ phận trong đó xuất hiện suất điện động cảm ứng khi máy phát điện xoay chiều hoạt động gọi là gì?","ownImageUrl":"","optionsHtml":["Phần cảm","Phần ứng","Cặp cực","Stato"],"optionsRaw":["Phần cảm","Phần ứng","Cặp cực","Stato"],"correctIndex":1,"correctAnswer":"Phần ứng","subQuestions":[],"solutionHtml":"Phần ứng là các cuộn dây dẫn, trong đó xuất hiện suất điện động cảm ứng khi máy phát điện hoạt động.","rawSolution":"Phần ứng là các cuộn dây dẫn, trong đó xuất hiện suất điện động cảm ứng khi máy phát điện hoạt động."}]},{"blockId":"single_ec4ccbd2-09a5-4941-8ec9-25cbdc8d2359_4","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"ec4ccbd2-09a5-4941-8ec9-25cbdc8d2359","type":"mcq","level":"B","chapterName":"chương 3: vật lý từ trường","points":0.5,"textHtml":"Cường độ dòng điện hiệu dụng $I$ và cường độ dòng điện cực đại $I_0$ của dòng điện xoay chiều liên hệ với nhau theo công thức nào?","rawText":"Cường độ dòng điện hiệu dụng $I$ và cường độ dòng điện cực đại $I_0$ của dòng điện xoay chiều liên hệ với nhau theo công thức nào?","ownImageUrl":"","optionsHtml":["$I = I_0 \\cdot \\sqrt{2}$","$I = \\frac{I_0}{\\sqrt{2}}$","$I = \\frac{I_0}{2}$","$I = 2 I_0$"],"optionsRaw":["$I = I_0 \\cdot \\sqrt{2}$","$I = \\frac{I_0}{\\sqrt{2}}$","$I = \\frac{I_0}{2}$","$I = 2 I_0$"],"correctIndex":1,"correctAnswer":"$I = \\frac{I_0}{\\sqrt{2}}$","subQuestions":[],"solutionHtml":"Giá trị hiệu dụng của cường độ dòng điện xoay chiều được xác định bởi $I = \\frac{I_0}{\\sqrt{2}}$.","rawSolution":"Giá trị hiệu dụng của cường độ dòng điện xoay chiều được xác định bởi $I = \\frac{I_0}{\\sqrt{2}}$."}]},{"blockId":"single_2bee1591-432a-49ad-9bf1-16a0231c303f_5","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"2bee1591-432a-49ad-9bf1-16a0231c303f","type":"mcq","level":"B","chapterName":"chương 3: vật lý từ trường","points":0.5,"textHtml":"Một khung dây phẳng có $N$ vòng dây, diện tích mỗi vòng là $S$, quay đều với tốc độ góc $\\omega$ trong từ trường đều $B$ (với trục quay vuông góc với $\\vec{B}$). Biểu thức suất điện động cực đại $E_0$ xuất hiện trong khung dây là:","rawText":"Một khung dây phẳng có $N$ vòng dây, diện tích mỗi vòng là $S$, quay đều với tốc độ góc $\\omega$ trong từ trường đều $B$ (với trục quay vuông góc với $\\vec{B}$). Biểu thức suất điện động cực đại $E_0$ xuất hiện trong khung dây là:","ownImageUrl":"","optionsHtml":["$E_0 = NBS\\omega$","$E_0 = \\frac{BS\\omega}{N}$","$E_0 = \\frac{NBS}{\\omega}$","$E_0 = NBS$"],"optionsRaw":["$E_0 = NBS\\omega$","$E_0 = \\frac{BS\\omega}{N}$","$E_0 = \\frac{NBS}{\\omega}$","$E_0 = NBS$"],"correctIndex":0,"correctAnswer":"$E_0 = NBS\\omega$","subQuestions":[],"solutionHtml":"Nếu khung dây dẫn MNPQ có $N$ vòng dây thì suất điện động cực đại của khung dây là $E_0 = NBS\\omega$.","rawSolution":"Nếu khung dây dẫn MNPQ có $N$ vòng dây thì suất điện động cực đại của khung dây là $E_0 = NBS\\omega$."}]},{"blockId":"single_ce51be11-bb1a-44c3-81b4-f5e2881130ef_6","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"ce51be11-bb1a-44c3-81b4-f5e2881130ef","type":"mcq","level":"B","chapterName":"chương 3: vật lý từ trường","points":0.5,"textHtml":"Trong máy phát điện xoay chiều ba pha, ba cuộn dây giống nhau ở phần ứng được đặt trên vòng tròn lệch nhau một góc bao nhiêu?","rawText":"Trong máy phát điện xoay chiều ba pha, ba cuộn dây giống nhau ở phần ứng được đặt trên vòng tròn lệch nhau một góc bao nhiêu?","ownImageUrl":"","optionsHtml":["$60^\\circ$","$90^\\circ$","$120^\\circ$","$180^\\circ$"],"optionsRaw":["$60^\\circ$","$90^\\circ$","$120^\\circ$","$180^\\circ$"],"correctIndex":2,"correctAnswer":"$120^\\circ$","subQuestions":[],"solutionHtml":"Ba cuộn dây đặt trên vòng tròn lệch nhau $120^\\circ$ (hay $\\frac{2\\pi}{3}$ rad).","rawSolution":"Ba cuộn dây đặt trên vòng tròn lệch nhau $120^\\circ$ (hay $\\frac{2\\pi}{3}$ rad)."}]},{"blockId":"single_bc8badfc-eb37-4fc7-a7db-1573e4d19985_7","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"bc8badfc-eb37-4fc7-a7db-1573e4d19985","type":"mcq","level":"B","chapterName":"chương 3: vật lý từ trường","points":0.5,"textHtml":"Đại lượng nào sau đây đặc trưng cho khoảng thời gian để dòng điện xoay chiều thực hiện được một dao động toàn phần?","rawText":"Đại lượng nào sau đây đặc trưng cho khoảng thời gian để dòng điện xoay chiều thực hiện được một dao động toàn phần?","ownImageUrl":"","optionsHtml":["Tần số góc $\\omega$","Pha ban đầu $\\varphi$","Chu kỳ $T$","Tần số $f$"],"optionsRaw":["Tần số góc $\\omega$","Pha ban đầu $\\varphi$","Chu kỳ $T$","Tần số $f$"],"correctIndex":2,"correctAnswer":"Chu kỳ $T$","subQuestions":[],"solutionHtml":"Chu kỳ $T$ là khoảng thời gian dòng điện xoay chiều thực hiện được một dao động toàn phần, liên hệ với tần số góc bởi $T = \\frac{2\\pi}{\\omega}$.","rawSolution":"Chu kỳ $T$ là khoảng thời gian dòng điện xoay chiều thực hiện được một dao động toàn phần, liên hệ với tần số góc bởi $T = \\frac{2\\pi}{\\omega}$."}]},{"blockId":"single_2ab7d4f3-4bb7-4843-a991-440a48378bbe_8","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"2ab7d4f3-4bb7-4843-a991-440a48378bbe","type":"mcq","level":"H","chapterName":"chương 3: vật lý từ trường","points":0.5,"textHtml":"Một dòng điện xoay chiều có biểu thức cường độ tức thời $i = 4\\cos\\left(100\\pi t + \\frac{\\pi}{3}\\right) (A)$. Giá trị hiệu dụng $I$ và tần số $f$ của dòng điện này lần lượt là:","rawText":"Một dòng điện xoay chiều có biểu thức cường độ tức thời $i = 4\\cos\\left(100\\pi t + \\frac{\\pi}{3}\\right) (A)$. Giá trị hiệu dụng $I$ và tần số $f$ của dòng điện này lần lượt là:","ownImageUrl":"","optionsHtml":["$I = 4$ A; $f = 100$ Hz","$I = 2\\sqrt{2}$ A; $f = 50$ Hz","$I = 2\\sqrt{2}$ A; $f = 100$ Hz","$I = 4$ A; $f = 50$ Hz"],"optionsRaw":["$I = 4$ A; $f = 100$ Hz","$I = 2\\sqrt{2}$ A; $f = 50$ Hz","$I = 2\\sqrt{2}$ A; $f = 100$ Hz","$I = 4$ A; $f = 50$ Hz"],"correctIndex":1,"correctAnswer":"$I = 2\\sqrt{2}$ A; $f = 50$ Hz","subQuestions":[],"solutionHtml":"Ta có $I_0 = 4 A \\Rightarrow I = \\frac{4}{\\sqrt{2}} = 2\\sqrt{2}$ A. Tần số góc $\\omega = 100\\pi rad/s \\Rightarrow f = \\frac{\\omega}{2\\pi} = 50$ Hz.","rawSolution":"Ta có $I_0 = 4 A \\Rightarrow I = \\frac{4}{\\sqrt{2}} = 2\\sqrt{2}$ A. Tần số góc $\\omega = 100\\pi rad/s \\Rightarrow f = \\frac{\\omega}{2\\pi} = 50$ Hz."}]},{"blockId":"single_dad0ca42-757d-4a61-be5f-a6297b9443f1_9","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"dad0ca42-757d-4a61-be5f-a6297b9443f1","type":"mcq","level":"H","chapterName":"chương 3: vật lý từ trường","points":0.5,"textHtml":"Vì sao ở các máy phát điện xoay chiều công suất lớn, người ta thường chế tạo stato là cuộn dây (phần ứng) và rôto là nam châm (phần cảm)?","rawText":"Vì sao ở các máy phát điện xoay chiều công suất lớn, người ta thường chế tạo stato là cuộn dây (phần ứng) và rôto là nam châm (phần cảm)?","ownImageUrl":"","optionsHtml":["Để làm cho khung dây nhẹ hơn và dễ quay hơn","Để tăng thêm tần số dòng điện xoay chiều phát ra","Không cần dùng vành khuyên và chổi quét, tránh hiện tượng mài mòn và tia lửa điện khi dẫn dòng điện cực lớn ra ngoài","Để tránh dòng điện Foucault làm nóng nam châm"],"optionsRaw":["Để làm cho khung dây nhẹ hơn và dễ quay hơn","Để tăng thêm tần số dòng điện xoay chiều phát ra","Không cần dùng vành khuyên và chổi quét, tránh hiện tượng mài mòn và tia lửa điện khi dẫn dòng điện cực lớn ra ngoài","Để tránh dòng điện Foucault làm nóng nam châm"],"correctIndex":2,"correctAnswer":"Không cần dùng vành khuyên và chổi quét, tránh hiện tượng mài mòn và tia lửa điện khi dẫn dòng điện cực lớn ra ngoài","subQuestions":[],"solutionHtml":"Khi chế tạo máy công suất lớn có stato là cuộn dây cố định, dòng điện phát ra được dẫn trực tiếp ra ngoài mà không qua vành khuyên và chổi quét, tránh mài mòn và hư hỏng do dòng điện lớn.","rawSolution":"Khi chế tạo máy công suất lớn có stato là cuộn dây cố định, dòng điện phát ra được dẫn trực tiếp ra ngoài mà không qua vành khuyên và chổi quét, tránh mài mòn và hư hỏng do dòng điện lớn."}]},{"blockId":"single_fc5169fa-5d48-4353-bfc3-d50d78304b16_10","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"fc5169fa-5d48-4353-bfc3-d50d78304b16","type":"mcq","level":"H","chapterName":"chương 3: vật lý từ trường","points":0.5,"textHtml":"Một khung dây phẳng quay đều quanh trục vuông góc với các đường sức từ của một từ trường đều. Tại thời điểm từ thông gửi qua khung dây đạt giá trị cực đại $\\Phi_0$, suất điện động cảm ứng trong khung dây có giá trị bằng bao nhiêu?","rawText":"Một khung dây phẳng quay đều quanh trục vuông góc với các đường sức từ của một từ trường đều. Tại thời điểm từ thông gửi qua khung dây đạt giá trị cực đại $\\Phi_0$, suất điện động cảm ứng trong khung dây có giá trị bằng bao nhiêu?","ownImageUrl":"","optionsHtml":["Giá trị cực đại $E_0$","Giá trị bằng $0$","Giá trị hiệu dụng $E = \\frac{E_0}{\\sqrt{2}}$","Giá trị $-E_0$"],"optionsRaw":["Giá trị cực đại $E_0$","Giá trị bằng $0$","Giá trị hiệu dụng $E = \\frac{E_0}{\\sqrt{2}}$","Giá trị $-E_0$"],"correctIndex":1,"correctAnswer":"Giá trị bằng $0$","subQuestions":[],"solutionHtml":"Suất điện động biến thiên vuông pha so với từ thông ($e = -\\Phi&#39;$). Khi từ thông qua khung đạt cực đại $\\Phi = \\Phi_0$ thì suất điện động cảm ứng bằng $0$.","rawSolution":"Suất điện động biến thiên vuông pha so với từ thông ($e = -\\Phi'$). Khi từ thông qua khung đạt cực đại $\\Phi = \\Phi_0$ thì suất điện động cảm ứng bằng $0$."}]},{"blockId":"single_0e60fece-8250-453b-8718-a16707a5b29e_11","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"0e60fece-8250-453b-8718-a16707a5b29e","type":"mcq","level":"H","chapterName":"chương 3: vật lý từ trường","points":0.5,"textHtml":"Điện áp xoay chiều giữa hai đầu một đoạn mạch có biểu thức $u = 220\\sqrt{2}\\cos\\left(100\\pi t - \\frac{\\pi}{6}\\right) (V)$. Điện áp hiệu dụng $U$ và pha ban đầu của điện áp $\\varphi_u$ là:","rawText":"Điện áp xoay chiều giữa hai đầu một đoạn mạch có biểu thức $u = 220\\sqrt{2}\\cos\\left(100\\pi t - \\frac{\\pi}{6}\\right) (V)$. Điện áp hiệu dụng $U$ và pha ban đầu của điện áp $\\varphi_u$ là:","ownImageUrl":"","optionsHtml":["$U = 220\\sqrt{2}$ V; $\\varphi_u = -\\frac{\\pi}{6}$ rad","$U = 220$ V; $\\varphi_u = -\\frac{\\pi}{6}$ rad","$U = 220$ V; $\\varphi_u = 100\\pi t$ rad","$U = 110\\sqrt{2}$ V; $\\varphi_u = \\frac{\\pi}{6}$ rad"],"optionsRaw":["$U = 220\\sqrt{2}$ V; $\\varphi_u = -\\frac{\\pi}{6}$ rad","$U = 220$ V; $\\varphi_u = -\\frac{\\pi}{6}$ rad","$U = 220$ V; $\\varphi_u = 100\\pi t$ rad","$U = 110\\sqrt{2}$ V; $\\varphi_u = \\frac{\\pi}{6}$ rad"],"correctIndex":1,"correctAnswer":"$U = 220$ V; $\\varphi_u = -\\frac{\\pi}{6}$ rad","subQuestions":[],"solutionHtml":"Giá trị cực đại $U_0 = 220\\sqrt{2} V \\Rightarrow U = \\frac{U_0}{\\sqrt{2}} = 220$ V. Pha ban đầu $\\varphi_u = -\\frac{\\pi}{6}$ rad.","rawSolution":"Giá trị cực đại $U_0 = 220\\sqrt{2} V \\Rightarrow U = \\frac{U_0}{\\sqrt{2}} = 220$ V. Pha ban đầu $\\varphi_u = -\\frac{\\pi}{6}$ rad."}]},{"blockId":"single_b929be24-a119-4b14-8ea6-9c3a27e01898_12","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"b929be24-a119-4b14-8ea6-9c3a27e01898","type":"mcq","level":"H","chapterName":"chương 3: vật lý từ trường","points":0.5,"textHtml":"Trong máy phát điện xoay chiều ba pha, ba suất điện động cảm ứng tạo ra ở ba cuộn dây phần ứng có đặc điểm nào sau đây?","rawText":"Trong máy phát điện xoay chiều ba pha, ba suất điện động cảm ứng tạo ra ở ba cuộn dây phần ứng có đặc điểm nào sau đây?","ownImageUrl":"","optionsHtml":["Cùng biên độ, cùng tần số và cùng pha với nhau","Cùng biên độ, cùng tần số và lệch pha nhau từng đôi một góc $\\frac{2\\pi}{3}$ rad","Khác biên độ nhưng cùng tần số và cùng pha","Cùng biên độ nhưng tần số lệch nhau $120$ Hz"],"optionsRaw":["Cùng biên độ, cùng tần số và cùng pha với nhau","Cùng biên độ, cùng tần số và lệch pha nhau từng đôi một góc $\\frac{2\\pi}{3}$ rad","Khác biên độ nhưng cùng tần số và cùng pha","Cùng biên độ nhưng tần số lệch nhau $120$ Hz"],"correctIndex":1,"correctAnswer":"Cùng biên độ, cùng tần số và lệch pha nhau từng đôi một góc $\\frac{2\\pi}{3}$ rad","subQuestions":[],"solutionHtml":"Ba suất điện động xoay chiều ở ba cuộn dây của máy phát điện ba pha có cùng biên độ $E_0$, cùng tần số $f$ và lệch pha nhau từng đôi một góc $\\frac{2\\pi}{3}$ rad ($120^\\circ$).","rawSolution":"Ba suất điện động xoay chiều ở ba cuộn dây của máy phát điện ba pha có cùng biên độ $E_0$, cùng tần số $f$ và lệch pha nhau từng đôi một góc $\\frac{2\\pi}{3}$ rad ($120^\\circ$)."}]},{"blockId":"single_11943425-161e-4725-980a-ee68f765a750_13","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"11943425-161e-4725-980a-ee68f765a750","type":"mcq","level":"H","chapterName":"chương 3: vật lý từ trường","points":0.5,"textHtml":"Điện áp tức thời giữa hai đầu một thiết bị điện sinh hoạt là $u = 220\\sqrt{2}\\cos(100\\pi t) (V)$. Số chỉ của vôn kế xoay chiều khi đo điện áp hai đầu thiết bị này là bao nhiêu?","rawText":"Điện áp tức thời giữa hai đầu một thiết bị điện sinh hoạt là $u = 220\\sqrt{2}\\cos(100\\pi t) (V)$. Số chỉ của vôn kế xoay chiều khi đo điện áp hai đầu thiết bị này là bao nhiêu?","ownImageUrl":"","optionsHtml":["$220\\sqrt{2}$ V","$440$ V","$220$ V","$0$ V"],"optionsRaw":["$220\\sqrt{2}$ V","$440$ V","$220$ V","$0$ V"],"correctIndex":2,"correctAnswer":"$220$ V","subQuestions":[],"solutionHtml":"Các dụng cụ đo điện xoay chiều (vôn kế, ampe kế) luôn hiển thị giá trị hiệu dụng. Điện áp hiệu dụng $U = \\frac{U_0}{\\sqrt{2}} = \\frac{220\\sqrt{2}}{\\sqrt{2}} = 220$ V.","rawSolution":"Các dụng cụ đo điện xoay chiều (vôn kế, ampe kế) luôn hiển thị giá trị hiệu dụng. Điện áp hiệu dụng $U = \\frac{U_0}{\\sqrt{2}} = \\frac{220\\sqrt{2}}{\\sqrt{2}} = 220$ V."}]},{"blockId":"single_d61f50a1-1647-41cc-a677-0537d528da7e_14","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"d61f50a1-1647-41cc-a677-0537d528da7e","type":"mcq","level":"H","chapterName":"chương 3: vật lý từ trường","points":0.5,"textHtml":"Hành vi nào sau đây vi phạm quy tắc an toàn khi sử dụng dòng điện xoay chiều trong gia đình?","rawText":"Hành vi nào sau đây vi phạm quy tắc an toàn khi sử dụng dòng điện xoay chiều trong gia đình?","ownImageUrl":"","optionsHtml":["Lắp đặt thiết bị đóng ngắt điện (aptomat) phù hợp với công suất mạng điện","Ngắt nguồn điện trước khi sửa chữa hoặc bảo trì thiết bị điện","Dùng vật kim loại nhọn, trần cắm trực tiếp vào ổ cắm điện","Kiểm tra định kỳ dây dẫn điện để tránh hiện tượng rò rỉ điện"],"optionsRaw":["Lắp đặt thiết bị đóng ngắt điện (aptomat) phù hợp với công suất mạng điện","Ngắt nguồn điện trước khi sửa chữa hoặc bảo trì thiết bị điện","Dùng vật kim loại nhọn, trần cắm trực tiếp vào ổ cắm điện","Kiểm tra định kỳ dây dẫn điện để tránh hiện tượng rò rỉ điện"],"correctIndex":2,"correctAnswer":"Dùng vật kim loại nhọn, trần cắm trực tiếp vào ổ cắm điện","subQuestions":[],"solutionHtml":"Cắm vật kim loại trần vào ổ cắm gây nguy cơ điện giật nguy hiểm đến tính mạng, vi phạm nghiêm trọng quy tắc an toàn điện.","rawSolution":"Cắm vật kim loại trần vào ổ cắm gây nguy cơ điện giật nguy hiểm đến tính mạng, vi phạm nghiêm trọng quy tắc an toàn điện."}]},{"blockId":"single_98125b66-e3e1-42d1-af9d-74195ba33d41_15","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"98125b66-e3e1-42d1-af9d-74195ba33d41","type":"mcq","level":"VD","chapterName":"chương 3: vật lý từ trường","points":0.5,"textHtml":"Một khung dây dẫn phẳng gồm $N = 100$ vòng dây, diện tích mỗi vòng $S = 50 cm^2 = 0,005 m^2$, quay đều với tốc độ góc $\\omega = 100\\pi$ rad/s quanh một trục vuông góc với các đường sức của một từ trường đều $B = 0,2$ T. Suất điện động hiệu dụng xuất hiện trong khung dây có giá trị xấp xỉ bằng:","rawText":"Một khung dây dẫn phẳng gồm $N = 100$ vòng dây, diện tích mỗi vòng $S = 50 cm^2 = 0,005 m^2$, quay đều với tốc độ góc $\\omega = 100\\pi$ rad/s quanh một trục vuông góc với các đường sức của một từ trường đều $B = 0,2$ T. Suất điện động hiệu dụng xuất hiện trong khung dây có giá trị xấp xỉ bằng:","ownImageUrl":"","optionsHtml":["$31,42$ V","$22,21$ V","$44,43$ V","$15,71$ V"],"optionsRaw":["$31,42$ V","$22,21$ V","$44,43$ V","$15,71$ V"],"correctIndex":1,"correctAnswer":"$22,21$ V","subQuestions":[],"solutionHtml":"Suất điện động cực đại: $E_0 = NBS\\omega = 100 \\times 0,2 \\times 0,005 \\times 100\\pi = 10\\pi V \\approx 31,416$ V. Suất điện động hiệu dụng: $E = \\frac{E_0}{\\sqrt{2}} = \\frac{10\\pi}{\\sqrt{2}} \\approx 22,21$ V.","rawSolution":"Suất điện động cực đại: $E_0 = NBS\\omega = 100 \\times 0,2 \\times 0,005 \\times 100\\pi = 10\\pi V \\approx 31,416$ V. Suất điện động hiệu dụng: $E = \\frac{E_0}{\\sqrt{2}} = \\frac{10\\pi}{\\sqrt{2}} \\approx 22,21$ V."}]},{"blockId":"single_8248ebf2-cdc4-4c20-8375-06c3eef519e9_16","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"8248ebf2-cdc4-4c20-8375-06c3eef519e9","type":"mcq","level":"VD","chapterName":"chương 3: vật lý từ trường","points":0.5,"textHtml":"Cho dòng điện xoay chiều có cường độ $i = 2\\sqrt{2}\\cos(100\\pi t) (A)$ chạy qua một điện trở thuần $R = 50\\ \\Omega$. Nhiệt lượng tỏa ra trên điện trở $R$ trong thời gian $t = 1 phút$ là:","rawText":"Cho dòng điện xoay chiều có cường độ $i = 2\\sqrt{2}\\cos(100\\pi t) (A)$ chạy qua một điện trở thuần $R = 50\\ \\Omega$. Nhiệt lượng tỏa ra trên điện trở $R$ trong thời gian $t = 1 phút$ là:","ownImageUrl":"","optionsHtml":["$24000$ J","$12000$ J","$6000$ J","$1200$ J"],"optionsRaw":["$24000$ J","$12000$ J","$6000$ J","$1200$ J"],"correctIndex":1,"correctAnswer":"$12000$ J","subQuestions":[],"solutionHtml":"Cường độ dòng điện hiệu dụng: $I = \\frac{2\\sqrt{2}}{\\sqrt{2}} = 2$ A. Thời gian $t = 1 phút = 60$ s. Nhiệt lượng tỏa ra: $Q = I^2 R t = 2^2 \\times 50 \\times 60 = 4 \\times 50 \\times 60 = 12000 J = 12$ kJ.","rawSolution":"Cường độ dòng điện hiệu dụng: $I = \\frac{2\\sqrt{2}}{\\sqrt{2}} = 2$ A. Thời gian $t = 1 phút = 60$ s. Nhiệt lượng tỏa ra: $Q = I^2 R t = 2^2 \\times 50 \\times 60 = 4 \\times 50 \\times 60 = 12000 J = 12$ kJ."}]},{"blockId":"single_0090b4de-ec66-4c23-b767-d04b65eea358_17","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"0090b4de-ec66-4c23-b767-d04b65eea358","type":"mcq","level":"VD","chapterName":"chương 3: vật lý từ trường","points":0.5,"textHtml":"Một máy phát điện xoay chiều một pha có phần ứng gồm $N = 200$ vòng dây, diện tích mỗi vòng $S = 100 cm^2 = 0,01 m^2$. Rôto quay trong từ trường đều $B = 0,1$ T với tốc độ $n = 3000 vòng/phút$. Suất điện động cực đại do máy phát ra có giá trị xấp xỉ bằng:","rawText":"Một máy phát điện xoay chiều một pha có phần ứng gồm $N = 200$ vòng dây, diện tích mỗi vòng $S = 100 cm^2 = 0,01 m^2$. Rôto quay trong từ trường đều $B = 0,1$ T với tốc độ $n = 3000 vòng/phút$. Suất điện động cực đại do máy phát ra có giá trị xấp xỉ bằng:","ownImageUrl":"","optionsHtml":["$62,83$ V","$31,42$ V","$125,66$ V","$88,85$ V"],"optionsRaw":["$62,83$ V","$31,42$ V","$125,66$ V","$88,85$ V"],"correctIndex":0,"correctAnswer":"$62,83$ V","subQuestions":[],"solutionHtml":"Tốc độ góc: $\\omega = \\frac{3000 \\times 2\\pi}{60} = 100\\pi$ rad/s. Suất điện động cực đại: $E_0 = NBS\\omega = 200 \\times 0,1 \\times 0,01 \\times 100\\pi = 20\\pi \\approx 62,83$ V.","rawSolution":"Tốc độ góc: $\\omega = \\frac{3000 \\times 2\\pi}{60} = 100\\pi$ rad/s. Suất điện động cực đại: $E_0 = NBS\\omega = 200 \\times 0,1 \\times 0,01 \\times 100\\pi = 20\\pi \\approx 62,83$ V."}]},{"blockId":"single_3dfdd975-89a9-49ec-9939-6f06f99d763e_18","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"3dfdd975-89a9-49ec-9939-6f06f99d763e","type":"mcq","level":"VD","chapterName":"chương 3: vật lý từ trường","points":0.5,"textHtml":"Một khung dây phẳng quay đều quanh trục $OO&#39;$ vuông góc với đường sức từ của từ trường đều $B$. Suất điện động cảm ứng xuất hiện trong khung có biểu thức $e = 220\\sqrt{2}\\cos\\left(100\\pi t - \\frac{\\pi}{2}\\right) (V)$. Tại thời điểm $t = \\frac{1}{300}$ s, giá trị suất điện động tức thời $e$ bằng:","rawText":"Một khung dây phẳng quay đều quanh trục $OO'$ vuông góc với đường sức từ của từ trường đều $B$. Suất điện động cảm ứng xuất hiện trong khung có biểu thức $e = 220\\sqrt{2}\\cos\\left(100\\pi t - \\frac{\\pi}{2}\\right) (V)$. Tại thời điểm $t = \\frac{1}{300}$ s, giá trị suất điện động tức thời $e$ bằng:","ownImageUrl":"","optionsHtml":["$110\\sqrt{6} V \\approx 269,41$ V","$-110\\sqrt{6}$ V","$220\\sqrt{2}$ V","$110\\sqrt{2}$ V"],"optionsRaw":["$110\\sqrt{6} V \\approx 269,41$ V","$-110\\sqrt{6}$ V","$220\\sqrt{2}$ V","$110\\sqrt{2}$ V"],"correctIndex":0,"correctAnswer":"$110\\sqrt{6} V \\approx 269,41$ V","subQuestions":[],"solutionHtml":"Thay $t = \\frac{1}{300}$ s vào biểu thức suất điện động: $e = 220\\sqrt{2}\\cos\\left(100\\pi \\cdot \\frac{1}{300} - \\frac{\\pi}{2}\\right) = 220\\sqrt{2}\\cos\\left(\\frac{\\pi}{3} - \\frac{\\pi}{2}\\right) = 220\\sqrt{2}\\cos\\left(-\\frac{\\pi}{6}\\right)$. Vì $\\cos\\left(-\\frac{\\pi}{6}\\right) = \\frac{\\sqrt{3}}{2}$ nên $e = 220\\sqrt{2} \\cdot \\frac{\\sqrt{3}}{2} = 110\\sqrt{6} V \\approx 269,41$ V.","rawSolution":"Thay $t = \\frac{1}{300}$ s vào biểu thức suất điện động: $e = 220\\sqrt{2}\\cos\\left(100\\pi \\cdot \\frac{1}{300} - \\frac{\\pi}{2}\\right) = 220\\sqrt{2}\\cos\\left(\\frac{\\pi}{3} - \\frac{\\pi}{2}\\right) = 220\\sqrt{2}\\cos\\left(-\\frac{\\pi}{6}\\right)$. Vì $\\cos\\left(-\\frac{\\pi}{6}\\right) = \\frac{\\sqrt{3}}{2}$ nên $e = 220\\sqrt{2} \\cdot \\frac{\\sqrt{3}}{2} = 110\\sqrt{6} V \\approx 269,41$ V."}]},{"blockId":"single_c10dafb7-3a7f-4b2f-a428-83a770d74a0d_19","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"c10dafb7-3a7f-4b2f-a428-83a770d74a0d","type":"mcq","level":"VD","chapterName":"chương 3: vật lý từ trường","points":0.5,"textHtml":"Trong một máy phát điện xoay chiều ba pha, suất điện động cực đại ở mỗi cuộn dây là $E_0 = 100$ V. Tại thời điểm $t$, suất điện động ở cuộn dây thứ nhất đạt giá trị cực đại $e_1 = 100$ V. Khi đó, suất điện động tức thời ở cuộn dây thứ hai ($e_2$) và cuộn dây thứ ba ($e_3$) có giá trị lần lượt là:","rawText":"Trong một máy phát điện xoay chiều ba pha, suất điện động cực đại ở mỗi cuộn dây là $E_0 = 100$ V. Tại thời điểm $t$, suất điện động ở cuộn dây thứ nhất đạt giá trị cực đại $e_1 = 100$ V. Khi đó, suất điện động tức thời ở cuộn dây thứ hai ($e_2$) và cuộn dây thứ ba ($e_3$) có giá trị lần lượt là:","ownImageUrl":"","optionsHtml":["$e_2 = -50$ V; $e_3 = -50$ V","$e_2 = 50$ V; $e_3 = -50$ V","$e_2 = -50\\sqrt{3}$ V; $e_3 = 50\\sqrt{3}$ V","$e_2 = 0$ V; $e_3 = -100$ V"],"optionsRaw":["$e_2 = -50$ V; $e_3 = -50$ V","$e_2 = 50$ V; $e_3 = -50$ V","$e_2 = -50\\sqrt{3}$ V; $e_3 = 50\\sqrt{3}$ V","$e_2 = 0$ V; $e_3 = -100$ V"],"correctIndex":0,"correctAnswer":"$e_2 = -50$ V; $e_3 = -50$ V","subQuestions":[],"solutionHtml":"Ba suất điện động lệch pha nhau $\\frac{2\\pi}{3}$ rad: $e_1 = E_0\\cos(\\omega t) = 100 V \\Rightarrow \\cos(\\omega t) = 1 \\Rightarrow \\omega t = 0$. $e_2 = E_0\\cos\\left(\\omega t + \\frac{2\\pi}{3}\\right) = 100\\cos\\left(\\frac{2\\pi}{3}\\right) = -50$ V. $e_3 = E_0\\cos\\left(\\omega t - \\frac{2\\pi}{3}\\right) = 100\\cos\\left(-\\frac{2\\pi}{3}\\right) = -50$ V.","rawSolution":"Ba suất điện động lệch pha nhau $\\frac{2\\pi}{3}$ rad: $e_1 = E_0\\cos(\\omega t) = 100 V \\Rightarrow \\cos(\\omega t) = 1 \\Rightarrow \\omega t = 0$. $e_2 = E_0\\cos\\left(\\omega t + \\frac{2\\pi}{3}\\right) = 100\\cos\\left(\\frac{2\\pi}{3}\\right) = -50$ V. $e_3 = E_0\\cos\\left(\\omega t - \\frac{2\\pi}{3}\\right) = 100\\cos\\left(-\\frac{2\\pi}{3}\\right) = -50$ V."}]}]}</script>
+  <script>
+    (function() {
+      var dataEl = document.getElementById('edusync-runtime-data');
+      var EXAM = JSON.parse(dataEl.textContent || '{}');
+      var LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+      var TF_LABELS = ['a', 'b', 'c', 'd', 'e', 'f'];
+
+      function shuffle(arr) {
+        var copy = arr.slice();
+        for (var i = copy.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var tmp = copy[i]; copy[i] = copy[j]; copy[j] = tmp;
+        }
+        return copy;
+      }
+
+      var blocks = EXAM.shuffleQuestions ? shuffle(EXAM.blocks || []) : (EXAM.blocks || []);
+      var flatQuestions = [];
+      blocks.forEach(function(block) {
+        block.questions.forEach(function(q) {
+          if (q.type === 'mcq' && EXAM.shuffleOptions && Array.isArray(q.optionsHtml)) {
+            var tagged = q.optionsHtml.map(function(html, idx) {
+              return { html: html, raw: q.optionsRaw[idx], isCorrect: idx === q.correctIndex };
+            });
+            var mixed = shuffle(tagged);
+            q.optionsHtml = mixed.map(function(m) { return m.html; });
+            q.optionsRaw = mixed.map(function(m) { return m.raw; });
+            q.correctIndex = Math.max(0, mixed.findIndex(function(m) { return m.isCorrect; }));
+          }
+          q.displayNumber = flatQuestions.length + 1;
+          flatQuestions.push(q);
+        });
+      });
+
+      var userAnswers = {};
+      var submitted = false;
+      var durationLimit = (EXAM.durationMinutes || 0) > 0 ? EXAM.durationMinutes * 60 : 0;
+      var startTime = Date.now();
+      var timerHandle = null;
+
+      function fmtTime(sec) {
+        var s = Math.max(0, Math.floor(sec));
+        var m = Math.floor(s / 60);
+        var r = s % 60;
+        return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
+      }
+
+      function isQuestionAnswered(q) {
+        var ans = userAnswers[q.id];
+        if (q.type === 'mcq') return typeof ans === 'number';
+        if (q.type === 'short') return typeof ans === 'string' && ans.trim().length > 0;
+        if (q.type === 'group-tf') {
+          if (!ans || typeof ans !== 'object') return false;
+          return q.subQuestions.some(function(sq) { return ans[sq.id] === 'True' || ans[sq.id] === 'False'; });
+        }
+        return false;
+      }
+
+      function updateProgress() {
+        var done = flatQuestions.filter(isQuestionAnswered).length;
+        document.getElementById('progressLabel').textContent = done + '/' + flatQuestions.length;
+        document.getElementById('sidebarCount').textContent = 'Đã làm ' + done + '/' + flatQuestions.length;
+        flatQuestions.forEach(function(q) {
+          var pBtn = document.getElementById('pbtn_' + q.displayNumber);
+          if (!pBtn || submitted) return;
+          pBtn.className = 'p-btn mono' + (isQuestionAnswered(q) ? ' done' : '');
+        });
+      }
+
+      function buildQuestionEl(q) {
+        var card = document.createElement('article');
+        card.className = 'q-card';
+        card.id = 'qcard_' + q.displayNumber;
+
+        var header = document.createElement('div');
+        header.className = 'q-header';
+        var leftMeta = '<span class="q-num">Câu ' + q.displayNumber + '</span>';
+        var tags = [q.level ? ('Mức ' + q.level) : '', q.points + ' đ', q.chapterName || ''].filter(Boolean).join(' · ');
+        header.innerHTML = leftMeta + '<span id="qstatus_' + q.displayNumber + '" class="q-status">' + tags + '</span>';
+        card.appendChild(header);
+
+        var qTextEl = document.createElement('div');
+        qTextEl.className = 'q-text';
+        qTextEl.innerHTML = q.textHtml;
+        card.appendChild(qTextEl);
+
+        if (q.ownImageUrl) {
+          var fig = document.createElement('div');
+          fig.className = 'q-figure';
+          var img = document.createElement('img');
+          img.src = q.ownImageUrl;
+          img.alt = 'Hình minh họa câu ' + q.displayNumber;
+          fig.appendChild(img);
+          card.appendChild(fig);
+        }
+
+        if (q.type === 'mcq') {
+          var grid = document.createElement('div');
+          grid.className = 'options-grid';
+          q.optionsHtml.forEach(function(optHtml, optIdx) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'opt-btn';
+            btn.id = 'opt_' + q.id + '_' + optIdx;
+            btn.innerHTML = '<span class="opt-letter mono">' + (LETTERS[optIdx] || optIdx + 1) + '</span><span style="flex:1;">' + optHtml + '</span>';
+            btn.addEventListener('click', function() {
+              if (submitted) return;
+              userAnswers[q.id] = optIdx;
+              q.optionsHtml.forEach(function(_, i2) {
+                var el = document.getElementById('opt_' + q.id + '_' + i2);
+                if (el) el.classList.toggle('selected', i2 === optIdx);
+              });
+              updateProgress();
+            });
+            grid.appendChild(btn);
+          });
+          card.appendChild(grid);
+        } else if (q.type === 'group-tf') {
+          var list = document.createElement('div');
+          list.className = 'tf-list';
+          q.subQuestions.forEach(function(sq, sIdx) {
+            var row = document.createElement('div');
+            row.className = 'tf-row';
+            row.id = 'tfrow_' + sq.id;
+
+            var txt = document.createElement('div');
+            txt.className = 'tf-text';
+            txt.innerHTML = '<strong>' + (TF_LABELS[sIdx] || (sIdx + 1)) + ')</strong> ' + sq.textHtml;
+            row.appendChild(txt);
+
+            var actions = document.createElement('div');
+            actions.className = 'tf-actions';
+            ['True', 'False'].forEach(function(val) {
+              var b = document.createElement('button');
+              b.type = 'button';
+              b.className = 'tf-choice';
+              b.id = 'tfbtn_' + sq.id + '_' + val;
+              b.textContent = val === 'True' ? 'Đúng' : 'Sai';
+              b.addEventListener('click', function() {
+                if (submitted) return;
+                if (!userAnswers[q.id] || typeof userAnswers[q.id] !== 'object') userAnswers[q.id] = {};
+                userAnswers[q.id][sq.id] = val;
+                var bt = document.getElementById('tfbtn_' + sq.id + '_True');
+                var bf = document.getElementById('tfbtn_' + sq.id + '_False');
+                if (bt) bt.classList.toggle('active', val === 'True');
+                if (bf) bf.classList.toggle('active', val === 'False');
+                updateProgress();
+              });
+              actions.appendChild(b);
+            });
+            row.appendChild(actions);
+            list.appendChild(row);
+          });
+          card.appendChild(list);
+        } else {
+          var sBox = document.createElement('div');
+          sBox.className = 'short-box';
+          var inp = document.createElement('input');
+          inp.type = 'text';
+          inp.className = 'short-input';
+          inp.id = 'short_' + q.id;
+          inp.placeholder = 'Nhập đáp số (vd: 2.6 hoặc 36)';
+          inp.addEventListener('input', function() {
+            if (submitted) return;
+            userAnswers[q.id] = inp.value;
+            updateProgress();
+          });
+          var fb = document.createElement('span');
+          fb.id = 'shortfb_' + q.id;
+          fb.className = 'short-feedback';
+          sBox.appendChild(inp);
+          sBox.appendChild(fb);
+          card.appendChild(sBox);
+        }
+
+        if (q.solutionHtml) {
+          var sol = document.createElement('div');
+          sol.className = 'solution-box';
+          sol.id = 'sol_' + q.id;
+          sol.innerHTML = '<strong>Lời giải chi tiết:</strong><div style="margin-top:4px;">' + q.solutionHtml + '</div>';
+          card.appendChild(sol);
+        }
+
+        return card;
+      }
+
+      function renderExam() {
+        var root = document.getElementById('questionsRoot');
+        var pal = document.getElementById('paletteRoot');
+        root.innerHTML = '';
+        pal.innerHTML = '';
+
+        blocks.forEach(function(block) {
+          if (block.contextHtml || block.sharedImageUrl) {
+            var groupEl = document.createElement('section');
+            groupEl.className = 'context-group';
+
+            var head = document.createElement('div');
+            head.className = 'context-header';
+            var firstNum = block.questions[0].displayNumber;
+            var lastNum = block.questions[block.questions.length - 1].displayNumber;
+            var labelText = block.questions.length > 1
+              ? 'Dữ liệu dùng chung cho Câu ' + firstNum + ' – Câu ' + lastNum
+              : 'Dữ liệu đề bài (Câu ' + firstNum + ')';
+            var html = '<div class="context-label">' + labelText + '</div>';
+            if (block.contextHtml) {
+              html += '<div class="context-body">' + block.contextHtml + '</div>';
+            }
+            head.innerHTML = html;
+            if (block.sharedImageUrl) {
+              var fig = document.createElement('div');
+              fig.className = 'q-figure';
+              var img = document.createElement('img');
+              img.src = block.sharedImageUrl;
+              img.alt = labelText;
+              fig.appendChild(img);
+              head.appendChild(fig);
+            }
+            groupEl.appendChild(head);
+
+            var inner = document.createElement('div');
+            inner.className = 'context-questions';
+            block.questions.forEach(function(q) {
+              inner.appendChild(buildQuestionEl(q));
+            });
+            groupEl.appendChild(inner);
+            root.appendChild(groupEl);
+          } else {
+            block.questions.forEach(function(q) {
+              root.appendChild(buildQuestionEl(q));
+            });
+          }
+        });
+
+        flatQuestions.forEach(function(q) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'p-btn mono';
+          b.id = 'pbtn_' + q.displayNumber;
+          b.textContent = String(q.displayNumber);
+          b.addEventListener('click', function() {
+            var target = document.getElementById('qcard_' + q.displayNumber);
+            if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+          pal.appendChild(b);
+        });
+
+        updateProgress();
+        if (window.MathJax && window.MathJax.typesetPromise) {
+          window.MathJax.typesetPromise().catch(function() {});
+        }
+      }
+
+      function normalizeShort(val) {
+        return String(val || '').trim().replace(/,/g, '.').replace(/\s+/g, '').toLowerCase();
+      }
+
+      function isShortMatch(userVal, expectedVal) {
+        var u = normalizeShort(userVal);
+        var e = normalizeShort(expectedVal);
+        if (!u) return false;
+        if (u === e) return true;
+        var nu = parseFloat(u);
+        var ne = parseFloat(e);
+        if (!isNaN(nu) && !isNaN(ne) && String(nu) === u || !isNaN(nu) && !isNaN(ne)) {
+          if (/^-?\d+(?:\.\d+)?$/.test(u) && /^-?\d+(?:\.\d+)?$/.test(e)) {
+            return Math.abs(nu - ne) < 1e-6;
+          }
+        }
+        return false;
+      }
+
+      function gradeAndSubmit(force) {
+        if (submitted) return;
+        var answered = flatQuestions.filter(isQuestionAnswered).length;
+        if (!force && answered < flatQuestions.length) {
+          document.getElementById('confirmMsg').textContent =
+            'Bạn mới làm ' + answered + '/' + flatQuestions.length + ' câu. Bạn có chắc muốn nộp bài ngay?';
+          document.getElementById('confirmBar').classList.add('visible');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
+        document.getElementById('confirmBar').classList.remove('visible');
+        submitted = true;
+        if (timerHandle) clearInterval(timerHandle);
+
+        var totalScore = 0;
+        var maxScore = EXAM.maxScore || 10;
+        var correctQuestions = 0;
+        var answerDetails = [];
+
+        flatQuestions.forEach(function(q) {
+          var qCorrect = false;
+          var pBtn = document.getElementById('pbtn_' + q.displayNumber);
+          var stEl = document.getElementById('qstatus_' + q.displayNumber);
+          var solEl = document.getElementById('sol_' + q.id);
+          if (solEl) solEl.classList.add('visible');
+
+          if (q.type === 'mcq') {
+            var chosen = typeof userAnswers[q.id] === 'number' ? userAnswers[q.id] : -1;
+            qCorrect = chosen === q.correctIndex;
+            if (qCorrect) {
+              totalScore += q.points;
+              correctQuestions++;
+            }
+            q.optionsHtml.forEach(function(_, i) {
+              var ob = document.getElementById('opt_' + q.id + '_' + i);
+              if (!ob) return;
+              ob.disabled = true;
+              ob.classList.remove('selected');
+              if (i === q.correctIndex) ob.classList.add('correct');
+              else if (i === chosen) ob.classList.add('wrong');
+            });
+            if (stEl) {
+              stEl.textContent = qCorrect ? ('Đúng (+' + q.points + 'đ)') : 'Sai (0đ)';
+              stEl.className = 'q-status ' + (qCorrect ? 'ok' : 'bad');
+            }
+            answerDetails.push({
+              orderIndex: answerDetails.length,
+              questionText: 'Câu ' + q.displayNumber + ': ' + q.rawText,
+              options: q.optionsRaw,
+              selectedIndex: chosen,
+              correctIndex: q.correctIndex,
+              isCorrect: qCorrect,
+              explanation: q.rawSolution
+            });
+          } else if (q.type === 'group-tf') {
+            var tfMap = (userAnswers[q.id] && typeof userAnswers[q.id] === 'object') ? userAnswers[q.id] : {};
+            var rightSubs = 0;
+            q.subQuestions.forEach(function(sq, sIdx) {
+              var picked = tfMap[sq.id] || '';
+              var subOk = picked === sq.correctAnswer;
+              if (subOk) rightSubs++;
+              var row = document.getElementById('tfrow_' + sq.id);
+              if (row) row.classList.add(subOk ? 'ok' : 'bad');
+              ['True', 'False'].forEach(function(v) {
+                var btn = document.getElementById('tfbtn_' + sq.id + '_' + v);
+                if (!btn) return;
+                btn.disabled = true;
+                if (v === sq.correctAnswer) btn.classList.add('right-ans');
+              });
+              answerDetails.push({
+                orderIndex: answerDetails.length,
+                questionText: 'Câu ' + q.displayNumber + (TF_LABELS[sIdx] || '') + ': ' + sq.rawText,
+                options: ['Đúng', 'Sai'],
+                selectedIndex: picked === 'True' ? 0 : (picked === 'False' ? 1 : -1),
+                correctIndex: sq.correctAnswer === 'True' ? 0 : 1,
+                isCorrect: subOk,
+                explanation: sIdx === q.subQuestions.length - 1 ? q.rawSolution : ''
+              });
+            });
+            var earnedRatio = 0;
+            if (q.subQuestions.length === 4) {
+              earnedRatio = rightSubs === 1 ? 0.1 : rightSubs === 2 ? 0.25 : rightSubs === 3 ? 0.5 : rightSubs === 4 ? 1 : 0;
+            } else if (q.subQuestions.length > 0) {
+              earnedRatio = rightSubs / q.subQuestions.length;
+            }
+            var earned = Math.round(q.points * earnedRatio * 100) / 100;
+            totalScore += earned;
+            qCorrect = rightSubs === q.subQuestions.length;
+            if (qCorrect) correctQuestions++;
+            if (stEl) {
+              stEl.textContent = 'Đúng ' + rightSubs + '/' + q.subQuestions.length + ' ý (+' + earned + 'đ)';
+              stEl.className = 'q-status ' + (qCorrect ? 'ok' : 'bad');
+            }
+          } else {
+            var rawInput = document.getElementById('short_' + q.id);
+            var typed = rawInput ? rawInput.value.trim() : '';
+            if (rawInput) rawInput.disabled = true;
+            qCorrect = isShortMatch(typed, q.correctAnswer);
+            if (qCorrect) {
+              totalScore += q.points;
+              correctQuestions++;
+            }
+            var fbEl = document.getElementById('shortfb_' + q.id);
+            if (fbEl) {
+              fbEl.textContent = qCorrect
+                ? ('Chính xác (+' + q.points + 'đ)')
+                : ('Đáp án đúng: ' + q.correctAnswer);
+              fbEl.style.color = qCorrect ? 'var(--ok)' : 'var(--bad)';
+            }
+            if (stEl) {
+              stEl.textContent = qCorrect ? ('Đúng (+' + q.points + 'đ)') : 'Sai (0đ)';
+              stEl.className = 'q-status ' + (qCorrect ? 'ok' : 'bad');
+            }
+            answerDetails.push({
+              orderIndex: answerDetails.length,
+              questionText: 'Câu ' + q.displayNumber + ': ' + q.rawText,
+              options: ['Bài làm: ' + (typed || '(bỏ trống)'), 'Đáp án chuẩn: ' + q.correctAnswer],
+              selectedIndex: qCorrect ? 1 : 0,
+              correctIndex: 1,
+              isCorrect: qCorrect,
+              explanation: q.rawSolution
+            });
+          }
+
+          if (pBtn) {
+            pBtn.className = 'p-btn mono ' + (qCorrect ? 'ok' : 'bad');
+          }
+        });
+
+        totalScore = Math.round(totalScore * 100) / 100;
+        var pct = maxScore > 0 ? Math.round((totalScore / maxScore) * 1000) / 10 : 0;
+
+        document.getElementById('scoreText').textContent = totalScore + ' / ' + maxScore + ' điểm';
+        document.getElementById('correctText').textContent =
+          'Đúng hoàn toàn ' + correctQuestions + ' / ' + flatQuestions.length + ' câu (' + pct + '%)';
+        document.getElementById('resultScreen').classList.add('visible');
+        document.getElementById('topSubmitBtn').style.display = 'none';
+        document.getElementById('sideSubmitBtn').style.display = 'none';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+
+        if (window.MathJax && window.MathJax.typesetPromise) {
+          window.MathJax.typesetPromise().catch(function() {});
+        }
+
+        if (typeof window.EduSyncSubmitScore === 'function') {
+          window.EduSyncSubmitScore(totalScore, maxScore, correctQuestions, flatQuestions.length, answerDetails);
+        } else if (window.parent && window.parent !== window) {
+          window.parent.postMessage({
+            type: 'QUIZ_RESULT',
+            score: totalScore,
+            maxScore: maxScore,
+            correctCount: correctQuestions,
+            totalQuestions: flatQuestions.length,
+            answerDetails: answerDetails
+          }, '*');
+        }
+      }
+
+      document.getElementById('topSubmitBtn').addEventListener('click', function() { gradeAndSubmit(false); });
+      document.getElementById('sideSubmitBtn').addEventListener('click', function() { gradeAndSubmit(false); });
+      document.getElementById('confirmYesBtn').addEventListener('click', function() { gradeAndSubmit(true); });
+      document.getElementById('confirmCancelBtn').addEventListener('click', function() {
+        document.getElementById('confirmBar').classList.remove('visible');
+      });
+
+      function tickTimer() {
+        if (submitted) return;
+        var elapsed = Math.floor((Date.now() - startTime) / 1000);
+        var box = document.getElementById('timerBox');
+        if (durationLimit > 0) {
+          var rem = Math.max(0, durationLimit - elapsed);
+          box.textContent = fmtTime(rem);
+          box.classList.toggle('urgent', rem <= 60);
+          if (rem <= 0) gradeAndSubmit(true);
+        } else {
+          box.textContent = fmtTime(elapsed);
+        }
+      }
+
+      renderExam();
+      tickTimer();
+      timerHandle = setInterval(tickTimer, 1000);
+    })();
+  </script>
+</body>
+</html>
