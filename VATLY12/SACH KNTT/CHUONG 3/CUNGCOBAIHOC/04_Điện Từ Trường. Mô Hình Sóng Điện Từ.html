@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Điện Từ Trường. Mô Hình Sóng Điện Từ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true
+      },
+      options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre'] }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --accent-soft: #eff6ff;
+      --ok: #047857;
+      --ok-bg: #ecfdf5;
+      --ok-border: #6ee7b7;
+      --bad: #dc2626;
+      --bad-bg: #fef2f2;
+      --bad-border: #fca5a5;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace; font-variant-numeric: tabular-nums; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .exam-title { font-size: 16px; font-weight: 700; margin: 0; color: var(--text); }
+    .exam-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .topbar-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .timer-box {
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: #f1f5f9;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .timer-box.urgent {
+      background: var(--bad-bg);
+      color: var(--bad);
+      border: 1px solid var(--bad-border);
+    }
+    .btn {
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-secondary { background: #fff; border-color: #cbd5e1; color: #334155; }
+    .btn-secondary:hover { background: #f8fafc; }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 280px;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      .container { grid-template-columns: 1fr; }
+    }
+    .main-col { display: flex; flex-direction: column; gap: 18px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .result-card {
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-border);
+      border-radius: 12px;
+      padding: 20px;
+      display: none;
+    }
+    .result-card.visible { display: block; }
+    .result-score { font-size: 26px; font-weight: 700; color: var(--ok); margin: 4px 0; }
+    .result-sub { font-size: 13px; color: #065f46; }
+    .confirm-bar {
+      display: none;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 4px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: #92400e;
+    }
+    .confirm-bar.visible { display: flex; }
+    .context-group {
+      background: var(--surface);
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .context-header {
+      background: #f1f5f9;
+      border-bottom: 1px solid var(--border);
+      padding: 16px 20px;
+    }
+    .context-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    .context-body { font-size: 14px; color: #1e293b; }
+    .context-questions {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      background: #f8fafc;
+    }
+    .q-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      scroll-margin-top: 84px;
+    }
+    .q-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .q-num { font-size: 14px; font-weight: 700; color: var(--text); }
+    .q-status { font-weight: 600; }
+    .q-status.ok { color: var(--ok); }
+    .q-status.bad { color: var(--bad); }
+    .q-text { font-size: 15px; font-weight: 500; color: var(--text); margin-bottom: 14px; }
+    .q-figure {
+      margin: 12px 0;
+      text-align: center;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+    }
+    .q-figure img { max-width: 100%; max-height: 360px; height: auto; border-radius: 4px; }
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 640px) {
+      .options-grid { grid-template-columns: 1fr; }
+    }
+    .opt-btn {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      text-align: left;
+      padding: 11px 13px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      font-family: inherit;
+      font-size: 14px;
+      color: #1e293b;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: #94a3b8; background: #f8fafc; }
+    .opt-btn.selected { border-color: var(--accent); background: var(--accent-soft); color: #1e3a8a; font-weight: 500; }
+    .opt-btn.correct { border-color: var(--ok-border); background: var(--ok-bg); color: #064e3b; font-weight: 600; }
+    .opt-btn.wrong { border-color: var(--bad-border); background: var(--bad-bg); color: #7f1d1d; }
+    .opt-letter {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .opt-btn.selected .opt-letter { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .tf-list { display: flex; flex-direction: column; gap: 10px; }
+    .tf-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+    }
+    .tf-row.ok { border-color: var(--ok-border); background: var(--ok-bg); }
+    .tf-row.bad { border-color: var(--bad-border); background: var(--bad-bg); }
+    .tf-text { font-size: 14px; flex: 1; }
+    .tf-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .tf-choice {
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tf-choice.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .tf-choice.right-ans { border-color: var(--ok); color: var(--ok); }
+    .short-box { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .short-input {
+      width: 240px;
+      max-width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+    }
+    .short-input:focus { outline: 2px solid var(--accent); border-color: var(--accent); }
+    .short-feedback { font-size: 13px; font-weight: 600; }
+    .solution-box {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      font-size: 13px;
+      color: #334155;
+    }
+    .solution-box.visible { display: block; }
+    .sidebar {
+      position: sticky;
+      top: 76px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .palette-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+      margin: 12px 0 16px;
+    }
+    .p-btn {
+      height: 34px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      cursor: pointer;
+    }
+    .p-btn.done { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .p-btn.ok { background: var(--ok); color: #fff; border-color: var(--ok); }
+    .p-btn.bad { background: var(--bad); color: #fff; border-color: var(--bad); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <h1 class="exam-title">Điện Từ Trường. Mô Hình Sóng Điện Từ</h1>
+        <div class="exam-meta">Vật Lý · Khối 12 · chương 3: vật lý từ trường · 20 câu · Thang 10 điểm</div>
+      </div>
+      <div class="topbar-actions">
+        <span id="progressLabel" class="exam-meta mono">0/20</span>
+        <div id="timerBox" class="timer-box mono">00:00</div>
+        <button id="topSubmitBtn" type="button" class="btn btn-primary">Nộp bài</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <main class="main-col">
+      <div id="confirmBar" class="confirm-bar">
+        <span id="confirmMsg">Bạn vẫn còn câu chưa trả lời. Xác nhận nộp bài ngay?</span>
+        <div style="display:flex;gap:8px;">
+          <button id="confirmCancelBtn" type="button" class="btn btn-secondary">Làm tiếp</button>
+          <button id="confirmYesBtn" type="button" class="btn btn-primary">Xác nhận nộp</button>
+        </div>
+      </div>
+
+      <section id="resultScreen" class="result-card">
+        <div style="font-size:12px;font-weight:700;color:#047857;">KẾT QUẢ BÀI LÀM</div>
+        <div id="scoreText" class="result-score mono">0 / 10</div>
+        <div id="correctText" class="result-sub mono">0 / 20</div>
+        <div id="explanationsSection" class="result-sub" style="margin-top:6px;">
+          Xem lại từng câu và lời giải chi tiết ở bên dưới.
+        </div>
+      </section>
+
+      <div id="questionsRoot" class="main-col"></div>
+    </main>
+
+    <aside class="sidebar">
+      <div style="font-size:14px;font-weight:700;">Bảng câu hỏi</div>
+      <div id="sidebarCount" class="exam-meta mono">Đã làm 0/20</div>
+      <div id="paletteRoot" class="palette-grid"></div>
+      <button id="sideSubmitBtn" type="button" class="btn btn-primary" style="width:100%;">Nộp bài &amp; Chấm điểm</button>
+    </aside>
+  </div>
+
+  <script type="application/json" id="edusync-exam-json">{
+  "id": "6421a00a-b05b-49c9-966b-c1dd1337fa96",
+  "title": "Điện Từ Trường. Mô Hình Sóng Điện Từ",
+  "subject": "Vật Lý",
+  "grade": "12",
+  "type": "test",
+  "category": "chương 3: vật lý từ trường",
+  "durationMinutes": 20,
+  "shuffleQuestions": false,
+  "shuffleOptions": false,
+  "questionCount": 20,
+  "questions": [
+    {
+      "id": "ad559384-79e4-4696-8ef9-eb1a21dd0951",
+      "index": 1,
+      "type": "mcq",
+      "level": "B",
+      "text": "Theo thuyết điện từ của Mắc-xoen, điện trường xoáy là một điện trường có đặc điểm nào sau đây?",
+      "options": [
+        "Đường sức là các đường cong không khép kín xuất phát từ điện tích dương.",
+        "Đường sức là các đường cong kín bao quanh các đường sức của từ trường biến thiên.",
+        "Chỉ xuất hiện xung quanh các điện tích đứng yên.",
+        "Có các đường sức tác dụng lực từ lên mọi vật đặt trong đó."
+      ],
+      "correctAnswer": "Đường sức là các đường cong kín bao quanh các đường sức của từ trường biến thiên.",
+      "solution": "Theo Mắc-xoen, trong vùng không gian có từ trường biến thiên theo thời gian thì trong vùng đó xuất hiện một điện trường xoáy. Điện trường xoáy là điện trường có các đường sức là các đường cong kín bao quanh các đường sức từ.",
+      "points": 0.5,
+      "chapterName": "chương 3: vật lý từ trường"
+    },
+    {
+      "id": "fc249774-f67a-4968-95d8-e87814e8f294",
+      "index": 2,
+      "type": "mcq",
+      "level": "B",
+      "text": "Phát biểu nào sau đây là ĐÚNG khi nói về mối quan hệ giữa điện trường và từ trường trong điện từ trường?",
+      "options": [
+        "Điện trường biến thiên theo thời gian sinh ra một từ trường biến thiên trong không gian xung quanh.",
+        "Điện trường biến thiên sinh ra một điện trường xoáy không phụ thuộc thời gian.",
+        "Từ trường không đổi theo thời gian sinh ra một điện trường xoáy biến thiên.",
+        "Điện trường và từ trường hoàn toàn độc lập và không thể chuyển hóa lẫn nhau."
+      ],
+      "correctAnswer": "Điện trường biến thiên theo thời gian sinh ra một từ trường biến thiên trong không gian xung quanh.",
+      "solution": "Từ trường biến thiên theo thời gian sinh ra điện trường xoáy biến thiên theo thời gian. Ngược lại, điện trường biến thiên theo thời gian cũng sinh ra một từ trường biến thiên theo thời gian trong không gian xung quanh.",
+      "points": 0.5,
+      "chapterName": "chương 3: vật lý từ trường"
+    },
+    {
+      "id": "54e8e5f7-ef4c-484c-b832-119f7e234d0f",
+      "index": 3,
+      "type": "mcq",
+      "level": "B",
+      "text": "Sóng điện từ là gì?",
+      "options": [
+        "Là sự lan truyền dao động cơ học trong môi trường đàn hồi.",
+        "Là quá trình lan truyền điện từ trường trong không gian.",
+        "Là dòng chuyển dời có hướng của các điện tích tự do trong chân không.",
+        "Là sự lan truyền của các hạt êlectron trong không gian."
+      ],
+      "correctAnswer": "Là quá trình lan truyền điện từ trường trong không gian.",
+      "solution": "Sóng điện từ là quá trình lan truyền điện từ trường trong không gian theo thời gian.",
+      "points": 0.5,
+      "chapterName": "chương 3: vật lý từ trường"
+    },
+    {
+      "id": "06a6bc13-c803-4625-bd21-f10f98a38ad4",
+      "index": 4,
+      "type": "mcq",
+      "level": "B",
+      "text": "Tại mỗi điểm trong không gian có sóng điện từ truyền qua, vectơ cường độ điện trường $\\vec{E}$ và vectơ cảm ứng từ $\\vec{B}$ luôn có phương như thế nào đối với nhau?",
+      "options": [
+        "Song song với nhau.",
+        "Vuông góc với nhau.",
+        "Hợp với nhau một góc $45^\\circ$.",
+        "Trùng với phương truyền sóng."
+      ],
+      "correctAnswer": "Vuông góc với nhau.",
+      "solution": "Tại mỗi điểm trong quá trình truyền sóng điện từ, vectơ cường độ điện trường $\\vec{E}$ luôn vuông góc với vectơ cảm ứng từ $\\vec{B}$, và cả hai đều vuông góc với phương truyền sóng.",
+      "points": 0.5,
+      "chapterName": "chương 3: vật lý từ trường"
+    },
+    {
+      "id": "b7981b2b-3d2b-490d-8144-6db7c34be289",
+      "index": 5,
+      "type": "mcq",
+      "level": "B",
+      "text": "Điểm khác biệt cơ bản nhất giữa sóng điện từ và sóng cơ học là gì?",
+      "options": [
+        "Sóng điện từ mang năng lượng, còn sóng cơ không mang năng lượng.",
+        "Sóng điện từ truyền được trong chân không, còn sóng cơ thì không.",
+        "Sóng điện từ là sóng dọc, còn sóng cơ là sóng ngang.",
+        "Sóng điện từ không tuân theo quy luật phản xạ và khúc xạ."
+      ],
+      "correctAnswer": "Sóng điện từ truyền được trong chân không, còn sóng cơ thì không.",
+      "solution": "Sóng điện từ truyền được trong mọi môi trường vật chất, kể cả trong chân không. Đây là sự khác biệt cơ bản nhất so với sóng cơ (sóng cơ không truyền được trong chân không).",
+      "points": 0.5,
+      "chapterName": "chương 3: vật lý từ trường"
+    },
+    {
+      "id": "19d47b52-a66c-4718-a273-f7a4efcfe6dd",
+      "index": 6,
+      "type": "mcq",
+      "level": "B",
+      "text": "Công thức liên hệ giữa bước sóng $\\lambda$, tốc độ ánh sáng trong chân không $c$, chu kì $T$ và tần số $f$ của sóng điện từ truyền trong chân không là:",
+      "options": [
+        "$\\lambda = \\frac{c}{T} = c \\cdot f$",
+        "$\\lambda = c \\cdot T = \\frac{c}{f}$",
+        "$\\lambda = \\frac{T}{c} = \\frac{f}{c}$",
+        "$\\lambda = c \\cdot T \\cdot f$"
+      ],
+      "correctAnswer": "$\\lambda = c \\cdot T = \\frac{c}{f}$",
+      "solution": "Trong chân không, sóng điện từ truyền với tốc độ bằng tốc độ ánh sáng $c$, bước sóng liên hệ qua công thức: $\\lambda = c \\cdot T = \\frac{c}{f}$.",
+      "points": 0.5,
+      "chapterName": "chương 3: vật lý từ trường"
+    },
+    {
+      "id": "b9313c9f-50a1-4fd8-9c0b-8d6eb3824699",
+      "index": 7,
+      "type": "mcq",
+      "level": "B",
+      "text": "Phát biểu nào sau đây là SAI khi nói về sóng điện từ?",
+      "options": [
+        "Sóng điện từ là sóng ngang.",
+        "Sóng điện từ truyền được trong chân không.",
+        "Tại một điểm truyền sóng, $\\vec{E}$ và $\\vec{B}$ luôn vuông góc với phương truyền sóng.",
+        "Sóng điện từ là sóng dọc vì điện trường và từ trường dao động dọc theo phương truyền sóng."
+      ],
+      "correctAnswer": "Sóng điện từ là sóng dọc vì điện trường và từ trường dao động dọc theo phương truyền sóng.",
+      "solution": "Phát biểu D sai vì sóng điện từ là sóng ngang, phương dao động của $\\vec{E}$ và $\\vec{B}$ luôn vuông góc với phương truyền sóng.",
+      "points": 0.5,
+      "chapterName": "chương 3: vật lý từ trường"
+    },
+    {
+      "id": "e9490589-d9f7-4eec-affd-731188117132",
+      "index": 8,
+      "type": "mcq",
+      "level": "B",
+      "text": "Dòng điện dịch xuất hiện giữa hai bản tụ điện khi tụ điện đang tích điện hoặc phóng điện được sinh ra bởi:",
+      "options": [
+        "Điện trường biến thiên giữa hai bản tụ điện.",
+        "Từ trường không đổi giữa hai bản tụ điện.",
+        "Dòng chuyển dời của êlectron tự do qua lớp điện môi.",
+        "Sự gia tăng nhiệt độ môi trường giữa hai bản tụ."
+      ],
+      "correctAnswer": "Điện trường biến thiên giữa hai bản tụ điện.",
+      "solution": "Khi tụ điện đang tích điện hoặc phóng điện, sự thay đổi điện tích tạo ra một điện trường biến thiên giữa hai bản tụ. Điện trường biến thiên này tương đương một dòng điện gọi là dòng điện dịch.",
+      "points": 0.5,
+      "chapterName": "chương 3: vật lý từ trường"
+    },
+    {
+      "id": "ac232454-4c65-44cb-8e19-3117703097f7",
+      "index": 9,
+      "type": "mcq",
+      "level": "H",
+      "text": "Trong thí nghiệm rơi nam châm qua một ống dây dẫn kín, dòng điện cảm ứng xuất hiện trong ống dây. Bản chất vật lý của sự xuất hiện dòng điện cảm ứng này là do:",
+      "options": [
+        "Từ trường biến thiên qua ống dây đã làm xuất hiện một điện trường xoáy trong dây dẫn.",
+        "Nam châm tác dụng lực hấp dẫn trực tiếp lên các êlectron trong ống dây.",
+        "Dòng điện dịch từ nam châm truyền trực tiếp sang ống dây.",
+        "Khối lượng nam châm làm tăng áp suất không khí bên trong ống dây."
+      ],
+      "correctAnswer": "Từ trường biến thiên qua ống dây đã làm xuất hiện một điện trường xoáy trong dây dẫn.",
+      "solution": "Khi cho nam châm rơi qua ống dây, từ thông biến thiên làm xuất hiện điện trường xoáy có các đường sức kín nằm trong dây dẫn. Điện trường xoáy này tác dụng lực điện làm di chuyển êlectron tự do, tạo ra dòng điện cảm ứng.",
+      "points": 0.5,
+      "chapterName": "chương 3: vật lý từ trường"
+    },
+    {
+      "id": "42c7c192-fce6-44dc-a234-0c77dd1b8525",
+      "index": 10,
+      "type": "mcq",
+      "level": "H",
+      "text": "Tại một điểm trên phương truyền của sóng điện từ, dao động của cường độ điện trường $E$ và cảm ứng từ $B$ có đặc điểm gì về pha?",
+      "options": [
+        "Ngược pha nhau.",
+        "Vuông pha nhau.",
+        "Luôn đồng pha nhau.",
+        "Lệch pha nhau $\\frac{\\pi}{3}$."
+      ],
+      "correctAnswer": "Luôn đồng pha nhau.",
+      "solution": "Mặc dù hai vectơ $\\vec{E}$ và $\\vec{B}$ có phương vuông góc với nhau, nhưng tại mỗi điểm trong không gian chúng đều biến thiên điều hòa theo thời gian và LUÔN ĐỒNG PHA nhau.",
+      "points": 0.5,
+      "chapterName": "chương 3: vật lý từ trường"
+    },
+    {
+      "id": "264e4675-f17f-46da-b420-6892aaa613ba",
+      "index": 11,
+      "type": "mcq",
+      "level": "H",
+      "text": "Một sóng điện từ có tần số $f = 100$ MHz lan truyền trong chân không với tốc độ $c = 3 \\cdot 10^8$ m/s. Bước sóng của sóng điện từ này bằng:",
+      "options": [
+        "$300$ m",
+        "$3$ m",
+        "$0{,}3$ m",
+        "$30$ m"
+      ],
+      "correctAnswer": "$3$ m",
+      "solution": "Áp dụng công thức bước sóng: $\\lambda = \\frac{c}{f} = \\frac{3 \\cdot 10^8}{100 \\cdot 10^6} = 3$ m.",
+      "points": 0.5,
+      "chapterName": "chương 3: vật lý từ trường"
+    },
+    {
+      "id": "51b35a4b-3581-41b5-8693-de1e17814258",
+      "index": 12,
+      "type": "mcq",
+      "level": "H",
+      "text": "So sánh điểm khác nhau cơ bản giữa đường sức của điện trường xoáy và đường sức của điện trường tĩnh (do điện tích đứng yên gây ra):",
+      "options": [
+        "Đường sức điện trường tĩnh là đường cong kín, còn điện trường xoáy là đường thẳng.",
+        "Đường sức điện trường xoáy là đường cong kín, còn đường sức điện trường tĩnh không khép kín (xuất phát từ điện tích dương, kết thúc ở điện tích âm hoặc ở vô cực).",
+        "Cả hai điện trường đều có đường sức khép kín liên tục.",
+        "Điện trường tĩnh tác dụng lực lên điện tích, còn điện trường xoáy không tác dụng lực."
+      ],
+      "correctAnswer": "Đường sức điện trường xoáy là đường cong kín, còn đường sức điện trường tĩnh không khép kín (xuất phát từ điện tích dương, kết thúc ở điện tích âm hoặc ở vô cực).",
+      "solution": "Đặc trưng then chốt của điện trường xoáy là các đường sức luôn là đường cong kín khép kín. Trong khi đó, đường sức điện trường tĩnh bắt đầu từ điện tích dương và kết thúc ở điện tích âm (hoặc vô cực), không khép kín.",
+      "points": 0.5,
+      "chapterName": "chương 3: vật lý từ trường"
+    },
+    {
+      "id": "dd438e5d-18b5-4691-9110-389773325186",
+      "index": 13,
+      "type": "mcq",
+      "level": "H",
+      "text": "Một sóng điện từ đang truyền theo phương thẳng đứng từ dưới lên trên. Tại một điểm $M$ trên phương truyền, tại thời điểm $t$, vectơ cường độ điện trường $\\vec{E}$ đang hướng về phía Bắc. Khi đó, vectơ cảm ứng từ $\\vec{B}$ hướng về phía nào?",
+      "options": [
+        "Phía Nam.",
+        "Phía Đông.",
+        "Phía Tây.",
+        "Hướng thẳng đứng xuống dưới."
+      ],
+      "correctAnswer": "Phía Tây.",
+      "solution": "Ba vectơ $\\vec{E}, \\vec{B}, \\vec{v}$ tạo thành một tam diện thuận theo quy tắc bàn tay phải: xòe bàn tay phải, ngón cái chỉ chiều truyền sóng $\\vec{v}$ (hướng lên), khum các ngón tay theo chiều từ $\\vec{E}$ (hướng Bắc) sang $\\vec{B}$. Suy ra $\\vec{B}$ phải hướng về phía Tây.",
+      "points": 0.5,
+      "chapterName": "chương 3: vật lý từ trường"
+    },
+    {
+      "id": "a2bfc61e-0cd6-415c-ab63-63a2e74cb6d0",
+      "index": 14,
+      "type": "mcq",
+      "level": "H",
+      "text": "Vì sao sóng điện từ có tần số càng cao thì càng có khả năng truyền đi xa trong không gian?",
+      "options": [
+        "Vì sóng điện từ có tần số cao mang năng lượng càng lớn.",
+        "Vì sóng điện từ tần số cao không bị phản xạ ở tầng điện di.",
+        "Vì vận tốc truyền sóng trong không khí tăng theo tần số.",
+        "Vì bước sóng của nó phát ra sẽ càng dài."
+      ],
+      "correctAnswer": "Vì sóng điện từ có tần số cao mang năng lượng càng lớn.",
+      "solution": "Quá trình lan truyền sóng điện từ là quá trình lan truyền năng lượng. Tần số của sóng điện từ càng cao thì năng lượng mà sóng mang theo càng lớn, giúp sóng truyền được khoảng cách càng xa.",
+      "points": 0.5,
+      "chapterName": "chương 3: vật lý từ trường"
+    },
+    {
+      "id": "2b0bde83-1c35-4223-9bd8-0ce13981a9dc",
+      "index": 15,
+      "type": "mcq",
+      "level": "H",
+      "text": "Sóng điện từ thể hiện đầy đủ các tính chất của một sóng thông thường thông qua các hiện tượng nào sau đây?",
+      "options": [
+        "Chỉ có hiện tượng truyền thẳng và đâm xuyên.",
+        "Truyền thẳng, phản xạ, khúc xạ, giao thoa và nhiễu xạ.",
+        "Chỉ bị phản xạ trên bề mặt kim loại, không bị khúc xạ.",
+        "Gây ra hiệu ứng quang điện và phản ứng hạt nhân."
+      ],
+      "correctAnswer": "Truyền thẳng, phản xạ, khúc xạ, giao thoa và nhiễu xạ.",
+      "solution": "Tương tự như sóng cơ, sóng điện từ tuân theo đầy đủ các quy luật truyền thẳng, phản xạ, khúc xạ, giao thoa và nhiễu xạ.",
+      "points": 0.5,
+      "chapterName": "chương 3: vật lý từ trường"
+    },
+    {
+      "id": "ca1903a2-c5b4-4e95-aaba-5b3bd71e1326",
+      "index": 16,
+      "type": "mcq",
+      "level": "VD",
+      "text": "Một đài phát thanh phát sóng điện từ có bước sóng $\\lambda = 25$ m trong chân không. Tần số phát sóng của đài phát thanh đó là bao nhiêu?",
+      "options": [
+        "$12$ MHz",
+        "$7{,}5$ MHz",
+        "$120$ kHz",
+        "$3$ MHz"
+      ],
+      "correctAnswer": "$12$ MHz",
+      "solution": "Sử dụng công thức tính tần số sóng: $f = \\frac{c}{\\lambda} = \\frac{3 \\cdot 10^8}{25} = 12 \\cdot 10^6 Hz = 12$ MHz.",
+      "points": 0.5,
+      "chapterName": "chương 3: vật lý từ trường"
+    },
+    {
+      "id": "6c9b8a23-c066-4cdd-a04a-1ee503f4678c",
+      "index": 17,
+      "type": "mcq",
+      "level": "VD",
+      "text": "Một sóng điện từ truyền trong chân không có biểu thức cường độ điện trường tại điểm $M$ là $E = E_0 \\cos(2\\pi \\cdot 10^7 t - \\frac{2\\pi x}{\\lambda}) (V/m)$. Tần số của sóng điện từ này bằng bao nhiêu?",
+      "options": [
+        "$10$ MHz",
+        "$20$ MHz",
+        "$5$ MHz",
+        "$100$ kHz"
+      ],
+      "correctAnswer": "$10$ MHz",
+      "solution": "Từ phương trình sóng, tần số góc $\\omega = 2\\pi \\cdot 10^7$ rad/s. Tần số của sóng: $f = \\frac{\\omega}{2\\pi} = \\frac{2\\pi \\cdot 10^7}{2\\pi} = 10^7 Hz = 10$ MHz.",
+      "points": 0.5,
+      "chapterName": "chương 3: vật lý từ trường"
+    },
+    {
+      "id": "f79d3db8-2fca-40ab-b4aa-e91a39536a41",
+      "index": 18,
+      "type": "mcq",
+      "level": "VD",
+      "text": "Một sóng điện từ có tần số $f = 6 \\cdot 10^{14}$ Hz truyền từ chân không vào môi trường nước có chiết suất $n = 1{,}33$. Biết tốc độ ánh sáng trong chân không là $c = 3 \\cdot 10^8$ m/s. Bước sóng của sóng điện từ này trong nước bằng bao nhiêu?",
+      "options": [
+        "$500$ nm",
+        "$376$ nm",
+        "$665$ nm",
+        "$250$ nm"
+      ],
+      "correctAnswer": "$376$ nm",
+      "solution": "Tốc độ lan truyền sóng điện từ trong nước: $v = \\frac{c}{n} = \\frac{3 \\cdot 10^8}{1{,}33} \\approx 2{,}2556 \\cdot 10^8$ m/s. Khi truyền qua các môi trường, tần số $f$ không đổi. Bước sóng trong nước là: $\\lambda' = \\frac{v}{f} = \\frac{2{,}2556 \\cdot 10^8}{6 \\cdot 10^{14}} \\approx 3{,}76 \\cdot 10^{-7} m = 376$ nm.",
+      "points": 0.5,
+      "chapterName": "chương 3: vật lý từ trường"
+    },
+    {
+      "id": "db83f2db-1e40-48b5-a111-7cd4c845bfea",
+      "index": 19,
+      "type": "mcq",
+      "level": "VD",
+      "text": "Tại điểm $M$ trên mặt đất có một sóng điện từ lan truyền tới. Biên độ cường độ điện trường là $E_0$ và biên độ cảm ứng từ là $B_0$. Tại thời điểm $t_1$, cảm ứng từ tại $M$ có giá trị $B_1 = 0{,}5 B_0$ và đang giảm. Hỏi tại thời điểm $t_2 = t_1 + \\frac{T}{4}$ (với $T$ là chu kì sóng), cường độ điện trường $E_2$ tại $M$ có độ lớn bằng bao nhiêu?",
+      "options": [
+        "$\\frac{E_0\\sqrt{3}}{2}$",
+        "$\\frac{E_0}{2}$",
+        "$\\frac{E_0\\sqrt{2}}{2}$",
+        "$E_0$"
+      ],
+      "correctAnswer": "$\\frac{E_0\\sqrt{3}}{2}$",
+      "solution": "Vì $\\vec{E}$ và $\\vec{B}$ luôn ĐỒNG PHA tại mọi điểm, ta xét dao động điều hòa của cường độ điện trường $E$. Tại thời điểm $t_1$: $E_1 = 0{,}5 E_0$ và đang giảm (pha dao động $\\phi_1 = \\frac{\\pi}{3}$). Sau khoảng thời gian $\\Delta t = \\frac{T}{4}$, pha dao động tăng thêm $\\Delta \\phi = \\omega \\cdot \\Delta t = \\frac{2\\pi}{T} \\cdot \\frac{T}{4} = \\frac{\\pi}{2}$. Pha dao động tại $t_2$ là: $\\phi_2 = \\phi_1 + \\Delta \\phi = \\frac{\\pi}{3} + \\frac{\\pi}{2} = \\frac{5\\pi}{6}$. Giá trị cường độ điện trường tại $t_2$ là: $E_2 = E_0 \\cos\\left(\\frac{5\\pi}{6}\\right) = -\\frac{E_0\\sqrt{3}}{2}$. Độ lớn cường độ điện trường là: $|E_2| = \\frac{E_0\\sqrt{3}}{2}$.",
+      "points": 0.5,
+      "chapterName": "chương 3: vật lý từ trường"
+    },
+    {
+      "id": "bea88a8d-5b60-45ee-a1ea-d25d3a8d9eac",
+      "index": 20,
+      "type": "mcq",
+      "level": "VD",
+      "text": "Một đài phát sóng radio phát ra sóng điện từ hình sin truyền trong không gian. Tại điểm $A$ trên phương truyền sóng, vào thời điểm $t_1$, cảm ứng từ đạt giá trị cực đại $B_0$. Hỏi tại thời điểm $t_2 = t_1 + \\frac{5T}{6}$, tỷ số giữa độ lớn cường độ điện trường $|E|$ và cường độ điện trường cực đại $E_0$ tại điểm $A$ bằng bao nhiêu?",
+      "options": [
+        "$0{,}5$",
+        "$\\frac{\\sqrt{3}}{2}$",
+        "$\\frac{\\sqrt{2}}{2}$",
+        "$1{,}0$"
+      ],
+      "correctAnswer": "$0{,}5$",
+      "solution": "Do $E$ và $B$ đồng pha, tại thời điểm $t_1$ khi $B = B_0$ thì cường độ điện trường cũng đạt cực đại $E = E_0$ (pha dao động $\\phi_1 = 0$). Đến thời điểm $t_2 = t_1 + \\frac{5T}{6}$, pha dao động của điện trường là: $\\phi_2 = \\phi_1 + \\omega \\cdot \\frac{5T}{6} = 0 + \\frac{2\\pi}{T} \\cdot \\frac{5T}{6} = \\frac{5\\pi}{3} (rad)$. Giá trị cường độ điện trường tại thời điểm $t_2$ là: $E = E_0 \\cos\\left(\\frac{5\\pi}{3}\\right) = E_0 \\cdot 0{,}5$. Do đó, tỷ số độ lớn $\\frac{|E|}{E_0} = 0{,}5$.",
+      "points": 0.5,
+      "chapterName": "chương 3: vật lý từ trường"
+    }
+  ]
+}</script>
+  <script id="edusync-runtime-data" type="application/json">{"examId":"6421a00a-b05b-49c9-966b-c1dd1337fa96","title":"Điện Từ Trường. Mô Hình Sóng Điện Từ","subject":"Vật Lý","grade":"12","category":"chương 3: vật lý từ trường","durationMinutes":20,"maxScore":10,"shuffleQuestions":false,"shuffleOptions":false,"blocks":[{"blockId":"single_ad559384-79e4-4696-8ef9-eb1a21dd0951_0","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"ad559384-79e4-4696-8ef9-eb1a21dd0951","type":"mcq","level":"B","chapterName":"chương 3: vật lý từ trường","points":0.5,"textHtml":"Theo thuyết điện từ của Mắc-xoen, điện trường xoáy là một điện trường có đặc điểm nào sau đây?","rawText":"Theo thuyết điện từ của Mắc-xoen, điện trường xoáy là một điện trường có đặc điểm nào sau đây?","ownImageUrl":"","optionsHtml":["Đường sức là các đường cong không khép kín xuất phát từ điện tích dương.","Đường sức là các đường cong kín bao quanh các đường sức của từ trường biến thiên.","Chỉ xuất hiện xung quanh các điện tích đứng yên.","Có các đường sức tác dụng lực từ lên mọi vật đặt trong đó."],"optionsRaw":["Đường sức là các đường cong không khép kín xuất phát từ điện tích dương.","Đường sức là các đường cong kín bao quanh các đường sức của từ trường biến thiên.","Chỉ xuất hiện xung quanh các điện tích đứng yên.","Có các đường sức tác dụng lực từ lên mọi vật đặt trong đó."],"correctIndex":1,"correctAnswer":"Đường sức là các đường cong kín bao quanh các đường sức của từ trường biến thiên.","subQuestions":[],"solutionHtml":"Theo Mắc-xoen, trong vùng không gian có từ trường biến thiên theo thời gian thì trong vùng đó xuất hiện một điện trường xoáy. Điện trường xoáy là điện trường có các đường sức là các đường cong kín bao quanh các đường sức từ.","rawSolution":"Theo Mắc-xoen, trong vùng không gian có từ trường biến thiên theo thời gian thì trong vùng đó xuất hiện một điện trường xoáy. Điện trường xoáy là điện trường có các đường sức là các đường cong kín bao quanh các đường sức từ."}]},{"blockId":"single_fc249774-f67a-4968-95d8-e87814e8f294_1","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"fc249774-f67a-4968-95d8-e87814e8f294","type":"mcq","level":"B","chapterName":"chương 3: vật lý từ trường","points":0.5,"textHtml":"Phát biểu nào sau đây là ĐÚNG khi nói về mối quan hệ giữa điện trường và từ trường trong điện từ trường?","rawText":"Phát biểu nào sau đây là ĐÚNG khi nói về mối quan hệ giữa điện trường và từ trường trong điện từ trường?","ownImageUrl":"","optionsHtml":["Điện trường biến thiên theo thời gian sinh ra một từ trường biến thiên trong không gian xung quanh.","Điện trường biến thiên sinh ra một điện trường xoáy không phụ thuộc thời gian.","Từ trường không đổi theo thời gian sinh ra một điện trường xoáy biến thiên.","Điện trường và từ trường hoàn toàn độc lập và không thể chuyển hóa lẫn nhau."],"optionsRaw":["Điện trường biến thiên theo thời gian sinh ra một từ trường biến thiên trong không gian xung quanh.","Điện trường biến thiên sinh ra một điện trường xoáy không phụ thuộc thời gian.","Từ trường không đổi theo thời gian sinh ra một điện trường xoáy biến thiên.","Điện trường và từ trường hoàn toàn độc lập và không thể chuyển hóa lẫn nhau."],"correctIndex":0,"correctAnswer":"Điện trường biến thiên theo thời gian sinh ra một từ trường biến thiên trong không gian xung quanh.","subQuestions":[],"solutionHtml":"Từ trường biến thiên theo thời gian sinh ra điện trường xoáy biến thiên theo thời gian. Ngược lại, điện trường biến thiên theo thời gian cũng sinh ra một từ trường biến thiên theo thời gian trong không gian xung quanh.","rawSolution":"Từ trường biến thiên theo thời gian sinh ra điện trường xoáy biến thiên theo thời gian. Ngược lại, điện trường biến thiên theo thời gian cũng sinh ra một từ trường biến thiên theo thời gian trong không gian xung quanh."}]},{"blockId":"single_54e8e5f7-ef4c-484c-b832-119f7e234d0f_2","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"54e8e5f7-ef4c-484c-b832-119f7e234d0f","type":"mcq","level":"B","chapterName":"chương 3: vật lý từ trường","points":0.5,"textHtml":"Sóng điện từ là gì?","rawText":"Sóng điện từ là gì?","ownImageUrl":"","optionsHtml":["Là sự lan truyền dao động cơ học trong môi trường đàn hồi.","Là quá trình lan truyền điện từ trường trong không gian.","Là dòng chuyển dời có hướng của các điện tích tự do trong chân không.","Là sự lan truyền của các hạt êlectron trong không gian."],"optionsRaw":["Là sự lan truyền dao động cơ học trong môi trường đàn hồi.","Là quá trình lan truyền điện từ trường trong không gian.","Là dòng chuyển dời có hướng của các điện tích tự do trong chân không.","Là sự lan truyền của các hạt êlectron trong không gian."],"correctIndex":1,"correctAnswer":"Là quá trình lan truyền điện từ trường trong không gian.","subQuestions":[],"solutionHtml":"Sóng điện từ là quá trình lan truyền điện từ trường trong không gian theo thời gian.","rawSolution":"Sóng điện từ là quá trình lan truyền điện từ trường trong không gian theo thời gian."}]},{"blockId":"single_06a6bc13-c803-4625-bd21-f10f98a38ad4_3","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"06a6bc13-c803-4625-bd21-f10f98a38ad4","type":"mcq","level":"B","chapterName":"chương 3: vật lý từ trường","points":0.5,"textHtml":"Tại mỗi điểm trong không gian có sóng điện từ truyền qua, vectơ cường độ điện trường $\\vec{E}$ và vectơ cảm ứng từ $\\vec{B}$ luôn có phương như thế nào đối với nhau?","rawText":"Tại mỗi điểm trong không gian có sóng điện từ truyền qua, vectơ cường độ điện trường $\\vec{E}$ và vectơ cảm ứng từ $\\vec{B}$ luôn có phương như thế nào đối với nhau?","ownImageUrl":"","optionsHtml":["Song song với nhau.","Vuông góc với nhau.","Hợp với nhau một góc $45^\\circ$.","Trùng với phương truyền sóng."],"optionsRaw":["Song song với nhau.","Vuông góc với nhau.","Hợp với nhau một góc $45^\\circ$.","Trùng với phương truyền sóng."],"correctIndex":1,"correctAnswer":"Vuông góc với nhau.","subQuestions":[],"solutionHtml":"Tại mỗi điểm trong quá trình truyền sóng điện từ, vectơ cường độ điện trường $\\vec{E}$ luôn vuông góc với vectơ cảm ứng từ $\\vec{B}$, và cả hai đều vuông góc với phương truyền sóng.","rawSolution":"Tại mỗi điểm trong quá trình truyền sóng điện từ, vectơ cường độ điện trường $\\vec{E}$ luôn vuông góc với vectơ cảm ứng từ $\\vec{B}$, và cả hai đều vuông góc với phương truyền sóng."}]},{"blockId":"single_b7981b2b-3d2b-490d-8144-6db7c34be289_4","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"b7981b2b-3d2b-490d-8144-6db7c34be289","type":"mcq","level":"B","chapterName":"chương 3: vật lý từ trường","points":0.5,"textHtml":"Điểm khác biệt cơ bản nhất giữa sóng điện từ và sóng cơ học là gì?","rawText":"Điểm khác biệt cơ bản nhất giữa sóng điện từ và sóng cơ học là gì?","ownImageUrl":"","optionsHtml":["Sóng điện từ mang năng lượng, còn sóng cơ không mang năng lượng.","Sóng điện từ truyền được trong chân không, còn sóng cơ thì không.","Sóng điện từ là sóng dọc, còn sóng cơ là sóng ngang.","Sóng điện từ không tuân theo quy luật phản xạ và khúc xạ."],"optionsRaw":["Sóng điện từ mang năng lượng, còn sóng cơ không mang năng lượng.","Sóng điện từ truyền được trong chân không, còn sóng cơ thì không.","Sóng điện từ là sóng dọc, còn sóng cơ là sóng ngang.","Sóng điện từ không tuân theo quy luật phản xạ và khúc xạ."],"correctIndex":1,"correctAnswer":"Sóng điện từ truyền được trong chân không, còn sóng cơ thì không.","subQuestions":[],"solutionHtml":"Sóng điện từ truyền được trong mọi môi trường vật chất, kể cả trong chân không. Đây là sự khác biệt cơ bản nhất so với sóng cơ (sóng cơ không truyền được trong chân không).","rawSolution":"Sóng điện từ truyền được trong mọi môi trường vật chất, kể cả trong chân không. Đây là sự khác biệt cơ bản nhất so với sóng cơ (sóng cơ không truyền được trong chân không)."}]},{"blockId":"single_19d47b52-a66c-4718-a273-f7a4efcfe6dd_5","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"19d47b52-a66c-4718-a273-f7a4efcfe6dd","type":"mcq","level":"B","chapterName":"chương 3: vật lý từ trường","points":0.5,"textHtml":"Công thức liên hệ giữa bước sóng $\\lambda$, tốc độ ánh sáng trong chân không $c$, chu kì $T$ và tần số $f$ của sóng điện từ truyền trong chân không là:","rawText":"Công thức liên hệ giữa bước sóng $\\lambda$, tốc độ ánh sáng trong chân không $c$, chu kì $T$ và tần số $f$ của sóng điện từ truyền trong chân không là:","ownImageUrl":"","optionsHtml":["$\\lambda = \\frac{c}{T} = c \\cdot f$","$\\lambda = c \\cdot T = \\frac{c}{f}$","$\\lambda = \\frac{T}{c} = \\frac{f}{c}$","$\\lambda = c \\cdot T \\cdot f$"],"optionsRaw":["$\\lambda = \\frac{c}{T} = c \\cdot f$","$\\lambda = c \\cdot T = \\frac{c}{f}$","$\\lambda = \\frac{T}{c} = \\frac{f}{c}$","$\\lambda = c \\cdot T \\cdot f$"],"correctIndex":1,"correctAnswer":"$\\lambda = c \\cdot T = \\frac{c}{f}$","subQuestions":[],"solutionHtml":"Trong chân không, sóng điện từ truyền với tốc độ bằng tốc độ ánh sáng $c$, bước sóng liên hệ qua công thức: $\\lambda = c \\cdot T = \\frac{c}{f}$.","rawSolution":"Trong chân không, sóng điện từ truyền với tốc độ bằng tốc độ ánh sáng $c$, bước sóng liên hệ qua công thức: $\\lambda = c \\cdot T = \\frac{c}{f}$."}]},{"blockId":"single_b9313c9f-50a1-4fd8-9c0b-8d6eb3824699_6","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"b9313c9f-50a1-4fd8-9c0b-8d6eb3824699","type":"mcq","level":"B","chapterName":"chương 3: vật lý từ trường","points":0.5,"textHtml":"Phát biểu nào sau đây là SAI khi nói về sóng điện từ?","rawText":"Phát biểu nào sau đây là SAI khi nói về sóng điện từ?","ownImageUrl":"","optionsHtml":["Sóng điện từ là sóng ngang.","Sóng điện từ truyền được trong chân không.","Tại một điểm truyền sóng, $\\vec{E}$ và $\\vec{B}$ luôn vuông góc với phương truyền sóng.","Sóng điện từ là sóng dọc vì điện trường và từ trường dao động dọc theo phương truyền sóng."],"optionsRaw":["Sóng điện từ là sóng ngang.","Sóng điện từ truyền được trong chân không.","Tại một điểm truyền sóng, $\\vec{E}$ và $\\vec{B}$ luôn vuông góc với phương truyền sóng.","Sóng điện từ là sóng dọc vì điện trường và từ trường dao động dọc theo phương truyền sóng."],"correctIndex":3,"correctAnswer":"Sóng điện từ là sóng dọc vì điện trường và từ trường dao động dọc theo phương truyền sóng.","subQuestions":[],"solutionHtml":"Phát biểu D sai vì sóng điện từ là sóng ngang, phương dao động của $\\vec{E}$ và $\\vec{B}$ luôn vuông góc với phương truyền sóng.","rawSolution":"Phát biểu D sai vì sóng điện từ là sóng ngang, phương dao động của $\\vec{E}$ và $\\vec{B}$ luôn vuông góc với phương truyền sóng."}]},{"blockId":"single_e9490589-d9f7-4eec-affd-731188117132_7","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"e9490589-d9f7-4eec-affd-731188117132","type":"mcq","level":"B","chapterName":"chương 3: vật lý từ trường","points":0.5,"textHtml":"Dòng điện dịch xuất hiện giữa hai bản tụ điện khi tụ điện đang tích điện hoặc phóng điện được sinh ra bởi:","rawText":"Dòng điện dịch xuất hiện giữa hai bản tụ điện khi tụ điện đang tích điện hoặc phóng điện được sinh ra bởi:","ownImageUrl":"","optionsHtml":["Điện trường biến thiên giữa hai bản tụ điện.","Từ trường không đổi giữa hai bản tụ điện.","Dòng chuyển dời của êlectron tự do qua lớp điện môi.","Sự gia tăng nhiệt độ môi trường giữa hai bản tụ."],"optionsRaw":["Điện trường biến thiên giữa hai bản tụ điện.","Từ trường không đổi giữa hai bản tụ điện.","Dòng chuyển dời của êlectron tự do qua lớp điện môi.","Sự gia tăng nhiệt độ môi trường giữa hai bản tụ."],"correctIndex":0,"correctAnswer":"Điện trường biến thiên giữa hai bản tụ điện.","subQuestions":[],"solutionHtml":"Khi tụ điện đang tích điện hoặc phóng điện, sự thay đổi điện tích tạo ra một điện trường biến thiên giữa hai bản tụ. Điện trường biến thiên này tương đương một dòng điện gọi là dòng điện dịch.","rawSolution":"Khi tụ điện đang tích điện hoặc phóng điện, sự thay đổi điện tích tạo ra một điện trường biến thiên giữa hai bản tụ. Điện trường biến thiên này tương đương một dòng điện gọi là dòng điện dịch."}]},{"blockId":"single_ac232454-4c65-44cb-8e19-3117703097f7_8","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"ac232454-4c65-44cb-8e19-3117703097f7","type":"mcq","level":"H","chapterName":"chương 3: vật lý từ trường","points":0.5,"textHtml":"Trong thí nghiệm rơi nam châm qua một ống dây dẫn kín, dòng điện cảm ứng xuất hiện trong ống dây. Bản chất vật lý của sự xuất hiện dòng điện cảm ứng này là do:","rawText":"Trong thí nghiệm rơi nam châm qua một ống dây dẫn kín, dòng điện cảm ứng xuất hiện trong ống dây. Bản chất vật lý của sự xuất hiện dòng điện cảm ứng này là do:","ownImageUrl":"","optionsHtml":["Từ trường biến thiên qua ống dây đã làm xuất hiện một điện trường xoáy trong dây dẫn.","Nam châm tác dụng lực hấp dẫn trực tiếp lên các êlectron trong ống dây.","Dòng điện dịch từ nam châm truyền trực tiếp sang ống dây.","Khối lượng nam châm làm tăng áp suất không khí bên trong ống dây."],"optionsRaw":["Từ trường biến thiên qua ống dây đã làm xuất hiện một điện trường xoáy trong dây dẫn.","Nam châm tác dụng lực hấp dẫn trực tiếp lên các êlectron trong ống dây.","Dòng điện dịch từ nam châm truyền trực tiếp sang ống dây.","Khối lượng nam châm làm tăng áp suất không khí bên trong ống dây."],"correctIndex":0,"correctAnswer":"Từ trường biến thiên qua ống dây đã làm xuất hiện một điện trường xoáy trong dây dẫn.","subQuestions":[],"solutionHtml":"Khi cho nam châm rơi qua ống dây, từ thông biến thiên làm xuất hiện điện trường xoáy có các đường sức kín nằm trong dây dẫn. Điện trường xoáy này tác dụng lực điện làm di chuyển êlectron tự do, tạo ra dòng điện cảm ứng.","rawSolution":"Khi cho nam châm rơi qua ống dây, từ thông biến thiên làm xuất hiện điện trường xoáy có các đường sức kín nằm trong dây dẫn. Điện trường xoáy này tác dụng lực điện làm di chuyển êlectron tự do, tạo ra dòng điện cảm ứng."}]},{"blockId":"single_42c7c192-fce6-44dc-a234-0c77dd1b8525_9","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"42c7c192-fce6-44dc-a234-0c77dd1b8525","type":"mcq","level":"H","chapterName":"chương 3: vật lý từ trường","points":0.5,"textHtml":"Tại một điểm trên phương truyền của sóng điện từ, dao động của cường độ điện trường $E$ và cảm ứng từ $B$ có đặc điểm gì về pha?","rawText":"Tại một điểm trên phương truyền của sóng điện từ, dao động của cường độ điện trường $E$ và cảm ứng từ $B$ có đặc điểm gì về pha?","ownImageUrl":"","optionsHtml":["Ngược pha nhau.","Vuông pha nhau.","Luôn đồng pha nhau.","Lệch pha nhau $\\frac{\\pi}{3}$."],"optionsRaw":["Ngược pha nhau.","Vuông pha nhau.","Luôn đồng pha nhau.","Lệch pha nhau $\\frac{\\pi}{3}$."],"correctIndex":2,"correctAnswer":"Luôn đồng pha nhau.","subQuestions":[],"solutionHtml":"Mặc dù hai vectơ $\\vec{E}$ và $\\vec{B}$ có phương vuông góc với nhau, nhưng tại mỗi điểm trong không gian chúng đều biến thiên điều hòa theo thời gian và LUÔN ĐỒNG PHA nhau.","rawSolution":"Mặc dù hai vectơ $\\vec{E}$ và $\\vec{B}$ có phương vuông góc với nhau, nhưng tại mỗi điểm trong không gian chúng đều biến thiên điều hòa theo thời gian và LUÔN ĐỒNG PHA nhau."}]},{"blockId":"single_264e4675-f17f-46da-b420-6892aaa613ba_10","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"264e4675-f17f-46da-b420-6892aaa613ba","type":"mcq","level":"H","chapterName":"chương 3: vật lý từ trường","points":0.5,"textHtml":"Một sóng điện từ có tần số $f = 100$ MHz lan truyền trong chân không với tốc độ $c = 3 \\cdot 10^8$ m/s. Bước sóng của sóng điện từ này bằng:","rawText":"Một sóng điện từ có tần số $f = 100$ MHz lan truyền trong chân không với tốc độ $c = 3 \\cdot 10^8$ m/s. Bước sóng của sóng điện từ này bằng:","ownImageUrl":"","optionsHtml":["$300$ m","$3$ m","$0{,}3$ m","$30$ m"],"optionsRaw":["$300$ m","$3$ m","$0{,}3$ m","$30$ m"],"correctIndex":1,"correctAnswer":"$3$ m","subQuestions":[],"solutionHtml":"Áp dụng công thức bước sóng: $\\lambda = \\frac{c}{f} = \\frac{3 \\cdot 10^8}{100 \\cdot 10^6} = 3$ m.","rawSolution":"Áp dụng công thức bước sóng: $\\lambda = \\frac{c}{f} = \\frac{3 \\cdot 10^8}{100 \\cdot 10^6} = 3$ m."}]},{"blockId":"single_51b35a4b-3581-41b5-8693-de1e17814258_11","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"51b35a4b-3581-41b5-8693-de1e17814258","type":"mcq","level":"H","chapterName":"chương 3: vật lý từ trường","points":0.5,"textHtml":"So sánh điểm khác nhau cơ bản giữa đường sức của điện trường xoáy và đường sức của điện trường tĩnh (do điện tích đứng yên gây ra):","rawText":"So sánh điểm khác nhau cơ bản giữa đường sức của điện trường xoáy và đường sức của điện trường tĩnh (do điện tích đứng yên gây ra):","ownImageUrl":"","optionsHtml":["Đường sức điện trường tĩnh là đường cong kín, còn điện trường xoáy là đường thẳng.","Đường sức điện trường xoáy là đường cong kín, còn đường sức điện trường tĩnh không khép kín (xuất phát từ điện tích dương, kết thúc ở điện tích âm hoặc ở vô cực).","Cả hai điện trường đều có đường sức khép kín liên tục.","Điện trường tĩnh tác dụng lực lên điện tích, còn điện trường xoáy không tác dụng lực."],"optionsRaw":["Đường sức điện trường tĩnh là đường cong kín, còn điện trường xoáy là đường thẳng.","Đường sức điện trường xoáy là đường cong kín, còn đường sức điện trường tĩnh không khép kín (xuất phát từ điện tích dương, kết thúc ở điện tích âm hoặc ở vô cực).","Cả hai điện trường đều có đường sức khép kín liên tục.","Điện trường tĩnh tác dụng lực lên điện tích, còn điện trường xoáy không tác dụng lực."],"correctIndex":1,"correctAnswer":"Đường sức điện trường xoáy là đường cong kín, còn đường sức điện trường tĩnh không khép kín (xuất phát từ điện tích dương, kết thúc ở điện tích âm hoặc ở vô cực).","subQuestions":[],"solutionHtml":"Đặc trưng then chốt của điện trường xoáy là các đường sức luôn là đường cong kín khép kín. Trong khi đó, đường sức điện trường tĩnh bắt đầu từ điện tích dương và kết thúc ở điện tích âm (hoặc vô cực), không khép kín.","rawSolution":"Đặc trưng then chốt của điện trường xoáy là các đường sức luôn là đường cong kín khép kín. Trong khi đó, đường sức điện trường tĩnh bắt đầu từ điện tích dương và kết thúc ở điện tích âm (hoặc vô cực), không khép kín."}]},{"blockId":"single_dd438e5d-18b5-4691-9110-389773325186_12","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"dd438e5d-18b5-4691-9110-389773325186","type":"mcq","level":"H","chapterName":"chương 3: vật lý từ trường","points":0.5,"textHtml":"Một sóng điện từ đang truyền theo phương thẳng đứng từ dưới lên trên. Tại một điểm $M$ trên phương truyền, tại thời điểm $t$, vectơ cường độ điện trường $\\vec{E}$ đang hướng về phía Bắc. Khi đó, vectơ cảm ứng từ $\\vec{B}$ hướng về phía nào?","rawText":"Một sóng điện từ đang truyền theo phương thẳng đứng từ dưới lên trên. Tại một điểm $M$ trên phương truyền, tại thời điểm $t$, vectơ cường độ điện trường $\\vec{E}$ đang hướng về phía Bắc. Khi đó, vectơ cảm ứng từ $\\vec{B}$ hướng về phía nào?","ownImageUrl":"","optionsHtml":["Phía Nam.","Phía Đông.","Phía Tây.","Hướng thẳng đứng xuống dưới."],"optionsRaw":["Phía Nam.","Phía Đông.","Phía Tây.","Hướng thẳng đứng xuống dưới."],"correctIndex":2,"correctAnswer":"Phía Tây.","subQuestions":[],"solutionHtml":"Ba vectơ $\\vec{E}, \\vec{B}, \\vec{v}$ tạo thành một tam diện thuận theo quy tắc bàn tay phải: xòe bàn tay phải, ngón cái chỉ chiều truyền sóng $\\vec{v}$ (hướng lên), khum các ngón tay theo chiều từ $\\vec{E}$ (hướng Bắc) sang $\\vec{B}$. Suy ra $\\vec{B}$ phải hướng về phía Tây.","rawSolution":"Ba vectơ $\\vec{E}, \\vec{B}, \\vec{v}$ tạo thành một tam diện thuận theo quy tắc bàn tay phải: xòe bàn tay phải, ngón cái chỉ chiều truyền sóng $\\vec{v}$ (hướng lên), khum các ngón tay theo chiều từ $\\vec{E}$ (hướng Bắc) sang $\\vec{B}$. Suy ra $\\vec{B}$ phải hướng về phía Tây."}]},{"blockId":"single_a2bfc61e-0cd6-415c-ab63-63a2e74cb6d0_13","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"a2bfc61e-0cd6-415c-ab63-63a2e74cb6d0","type":"mcq","level":"H","chapterName":"chương 3: vật lý từ trường","points":0.5,"textHtml":"Vì sao sóng điện từ có tần số càng cao thì càng có khả năng truyền đi xa trong không gian?","rawText":"Vì sao sóng điện từ có tần số càng cao thì càng có khả năng truyền đi xa trong không gian?","ownImageUrl":"","optionsHtml":["Vì sóng điện từ có tần số cao mang năng lượng càng lớn.","Vì sóng điện từ tần số cao không bị phản xạ ở tầng điện di.","Vì vận tốc truyền sóng trong không khí tăng theo tần số.","Vì bước sóng của nó phát ra sẽ càng dài."],"optionsRaw":["Vì sóng điện từ có tần số cao mang năng lượng càng lớn.","Vì sóng điện từ tần số cao không bị phản xạ ở tầng điện di.","Vì vận tốc truyền sóng trong không khí tăng theo tần số.","Vì bước sóng của nó phát ra sẽ càng dài."],"correctIndex":0,"correctAnswer":"Vì sóng điện từ có tần số cao mang năng lượng càng lớn.","subQuestions":[],"solutionHtml":"Quá trình lan truyền sóng điện từ là quá trình lan truyền năng lượng. Tần số của sóng điện từ càng cao thì năng lượng mà sóng mang theo càng lớn, giúp sóng truyền được khoảng cách càng xa.","rawSolution":"Quá trình lan truyền sóng điện từ là quá trình lan truyền năng lượng. Tần số của sóng điện từ càng cao thì năng lượng mà sóng mang theo càng lớn, giúp sóng truyền được khoảng cách càng xa."}]},{"blockId":"single_2b0bde83-1c35-4223-9bd8-0ce13981a9dc_14","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"2b0bde83-1c35-4223-9bd8-0ce13981a9dc","type":"mcq","level":"H","chapterName":"chương 3: vật lý từ trường","points":0.5,"textHtml":"Sóng điện từ thể hiện đầy đủ các tính chất của một sóng thông thường thông qua các hiện tượng nào sau đây?","rawText":"Sóng điện từ thể hiện đầy đủ các tính chất của một sóng thông thường thông qua các hiện tượng nào sau đây?","ownImageUrl":"","optionsHtml":["Chỉ có hiện tượng truyền thẳng và đâm xuyên.","Truyền thẳng, phản xạ, khúc xạ, giao thoa và nhiễu xạ.","Chỉ bị phản xạ trên bề mặt kim loại, không bị khúc xạ.","Gây ra hiệu ứng quang điện và phản ứng hạt nhân."],"optionsRaw":["Chỉ có hiện tượng truyền thẳng và đâm xuyên.","Truyền thẳng, phản xạ, khúc xạ, giao thoa và nhiễu xạ.","Chỉ bị phản xạ trên bề mặt kim loại, không bị khúc xạ.","Gây ra hiệu ứng quang điện và phản ứng hạt nhân."],"correctIndex":1,"correctAnswer":"Truyền thẳng, phản xạ, khúc xạ, giao thoa và nhiễu xạ.","subQuestions":[],"solutionHtml":"Tương tự như sóng cơ, sóng điện từ tuân theo đầy đủ các quy luật truyền thẳng, phản xạ, khúc xạ, giao thoa và nhiễu xạ.","rawSolution":"Tương tự như sóng cơ, sóng điện từ tuân theo đầy đủ các quy luật truyền thẳng, phản xạ, khúc xạ, giao thoa và nhiễu xạ."}]},{"blockId":"single_ca1903a2-c5b4-4e95-aaba-5b3bd71e1326_15","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"ca1903a2-c5b4-4e95-aaba-5b3bd71e1326","type":"mcq","level":"VD","chapterName":"chương 3: vật lý từ trường","points":0.5,"textHtml":"Một đài phát thanh phát sóng điện từ có bước sóng $\\lambda = 25$ m trong chân không. Tần số phát sóng của đài phát thanh đó là bao nhiêu?","rawText":"Một đài phát thanh phát sóng điện từ có bước sóng $\\lambda = 25$ m trong chân không. Tần số phát sóng của đài phát thanh đó là bao nhiêu?","ownImageUrl":"","optionsHtml":["$12$ MHz","$7{,}5$ MHz","$120$ kHz","$3$ MHz"],"optionsRaw":["$12$ MHz","$7{,}5$ MHz","$120$ kHz","$3$ MHz"],"correctIndex":0,"correctAnswer":"$12$ MHz","subQuestions":[],"solutionHtml":"Sử dụng công thức tính tần số sóng: $f = \\frac{c}{\\lambda} = \\frac{3 \\cdot 10^8}{25} = 12 \\cdot 10^6 Hz = 12$ MHz.","rawSolution":"Sử dụng công thức tính tần số sóng: $f = \\frac{c}{\\lambda} = \\frac{3 \\cdot 10^8}{25} = 12 \\cdot 10^6 Hz = 12$ MHz."}]},{"blockId":"single_6c9b8a23-c066-4cdd-a04a-1ee503f4678c_16","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"6c9b8a23-c066-4cdd-a04a-1ee503f4678c","type":"mcq","level":"VD","chapterName":"chương 3: vật lý từ trường","points":0.5,"textHtml":"Một sóng điện từ truyền trong chân không có biểu thức cường độ điện trường tại điểm $M$ là $E = E_0 \\cos(2\\pi \\cdot 10^7 t - \\frac{2\\pi x}{\\lambda}) (V/m)$. Tần số của sóng điện từ này bằng bao nhiêu?","rawText":"Một sóng điện từ truyền trong chân không có biểu thức cường độ điện trường tại điểm $M$ là $E = E_0 \\cos(2\\pi \\cdot 10^7 t - \\frac{2\\pi x}{\\lambda}) (V/m)$. Tần số của sóng điện từ này bằng bao nhiêu?","ownImageUrl":"","optionsHtml":["$10$ MHz","$20$ MHz","$5$ MHz","$100$ kHz"],"optionsRaw":["$10$ MHz","$20$ MHz","$5$ MHz","$100$ kHz"],"correctIndex":0,"correctAnswer":"$10$ MHz","subQuestions":[],"solutionHtml":"Từ phương trình sóng, tần số góc $\\omega = 2\\pi \\cdot 10^7$ rad/s. Tần số của sóng: $f = \\frac{\\omega}{2\\pi} = \\frac{2\\pi \\cdot 10^7}{2\\pi} = 10^7 Hz = 10$ MHz.","rawSolution":"Từ phương trình sóng, tần số góc $\\omega = 2\\pi \\cdot 10^7$ rad/s. Tần số của sóng: $f = \\frac{\\omega}{2\\pi} = \\frac{2\\pi \\cdot 10^7}{2\\pi} = 10^7 Hz = 10$ MHz."}]},{"blockId":"single_f79d3db8-2fca-40ab-b4aa-e91a39536a41_17","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"f79d3db8-2fca-40ab-b4aa-e91a39536a41","type":"mcq","level":"VD","chapterName":"chương 3: vật lý từ trường","points":0.5,"textHtml":"Một sóng điện từ có tần số $f = 6 \\cdot 10^{14}$ Hz truyền từ chân không vào môi trường nước có chiết suất $n = 1{,}33$. Biết tốc độ ánh sáng trong chân không là $c = 3 \\cdot 10^8$ m/s. Bước sóng của sóng điện từ này trong nước bằng bao nhiêu?","rawText":"Một sóng điện từ có tần số $f = 6 \\cdot 10^{14}$ Hz truyền từ chân không vào môi trường nước có chiết suất $n = 1{,}33$. Biết tốc độ ánh sáng trong chân không là $c = 3 \\cdot 10^8$ m/s. Bước sóng của sóng điện từ này trong nước bằng bao nhiêu?","ownImageUrl":"","optionsHtml":["$500$ nm","$376$ nm","$665$ nm","$250$ nm"],"optionsRaw":["$500$ nm","$376$ nm","$665$ nm","$250$ nm"],"correctIndex":1,"correctAnswer":"$376$ nm","subQuestions":[],"solutionHtml":"Tốc độ lan truyền sóng điện từ trong nước: $v = \\frac{c}{n} = \\frac{3 \\cdot 10^8}{1{,}33} \\approx 2{,}2556 \\cdot 10^8$ m/s. Khi truyền qua các môi trường, tần số $f$ không đổi. Bước sóng trong nước là: $\\lambda&#39; = \\frac{v}{f} = \\frac{2{,}2556 \\cdot 10^8}{6 \\cdot 10^{14}} \\approx 3{,}76 \\cdot 10^{-7} m = 376$ nm.","rawSolution":"Tốc độ lan truyền sóng điện từ trong nước: $v = \\frac{c}{n} = \\frac{3 \\cdot 10^8}{1{,}33} \\approx 2{,}2556 \\cdot 10^8$ m/s. Khi truyền qua các môi trường, tần số $f$ không đổi. Bước sóng trong nước là: $\\lambda' = \\frac{v}{f} = \\frac{2{,}2556 \\cdot 10^8}{6 \\cdot 10^{14}} \\approx 3{,}76 \\cdot 10^{-7} m = 376$ nm."}]},{"blockId":"single_db83f2db-1e40-48b5-a111-7cd4c845bfea_18","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"db83f2db-1e40-48b5-a111-7cd4c845bfea","type":"mcq","level":"VD","chapterName":"chương 3: vật lý từ trường","points":0.5,"textHtml":"Tại điểm $M$ trên mặt đất có một sóng điện từ lan truyền tới. Biên độ cường độ điện trường là $E_0$ và biên độ cảm ứng từ là $B_0$. Tại thời điểm $t_1$, cảm ứng từ tại $M$ có giá trị $B_1 = 0{,}5 B_0$ và đang giảm. Hỏi tại thời điểm $t_2 = t_1 + \\frac{T}{4}$ (với $T$ là chu kì sóng), cường độ điện trường $E_2$ tại $M$ có độ lớn bằng bao nhiêu?","rawText":"Tại điểm $M$ trên mặt đất có một sóng điện từ lan truyền tới. Biên độ cường độ điện trường là $E_0$ và biên độ cảm ứng từ là $B_0$. Tại thời điểm $t_1$, cảm ứng từ tại $M$ có giá trị $B_1 = 0{,}5 B_0$ và đang giảm. Hỏi tại thời điểm $t_2 = t_1 + \\frac{T}{4}$ (với $T$ là chu kì sóng), cường độ điện trường $E_2$ tại $M$ có độ lớn bằng bao nhiêu?","ownImageUrl":"","optionsHtml":["$\\frac{E_0\\sqrt{3}}{2}$","$\\frac{E_0}{2}$","$\\frac{E_0\\sqrt{2}}{2}$","$E_0$"],"optionsRaw":["$\\frac{E_0\\sqrt{3}}{2}$","$\\frac{E_0}{2}$","$\\frac{E_0\\sqrt{2}}{2}$","$E_0$"],"correctIndex":0,"correctAnswer":"$\\frac{E_0\\sqrt{3}}{2}$","subQuestions":[],"solutionHtml":"Vì $\\vec{E}$ và $\\vec{B}$ luôn ĐỒNG PHA tại mọi điểm, ta xét dao động điều hòa của cường độ điện trường $E$. Tại thời điểm $t_1$: $E_1 = 0{,}5 E_0$ và đang giảm (pha dao động $\\phi_1 = \\frac{\\pi}{3}$). Sau khoảng thời gian $\\Delta t = \\frac{T}{4}$, pha dao động tăng thêm $\\Delta \\phi = \\omega \\cdot \\Delta t = \\frac{2\\pi}{T} \\cdot \\frac{T}{4} = \\frac{\\pi}{2}$. Pha dao động tại $t_2$ là: $\\phi_2 = \\phi_1 + \\Delta \\phi = \\frac{\\pi}{3} + \\frac{\\pi}{2} = \\frac{5\\pi}{6}$. Giá trị cường độ điện trường tại $t_2$ là: $E_2 = E_0 \\cos\\left(\\frac{5\\pi}{6}\\right) = -\\frac{E_0\\sqrt{3}}{2}$. Độ lớn cường độ điện trường là: $|E_2| = \\frac{E_0\\sqrt{3}}{2}$.","rawSolution":"Vì $\\vec{E}$ và $\\vec{B}$ luôn ĐỒNG PHA tại mọi điểm, ta xét dao động điều hòa của cường độ điện trường $E$. Tại thời điểm $t_1$: $E_1 = 0{,}5 E_0$ và đang giảm (pha dao động $\\phi_1 = \\frac{\\pi}{3}$). Sau khoảng thời gian $\\Delta t = \\frac{T}{4}$, pha dao động tăng thêm $\\Delta \\phi = \\omega \\cdot \\Delta t = \\frac{2\\pi}{T} \\cdot \\frac{T}{4} = \\frac{\\pi}{2}$. Pha dao động tại $t_2$ là: $\\phi_2 = \\phi_1 + \\Delta \\phi = \\frac{\\pi}{3} + \\frac{\\pi}{2} = \\frac{5\\pi}{6}$. Giá trị cường độ điện trường tại $t_2$ là: $E_2 = E_0 \\cos\\left(\\frac{5\\pi}{6}\\right) = -\\frac{E_0\\sqrt{3}}{2}$. Độ lớn cường độ điện trường là: $|E_2| = \\frac{E_0\\sqrt{3}}{2}$."}]},{"blockId":"single_bea88a8d-5b60-45ee-a1ea-d25d3a8d9eac_19","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"bea88a8d-5b60-45ee-a1ea-d25d3a8d9eac","type":"mcq","level":"VD","chapterName":"chương 3: vật lý từ trường","points":0.5,"textHtml":"Một đài phát sóng radio phát ra sóng điện từ hình sin truyền trong không gian. Tại điểm $A$ trên phương truyền sóng, vào thời điểm $t_1$, cảm ứng từ đạt giá trị cực đại $B_0$. Hỏi tại thời điểm $t_2 = t_1 + \\frac{5T}{6}$, tỷ số giữa độ lớn cường độ điện trường $|E|$ và cường độ điện trường cực đại $E_0$ tại điểm $A$ bằng bao nhiêu?","rawText":"Một đài phát sóng radio phát ra sóng điện từ hình sin truyền trong không gian. Tại điểm $A$ trên phương truyền sóng, vào thời điểm $t_1$, cảm ứng từ đạt giá trị cực đại $B_0$. Hỏi tại thời điểm $t_2 = t_1 + \\frac{5T}{6}$, tỷ số giữa độ lớn cường độ điện trường $|E|$ và cường độ điện trường cực đại $E_0$ tại điểm $A$ bằng bao nhiêu?","ownImageUrl":"","optionsHtml":["$0{,}5$","$\\frac{\\sqrt{3}}{2}$","$\\frac{\\sqrt{2}}{2}$","$1{,}0$"],"optionsRaw":["$0{,}5$","$\\frac{\\sqrt{3}}{2}$","$\\frac{\\sqrt{2}}{2}$","$1{,}0$"],"correctIndex":0,"correctAnswer":"$0{,}5$","subQuestions":[],"solutionHtml":"Do $E$ và $B$ đồng pha, tại thời điểm $t_1$ khi $B = B_0$ thì cường độ điện trường cũng đạt cực đại $E = E_0$ (pha dao động $\\phi_1 = 0$). Đến thời điểm $t_2 = t_1 + \\frac{5T}{6}$, pha dao động của điện trường là: $\\phi_2 = \\phi_1 + \\omega \\cdot \\frac{5T}{6} = 0 + \\frac{2\\pi}{T} \\cdot \\frac{5T}{6} = \\frac{5\\pi}{3} (rad)$. Giá trị cường độ điện trường tại thời điểm $t_2$ là: $E = E_0 \\cos\\left(\\frac{5\\pi}{3}\\right) = E_0 \\cdot 0{,}5$. Do đó, tỷ số độ lớn $\\frac{|E|}{E_0} = 0{,}5$.","rawSolution":"Do $E$ và $B$ đồng pha, tại thời điểm $t_1$ khi $B = B_0$ thì cường độ điện trường cũng đạt cực đại $E = E_0$ (pha dao động $\\phi_1 = 0$). Đến thời điểm $t_2 = t_1 + \\frac{5T}{6}$, pha dao động của điện trường là: $\\phi_2 = \\phi_1 + \\omega \\cdot \\frac{5T}{6} = 0 + \\frac{2\\pi}{T} \\cdot \\frac{5T}{6} = \\frac{5\\pi}{3} (rad)$. Giá trị cường độ điện trường tại thời điểm $t_2$ là: $E = E_0 \\cos\\left(\\frac{5\\pi}{3}\\right) = E_0 \\cdot 0{,}5$. Do đó, tỷ số độ lớn $\\frac{|E|}{E_0} = 0{,}5$."}]}]}</script>
+  <script>
+    (function() {
+      var dataEl = document.getElementById('edusync-runtime-data');
+      var EXAM = JSON.parse(dataEl.textContent || '{}');
+      var LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+      var TF_LABELS = ['a', 'b', 'c', 'd', 'e', 'f'];
+
+      function shuffle(arr) {
+        var copy = arr.slice();
+        for (var i = copy.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var tmp = copy[i]; copy[i] = copy[j]; copy[j] = tmp;
+        }
+        return copy;
+      }
+
+      var blocks = EXAM.shuffleQuestions ? shuffle(EXAM.blocks || []) : (EXAM.blocks || []);
+      var flatQuestions = [];
+      blocks.forEach(function(block) {
+        block.questions.forEach(function(q) {
+          if (q.type === 'mcq' && EXAM.shuffleOptions && Array.isArray(q.optionsHtml)) {
+            var tagged = q.optionsHtml.map(function(html, idx) {
+              return { html: html, raw: q.optionsRaw[idx], isCorrect: idx === q.correctIndex };
+            });
+            var mixed = shuffle(tagged);
+            q.optionsHtml = mixed.map(function(m) { return m.html; });
+            q.optionsRaw = mixed.map(function(m) { return m.raw; });
+            q.correctIndex = Math.max(0, mixed.findIndex(function(m) { return m.isCorrect; }));
+          }
+          q.displayNumber = flatQuestions.length + 1;
+          flatQuestions.push(q);
+        });
+      });
+
+      var userAnswers = {};
+      var submitted = false;
+      var durationLimit = (EXAM.durationMinutes || 0) > 0 ? EXAM.durationMinutes * 60 : 0;
+      var startTime = Date.now();
+      var timerHandle = null;
+
+      function fmtTime(sec) {
+        var s = Math.max(0, Math.floor(sec));
+        var m = Math.floor(s / 60);
+        var r = s % 60;
+        return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
+      }
+
+      function isQuestionAnswered(q) {
+        var ans = userAnswers[q.id];
+        if (q.type === 'mcq') return typeof ans === 'number';
+        if (q.type === 'short') return typeof ans === 'string' && ans.trim().length > 0;
+        if (q.type === 'group-tf') {
+          if (!ans || typeof ans !== 'object') return false;
+          return q.subQuestions.some(function(sq) { return ans[sq.id] === 'True' || ans[sq.id] === 'False'; });
+        }
+        return false;
+      }
+
+      function updateProgress() {
+        var done = flatQuestions.filter(isQuestionAnswered).length;
+        document.getElementById('progressLabel').textContent = done + '/' + flatQuestions.length;
+        document.getElementById('sidebarCount').textContent = 'Đã làm ' + done + '/' + flatQuestions.length;
+        flatQuestions.forEach(function(q) {
+          var pBtn = document.getElementById('pbtn_' + q.displayNumber);
+          if (!pBtn || submitted) return;
+          pBtn.className = 'p-btn mono' + (isQuestionAnswered(q) ? ' done' : '');
+        });
+      }
+
+      function buildQuestionEl(q) {
+        var card = document.createElement('article');
+        card.className = 'q-card';
+        card.id = 'qcard_' + q.displayNumber;
+
+        var header = document.createElement('div');
+        header.className = 'q-header';
+        var leftMeta = '<span class="q-num">Câu ' + q.displayNumber + '</span>';
+        var tags = [q.level ? ('Mức ' + q.level) : '', q.points + ' đ', q.chapterName || ''].filter(Boolean).join(' · ');
+        header.innerHTML = leftMeta + '<span id="qstatus_' + q.displayNumber + '" class="q-status">' + tags + '</span>';
+        card.appendChild(header);
+
+        var qTextEl = document.createElement('div');
+        qTextEl.className = 'q-text';
+        qTextEl.innerHTML = q.textHtml;
+        card.appendChild(qTextEl);
+
+        if (q.ownImageUrl) {
+          var fig = document.createElement('div');
+          fig.className = 'q-figure';
+          var img = document.createElement('img');
+          img.src = q.ownImageUrl;
+          img.alt = 'Hình minh họa câu ' + q.displayNumber;
+          fig.appendChild(img);
+          card.appendChild(fig);
+        }
+
+        if (q.type === 'mcq') {
+          var grid = document.createElement('div');
+          grid.className = 'options-grid';
+          q.optionsHtml.forEach(function(optHtml, optIdx) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'opt-btn';
+            btn.id = 'opt_' + q.id + '_' + optIdx;
+            btn.innerHTML = '<span class="opt-letter mono">' + (LETTERS[optIdx] || optIdx + 1) + '</span><span style="flex:1;">' + optHtml + '</span>';
+            btn.addEventListener('click', function() {
+              if (submitted) return;
+              userAnswers[q.id] = optIdx;
+              q.optionsHtml.forEach(function(_, i2) {
+                var el = document.getElementById('opt_' + q.id + '_' + i2);
+                if (el) el.classList.toggle('selected', i2 === optIdx);
+              });
+              updateProgress();
+            });
+            grid.appendChild(btn);
+          });
+          card.appendChild(grid);
+        } else if (q.type === 'group-tf') {
+          var list = document.createElement('div');
+          list.className = 'tf-list';
+          q.subQuestions.forEach(function(sq, sIdx) {
+            var row = document.createElement('div');
+            row.className = 'tf-row';
+            row.id = 'tfrow_' + sq.id;
+
+            var txt = document.createElement('div');
+            txt.className = 'tf-text';
+            txt.innerHTML = '<strong>' + (TF_LABELS[sIdx] || (sIdx + 1)) + ')</strong> ' + sq.textHtml;
+            row.appendChild(txt);
+
+            var actions = document.createElement('div');
+            actions.className = 'tf-actions';
+            ['True', 'False'].forEach(function(val) {
+              var b = document.createElement('button');
+              b.type = 'button';
+              b.className = 'tf-choice';
+              b.id = 'tfbtn_' + sq.id + '_' + val;
+              b.textContent = val === 'True' ? 'Đúng' : 'Sai';
+              b.addEventListener('click', function() {
+                if (submitted) return;
+                if (!userAnswers[q.id] || typeof userAnswers[q.id] !== 'object') userAnswers[q.id] = {};
+                userAnswers[q.id][sq.id] = val;
+                var bt = document.getElementById('tfbtn_' + sq.id + '_True');
+                var bf = document.getElementById('tfbtn_' + sq.id + '_False');
+                if (bt) bt.classList.toggle('active', val === 'True');
+                if (bf) bf.classList.toggle('active', val === 'False');
+                updateProgress();
+              });
+              actions.appendChild(b);
+            });
+            row.appendChild(actions);
+            list.appendChild(row);
+          });
+          card.appendChild(list);
+        } else {
+          var sBox = document.createElement('div');
+          sBox.className = 'short-box';
+          var inp = document.createElement('input');
+          inp.type = 'text';
+          inp.className = 'short-input';
+          inp.id = 'short_' + q.id;
+          inp.placeholder = 'Nhập đáp số (vd: 2.6 hoặc 36)';
+          inp.addEventListener('input', function() {
+            if (submitted) return;
+            userAnswers[q.id] = inp.value;
+            updateProgress();
+          });
+          var fb = document.createElement('span');
+          fb.id = 'shortfb_' + q.id;
+          fb.className = 'short-feedback';
+          sBox.appendChild(inp);
+          sBox.appendChild(fb);
+          card.appendChild(sBox);
+        }
+
+        if (q.solutionHtml) {
+          var sol = document.createElement('div');
+          sol.className = 'solution-box';
+          sol.id = 'sol_' + q.id;
+          sol.innerHTML = '<strong>Lời giải chi tiết:</strong><div style="margin-top:4px;">' + q.solutionHtml + '</div>';
+          card.appendChild(sol);
+        }
+
+        return card;
+      }
+
+      function renderExam() {
+        var root = document.getElementById('questionsRoot');
+        var pal = document.getElementById('paletteRoot');
+        root.innerHTML = '';
+        pal.innerHTML = '';
+
+        blocks.forEach(function(block) {
+          if (block.contextHtml || block.sharedImageUrl) {
+            var groupEl = document.createElement('section');
+            groupEl.className = 'context-group';
+
+            var head = document.createElement('div');
+            head.className = 'context-header';
+            var firstNum = block.questions[0].displayNumber;
+            var lastNum = block.questions[block.questions.length - 1].displayNumber;
+            var labelText = block.questions.length > 1
+              ? 'Dữ liệu dùng chung cho Câu ' + firstNum + ' – Câu ' + lastNum
+              : 'Dữ liệu đề bài (Câu ' + firstNum + ')';
+            var html = '<div class="context-label">' + labelText + '</div>';
+            if (block.contextHtml) {
+              html += '<div class="context-body">' + block.contextHtml + '</div>';
+            }
+            head.innerHTML = html;
+            if (block.sharedImageUrl) {
+              var fig = document.createElement('div');
+              fig.className = 'q-figure';
+              var img = document.createElement('img');
+              img.src = block.sharedImageUrl;
+              img.alt = labelText;
+              fig.appendChild(img);
+              head.appendChild(fig);
+            }
+            groupEl.appendChild(head);
+
+            var inner = document.createElement('div');
+            inner.className = 'context-questions';
+            block.questions.forEach(function(q) {
+              inner.appendChild(buildQuestionEl(q));
+            });
+            groupEl.appendChild(inner);
+            root.appendChild(groupEl);
+          } else {
+            block.questions.forEach(function(q) {
+              root.appendChild(buildQuestionEl(q));
+            });
+          }
+        });
+
+        flatQuestions.forEach(function(q) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'p-btn mono';
+          b.id = 'pbtn_' + q.displayNumber;
+          b.textContent = String(q.displayNumber);
+          b.addEventListener('click', function() {
+            var target = document.getElementById('qcard_' + q.displayNumber);
+            if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+          pal.appendChild(b);
+        });
+
+        updateProgress();
+        if (window.MathJax && window.MathJax.typesetPromise) {
+          window.MathJax.typesetPromise().catch(function() {});
+        }
+      }
+
+      function normalizeShort(val) {
+        return String(val || '').trim().replace(/,/g, '.').replace(/\s+/g, '').toLowerCase();
+      }
+
+      function isShortMatch(userVal, expectedVal) {
+        var u = normalizeShort(userVal);
+        var e = normalizeShort(expectedVal);
+        if (!u) return false;
+        if (u === e) return true;
+        var nu = parseFloat(u);
+        var ne = parseFloat(e);
+        if (!isNaN(nu) && !isNaN(ne) && String(nu) === u || !isNaN(nu) && !isNaN(ne)) {
+          if (/^-?\d+(?:\.\d+)?$/.test(u) && /^-?\d+(?:\.\d+)?$/.test(e)) {
+            return Math.abs(nu - ne) < 1e-6;
+          }
+        }
+        return false;
+      }
+
+      function gradeAndSubmit(force) {
+        if (submitted) return;
+        var answered = flatQuestions.filter(isQuestionAnswered).length;
+        if (!force && answered < flatQuestions.length) {
+          document.getElementById('confirmMsg').textContent =
+            'Bạn mới làm ' + answered + '/' + flatQuestions.length + ' câu. Bạn có chắc muốn nộp bài ngay?';
+          document.getElementById('confirmBar').classList.add('visible');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
+        document.getElementById('confirmBar').classList.remove('visible');
+        submitted = true;
+        if (timerHandle) clearInterval(timerHandle);
+
+        var totalScore = 0;
+        var maxScore = EXAM.maxScore || 10;
+        var correctQuestions = 0;
+        var answerDetails = [];
+
+        flatQuestions.forEach(function(q) {
+          var qCorrect = false;
+          var pBtn = document.getElementById('pbtn_' + q.displayNumber);
+          var stEl = document.getElementById('qstatus_' + q.displayNumber);
+          var solEl = document.getElementById('sol_' + q.id);
+          if (solEl) solEl.classList.add('visible');
+
+          if (q.type === 'mcq') {
+            var chosen = typeof userAnswers[q.id] === 'number' ? userAnswers[q.id] : -1;
+            qCorrect = chosen === q.correctIndex;
+            if (qCorrect) {
+              totalScore += q.points;
+              correctQuestions++;
+            }
+            q.optionsHtml.forEach(function(_, i) {
+              var ob = document.getElementById('opt_' + q.id + '_' + i);
+              if (!ob) return;
+              ob.disabled = true;
+              ob.classList.remove('selected');
+              if (i === q.correctIndex) ob.classList.add('correct');
+              else if (i === chosen) ob.classList.add('wrong');
+            });
+            if (stEl) {
+              stEl.textContent = qCorrect ? ('Đúng (+' + q.points + 'đ)') : 'Sai (0đ)';
+              stEl.className = 'q-status ' + (qCorrect ? 'ok' : 'bad');
+            }
+            answerDetails.push({
+              orderIndex: answerDetails.length,
+              questionText: 'Câu ' + q.displayNumber + ': ' + q.rawText,
+              options: q.optionsRaw,
+              selectedIndex: chosen,
+              correctIndex: q.correctIndex,
+              isCorrect: qCorrect,
+              explanation: q.rawSolution
+            });
+          } else if (q.type === 'group-tf') {
+            var tfMap = (userAnswers[q.id] && typeof userAnswers[q.id] === 'object') ? userAnswers[q.id] : {};
+            var rightSubs = 0;
+            q.subQuestions.forEach(function(sq, sIdx) {
+              var picked = tfMap[sq.id] || '';
+              var subOk = picked === sq.correctAnswer;
+              if (subOk) rightSubs++;
+              var row = document.getElementById('tfrow_' + sq.id);
+              if (row) row.classList.add(subOk ? 'ok' : 'bad');
+              ['True', 'False'].forEach(function(v) {
+                var btn = document.getElementById('tfbtn_' + sq.id + '_' + v);
+                if (!btn) return;
+                btn.disabled = true;
+                if (v === sq.correctAnswer) btn.classList.add('right-ans');
+              });
+              answerDetails.push({
+                orderIndex: answerDetails.length,
+                questionText: 'Câu ' + q.displayNumber + (TF_LABELS[sIdx] || '') + ': ' + sq.rawText,
+                options: ['Đúng', 'Sai'],
+                selectedIndex: picked === 'True' ? 0 : (picked === 'False' ? 1 : -1),
+                correctIndex: sq.correctAnswer === 'True' ? 0 : 1,
+                isCorrect: subOk,
+                explanation: sIdx === q.subQuestions.length - 1 ? q.rawSolution : ''
+              });
+            });
+            var earnedRatio = 0;
+            if (q.subQuestions.length === 4) {
+              earnedRatio = rightSubs === 1 ? 0.1 : rightSubs === 2 ? 0.25 : rightSubs === 3 ? 0.5 : rightSubs === 4 ? 1 : 0;
+            } else if (q.subQuestions.length > 0) {
+              earnedRatio = rightSubs / q.subQuestions.length;
+            }
+            var earned = Math.round(q.points * earnedRatio * 100) / 100;
+            totalScore += earned;
+            qCorrect = rightSubs === q.subQuestions.length;
+            if (qCorrect) correctQuestions++;
+            if (stEl) {
+              stEl.textContent = 'Đúng ' + rightSubs + '/' + q.subQuestions.length + ' ý (+' + earned + 'đ)';
+              stEl.className = 'q-status ' + (qCorrect ? 'ok' : 'bad');
+            }
+          } else {
+            var rawInput = document.getElementById('short_' + q.id);
+            var typed = rawInput ? rawInput.value.trim() : '';
+            if (rawInput) rawInput.disabled = true;
+            qCorrect = isShortMatch(typed, q.correctAnswer);
+            if (qCorrect) {
+              totalScore += q.points;
+              correctQuestions++;
+            }
+            var fbEl = document.getElementById('shortfb_' + q.id);
+            if (fbEl) {
+              fbEl.textContent = qCorrect
+                ? ('Chính xác (+' + q.points + 'đ)')
+                : ('Đáp án đúng: ' + q.correctAnswer);
+              fbEl.style.color = qCorrect ? 'var(--ok)' : 'var(--bad)';
+            }
+            if (stEl) {
+              stEl.textContent = qCorrect ? ('Đúng (+' + q.points + 'đ)') : 'Sai (0đ)';
+              stEl.className = 'q-status ' + (qCorrect ? 'ok' : 'bad');
+            }
+            answerDetails.push({
+              orderIndex: answerDetails.length,
+              questionText: 'Câu ' + q.displayNumber + ': ' + q.rawText,
+              options: ['Bài làm: ' + (typed || '(bỏ trống)'), 'Đáp án chuẩn: ' + q.correctAnswer],
+              selectedIndex: qCorrect ? 1 : 0,
+              correctIndex: 1,
+              isCorrect: qCorrect,
+              explanation: q.rawSolution
+            });
+          }
+
+          if (pBtn) {
+            pBtn.className = 'p-btn mono ' + (qCorrect ? 'ok' : 'bad');
+          }
+        });
+
+        totalScore = Math.round(totalScore * 100) / 100;
+        var pct = maxScore > 0 ? Math.round((totalScore / maxScore) * 1000) / 10 : 0;
+
+        document.getElementById('scoreText').textContent = totalScore + ' / ' + maxScore + ' điểm';
+        document.getElementById('correctText').textContent =
+          'Đúng hoàn toàn ' + correctQuestions + ' / ' + flatQuestions.length + ' câu (' + pct + '%)';
+        document.getElementById('resultScreen').classList.add('visible');
+        document.getElementById('topSubmitBtn').style.display = 'none';
+        document.getElementById('sideSubmitBtn').style.display = 'none';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+
+        if (window.MathJax && window.MathJax.typesetPromise) {
+          window.MathJax.typesetPromise().catch(function() {});
+        }
+
+        if (typeof window.EduSyncSubmitScore === 'function') {
+          window.EduSyncSubmitScore(totalScore, maxScore, correctQuestions, flatQuestions.length, answerDetails);
+        } else if (window.parent && window.parent !== window) {
+          window.parent.postMessage({
+            type: 'QUIZ_RESULT',
+            score: totalScore,
+            maxScore: maxScore,
+            correctCount: correctQuestions,
+            totalQuestions: flatQuestions.length,
+            answerDetails: answerDetails
+          }, '*');
+        }
+      }
+
+      document.getElementById('topSubmitBtn').addEventListener('click', function() { gradeAndSubmit(false); });
+      document.getElementById('sideSubmitBtn').addEventListener('click', function() { gradeAndSubmit(false); });
+      document.getElementById('confirmYesBtn').addEventListener('click', function() { gradeAndSubmit(true); });
+      document.getElementById('confirmCancelBtn').addEventListener('click', function() {
+        document.getElementById('confirmBar').classList.remove('visible');
+      });
+
+      function tickTimer() {
+        if (submitted) return;
+        var elapsed = Math.floor((Date.now() - startTime) / 1000);
+        var box = document.getElementById('timerBox');
+        if (durationLimit > 0) {
+          var rem = Math.max(0, durationLimit - elapsed);
+          box.textContent = fmtTime(rem);
+          box.classList.toggle('urgent', rem <= 60);
+          if (rem <= 0) gradeAndSubmit(true);
+        } else {
+          box.textContent = fmtTime(elapsed);
+        }
+      }
+
+      renderExam();
+      tickTimer();
+      timerHandle = setInterval(tickTimer, 1000);
+    })();
+  </script>
+</body>
+</html>
