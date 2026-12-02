@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ứng Dụng HTCUĐT</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true
+      },
+      options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre'] }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --accent-soft: #eff6ff;
+      --ok: #047857;
+      --ok-bg: #ecfdf5;
+      --ok-border: #6ee7b7;
+      --bad: #dc2626;
+      --bad-bg: #fef2f2;
+      --bad-border: #fca5a5;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace; font-variant-numeric: tabular-nums; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .exam-title { font-size: 16px; font-weight: 700; margin: 0; color: var(--text); }
+    .exam-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .topbar-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .timer-box {
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: #f1f5f9;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .timer-box.urgent {
+      background: var(--bad-bg);
+      color: var(--bad);
+      border: 1px solid var(--bad-border);
+    }
+    .btn {
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-secondary { background: #fff; border-color: #cbd5e1; color: #334155; }
+    .btn-secondary:hover { background: #f8fafc; }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 280px;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      .container { grid-template-columns: 1fr; }
+    }
+    .main-col { display: flex; flex-direction: column; gap: 18px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .result-card {
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-border);
+      border-radius: 12px;
+      padding: 20px;
+      display: none;
+    }
+    .result-card.visible { display: block; }
+    .result-score { font-size: 26px; font-weight: 700; color: var(--ok); margin: 4px 0; }
+    .result-sub { font-size: 13px; color: #065f46; }
+    .confirm-bar {
+      display: none;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 4px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: #92400e;
+    }
+    .confirm-bar.visible { display: flex; }
+    .context-group {
+      background: var(--surface);
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .context-header {
+      background: #f1f5f9;
+      border-bottom: 1px solid var(--border);
+      padding: 16px 20px;
+    }
+    .context-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    .context-body { font-size: 14px; color: #1e293b; }
+    .context-questions {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      background: #f8fafc;
+    }
+    .q-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      scroll-margin-top: 84px;
+    }
+    .q-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .q-num { font-size: 14px; font-weight: 700; color: var(--text); }
+    .q-status { font-weight: 600; }
+    .q-status.ok { color: var(--ok); }
+    .q-status.bad { color: var(--bad); }
+    .q-text { font-size: 15px; font-weight: 500; color: var(--text); margin-bottom: 14px; }
+    .q-figure {
+      margin: 12px 0;
+      text-align: center;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+    }
+    .q-figure img { max-width: 100%; max-height: 360px; height: auto; border-radius: 4px; }
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 640px) {
+      .options-grid { grid-template-columns: 1fr; }
+    }
+    .opt-btn {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      text-align: left;
+      padding: 11px 13px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      font-family: inherit;
+      font-size: 14px;
+      color: #1e293b;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: #94a3b8; background: #f8fafc; }
+    .opt-btn.selected { border-color: var(--accent); background: var(--accent-soft); color: #1e3a8a; font-weight: 500; }
+    .opt-btn.correct { border-color: var(--ok-border); background: var(--ok-bg); color: #064e3b; font-weight: 600; }
+    .opt-btn.wrong { border-color: var(--bad-border); background: var(--bad-bg); color: #7f1d1d; }
+    .opt-letter {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .opt-btn.selected .opt-letter { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .tf-list { display: flex; flex-direction: column; gap: 10px; }
+    .tf-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+    }
+    .tf-row.ok { border-color: var(--ok-border); background: var(--ok-bg); }
+    .tf-row.bad { border-color: var(--bad-border); background: var(--bad-bg); }
+    .tf-text { font-size: 14px; flex: 1; }
+    .tf-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .tf-choice {
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tf-choice.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .tf-choice.right-ans { border-color: var(--ok); color: var(--ok); }
+    .short-box { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .short-input {
+      width: 240px;
+      max-width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+    }
+    .short-input:focus { outline: 2px solid var(--accent); border-color: var(--accent); }
+    .short-feedback { font-size: 13px; font-weight: 600; }
+    .solution-box {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      font-size: 13px;
+      color: #334155;
+    }
+    .solution-box.visible { display: block; }
+    .sidebar {
+      position: sticky;
+      top: 76px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .palette-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+      margin: 12px 0 16px;
+    }
+    .p-btn {
+      height: 34px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      cursor: pointer;
+    }
+    .p-btn.done { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .p-btn.ok { background: var(--ok); color: #fff; border-color: var(--ok); }
+    .p-btn.bad { background: var(--bad); color: #fff; border-color: var(--bad); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <h1 class="exam-title">Ứng Dụng HTCUĐT</h1>
+        <div class="exam-meta">Vật Lý · Khối 12 · chương 3: vật lý từ trường · 20 câu · Thang 10 điểm</div>
+      </div>
+      <div class="topbar-actions">
+        <span id="progressLabel" class="exam-meta mono">0/20</span>
+        <div id="timerBox" class="timer-box mono">00:00</div>
+        <button id="topSubmitBtn" type="button" class="btn btn-primary">Nộp bài</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <main class="main-col">
+      <div id="confirmBar" class="confirm-bar">
+        <span id="confirmMsg">Bạn vẫn còn câu chưa trả lời. Xác nhận nộp bài ngay?</span>
+        <div style="display:flex;gap:8px;">
+          <button id="confirmCancelBtn" type="button" class="btn btn-secondary">Làm tiếp</button>
+          <button id="confirmYesBtn" type="button" class="btn btn-primary">Xác nhận nộp</button>
+        </div>
+      </div>
+
+      <section id="resultScreen" class="result-card">
+        <div style="font-size:12px;font-weight:700;color:#047857;">KẾT QUẢ BÀI LÀM</div>
+        <div id="scoreText" class="result-score mono">0 / 10</div>
+        <div id="correctText" class="result-sub mono">0 / 20</div>
+        <div id="explanationsSection" class="result-sub" style="margin-top:6px;">
+          Xem lại từng câu và lời giải chi tiết ở bên dưới.
+        </div>
+      </section>
+
+      <div id="questionsRoot" class="main-col"></div>
+    </main>
+
+    <aside class="sidebar">
+      <div style="font-size:14px;font-weight:700;">Bảng câu hỏi</div>
+      <div id="sidebarCount" class="exam-meta mono">Đã làm 0/20</div>
+      <div id="paletteRoot" class="palette-grid"></div>
+      <button id="sideSubmitBtn" type="button" class="btn btn-primary" style="width:100%;">Nộp bài &amp; Chấm điểm</button>
+    </aside>
+  </div>
+
+  <script type="application/json" id="edusync-exam-json">{
+  "id": "00068e84-d04d-41b0-bf06-53d4d1aa6a70",
+  "title": "Ứng Dụng HTCUĐT",
+  "subject": "Vật Lý",
+  "grade": "12",
+  "type": "test",
+  "category": "chương 3: vật lý từ trường",
+  "durationMinutes": 20,
+  "shuffleQuestions": false,
+  "shuffleOptions": false,
+  "questionCount": 20,
+  "questions": [
+    {
+      "id": "cf34fcb0-38a9-49c3-bfae-6454174e2f57",
+      "index": 1,
+      "type": "mcq",
+      "level": "B",
+      "text": "Hoạt động của máy biến áp dựa trên hiện tượng vật lý nào sau đây?",
+      "options": [
+        "Hiện tượng tự cảm.",
+        "Hiện tượng cảm ứng điện từ.",
+        "Hiện tượng nhiệt điện.",
+        "Hiện tượng cộng hưởng cơ."
+      ],
+      "correctAnswer": "Hiện tượng cảm ứng điện từ.",
+      "solution": "Theo sách giáo khoa, hoạt động của máy biến áp dựa trên hiện tượng cảm ứng điện từ. Dòng điện xoay chiều chạy trong cuộn sơ cấp gây ra từ thông biến thiên qua cuộn thứ cấp, làm xuất hiện suất điện động cảm ứng xoay chiều ở cuộn thứ cấp.",
+      "points": 0.5,
+      "chapterName": "chương 3: vật lý từ trường"
+    },
+    {
+      "id": "671134be-5c31-42c6-868b-9d3192226f72",
+      "index": 2,
+      "type": "mcq",
+      "level": "B",
+      "text": "Cấu tạo đơn giản của máy biến áp gồm những bộ phận chính nào?",
+      "options": [
+        "Hai cuộn dây có số vòng bằng nhau quấn trên hai lõi sắt rời.",
+        "Một cuộn dây duy nhất quấn xung quanh lõi đồng đặc.",
+        "Hai cuộn dây có số vòng khác nhau quấn trên một lõi kín (lõi biến áp).",
+        "Hai thanh nam châm vĩnh cửu đặt song song với cuộn dây."
+      ],
+      "correctAnswer": "Hai cuộn dây có số vòng khác nhau quấn trên một lõi kín (lõi biến áp).",
+      "solution": "Máy biến áp gồm hai cuộn dây có số vòng khác nhau quấn trên một lõi kín (lõi biến áp). Lõi thường làm bằng các lá sắt hoặc thép pha silicon ghép cách điện với nhau.",
+      "points": 0.5,
+      "chapterName": "chương 3: vật lý từ trường"
+    },
+    {
+      "id": "2c760fcb-576c-4b68-8ae6-81a9532cfbe3",
+      "index": 3,
+      "type": "mcq",
+      "level": "B",
+      "text": "Để giảm hao phí điện năng do tỏa nhiệt của dòng điện Foucault trong lõi máy biến áp, người ta làm thế nào?",
+      "options": [
+        "Dùng lõi thép liền khối có khối lượng lớn.",
+        "Dùng những lá thép pha silicon mỏng có phủ lớp sơn cách điện ghép sát với nhau.",
+        "Đặt lõi sắt vuông góc với các đường sức từ.",
+        "Tăng dòng điện xoay chiều đi qua cuộn sơ cấp."
+      ],
+      "correctAnswer": "Dùng những lá thép pha silicon mỏng có phủ lớp sơn cách điện ghép sát với nhau.",
+      "solution": "Để giảm tác hại của dòng điện Foucault trong máy biến áp, người ta không dùng lõi biến áp liền khối mà dùng các lá thép pha silicon mỏng có phủ lớp sơn cách điện ghép sát với nhau và đặt song song với đường sức từ nhằm tăng điện trở đối với dòng Foucault.",
+      "points": 0.5,
+      "chapterName": "chương 3: vật lý từ trường"
+    },
+    {
+      "id": "61647fe6-2174-455f-9b26-7fec7814db02",
+      "index": 4,
+      "type": "mcq",
+      "level": "B",
+      "text": "Trong thiết bị sạc điện thoại không dây, cuộn dây được nối với nguồn điện xoay chiều ở đế sạc đóng vai trò như:",
+      "options": [
+        "Cuộn thứ cấp của máy biến áp.",
+        "Cuộn sơ cấp của máy biến áp.",
+        "Nam châm vĩnh cửu.",
+        "Hộp cộng hưởng âm thanh."
+      ],
+      "correctAnswer": "Cuộn sơ cấp của máy biến áp.",
+      "solution": "Ở sạc không dây, cuộn dây được nối với nguồn điện xoay chiều ở đế sạc đóng vai trò như cuộn sơ cấp. Cuộn dây phía sau điện thoại nối với pin đóng vai trò như cuộn thứ cấp.",
+      "points": 0.5,
+      "chapterName": "chương 3: vật lý từ trường"
+    },
+    {
+      "id": "d40711e8-2a69-419f-a1b8-c3ae9e9795fe",
+      "index": 5,
+      "type": "mcq",
+      "level": "B",
+      "text": "Dây đàn của đàn ghi ta điện bắt buộc phải làm bằng vật liệu gì để thiết bị cảm ứng hoạt động được?",
+      "options": [
+        "Dây nhựa nilon.",
+        "Dây tơ tằm.",
+        "Dây thép.",
+        "Dây đồng nguyên chất."
+      ],
+      "correctAnswer": "Dây thép.",
+      "solution": "Vì dây đàn ghi ta điện phải làm bằng thép nên đoạn dây đàn nằm sát ngay bên trên nam châm của cuộn dây cảm ứng mới bị từ hóa và trở thành một nam châm.",
+      "points": 0.5,
+      "chapterName": "chương 3: vật lý từ trường"
+    },
+    {
+      "id": "09231e09-5f77-4891-b09f-2ce0922d41c2",
+      "index": 6,
+      "type": "mcq",
+      "level": "B",
+      "text": "Dòng điện Foucault (Phu-cô) là dòng điện cảm ứng được sinh ra khi nào?",
+      "options": [
+        "Một dây dẫn mảnh được nối với pin một chiều.",
+        "Một khối vật dẫn chuyển động trong từ trường hoặc đặt trong từ trường biến thiên theo thời gian.",
+        "Điện áp một chiều không đổi đặt vào hai đầu cuộn dây cảm ứng.",
+        "Hai điện tích điểm đặt cố định gần nhau trong chân không."
+      ],
+      "correctAnswer": "Một khối vật dẫn chuyển động trong từ trường hoặc đặt trong từ trường biến thiên theo thời gian.",
+      "solution": "Dòng điện cảm ứng được sinh ra ở trong khối vật dẫn khi vật dẫn chuyển động trong từ trường hay được đặt trong từ trường biến thiên theo thời gian gọi là dòng điện Foucault.",
+      "points": 0.5,
+      "chapterName": "chương 3: vật lý từ trường"
+    },
+    {
+      "id": "7c380bd9-fe76-4f59-8e0a-6dd558c0a120",
+      "index": 7,
+      "type": "mcq",
+      "level": "B",
+      "text": "Đặc tính chung của dòng điện Foucault trong khối vật dẫn là gì?",
+      "options": [
+        "Luôn chạy theo đường thẳng từ cực dương sang cực âm.",
+        "Có tính chất xoáy, là các đường cong kín trong khối vật dẫn.",
+        "Có cường độ không đổi theo thời gian.",
+        "Không gây ra bất kỳ tác dụng nhiệt nào."
+      ],
+      "correctAnswer": "Có tính chất xoáy, là các đường cong kín trong khối vật dẫn.",
+      "solution": "Đặc tính chung của các dòng điện Foucault là tính chất xoáy. Nói cách khác, các dòng điện Foucault là các đường cong kín trong khối vật dẫn.",
+      "points": 0.5,
+      "chapterName": "chương 3: vật lý từ trường"
+    },
+    {
+      "id": "7528ae89-5955-4166-b359-083f1683a358",
+      "index": 8,
+      "type": "mcq",
+      "level": "B",
+      "text": "Thiết bị hoặc ứng dụng nào sau đây KHÔNG dựa trên hiện tượng dòng điện Foucault?",
+      "options": [
+        "Bếp từ.",
+        "Phanh điện từ.",
+        "Luyện kim (lò nấu kim loại).",
+        "Đàn ghi ta cơ truyền thống."
+      ],
+      "correctAnswer": "Đàn ghi ta cơ truyền thống.",
+      "solution": "Dòng điện Foucault được ứng dụng trong luyện kim, làm đệm từ trường, chế tạo bếp từ, đồng hồ đo điện, phanh điện từ... Đàn ghi ta cơ truyền thống phát âm bằng hộp cộng hưởng cơ học, không ứng dụng dòng Foucault.",
+      "points": 0.5,
+      "chapterName": "chương 3: vật lý từ trường"
+    },
+    {
+      "id": "b15c0bb2-f1f6-4b30-a13b-fcdb312c903b",
+      "index": 9,
+      "type": "mcq",
+      "level": "H",
+      "text": "Tại sao khi đặt mặt sau của điện thoại lên đế sạc không dây thì pin điện thoại lại được sạc?",
+      "options": [
+        "Do dòng điện một chiều ở đế sạc chạy trực tiếp qua vỏ điện thoại vào pin.",
+        "Do cuộn dây ở đế sạc có dòng điện xoay chiều biến thiên sinh ra từ thông biến thiên, làm xuất hiện suất điện động cảm ứng ở cuộn dây trong điện thoại để sạc pin.",
+        "Do ma sát nhiệt giữa mặt sạc và mặt sau điện thoại sinh ra điện tích.",
+        "Do nam châm vĩnh cửu ở đế sạc hút các electron từ pin điện thoại."
+      ],
+      "correctAnswer": "Do cuộn dây ở đế sạc có dòng điện xoay chiều biến thiên sinh ra từ thông biến thiên, làm xuất hiện suất điện động cảm ứng ở cuộn dây trong điện thoại để sạc pin.",
+      "solution": "Dòng điện xoay chiều qua cuộn dây của sạc biến thiên sẽ sinh ra từ thông biến thiên qua cuộn dây ở điện thoại, làm xuất hiện suất điện động cảm ứng trong cuộn dây này để sạc pin điện thoại.",
+      "points": 0.5,
+      "chapterName": "chương 3: vật lý từ trường"
+    },
+    {
+      "id": "5de08f78-e7fd-4d67-b68a-79cd212886fc",
+      "index": 10,
+      "type": "mcq",
+      "level": "H",
+      "text": "Đàn ghi ta điện có thùng đàn đặc và không có hộp cộng hưởng nhưng ta vẫn nghe được âm thanh phát ra từ loa. Giải thích nguyên nhân?",
+      "options": [
+        "Do dây đàn đập trực tiếp vào mặt gỗ tạo ra tiếng vang lớn.",
+        "Dao động của dây đàn thép làm biến thiên từ thông qua cuộn dây cảm ứng, sinh dòng điện cảm ứng cùng tần số âm đưa tới máy tăng âm rồi đến loa.",
+        "Do loa tự phát ra âm thanh ngẫu nhiên không phụ thuộc vào dây đàn.",
+        "Do thân đàn bằng kim loại tự khuếch đại âm thanh."
+      ],
+      "correctAnswer": "Dao động của dây đàn thép làm biến thiên từ thông qua cuộn dây cảm ứng, sinh dòng điện cảm ứng cùng tần số âm đưa tới máy tăng âm rồi đến loa.",
+      "solution": "Khi gảy dây đàn thép dao động, từ trường của dây đàn gây ra biến thiên từ thông qua cuộn dây cảm ứng bên dưới, sinh dòng cảm ứng cùng tần số dao động âm. Dòng điện này truyền tới máy tăng âm rồi đến loa.",
+      "points": 0.5,
+      "chapterName": "chương 3: vật lý từ trường"
+    },
+    {
+      "id": "974b8580-0fb9-4f91-abe3-aca81395c778",
+      "index": 11,
+      "type": "mcq",
+      "level": "H",
+      "text": "Dựa vào biểu thức suất điện động cảm ứng $e_c = -N \\frac{\\Delta \\Phi}{\\Delta t}$, hãy giải thích vì sao khi gảy dây đàn ghi ta điện mạnh hơn thì âm phát ra từ loa lại to hơn?",
+      "options": [
+        "Gảy mạnh làm điện trở cuộn dây giảm đi.",
+        "Gảy mạnh làm tần số dao động của dây đàn tăng lên gấp đôi.",
+        "Gảy mạnh làm biên độ dao động dây đàn lớn hơn, tốc độ biến thiên từ thông $\\frac{\\Delta \\Phi}{\\Delta t}$ lớn hơn nên độ lớn suất điện động cảm ứng lớn hơn.",
+        "Gảy mạnh làm đổi chiều cực từ của nam châm vĩnh cửu liên tục."
+      ],
+      "correctAnswer": "Gảy mạnh làm biên độ dao động dây đàn lớn hơn, tốc độ biến thiên từ thông $\\frac{\\Delta \\Phi}{\\Delta t}$ lớn hơn nên độ lớn suất điện động cảm ứng lớn hơn.",
+      "solution": "Khi gảy dây đàn mạnh, biên độ dao động của dây lớn, dịch chuyển nhanh làm tốc độ biến thiên từ thông $\\frac{\\Delta \\Phi}{\\Delta t}$ tăng lên. Suất điện động cảm ứng $e_c$ sinh ra lớn hơn, làm dòng điện tín hiệu mạnh hơn và âm phát ra từ loa to hơn.",
+      "points": 0.5,
+      "chapterName": "chương 3: vật lý từ trường"
+    },
+    {
+      "id": "996edd84-eeb0-42ab-8e94-7dbb71e293e8",
+      "index": 12,
+      "type": "mcq",
+      "level": "H",
+      "text": "Trong thí nghiệm dao động của tấm kim loại K giữa hai cực của nam châm, nếu thay tấm kim loại liền khối bằng tấm kim loại có xẻ các rãnh thì tấm kim loại sẽ dao động như thế nào?",
+      "options": [
+        "Dừng lại nhanh hơn tấm liền khối.",
+        "Dao động được lâu hơn tấm liền khối.",
+        "Dừng lại ngay lập tức không dao động được.",
+        "Dao động với biên độ tăng dần liên tục."
+      ],
+      "correctAnswer": "Dao động được lâu hơn tấm liền khối.",
+      "solution": "Tấm kim loại có rãnh xẻ sẽ dao động lâu hơn vì các rãnh xẻ làm tăng điện trở của tấm kim loại đối với dòng điện Foucault, khiến cường độ dòng Foucault giảm đi, do đó lực cản từ hãm chuyển động giảm.",
+      "points": 0.5,
+      "chapterName": "chương 3: vật lý từ trường"
+    },
+    {
+      "id": "6846862c-7cf0-4887-8820-3c7b4fbb904e",
+      "index": 13,
+      "type": "mcq",
+      "level": "H",
+      "text": "Mối liên hệ giữa điện áp hiệu dụng $U_1, U_2$ và số vòng dây $N_1, N_2$ ở hai cuộn dây của một máy biến áp lí tưởng là:",
+      "options": [
+        "$\\frac{U_1}{U_2} = \\frac{N_2}{N_1}$",
+        "$\\frac{U_1}{U_2} = \\frac{N_1}{N_2}$",
+        "$U_1 \\cdot U_2 = N_1 \\cdot N_2$",
+        "$U_1 + U_2 = N_1 + N_2$"
+      ],
+      "correctAnswer": "$\\frac{U_1}{U_2} = \\frac{N_1}{N_2}$",
+      "solution": "Theo công thức máy biến áp lí tưởng: $\\frac{U_1}{U_2} = \\frac{N_1}{N_2}$. Điện áp hiệu dụng hai đầu mỗi cuộn dây tỉ lệ thuận với số vòng dây của cuộn đó.",
+      "points": 0.5,
+      "chapterName": "chương 3: vật lý từ trường"
+    },
+    {
+      "id": "99dbea3b-3639-4472-999b-45e8c0a4a4dc",
+      "index": 14,
+      "type": "mcq",
+      "level": "H",
+      "text": "Một máy biến áp lí tưởng có cuộn sơ cấp $N_1 = 1000$ vòng, cuộn thứ cấp $N_2 = 200$ vòng. Đặt vào hai đầu cuộn sơ cấp điện áp hiệu dụng $U_1 = 220$ V. Điện áp hiệu dụng hai đầu cuộn thứ cấp $U_2$ để hở là:",
+      "options": [
+        "$1100$ V",
+        "$44$ V",
+        "$440$ V",
+        "$22$ V"
+      ],
+      "correctAnswer": "$44$ V",
+      "solution": "Áp dụng công thức máy biến áp: $\\frac{U_1}{U_2} = \\frac{N_1}{N_2} \\Rightarrow U_2 = U_1 \\cdot \\frac{N_2}{N_1} = 220 \\cdot \\frac{200}{1000} = 44$ V.",
+      "points": 0.5,
+      "chapterName": "chương 3: vật lý từ trường"
+    },
+    {
+      "id": "43b071ef-cefd-46b4-8bda-ec441c00f139",
+      "index": 15,
+      "type": "mcq",
+      "level": "H",
+      "text": "Tác hại chính của dòng điện Foucault trong các thiết bị điện như máy biến áp là gì?",
+      "options": [
+        "Làm tăng điện áp ở cuộn thứ cấp lên quá cao.",
+        "Tỏa nhiệt làm nóng lõi thiết bị, gây hao phí điện năng.",
+        "Làm giảm số vòng dây của cuộn sơ cấp.",
+        "Làm mất đi từ trường của nam châm vĩnh cửu."
+      ],
+      "correctAnswer": "Tỏa nhiệt làm nóng lõi thiết bị, gây hao phí điện năng.",
+      "solution": "Trong máy biến áp, tác dụng tỏa nhiệt của dòng điện Foucault làm lõi biến áp nóng lên, gây tổn hao năng lượng dưới dạng nhiệt năng (hao phí điện năng).",
+      "points": 0.5,
+      "chapterName": "chương 3: vật lý từ trường"
+    },
+    {
+      "id": "9cb6dae9-1fd9-4a7e-a64f-27545aa9a769",
+      "index": 16,
+      "type": "mcq",
+      "level": "VD",
+      "text": "Một máy biến áp lí tưởng có cuộn sơ cấp $N_1 = 1200$ vòng, cuộn thứ cấp $N_2 = 300$ vòng. Khi điện áp hiệu dụng ở cuộn sơ cấp là $U_1 = 240$ V, điện áp hiệu dụng thứ cấp là $U_2 = 60$ V. Để điện áp thứ cấp tăng lên thành $120$ V thì cần quấn thêm vào cuộn thứ cấp bao nhiêu vòng dây?",
+      "options": [
+        "$300$ vòng.",
+        "$600$ vòng.",
+        "$150$ vòng.",
+        "$200$ vòng."
+      ],
+      "correctAnswer": "$300$ vòng.",
+      "solution": "Để điện áp thứ cấp mới là $U_2' = 120$ V, số vòng dây cuộn thứ cấp cần là $N_2' = N_1 \\cdot \\frac{U_2'}{U_1} = 1200 \\cdot \\frac{120}{240} = 600$ vòng. Số vòng dây cần quấn thêm là $\\Delta N_2 = N_2' - N_2 = 600 - 300 = 300$ vòng.",
+      "points": 0.5,
+      "chapterName": "chương 3: vật lý từ trường"
+    },
+    {
+      "id": "23dca192-d833-4338-bafc-6b54abfd2377",
+      "index": 17,
+      "type": "mcq",
+      "level": "VD",
+      "text": "Một cuộn dây cảm ứng trong đàn ghi ta điện gồm $N = 500$ vòng dây. Khi gảy dây đàn thép, từ thông qua mỗi vòng dây biến thiên theo thời gian với tốc độ $\\left|\\frac{\\Delta \\Phi}{\\Delta t}\\right| = 2 \\cdot 10^{-4}$ Wb/s. Độ lớn suất điện động cảm ứng xuất hiện trong cuộn dây là:",
+      "options": [
+        "$10$ mV",
+        "$100$ mV",
+        "$1$ V",
+        "$0,01$ mV"
+      ],
+      "correctAnswer": "$100$ mV",
+      "solution": "Độ lớn suất điện động cảm ứng xuất hiện trong cuộn dây: $|e_c| = N \\cdot \\left|\\frac{\\Delta \\Phi}{\\Delta t}\\right| = 500 \\cdot 2 \\cdot 10^{-4} = 0,1 V = 100$ mV.",
+      "points": 0.5,
+      "chapterName": "chương 3: vật lý từ trường"
+    },
+    {
+      "id": "5348431a-f37c-46d5-8ba7-ca71c0ef291b",
+      "index": 18,
+      "type": "mcq",
+      "level": "VD",
+      "text": "Đế sạc không dây hoạt động ở điện áp xoay chiều $U_1 = 220$ V với cuộn sơ cấp có $N_1 = 440$ vòng. Cuộn thứ cấp gắn ở mặt sau điện thoại có $N_2 = 20$ vòng. Giả sử hao phí từ thông không đáng kể, điện áp hiệu dụng xoay chiều xuất hiện ở hai đầu cuộn thứ cấp trong điện thoại là:",
+      "options": [
+        "$5$ V",
+        "$10$ V",
+        "$20$ V",
+        "$12$ V"
+      ],
+      "correctAnswer": "$10$ V",
+      "solution": "Áp dụng công thức máy biến áp: $U_2 = U_1 \\cdot \\frac{N_2}{N_1} = 220 \\cdot \\frac{20}{440} = 10$ V.",
+      "points": 0.5,
+      "chapterName": "chương 3: vật lý từ trường"
+    },
+    {
+      "id": "5e9b3ef7-cc56-4dce-8e18-b9af6d93af70",
+      "index": 19,
+      "type": "mcq",
+      "level": "VD",
+      "text": "Người ta dùng một máy biến áp lí tưởng để thay đổi điện áp xoay chiều. Giữ nguyên điện áp hiệu dụng ở cuộn sơ cấp $U_1$. Khi quấn thêm vào cuộn thứ cấp $n$ vòng dây thì điện áp hiệu dụng hai đầu cuộn thứ cấp thu được là $U$. Nếu quấn thêm vào cuộn thứ cấp $3n$ vòng dây thì điện áp hiệu dụng hai đầu cuộn thứ cấp là $2U$. Nếu không quấn thêm vòng dây nào vào cuộn thứ cấp thì điện áp hiệu dụng hai đầu cuộn thứ cấp ban đầu bằng bao nhiêu theo $U$?",
+      "options": [
+        "$0,25 U$",
+        "$0,5 U$",
+        "$0,75 U$",
+        "$1,5 U$"
+      ],
+      "correctAnswer": "$0,5 U$",
+      "solution": "Gọi $N_2$ là số vòng dây thứ cấp ban đầu.\nLần 1: $U = U_1 \\frac{N_2 + n}{N_1}$\nLần 2: $2U = U_1 \\frac{N_2 + 3n}{N_1}$\nLập tỉ số Lần 2 / Lần 1: $\\frac{2U}{U} = \\frac{N_2 + 3n}{N_2 + n} = 2 \\Rightarrow N_2 + 3n = 2N_2 + 2n \\Rightarrow N_2 = n$.\nThay $N_2 = n$ vào Lần 1: $U = U_1 \\frac{n + n}{N_1} = U_1 \\frac{2n}{N_1}$.\nĐiện áp thứ cấp ban đầu chưa quấn thêm: $U_2 = U_1 \\frac{N_2}{N_1} = U_1 \\frac{n}{N_1} = \\frac{U}{2} = 0,5 U$.",
+      "points": 0.5,
+      "chapterName": "chương 3: vật lý từ trường"
+    },
+    {
+      "id": "3cca7e28-a15f-4562-b291-6a1fceb74dc2",
+      "index": 20,
+      "type": "mcq",
+      "level": "VD",
+      "text": "Một tấm kim loại hình chữ nhật khối lượng $m = 50$ g được thả rơi thẳng đứng trong từ trường đều. Trong quá trình tấm kim loại chuyển động vào từ trường, dòng điện Foucault xuất hiện sinh ra lực từ $F_t$ cản trở chuyển động có độ lớn tỉ lệ thuận với vận tốc $v$ theo công thức $F_t = k \\cdot v$ (với hệ số cản $k = 0,25 N\\cdot$ s/m). Lấy $g = 10 m/s^2$. Vận tốc rơi cực đại (vận tốc giới hạn) mà tấm kim loại đạt được trong từ trường là:",
+      "options": [
+        "$1,0$ m/s",
+        "$2,0$ m/s",
+        "$4,0$ m/s",
+        "$0,5$ m/s"
+      ],
+      "correctAnswer": "$2,0$ m/s",
+      "solution": "Tấm kim loại chịu tác dụng của trọng lực $P = m \\cdot g$ hướng xuống và lực hãm Foucault $F_t = k \\cdot v$ hướng lên.\nKhi tấm kim loại đạt vận tốc cực đại $v_{\\max}$, gia tốc $a = 0$, lực hãm từ cân bằng với trọng lực:\n$F_t = P \\Rightarrow k \\cdot v_{\\max} = m \\cdot g$\n$\\Rightarrow v_{\\max} = \\frac{m \\cdot g}{k} = \\frac{0,05 \\cdot 10}{0,25} = \\frac{0,5}{0,25} = 2,0$ m/s.",
+      "points": 0.5,
+      "chapterName": "chương 3: vật lý từ trường"
+    }
+  ]
+}</script>
+  <script id="edusync-runtime-data" type="application/json">{"examId":"00068e84-d04d-41b0-bf06-53d4d1aa6a70","title":"Ứng Dụng HTCUĐT","subject":"Vật Lý","grade":"12","category":"chương 3: vật lý từ trường","durationMinutes":20,"maxScore":10,"shuffleQuestions":false,"shuffleOptions":false,"blocks":[{"blockId":"single_cf34fcb0-38a9-49c3-bfae-6454174e2f57_0","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"cf34fcb0-38a9-49c3-bfae-6454174e2f57","type":"mcq","level":"B","chapterName":"chương 3: vật lý từ trường","points":0.5,"textHtml":"Hoạt động của máy biến áp dựa trên hiện tượng vật lý nào sau đây?","rawText":"Hoạt động của máy biến áp dựa trên hiện tượng vật lý nào sau đây?","ownImageUrl":"","optionsHtml":["Hiện tượng tự cảm.","Hiện tượng cảm ứng điện từ.","Hiện tượng nhiệt điện.","Hiện tượng cộng hưởng cơ."],"optionsRaw":["Hiện tượng tự cảm.","Hiện tượng cảm ứng điện từ.","Hiện tượng nhiệt điện.","Hiện tượng cộng hưởng cơ."],"correctIndex":1,"correctAnswer":"Hiện tượng cảm ứng điện từ.","subQuestions":[],"solutionHtml":"Theo sách giáo khoa, hoạt động của máy biến áp dựa trên hiện tượng cảm ứng điện từ. Dòng điện xoay chiều chạy trong cuộn sơ cấp gây ra từ thông biến thiên qua cuộn thứ cấp, làm xuất hiện suất điện động cảm ứng xoay chiều ở cuộn thứ cấp.","rawSolution":"Theo sách giáo khoa, hoạt động của máy biến áp dựa trên hiện tượng cảm ứng điện từ. Dòng điện xoay chiều chạy trong cuộn sơ cấp gây ra từ thông biến thiên qua cuộn thứ cấp, làm xuất hiện suất điện động cảm ứng xoay chiều ở cuộn thứ cấp."}]},{"blockId":"single_671134be-5c31-42c6-868b-9d3192226f72_1","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"671134be-5c31-42c6-868b-9d3192226f72","type":"mcq","level":"B","chapterName":"chương 3: vật lý từ trường","points":0.5,"textHtml":"Cấu tạo đơn giản của máy biến áp gồm những bộ phận chính nào?","rawText":"Cấu tạo đơn giản của máy biến áp gồm những bộ phận chính nào?","ownImageUrl":"","optionsHtml":["Hai cuộn dây có số vòng bằng nhau quấn trên hai lõi sắt rời.","Một cuộn dây duy nhất quấn xung quanh lõi đồng đặc.","Hai cuộn dây có số vòng khác nhau quấn trên một lõi kín (lõi biến áp).","Hai thanh nam châm vĩnh cửu đặt song song với cuộn dây."],"optionsRaw":["Hai cuộn dây có số vòng bằng nhau quấn trên hai lõi sắt rời.","Một cuộn dây duy nhất quấn xung quanh lõi đồng đặc.","Hai cuộn dây có số vòng khác nhau quấn trên một lõi kín (lõi biến áp).","Hai thanh nam châm vĩnh cửu đặt song song với cuộn dây."],"correctIndex":2,"correctAnswer":"Hai cuộn dây có số vòng khác nhau quấn trên một lõi kín (lõi biến áp).","subQuestions":[],"solutionHtml":"Máy biến áp gồm hai cuộn dây có số vòng khác nhau quấn trên một lõi kín (lõi biến áp). Lõi thường làm bằng các lá sắt hoặc thép pha silicon ghép cách điện với nhau.","rawSolution":"Máy biến áp gồm hai cuộn dây có số vòng khác nhau quấn trên một lõi kín (lõi biến áp). Lõi thường làm bằng các lá sắt hoặc thép pha silicon ghép cách điện với nhau."}]},{"blockId":"single_2c760fcb-576c-4b68-8ae6-81a9532cfbe3_2","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"2c760fcb-576c-4b68-8ae6-81a9532cfbe3","type":"mcq","level":"B","chapterName":"chương 3: vật lý từ trường","points":0.5,"textHtml":"Để giảm hao phí điện năng do tỏa nhiệt của dòng điện Foucault trong lõi máy biến áp, người ta làm thế nào?","rawText":"Để giảm hao phí điện năng do tỏa nhiệt của dòng điện Foucault trong lõi máy biến áp, người ta làm thế nào?","ownImageUrl":"","optionsHtml":["Dùng lõi thép liền khối có khối lượng lớn.","Dùng những lá thép pha silicon mỏng có phủ lớp sơn cách điện ghép sát với nhau.","Đặt lõi sắt vuông góc với các đường sức từ.","Tăng dòng điện xoay chiều đi qua cuộn sơ cấp."],"optionsRaw":["Dùng lõi thép liền khối có khối lượng lớn.","Dùng những lá thép pha silicon mỏng có phủ lớp sơn cách điện ghép sát với nhau.","Đặt lõi sắt vuông góc với các đường sức từ.","Tăng dòng điện xoay chiều đi qua cuộn sơ cấp."],"correctIndex":1,"correctAnswer":"Dùng những lá thép pha silicon mỏng có phủ lớp sơn cách điện ghép sát với nhau.","subQuestions":[],"solutionHtml":"Để giảm tác hại của dòng điện Foucault trong máy biến áp, người ta không dùng lõi biến áp liền khối mà dùng các lá thép pha silicon mỏng có phủ lớp sơn cách điện ghép sát với nhau và đặt song song với đường sức từ nhằm tăng điện trở đối với dòng Foucault.","rawSolution":"Để giảm tác hại của dòng điện Foucault trong máy biến áp, người ta không dùng lõi biến áp liền khối mà dùng các lá thép pha silicon mỏng có phủ lớp sơn cách điện ghép sát với nhau và đặt song song với đường sức từ nhằm tăng điện trở đối với dòng Foucault."}]},{"blockId":"single_61647fe6-2174-455f-9b26-7fec7814db02_3","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"61647fe6-2174-455f-9b26-7fec7814db02","type":"mcq","level":"B","chapterName":"chương 3: vật lý từ trường","points":0.5,"textHtml":"Trong thiết bị sạc điện thoại không dây, cuộn dây được nối với nguồn điện xoay chiều ở đế sạc đóng vai trò như:","rawText":"Trong thiết bị sạc điện thoại không dây, cuộn dây được nối với nguồn điện xoay chiều ở đế sạc đóng vai trò như:","ownImageUrl":"","optionsHtml":["Cuộn thứ cấp của máy biến áp.","Cuộn sơ cấp của máy biến áp.","Nam châm vĩnh cửu.","Hộp cộng hưởng âm thanh."],"optionsRaw":["Cuộn thứ cấp của máy biến áp.","Cuộn sơ cấp của máy biến áp.","Nam châm vĩnh cửu.","Hộp cộng hưởng âm thanh."],"correctIndex":1,"correctAnswer":"Cuộn sơ cấp của máy biến áp.","subQuestions":[],"solutionHtml":"Ở sạc không dây, cuộn dây được nối với nguồn điện xoay chiều ở đế sạc đóng vai trò như cuộn sơ cấp. Cuộn dây phía sau điện thoại nối với pin đóng vai trò như cuộn thứ cấp.","rawSolution":"Ở sạc không dây, cuộn dây được nối với nguồn điện xoay chiều ở đế sạc đóng vai trò như cuộn sơ cấp. Cuộn dây phía sau điện thoại nối với pin đóng vai trò như cuộn thứ cấp."}]},{"blockId":"single_d40711e8-2a69-419f-a1b8-c3ae9e9795fe_4","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"d40711e8-2a69-419f-a1b8-c3ae9e9795fe","type":"mcq","level":"B","chapterName":"chương 3: vật lý từ trường","points":0.5,"textHtml":"Dây đàn của đàn ghi ta điện bắt buộc phải làm bằng vật liệu gì để thiết bị cảm ứng hoạt động được?","rawText":"Dây đàn của đàn ghi ta điện bắt buộc phải làm bằng vật liệu gì để thiết bị cảm ứng hoạt động được?","ownImageUrl":"","optionsHtml":["Dây nhựa nilon.","Dây tơ tằm.","Dây thép.","Dây đồng nguyên chất."],"optionsRaw":["Dây nhựa nilon.","Dây tơ tằm.","Dây thép.","Dây đồng nguyên chất."],"correctIndex":2,"correctAnswer":"Dây thép.","subQuestions":[],"solutionHtml":"Vì dây đàn ghi ta điện phải làm bằng thép nên đoạn dây đàn nằm sát ngay bên trên nam châm của cuộn dây cảm ứng mới bị từ hóa và trở thành một nam châm.","rawSolution":"Vì dây đàn ghi ta điện phải làm bằng thép nên đoạn dây đàn nằm sát ngay bên trên nam châm của cuộn dây cảm ứng mới bị từ hóa và trở thành một nam châm."}]},{"blockId":"single_09231e09-5f77-4891-b09f-2ce0922d41c2_5","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"09231e09-5f77-4891-b09f-2ce0922d41c2","type":"mcq","level":"B","chapterName":"chương 3: vật lý từ trường","points":0.5,"textHtml":"Dòng điện Foucault (Phu-cô) là dòng điện cảm ứng được sinh ra khi nào?","rawText":"Dòng điện Foucault (Phu-cô) là dòng điện cảm ứng được sinh ra khi nào?","ownImageUrl":"","optionsHtml":["Một dây dẫn mảnh được nối với pin một chiều.","Một khối vật dẫn chuyển động trong từ trường hoặc đặt trong từ trường biến thiên theo thời gian.","Điện áp một chiều không đổi đặt vào hai đầu cuộn dây cảm ứng.","Hai điện tích điểm đặt cố định gần nhau trong chân không."],"optionsRaw":["Một dây dẫn mảnh được nối với pin một chiều.","Một khối vật dẫn chuyển động trong từ trường hoặc đặt trong từ trường biến thiên theo thời gian.","Điện áp một chiều không đổi đặt vào hai đầu cuộn dây cảm ứng.","Hai điện tích điểm đặt cố định gần nhau trong chân không."],"correctIndex":1,"correctAnswer":"Một khối vật dẫn chuyển động trong từ trường hoặc đặt trong từ trường biến thiên theo thời gian.","subQuestions":[],"solutionHtml":"Dòng điện cảm ứng được sinh ra ở trong khối vật dẫn khi vật dẫn chuyển động trong từ trường hay được đặt trong từ trường biến thiên theo thời gian gọi là dòng điện Foucault.","rawSolution":"Dòng điện cảm ứng được sinh ra ở trong khối vật dẫn khi vật dẫn chuyển động trong từ trường hay được đặt trong từ trường biến thiên theo thời gian gọi là dòng điện Foucault."}]},{"blockId":"single_7c380bd9-fe76-4f59-8e0a-6dd558c0a120_6","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"7c380bd9-fe76-4f59-8e0a-6dd558c0a120","type":"mcq","level":"B","chapterName":"chương 3: vật lý từ trường","points":0.5,"textHtml":"Đặc tính chung của dòng điện Foucault trong khối vật dẫn là gì?","rawText":"Đặc tính chung của dòng điện Foucault trong khối vật dẫn là gì?","ownImageUrl":"","optionsHtml":["Luôn chạy theo đường thẳng từ cực dương sang cực âm.","Có tính chất xoáy, là các đường cong kín trong khối vật dẫn.","Có cường độ không đổi theo thời gian.","Không gây ra bất kỳ tác dụng nhiệt nào."],"optionsRaw":["Luôn chạy theo đường thẳng từ cực dương sang cực âm.","Có tính chất xoáy, là các đường cong kín trong khối vật dẫn.","Có cường độ không đổi theo thời gian.","Không gây ra bất kỳ tác dụng nhiệt nào."],"correctIndex":1,"correctAnswer":"Có tính chất xoáy, là các đường cong kín trong khối vật dẫn.","subQuestions":[],"solutionHtml":"Đặc tính chung của các dòng điện Foucault là tính chất xoáy. Nói cách khác, các dòng điện Foucault là các đường cong kín trong khối vật dẫn.","rawSolution":"Đặc tính chung của các dòng điện Foucault là tính chất xoáy. Nói cách khác, các dòng điện Foucault là các đường cong kín trong khối vật dẫn."}]},{"blockId":"single_7528ae89-5955-4166-b359-083f1683a358_7","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"7528ae89-5955-4166-b359-083f1683a358","type":"mcq","level":"B","chapterName":"chương 3: vật lý từ trường","points":0.5,"textHtml":"Thiết bị hoặc ứng dụng nào sau đây KHÔNG dựa trên hiện tượng dòng điện Foucault?","rawText":"Thiết bị hoặc ứng dụng nào sau đây KHÔNG dựa trên hiện tượng dòng điện Foucault?","ownImageUrl":"","optionsHtml":["Bếp từ.","Phanh điện từ.","Luyện kim (lò nấu kim loại).","Đàn ghi ta cơ truyền thống."],"optionsRaw":["Bếp từ.","Phanh điện từ.","Luyện kim (lò nấu kim loại).","Đàn ghi ta cơ truyền thống."],"correctIndex":3,"correctAnswer":"Đàn ghi ta cơ truyền thống.","subQuestions":[],"solutionHtml":"Dòng điện Foucault được ứng dụng trong luyện kim, làm đệm từ trường, chế tạo bếp từ, đồng hồ đo điện, phanh điện từ... Đàn ghi ta cơ truyền thống phát âm bằng hộp cộng hưởng cơ học, không ứng dụng dòng Foucault.","rawSolution":"Dòng điện Foucault được ứng dụng trong luyện kim, làm đệm từ trường, chế tạo bếp từ, đồng hồ đo điện, phanh điện từ... Đàn ghi ta cơ truyền thống phát âm bằng hộp cộng hưởng cơ học, không ứng dụng dòng Foucault."}]},{"blockId":"single_b15c0bb2-f1f6-4b30-a13b-fcdb312c903b_8","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"b15c0bb2-f1f6-4b30-a13b-fcdb312c903b","type":"mcq","level":"H","chapterName":"chương 3: vật lý từ trường","points":0.5,"textHtml":"Tại sao khi đặt mặt sau của điện thoại lên đế sạc không dây thì pin điện thoại lại được sạc?","rawText":"Tại sao khi đặt mặt sau của điện thoại lên đế sạc không dây thì pin điện thoại lại được sạc?","ownImageUrl":"","optionsHtml":["Do dòng điện một chiều ở đế sạc chạy trực tiếp qua vỏ điện thoại vào pin.","Do cuộn dây ở đế sạc có dòng điện xoay chiều biến thiên sinh ra từ thông biến thiên, làm xuất hiện suất điện động cảm ứng ở cuộn dây trong điện thoại để sạc pin.","Do ma sát nhiệt giữa mặt sạc và mặt sau điện thoại sinh ra điện tích.","Do nam châm vĩnh cửu ở đế sạc hút các electron từ pin điện thoại."],"optionsRaw":["Do dòng điện một chiều ở đế sạc chạy trực tiếp qua vỏ điện thoại vào pin.","Do cuộn dây ở đế sạc có dòng điện xoay chiều biến thiên sinh ra từ thông biến thiên, làm xuất hiện suất điện động cảm ứng ở cuộn dây trong điện thoại để sạc pin.","Do ma sát nhiệt giữa mặt sạc và mặt sau điện thoại sinh ra điện tích.","Do nam châm vĩnh cửu ở đế sạc hút các electron từ pin điện thoại."],"correctIndex":1,"correctAnswer":"Do cuộn dây ở đế sạc có dòng điện xoay chiều biến thiên sinh ra từ thông biến thiên, làm xuất hiện suất điện động cảm ứng ở cuộn dây trong điện thoại để sạc pin.","subQuestions":[],"solutionHtml":"Dòng điện xoay chiều qua cuộn dây của sạc biến thiên sẽ sinh ra từ thông biến thiên qua cuộn dây ở điện thoại, làm xuất hiện suất điện động cảm ứng trong cuộn dây này để sạc pin điện thoại.","rawSolution":"Dòng điện xoay chiều qua cuộn dây của sạc biến thiên sẽ sinh ra từ thông biến thiên qua cuộn dây ở điện thoại, làm xuất hiện suất điện động cảm ứng trong cuộn dây này để sạc pin điện thoại."}]},{"blockId":"single_5de08f78-e7fd-4d67-b68a-79cd212886fc_9","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"5de08f78-e7fd-4d67-b68a-79cd212886fc","type":"mcq","level":"H","chapterName":"chương 3: vật lý từ trường","points":0.5,"textHtml":"Đàn ghi ta điện có thùng đàn đặc và không có hộp cộng hưởng nhưng ta vẫn nghe được âm thanh phát ra từ loa. Giải thích nguyên nhân?","rawText":"Đàn ghi ta điện có thùng đàn đặc và không có hộp cộng hưởng nhưng ta vẫn nghe được âm thanh phát ra từ loa. Giải thích nguyên nhân?","ownImageUrl":"","optionsHtml":["Do dây đàn đập trực tiếp vào mặt gỗ tạo ra tiếng vang lớn.","Dao động của dây đàn thép làm biến thiên từ thông qua cuộn dây cảm ứng, sinh dòng điện cảm ứng cùng tần số âm đưa tới máy tăng âm rồi đến loa.","Do loa tự phát ra âm thanh ngẫu nhiên không phụ thuộc vào dây đàn.","Do thân đàn bằng kim loại tự khuếch đại âm thanh."],"optionsRaw":["Do dây đàn đập trực tiếp vào mặt gỗ tạo ra tiếng vang lớn.","Dao động của dây đàn thép làm biến thiên từ thông qua cuộn dây cảm ứng, sinh dòng điện cảm ứng cùng tần số âm đưa tới máy tăng âm rồi đến loa.","Do loa tự phát ra âm thanh ngẫu nhiên không phụ thuộc vào dây đàn.","Do thân đàn bằng kim loại tự khuếch đại âm thanh."],"correctIndex":1,"correctAnswer":"Dao động của dây đàn thép làm biến thiên từ thông qua cuộn dây cảm ứng, sinh dòng điện cảm ứng cùng tần số âm đưa tới máy tăng âm rồi đến loa.","subQuestions":[],"solutionHtml":"Khi gảy dây đàn thép dao động, từ trường của dây đàn gây ra biến thiên từ thông qua cuộn dây cảm ứng bên dưới, sinh dòng cảm ứng cùng tần số dao động âm. Dòng điện này truyền tới máy tăng âm rồi đến loa.","rawSolution":"Khi gảy dây đàn thép dao động, từ trường của dây đàn gây ra biến thiên từ thông qua cuộn dây cảm ứng bên dưới, sinh dòng cảm ứng cùng tần số dao động âm. Dòng điện này truyền tới máy tăng âm rồi đến loa."}]},{"blockId":"single_974b8580-0fb9-4f91-abe3-aca81395c778_10","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"974b8580-0fb9-4f91-abe3-aca81395c778","type":"mcq","level":"H","chapterName":"chương 3: vật lý từ trường","points":0.5,"textHtml":"Dựa vào biểu thức suất điện động cảm ứng $e_c = -N \\frac{\\Delta \\Phi}{\\Delta t}$, hãy giải thích vì sao khi gảy dây đàn ghi ta điện mạnh hơn thì âm phát ra từ loa lại to hơn?","rawText":"Dựa vào biểu thức suất điện động cảm ứng $e_c = -N \\frac{\\Delta \\Phi}{\\Delta t}$, hãy giải thích vì sao khi gảy dây đàn ghi ta điện mạnh hơn thì âm phát ra từ loa lại to hơn?","ownImageUrl":"","optionsHtml":["Gảy mạnh làm điện trở cuộn dây giảm đi.","Gảy mạnh làm tần số dao động của dây đàn tăng lên gấp đôi.","Gảy mạnh làm biên độ dao động dây đàn lớn hơn, tốc độ biến thiên từ thông $\\frac{\\Delta \\Phi}{\\Delta t}$ lớn hơn nên độ lớn suất điện động cảm ứng lớn hơn.","Gảy mạnh làm đổi chiều cực từ của nam châm vĩnh cửu liên tục."],"optionsRaw":["Gảy mạnh làm điện trở cuộn dây giảm đi.","Gảy mạnh làm tần số dao động của dây đàn tăng lên gấp đôi.","Gảy mạnh làm biên độ dao động dây đàn lớn hơn, tốc độ biến thiên từ thông $\\frac{\\Delta \\Phi}{\\Delta t}$ lớn hơn nên độ lớn suất điện động cảm ứng lớn hơn.","Gảy mạnh làm đổi chiều cực từ của nam châm vĩnh cửu liên tục."],"correctIndex":2,"correctAnswer":"Gảy mạnh làm biên độ dao động dây đàn lớn hơn, tốc độ biến thiên từ thông $\\frac{\\Delta \\Phi}{\\Delta t}$ lớn hơn nên độ lớn suất điện động cảm ứng lớn hơn.","subQuestions":[],"solutionHtml":"Khi gảy dây đàn mạnh, biên độ dao động của dây lớn, dịch chuyển nhanh làm tốc độ biến thiên từ thông $\\frac{\\Delta \\Phi}{\\Delta t}$ tăng lên. Suất điện động cảm ứng $e_c$ sinh ra lớn hơn, làm dòng điện tín hiệu mạnh hơn và âm phát ra từ loa to hơn.","rawSolution":"Khi gảy dây đàn mạnh, biên độ dao động của dây lớn, dịch chuyển nhanh làm tốc độ biến thiên từ thông $\\frac{\\Delta \\Phi}{\\Delta t}$ tăng lên. Suất điện động cảm ứng $e_c$ sinh ra lớn hơn, làm dòng điện tín hiệu mạnh hơn và âm phát ra từ loa to hơn."}]},{"blockId":"single_996edd84-eeb0-42ab-8e94-7dbb71e293e8_11","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"996edd84-eeb0-42ab-8e94-7dbb71e293e8","type":"mcq","level":"H","chapterName":"chương 3: vật lý từ trường","points":0.5,"textHtml":"Trong thí nghiệm dao động của tấm kim loại K giữa hai cực của nam châm, nếu thay tấm kim loại liền khối bằng tấm kim loại có xẻ các rãnh thì tấm kim loại sẽ dao động như thế nào?","rawText":"Trong thí nghiệm dao động của tấm kim loại K giữa hai cực của nam châm, nếu thay tấm kim loại liền khối bằng tấm kim loại có xẻ các rãnh thì tấm kim loại sẽ dao động như thế nào?","ownImageUrl":"","optionsHtml":["Dừng lại nhanh hơn tấm liền khối.","Dao động được lâu hơn tấm liền khối.","Dừng lại ngay lập tức không dao động được.","Dao động với biên độ tăng dần liên tục."],"optionsRaw":["Dừng lại nhanh hơn tấm liền khối.","Dao động được lâu hơn tấm liền khối.","Dừng lại ngay lập tức không dao động được.","Dao động với biên độ tăng dần liên tục."],"correctIndex":1,"correctAnswer":"Dao động được lâu hơn tấm liền khối.","subQuestions":[],"solutionHtml":"Tấm kim loại có rãnh xẻ sẽ dao động lâu hơn vì các rãnh xẻ làm tăng điện trở của tấm kim loại đối với dòng điện Foucault, khiến cường độ dòng Foucault giảm đi, do đó lực cản từ hãm chuyển động giảm.","rawSolution":"Tấm kim loại có rãnh xẻ sẽ dao động lâu hơn vì các rãnh xẻ làm tăng điện trở của tấm kim loại đối với dòng điện Foucault, khiến cường độ dòng Foucault giảm đi, do đó lực cản từ hãm chuyển động giảm."}]},{"blockId":"single_6846862c-7cf0-4887-8820-3c7b4fbb904e_12","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"6846862c-7cf0-4887-8820-3c7b4fbb904e","type":"mcq","level":"H","chapterName":"chương 3: vật lý từ trường","points":0.5,"textHtml":"Mối liên hệ giữa điện áp hiệu dụng $U_1, U_2$ và số vòng dây $N_1, N_2$ ở hai cuộn dây của một máy biến áp lí tưởng là:","rawText":"Mối liên hệ giữa điện áp hiệu dụng $U_1, U_2$ và số vòng dây $N_1, N_2$ ở hai cuộn dây của một máy biến áp lí tưởng là:","ownImageUrl":"","optionsHtml":["$\\frac{U_1}{U_2} = \\frac{N_2}{N_1}$","$\\frac{U_1}{U_2} = \\frac{N_1}{N_2}$","$U_1 \\cdot U_2 = N_1 \\cdot N_2$","$U_1 + U_2 = N_1 + N_2$"],"optionsRaw":["$\\frac{U_1}{U_2} = \\frac{N_2}{N_1}$","$\\frac{U_1}{U_2} = \\frac{N_1}{N_2}$","$U_1 \\cdot U_2 = N_1 \\cdot N_2$","$U_1 + U_2 = N_1 + N_2$"],"correctIndex":1,"correctAnswer":"$\\frac{U_1}{U_2} = \\frac{N_1}{N_2}$","subQuestions":[],"solutionHtml":"Theo công thức máy biến áp lí tưởng: $\\frac{U_1}{U_2} = \\frac{N_1}{N_2}$. Điện áp hiệu dụng hai đầu mỗi cuộn dây tỉ lệ thuận với số vòng dây của cuộn đó.","rawSolution":"Theo công thức máy biến áp lí tưởng: $\\frac{U_1}{U_2} = \\frac{N_1}{N_2}$. Điện áp hiệu dụng hai đầu mỗi cuộn dây tỉ lệ thuận với số vòng dây của cuộn đó."}]},{"blockId":"single_99dbea3b-3639-4472-999b-45e8c0a4a4dc_13","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"99dbea3b-3639-4472-999b-45e8c0a4a4dc","type":"mcq","level":"H","chapterName":"chương 3: vật lý từ trường","points":0.5,"textHtml":"Một máy biến áp lí tưởng có cuộn sơ cấp $N_1 = 1000$ vòng, cuộn thứ cấp $N_2 = 200$ vòng. Đặt vào hai đầu cuộn sơ cấp điện áp hiệu dụng $U_1 = 220$ V. Điện áp hiệu dụng hai đầu cuộn thứ cấp $U_2$ để hở là:","rawText":"Một máy biến áp lí tưởng có cuộn sơ cấp $N_1 = 1000$ vòng, cuộn thứ cấp $N_2 = 200$ vòng. Đặt vào hai đầu cuộn sơ cấp điện áp hiệu dụng $U_1 = 220$ V. Điện áp hiệu dụng hai đầu cuộn thứ cấp $U_2$ để hở là:","ownImageUrl":"","optionsHtml":["$1100$ V","$44$ V","$440$ V","$22$ V"],"optionsRaw":["$1100$ V","$44$ V","$440$ V","$22$ V"],"correctIndex":1,"correctAnswer":"$44$ V","subQuestions":[],"solutionHtml":"Áp dụng công thức máy biến áp: $\\frac{U_1}{U_2} = \\frac{N_1}{N_2} \\Rightarrow U_2 = U_1 \\cdot \\frac{N_2}{N_1} = 220 \\cdot \\frac{200}{1000} = 44$ V.","rawSolution":"Áp dụng công thức máy biến áp: $\\frac{U_1}{U_2} = \\frac{N_1}{N_2} \\Rightarrow U_2 = U_1 \\cdot \\frac{N_2}{N_1} = 220 \\cdot \\frac{200}{1000} = 44$ V."}]},{"blockId":"single_43b071ef-cefd-46b4-8bda-ec441c00f139_14","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"43b071ef-cefd-46b4-8bda-ec441c00f139","type":"mcq","level":"H","chapterName":"chương 3: vật lý từ trường","points":0.5,"textHtml":"Tác hại chính của dòng điện Foucault trong các thiết bị điện như máy biến áp là gì?","rawText":"Tác hại chính của dòng điện Foucault trong các thiết bị điện như máy biến áp là gì?","ownImageUrl":"","optionsHtml":["Làm tăng điện áp ở cuộn thứ cấp lên quá cao.","Tỏa nhiệt làm nóng lõi thiết bị, gây hao phí điện năng.","Làm giảm số vòng dây của cuộn sơ cấp.","Làm mất đi từ trường của nam châm vĩnh cửu."],"optionsRaw":["Làm tăng điện áp ở cuộn thứ cấp lên quá cao.","Tỏa nhiệt làm nóng lõi thiết bị, gây hao phí điện năng.","Làm giảm số vòng dây của cuộn sơ cấp.","Làm mất đi từ trường của nam châm vĩnh cửu."],"correctIndex":1,"correctAnswer":"Tỏa nhiệt làm nóng lõi thiết bị, gây hao phí điện năng.","subQuestions":[],"solutionHtml":"Trong máy biến áp, tác dụng tỏa nhiệt của dòng điện Foucault làm lõi biến áp nóng lên, gây tổn hao năng lượng dưới dạng nhiệt năng (hao phí điện năng).","rawSolution":"Trong máy biến áp, tác dụng tỏa nhiệt của dòng điện Foucault làm lõi biến áp nóng lên, gây tổn hao năng lượng dưới dạng nhiệt năng (hao phí điện năng)."}]},{"blockId":"single_9cb6dae9-1fd9-4a7e-a64f-27545aa9a769_15","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"9cb6dae9-1fd9-4a7e-a64f-27545aa9a769","type":"mcq","level":"VD","chapterName":"chương 3: vật lý từ trường","points":0.5,"textHtml":"Một máy biến áp lí tưởng có cuộn sơ cấp $N_1 = 1200$ vòng, cuộn thứ cấp $N_2 = 300$ vòng. Khi điện áp hiệu dụng ở cuộn sơ cấp là $U_1 = 240$ V, điện áp hiệu dụng thứ cấp là $U_2 = 60$ V. Để điện áp thứ cấp tăng lên thành $120$ V thì cần quấn thêm vào cuộn thứ cấp bao nhiêu vòng dây?","rawText":"Một máy biến áp lí tưởng có cuộn sơ cấp $N_1 = 1200$ vòng, cuộn thứ cấp $N_2 = 300$ vòng. Khi điện áp hiệu dụng ở cuộn sơ cấp là $U_1 = 240$ V, điện áp hiệu dụng thứ cấp là $U_2 = 60$ V. Để điện áp thứ cấp tăng lên thành $120$ V thì cần quấn thêm vào cuộn thứ cấp bao nhiêu vòng dây?","ownImageUrl":"","optionsHtml":["$300$ vòng.","$600$ vòng.","$150$ vòng.","$200$ vòng."],"optionsRaw":["$300$ vòng.","$600$ vòng.","$150$ vòng.","$200$ vòng."],"correctIndex":0,"correctAnswer":"$300$ vòng.","subQuestions":[],"solutionHtml":"Để điện áp thứ cấp mới là $U_2&#39; = 120$ V, số vòng dây cuộn thứ cấp cần là $N_2&#39; = N_1 \\cdot \\frac{U_2&#39;}{U_1} = 1200 \\cdot \\frac{120}{240} = 600$ vòng. Số vòng dây cần quấn thêm là $\\Delta N_2 = N_2&#39; - N_2 = 600 - 300 = 300$ vòng.","rawSolution":"Để điện áp thứ cấp mới là $U_2' = 120$ V, số vòng dây cuộn thứ cấp cần là $N_2' = N_1 \\cdot \\frac{U_2'}{U_1} = 1200 \\cdot \\frac{120}{240} = 600$ vòng. Số vòng dây cần quấn thêm là $\\Delta N_2 = N_2' - N_2 = 600 - 300 = 300$ vòng."}]},{"blockId":"single_23dca192-d833-4338-bafc-6b54abfd2377_16","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"23dca192-d833-4338-bafc-6b54abfd2377","type":"mcq","level":"VD","chapterName":"chương 3: vật lý từ trường","points":0.5,"textHtml":"Một cuộn dây cảm ứng trong đàn ghi ta điện gồm $N = 500$ vòng dây. Khi gảy dây đàn thép, từ thông qua mỗi vòng dây biến thiên theo thời gian với tốc độ $\\left|\\frac{\\Delta \\Phi}{\\Delta t}\\right| = 2 \\cdot 10^{-4}$ Wb/s. Độ lớn suất điện động cảm ứng xuất hiện trong cuộn dây là:","rawText":"Một cuộn dây cảm ứng trong đàn ghi ta điện gồm $N = 500$ vòng dây. Khi gảy dây đàn thép, từ thông qua mỗi vòng dây biến thiên theo thời gian với tốc độ $\\left|\\frac{\\Delta \\Phi}{\\Delta t}\\right| = 2 \\cdot 10^{-4}$ Wb/s. Độ lớn suất điện động cảm ứng xuất hiện trong cuộn dây là:","ownImageUrl":"","optionsHtml":["$10$ mV","$100$ mV","$1$ V","$0,01$ mV"],"optionsRaw":["$10$ mV","$100$ mV","$1$ V","$0,01$ mV"],"correctIndex":1,"correctAnswer":"$100$ mV","subQuestions":[],"solutionHtml":"Độ lớn suất điện động cảm ứng xuất hiện trong cuộn dây: $|e_c| = N \\cdot \\left|\\frac{\\Delta \\Phi}{\\Delta t}\\right| = 500 \\cdot 2 \\cdot 10^{-4} = 0,1 V = 100$ mV.","rawSolution":"Độ lớn suất điện động cảm ứng xuất hiện trong cuộn dây: $|e_c| = N \\cdot \\left|\\frac{\\Delta \\Phi}{\\Delta t}\\right| = 500 \\cdot 2 \\cdot 10^{-4} = 0,1 V = 100$ mV."}]},{"blockId":"single_5348431a-f37c-46d5-8ba7-ca71c0ef291b_17","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"5348431a-f37c-46d5-8ba7-ca71c0ef291b","type":"mcq","level":"VD","chapterName":"chương 3: vật lý từ trường","points":0.5,"textHtml":"Đế sạc không dây hoạt động ở điện áp xoay chiều $U_1 = 220$ V với cuộn sơ cấp có $N_1 = 440$ vòng. Cuộn thứ cấp gắn ở mặt sau điện thoại có $N_2 = 20$ vòng. Giả sử hao phí từ thông không đáng kể, điện áp hiệu dụng xoay chiều xuất hiện ở hai đầu cuộn thứ cấp trong điện thoại là:","rawText":"Đế sạc không dây hoạt động ở điện áp xoay chiều $U_1 = 220$ V với cuộn sơ cấp có $N_1 = 440$ vòng. Cuộn thứ cấp gắn ở mặt sau điện thoại có $N_2 = 20$ vòng. Giả sử hao phí từ thông không đáng kể, điện áp hiệu dụng xoay chiều xuất hiện ở hai đầu cuộn thứ cấp trong điện thoại là:","ownImageUrl":"","optionsHtml":["$5$ V","$10$ V","$20$ V","$12$ V"],"optionsRaw":["$5$ V","$10$ V","$20$ V","$12$ V"],"correctIndex":1,"correctAnswer":"$10$ V","subQuestions":[],"solutionHtml":"Áp dụng công thức máy biến áp: $U_2 = U_1 \\cdot \\frac{N_2}{N_1} = 220 \\cdot \\frac{20}{440} = 10$ V.","rawSolution":"Áp dụng công thức máy biến áp: $U_2 = U_1 \\cdot \\frac{N_2}{N_1} = 220 \\cdot \\frac{20}{440} = 10$ V."}]},{"blockId":"single_5e9b3ef7-cc56-4dce-8e18-b9af6d93af70_18","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"5e9b3ef7-cc56-4dce-8e18-b9af6d93af70","type":"mcq","level":"VD","chapterName":"chương 3: vật lý từ trường","points":0.5,"textHtml":"Người ta dùng một máy biến áp lí tưởng để thay đổi điện áp xoay chiều. Giữ nguyên điện áp hiệu dụng ở cuộn sơ cấp $U_1$. Khi quấn thêm vào cuộn thứ cấp $n$ vòng dây thì điện áp hiệu dụng hai đầu cuộn thứ cấp thu được là $U$. Nếu quấn thêm vào cuộn thứ cấp $3n$ vòng dây thì điện áp hiệu dụng hai đầu cuộn thứ cấp là $2U$. Nếu không quấn thêm vòng dây nào vào cuộn thứ cấp thì điện áp hiệu dụng hai đầu cuộn thứ cấp ban đầu bằng bao nhiêu theo $U$?","rawText":"Người ta dùng một máy biến áp lí tưởng để thay đổi điện áp xoay chiều. Giữ nguyên điện áp hiệu dụng ở cuộn sơ cấp $U_1$. Khi quấn thêm vào cuộn thứ cấp $n$ vòng dây thì điện áp hiệu dụng hai đầu cuộn thứ cấp thu được là $U$. Nếu quấn thêm vào cuộn thứ cấp $3n$ vòng dây thì điện áp hiệu dụng hai đầu cuộn thứ cấp là $2U$. Nếu không quấn thêm vòng dây nào vào cuộn thứ cấp thì điện áp hiệu dụng hai đầu cuộn thứ cấp ban đầu bằng bao nhiêu theo $U$?","ownImageUrl":"","optionsHtml":["$0,25 U$","$0,5 U$","$0,75 U$","$1,5 U$"],"optionsRaw":["$0,25 U$","$0,5 U$","$0,75 U$","$1,5 U$"],"correctIndex":1,"correctAnswer":"$0,5 U$","subQuestions":[],"solutionHtml":"Gọi $N_2$ là số vòng dây thứ cấp ban đầu.<br>Lần 1: $U = U_1 \\frac{N_2 + n}{N_1}$<br>Lần 2: $2U = U_1 \\frac{N_2 + 3n}{N_1}$<br>Lập tỉ số Lần 2 / Lần 1: $\\frac{2U}{U} = \\frac{N_2 + 3n}{N_2 + n} = 2 \\Rightarrow N_2 + 3n = 2N_2 + 2n \\Rightarrow N_2 = n$.<br>Thay $N_2 = n$ vào Lần 1: $U = U_1 \\frac{n + n}{N_1} = U_1 \\frac{2n}{N_1}$.<br>Điện áp thứ cấp ban đầu chưa quấn thêm: $U_2 = U_1 \\frac{N_2}{N_1} = U_1 \\frac{n}{N_1} = \\frac{U}{2} = 0,5 U$.","rawSolution":"Gọi $N_2$ là số vòng dây thứ cấp ban đầu.\nLần 1: $U = U_1 \\frac{N_2 + n}{N_1}$\nLần 2: $2U = U_1 \\frac{N_2 + 3n}{N_1}$\nLập tỉ số Lần 2 / Lần 1: $\\frac{2U}{U} = \\frac{N_2 + 3n}{N_2 + n} = 2 \\Rightarrow N_2 + 3n = 2N_2 + 2n \\Rightarrow N_2 = n$.\nThay $N_2 = n$ vào Lần 1: $U = U_1 \\frac{n + n}{N_1} = U_1 \\frac{2n}{N_1}$.\nĐiện áp thứ cấp ban đầu chưa quấn thêm: $U_2 = U_1 \\frac{N_2}{N_1} = U_1 \\frac{n}{N_1} = \\frac{U}{2} = 0,5 U$."}]},{"blockId":"single_3cca7e28-a15f-4562-b291-6a1fceb74dc2_19","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"3cca7e28-a15f-4562-b291-6a1fceb74dc2","type":"mcq","level":"VD","chapterName":"chương 3: vật lý từ trường","points":0.5,"textHtml":"Một tấm kim loại hình chữ nhật khối lượng $m = 50$ g được thả rơi thẳng đứng trong từ trường đều. Trong quá trình tấm kim loại chuyển động vào từ trường, dòng điện Foucault xuất hiện sinh ra lực từ $F_t$ cản trở chuyển động có độ lớn tỉ lệ thuận với vận tốc $v$ theo công thức $F_t = k \\cdot v$ (với hệ số cản $k = 0,25 N\\cdot$ s/m). Lấy $g = 10 m/s^2$. Vận tốc rơi cực đại (vận tốc giới hạn) mà tấm kim loại đạt được trong từ trường là:","rawText":"Một tấm kim loại hình chữ nhật khối lượng $m = 50$ g được thả rơi thẳng đứng trong từ trường đều. Trong quá trình tấm kim loại chuyển động vào từ trường, dòng điện Foucault xuất hiện sinh ra lực từ $F_t$ cản trở chuyển động có độ lớn tỉ lệ thuận với vận tốc $v$ theo công thức $F_t = k \\cdot v$ (với hệ số cản $k = 0,25 N\\cdot$ s/m). Lấy $g = 10 m/s^2$. Vận tốc rơi cực đại (vận tốc giới hạn) mà tấm kim loại đạt được trong từ trường là:","ownImageUrl":"","optionsHtml":["$1,0$ m/s","$2,0$ m/s","$4,0$ m/s","$0,5$ m/s"],"optionsRaw":["$1,0$ m/s","$2,0$ m/s","$4,0$ m/s","$0,5$ m/s"],"correctIndex":1,"correctAnswer":"$2,0$ m/s","subQuestions":[],"solutionHtml":"Tấm kim loại chịu tác dụng của trọng lực $P = m \\cdot g$ hướng xuống và lực hãm Foucault $F_t = k \\cdot v$ hướng lên.<br>Khi tấm kim loại đạt vận tốc cực đại $v_{\\max}$, gia tốc $a = 0$, lực hãm từ cân bằng với trọng lực:<br>$F_t = P \\Rightarrow k \\cdot v_{\\max} = m \\cdot g$<br>$\\Rightarrow v_{\\max} = \\frac{m \\cdot g}{k} = \\frac{0,05 \\cdot 10}{0,25} = \\frac{0,5}{0,25} = 2,0$ m/s.","rawSolution":"Tấm kim loại chịu tác dụng của trọng lực $P = m \\cdot g$ hướng xuống và lực hãm Foucault $F_t = k \\cdot v$ hướng lên.\nKhi tấm kim loại đạt vận tốc cực đại $v_{\\max}$, gia tốc $a = 0$, lực hãm từ cân bằng với trọng lực:\n$F_t = P \\Rightarrow k \\cdot v_{\\max} = m \\cdot g$\n$\\Rightarrow v_{\\max} = \\frac{m \\cdot g}{k} = \\frac{0,05 \\cdot 10}{0,25} = \\frac{0,5}{0,25} = 2,0$ m/s."}]}]}</script>
+  <script>
+    (function() {
+      var dataEl = document.getElementById('edusync-runtime-data');
+      var EXAM = JSON.parse(dataEl.textContent || '{}');
+      var LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+      var TF_LABELS = ['a', 'b', 'c', 'd', 'e', 'f'];
+
+      function shuffle(arr) {
+        var copy = arr.slice();
+        for (var i = copy.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var tmp = copy[i]; copy[i] = copy[j]; copy[j] = tmp;
+        }
+        return copy;
+      }
+
+      var blocks = EXAM.shuffleQuestions ? shuffle(EXAM.blocks || []) : (EXAM.blocks || []);
+      var flatQuestions = [];
+      blocks.forEach(function(block) {
+        block.questions.forEach(function(q) {
+          if (q.type === 'mcq' && EXAM.shuffleOptions && Array.isArray(q.optionsHtml)) {
+            var tagged = q.optionsHtml.map(function(html, idx) {
+              return { html: html, raw: q.optionsRaw[idx], isCorrect: idx === q.correctIndex };
+            });
+            var mixed = shuffle(tagged);
+            q.optionsHtml = mixed.map(function(m) { return m.html; });
+            q.optionsRaw = mixed.map(function(m) { return m.raw; });
+            q.correctIndex = Math.max(0, mixed.findIndex(function(m) { return m.isCorrect; }));
+          }
+          q.displayNumber = flatQuestions.length + 1;
+          flatQuestions.push(q);
+        });
+      });
+
+      var userAnswers = {};
+      var submitted = false;
+      var durationLimit = (EXAM.durationMinutes || 0) > 0 ? EXAM.durationMinutes * 60 : 0;
+      var startTime = Date.now();
+      var timerHandle = null;
+
+      function fmtTime(sec) {
+        var s = Math.max(0, Math.floor(sec));
+        var m = Math.floor(s / 60);
+        var r = s % 60;
+        return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
+      }
+
+      function isQuestionAnswered(q) {
+        var ans = userAnswers[q.id];
+        if (q.type === 'mcq') return typeof ans === 'number';
+        if (q.type === 'short') return typeof ans === 'string' && ans.trim().length > 0;
+        if (q.type === 'group-tf') {
+          if (!ans || typeof ans !== 'object') return false;
+          return q.subQuestions.some(function(sq) { return ans[sq.id] === 'True' || ans[sq.id] === 'False'; });
+        }
+        return false;
+      }
+
+      function updateProgress() {
+        var done = flatQuestions.filter(isQuestionAnswered).length;
+        document.getElementById('progressLabel').textContent = done + '/' + flatQuestions.length;
+        document.getElementById('sidebarCount').textContent = 'Đã làm ' + done + '/' + flatQuestions.length;
+        flatQuestions.forEach(function(q) {
+          var pBtn = document.getElementById('pbtn_' + q.displayNumber);
+          if (!pBtn || submitted) return;
+          pBtn.className = 'p-btn mono' + (isQuestionAnswered(q) ? ' done' : '');
+        });
+      }
+
+      function buildQuestionEl(q) {
+        var card = document.createElement('article');
+        card.className = 'q-card';
+        card.id = 'qcard_' + q.displayNumber;
+
+        var header = document.createElement('div');
+        header.className = 'q-header';
+        var leftMeta = '<span class="q-num">Câu ' + q.displayNumber + '</span>';
+        var tags = [q.level ? ('Mức ' + q.level) : '', q.points + ' đ', q.chapterName || ''].filter(Boolean).join(' · ');
+        header.innerHTML = leftMeta + '<span id="qstatus_' + q.displayNumber + '" class="q-status">' + tags + '</span>';
+        card.appendChild(header);
+
+        var qTextEl = document.createElement('div');
+        qTextEl.className = 'q-text';
+        qTextEl.innerHTML = q.textHtml;
+        card.appendChild(qTextEl);
+
+        if (q.ownImageUrl) {
+          var fig = document.createElement('div');
+          fig.className = 'q-figure';
+          var img = document.createElement('img');
+          img.src = q.ownImageUrl;
+          img.alt = 'Hình minh họa câu ' + q.displayNumber;
+          fig.appendChild(img);
+          card.appendChild(fig);
+        }
+
+        if (q.type === 'mcq') {
+          var grid = document.createElement('div');
+          grid.className = 'options-grid';
+          q.optionsHtml.forEach(function(optHtml, optIdx) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'opt-btn';
+            btn.id = 'opt_' + q.id + '_' + optIdx;
+            btn.innerHTML = '<span class="opt-letter mono">' + (LETTERS[optIdx] || optIdx + 1) + '</span><span style="flex:1;">' + optHtml + '</span>';
+            btn.addEventListener('click', function() {
+              if (submitted) return;
+              userAnswers[q.id] = optIdx;
+              q.optionsHtml.forEach(function(_, i2) {
+                var el = document.getElementById('opt_' + q.id + '_' + i2);
+                if (el) el.classList.toggle('selected', i2 === optIdx);
+              });
+              updateProgress();
+            });
+            grid.appendChild(btn);
+          });
+          card.appendChild(grid);
+        } else if (q.type === 'group-tf') {
+          var list = document.createElement('div');
+          list.className = 'tf-list';
+          q.subQuestions.forEach(function(sq, sIdx) {
+            var row = document.createElement('div');
+            row.className = 'tf-row';
+            row.id = 'tfrow_' + sq.id;
+
+            var txt = document.createElement('div');
+            txt.className = 'tf-text';
+            txt.innerHTML = '<strong>' + (TF_LABELS[sIdx] || (sIdx + 1)) + ')</strong> ' + sq.textHtml;
+            row.appendChild(txt);
+
+            var actions = document.createElement('div');
+            actions.className = 'tf-actions';
+            ['True', 'False'].forEach(function(val) {
+              var b = document.createElement('button');
+              b.type = 'button';
+              b.className = 'tf-choice';
+              b.id = 'tfbtn_' + sq.id + '_' + val;
+              b.textContent = val === 'True' ? 'Đúng' : 'Sai';
+              b.addEventListener('click', function() {
+                if (submitted) return;
+                if (!userAnswers[q.id] || typeof userAnswers[q.id] !== 'object') userAnswers[q.id] = {};
+                userAnswers[q.id][sq.id] = val;
+                var bt = document.getElementById('tfbtn_' + sq.id + '_True');
+                var bf = document.getElementById('tfbtn_' + sq.id + '_False');
+                if (bt) bt.classList.toggle('active', val === 'True');
+                if (bf) bf.classList.toggle('active', val === 'False');
+                updateProgress();
+              });
+              actions.appendChild(b);
+            });
+            row.appendChild(actions);
+            list.appendChild(row);
+          });
+          card.appendChild(list);
+        } else {
+          var sBox = document.createElement('div');
+          sBox.className = 'short-box';
+          var inp = document.createElement('input');
+          inp.type = 'text';
+          inp.className = 'short-input';
+          inp.id = 'short_' + q.id;
+          inp.placeholder = 'Nhập đáp số (vd: 2.6 hoặc 36)';
+          inp.addEventListener('input', function() {
+            if (submitted) return;
+            userAnswers[q.id] = inp.value;
+            updateProgress();
+          });
+          var fb = document.createElement('span');
+          fb.id = 'shortfb_' + q.id;
+          fb.className = 'short-feedback';
+          sBox.appendChild(inp);
+          sBox.appendChild(fb);
+          card.appendChild(sBox);
+        }
+
+        if (q.solutionHtml) {
+          var sol = document.createElement('div');
+          sol.className = 'solution-box';
+          sol.id = 'sol_' + q.id;
+          sol.innerHTML = '<strong>Lời giải chi tiết:</strong><div style="margin-top:4px;">' + q.solutionHtml + '</div>';
+          card.appendChild(sol);
+        }
+
+        return card;
+      }
+
+      function renderExam() {
+        var root = document.getElementById('questionsRoot');
+        var pal = document.getElementById('paletteRoot');
+        root.innerHTML = '';
+        pal.innerHTML = '';
+
+        blocks.forEach(function(block) {
+          if (block.contextHtml || block.sharedImageUrl) {
+            var groupEl = document.createElement('section');
+            groupEl.className = 'context-group';
+
+            var head = document.createElement('div');
+            head.className = 'context-header';
+            var firstNum = block.questions[0].displayNumber;
+            var lastNum = block.questions[block.questions.length - 1].displayNumber;
+            var labelText = block.questions.length > 1
+              ? 'Dữ liệu dùng chung cho Câu ' + firstNum + ' – Câu ' + lastNum
+              : 'Dữ liệu đề bài (Câu ' + firstNum + ')';
+            var html = '<div class="context-label">' + labelText + '</div>';
+            if (block.contextHtml) {
+              html += '<div class="context-body">' + block.contextHtml + '</div>';
+            }
+            head.innerHTML = html;
+            if (block.sharedImageUrl) {
+              var fig = document.createElement('div');
+              fig.className = 'q-figure';
+              var img = document.createElement('img');
+              img.src = block.sharedImageUrl;
+              img.alt = labelText;
+              fig.appendChild(img);
+              head.appendChild(fig);
+            }
+            groupEl.appendChild(head);
+
+            var inner = document.createElement('div');
+            inner.className = 'context-questions';
+            block.questions.forEach(function(q) {
+              inner.appendChild(buildQuestionEl(q));
+            });
+            groupEl.appendChild(inner);
+            root.appendChild(groupEl);
+          } else {
+            block.questions.forEach(function(q) {
+              root.appendChild(buildQuestionEl(q));
+            });
+          }
+        });
+
+        flatQuestions.forEach(function(q) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'p-btn mono';
+          b.id = 'pbtn_' + q.displayNumber;
+          b.textContent = String(q.displayNumber);
+          b.addEventListener('click', function() {
+            var target = document.getElementById('qcard_' + q.displayNumber);
+            if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+          pal.appendChild(b);
+        });
+
+        updateProgress();
+        if (window.MathJax && window.MathJax.typesetPromise) {
+          window.MathJax.typesetPromise().catch(function() {});
+        }
+      }
+
+      function normalizeShort(val) {
+        return String(val || '').trim().replace(/,/g, '.').replace(/\s+/g, '').toLowerCase();
+      }
+
+      function isShortMatch(userVal, expectedVal) {
+        var u = normalizeShort(userVal);
+        var e = normalizeShort(expectedVal);
+        if (!u) return false;
+        if (u === e) return true;
+        var nu = parseFloat(u);
+        var ne = parseFloat(e);
+        if (!isNaN(nu) && !isNaN(ne) && String(nu) === u || !isNaN(nu) && !isNaN(ne)) {
+          if (/^-?\d+(?:\.\d+)?$/.test(u) && /^-?\d+(?:\.\d+)?$/.test(e)) {
+            return Math.abs(nu - ne) < 1e-6;
+          }
+        }
+        return false;
+      }
+
+      function gradeAndSubmit(force) {
+        if (submitted) return;
+        var answered = flatQuestions.filter(isQuestionAnswered).length;
+        if (!force && answered < flatQuestions.length) {
+          document.getElementById('confirmMsg').textContent =
+            'Bạn mới làm ' + answered + '/' + flatQuestions.length + ' câu. Bạn có chắc muốn nộp bài ngay?';
+          document.getElementById('confirmBar').classList.add('visible');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
+        document.getElementById('confirmBar').classList.remove('visible');
+        submitted = true;
+        if (timerHandle) clearInterval(timerHandle);
+
+        var totalScore = 0;
+        var maxScore = EXAM.maxScore || 10;
+        var correctQuestions = 0;
+        var answerDetails = [];
+
+        flatQuestions.forEach(function(q) {
+          var qCorrect = false;
+          var pBtn = document.getElementById('pbtn_' + q.displayNumber);
+          var stEl = document.getElementById('qstatus_' + q.displayNumber);
+          var solEl = document.getElementById('sol_' + q.id);
+          if (solEl) solEl.classList.add('visible');
+
+          if (q.type === 'mcq') {
+            var chosen = typeof userAnswers[q.id] === 'number' ? userAnswers[q.id] : -1;
+            qCorrect = chosen === q.correctIndex;
+            if (qCorrect) {
+              totalScore += q.points;
+              correctQuestions++;
+            }
+            q.optionsHtml.forEach(function(_, i) {
+              var ob = document.getElementById('opt_' + q.id + '_' + i);
+              if (!ob) return;
+              ob.disabled = true;
+              ob.classList.remove('selected');
+              if (i === q.correctIndex) ob.classList.add('correct');
+              else if (i === chosen) ob.classList.add('wrong');
+            });
+            if (stEl) {
+              stEl.textContent = qCorrect ? ('Đúng (+' + q.points + 'đ)') : 'Sai (0đ)';
+              stEl.className = 'q-status ' + (qCorrect ? 'ok' : 'bad');
+            }
+            answerDetails.push({
+              orderIndex: answerDetails.length,
+              questionText: 'Câu ' + q.displayNumber + ': ' + q.rawText,
+              options: q.optionsRaw,
+              selectedIndex: chosen,
+              correctIndex: q.correctIndex,
+              isCorrect: qCorrect,
+              explanation: q.rawSolution
+            });
+          } else if (q.type === 'group-tf') {
+            var tfMap = (userAnswers[q.id] && typeof userAnswers[q.id] === 'object') ? userAnswers[q.id] : {};
+            var rightSubs = 0;
+            q.subQuestions.forEach(function(sq, sIdx) {
+              var picked = tfMap[sq.id] || '';
+              var subOk = picked === sq.correctAnswer;
+              if (subOk) rightSubs++;
+              var row = document.getElementById('tfrow_' + sq.id);
+              if (row) row.classList.add(subOk ? 'ok' : 'bad');
+              ['True', 'False'].forEach(function(v) {
+                var btn = document.getElementById('tfbtn_' + sq.id + '_' + v);
+                if (!btn) return;
+                btn.disabled = true;
+                if (v === sq.correctAnswer) btn.classList.add('right-ans');
+              });
+              answerDetails.push({
+                orderIndex: answerDetails.length,
+                questionText: 'Câu ' + q.displayNumber + (TF_LABELS[sIdx] || '') + ': ' + sq.rawText,
+                options: ['Đúng', 'Sai'],
+                selectedIndex: picked === 'True' ? 0 : (picked === 'False' ? 1 : -1),
+                correctIndex: sq.correctAnswer === 'True' ? 0 : 1,
+                isCorrect: subOk,
+                explanation: sIdx === q.subQuestions.length - 1 ? q.rawSolution : ''
+              });
+            });
+            var earnedRatio = 0;
+            if (q.subQuestions.length === 4) {
+              earnedRatio = rightSubs === 1 ? 0.1 : rightSubs === 2 ? 0.25 : rightSubs === 3 ? 0.5 : rightSubs === 4 ? 1 : 0;
+            } else if (q.subQuestions.length > 0) {
+              earnedRatio = rightSubs / q.subQuestions.length;
+            }
+            var earned = Math.round(q.points * earnedRatio * 100) / 100;
+            totalScore += earned;
+            qCorrect = rightSubs === q.subQuestions.length;
+            if (qCorrect) correctQuestions++;
+            if (stEl) {
+              stEl.textContent = 'Đúng ' + rightSubs + '/' + q.subQuestions.length + ' ý (+' + earned + 'đ)';
+              stEl.className = 'q-status ' + (qCorrect ? 'ok' : 'bad');
+            }
+          } else {
+            var rawInput = document.getElementById('short_' + q.id);
+            var typed = rawInput ? rawInput.value.trim() : '';
+            if (rawInput) rawInput.disabled = true;
+            qCorrect = isShortMatch(typed, q.correctAnswer);
+            if (qCorrect) {
+              totalScore += q.points;
+              correctQuestions++;
+            }
+            var fbEl = document.getElementById('shortfb_' + q.id);
+            if (fbEl) {
+              fbEl.textContent = qCorrect
+                ? ('Chính xác (+' + q.points + 'đ)')
+                : ('Đáp án đúng: ' + q.correctAnswer);
+              fbEl.style.color = qCorrect ? 'var(--ok)' : 'var(--bad)';
+            }
+            if (stEl) {
+              stEl.textContent = qCorrect ? ('Đúng (+' + q.points + 'đ)') : 'Sai (0đ)';
+              stEl.className = 'q-status ' + (qCorrect ? 'ok' : 'bad');
+            }
+            answerDetails.push({
+              orderIndex: answerDetails.length,
+              questionText: 'Câu ' + q.displayNumber + ': ' + q.rawText,
+              options: ['Bài làm: ' + (typed || '(bỏ trống)'), 'Đáp án chuẩn: ' + q.correctAnswer],
+              selectedIndex: qCorrect ? 1 : 0,
+              correctIndex: 1,
+              isCorrect: qCorrect,
+              explanation: q.rawSolution
+            });
+          }
+
+          if (pBtn) {
+            pBtn.className = 'p-btn mono ' + (qCorrect ? 'ok' : 'bad');
+          }
+        });
+
+        totalScore = Math.round(totalScore * 100) / 100;
+        var pct = maxScore > 0 ? Math.round((totalScore / maxScore) * 1000) / 10 : 0;
+
+        document.getElementById('scoreText').textContent = totalScore + ' / ' + maxScore + ' điểm';
+        document.getElementById('correctText').textContent =
+          'Đúng hoàn toàn ' + correctQuestions + ' / ' + flatQuestions.length + ' câu (' + pct + '%)';
+        document.getElementById('resultScreen').classList.add('visible');
+        document.getElementById('topSubmitBtn').style.display = 'none';
+        document.getElementById('sideSubmitBtn').style.display = 'none';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+
+        if (window.MathJax && window.MathJax.typesetPromise) {
+          window.MathJax.typesetPromise().catch(function() {});
+        }
+
+        if (typeof window.EduSyncSubmitScore === 'function') {
+          window.EduSyncSubmitScore(totalScore, maxScore, correctQuestions, flatQuestions.length, answerDetails);
+        } else if (window.parent && window.parent !== window) {
+          window.parent.postMessage({
+            type: 'QUIZ_RESULT',
+            score: totalScore,
+            maxScore: maxScore,
+            correctCount: correctQuestions,
+            totalQuestions: flatQuestions.length,
+            answerDetails: answerDetails
+          }, '*');
+        }
+      }
+
+      document.getElementById('topSubmitBtn').addEventListener('click', function() { gradeAndSubmit(false); });
+      document.getElementById('sideSubmitBtn').addEventListener('click', function() { gradeAndSubmit(false); });
+      document.getElementById('confirmYesBtn').addEventListener('click', function() { gradeAndSubmit(true); });
+      document.getElementById('confirmCancelBtn').addEventListener('click', function() {
+        document.getElementById('confirmBar').classList.remove('visible');
+      });
+
+      function tickTimer() {
+        if (submitted) return;
+        var elapsed = Math.floor((Date.now() - startTime) / 1000);
+        var box = document.getElementById('timerBox');
+        if (durationLimit > 0) {
+          var rem = Math.max(0, durationLimit - elapsed);
+          box.textContent = fmtTime(rem);
+          box.classList.toggle('urgent', rem <= 60);
+          if (rem <= 0) gradeAndSubmit(true);
+        } else {
+          box.textContent = fmtTime(elapsed);
+        }
+      }
+
+      renderExam();
+      tickTimer();
+      timerHandle = setInterval(tickTimer, 1000);
+    })();
+  </script>
+</body>
+</html>
