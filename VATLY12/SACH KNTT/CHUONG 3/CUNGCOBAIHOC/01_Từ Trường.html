@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Từ Trường</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true
+      },
+      options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre'] }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --accent-soft: #eff6ff;
+      --ok: #047857;
+      --ok-bg: #ecfdf5;
+      --ok-border: #6ee7b7;
+      --bad: #dc2626;
+      --bad-bg: #fef2f2;
+      --bad-border: #fca5a5;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace; font-variant-numeric: tabular-nums; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .exam-title { font-size: 16px; font-weight: 700; margin: 0; color: var(--text); }
+    .exam-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .topbar-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .timer-box {
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: #f1f5f9;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .timer-box.urgent {
+      background: var(--bad-bg);
+      color: var(--bad);
+      border: 1px solid var(--bad-border);
+    }
+    .btn {
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-secondary { background: #fff; border-color: #cbd5e1; color: #334155; }
+    .btn-secondary:hover { background: #f8fafc; }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 280px;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      .container { grid-template-columns: 1fr; }
+    }
+    .main-col { display: flex; flex-direction: column; gap: 18px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .result-card {
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-border);
+      border-radius: 12px;
+      padding: 20px;
+      display: none;
+    }
+    .result-card.visible { display: block; }
+    .result-score { font-size: 26px; font-weight: 700; color: var(--ok); margin: 4px 0; }
+    .result-sub { font-size: 13px; color: #065f46; }
+    .confirm-bar {
+      display: none;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 4px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: #92400e;
+    }
+    .confirm-bar.visible { display: flex; }
+    .context-group {
+      background: var(--surface);
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .context-header {
+      background: #f1f5f9;
+      border-bottom: 1px solid var(--border);
+      padding: 16px 20px;
+    }
+    .context-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    .context-body { font-size: 14px; color: #1e293b; }
+    .context-questions {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      background: #f8fafc;
+    }
+    .q-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      scroll-margin-top: 84px;
+    }
+    .q-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .q-num { font-size: 14px; font-weight: 700; color: var(--text); }
+    .q-status { font-weight: 600; }
+    .q-status.ok { color: var(--ok); }
+    .q-status.bad { color: var(--bad); }
+    .q-text { font-size: 15px; font-weight: 500; color: var(--text); margin-bottom: 14px; }
+    .q-figure {
+      margin: 12px 0;
+      text-align: center;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+    }
+    .q-figure img { max-width: 100%; max-height: 360px; height: auto; border-radius: 4px; }
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 640px) {
+      .options-grid { grid-template-columns: 1fr; }
+    }
+    .opt-btn {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      text-align: left;
+      padding: 11px 13px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      font-family: inherit;
+      font-size: 14px;
+      color: #1e293b;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: #94a3b8; background: #f8fafc; }
+    .opt-btn.selected { border-color: var(--accent); background: var(--accent-soft); color: #1e3a8a; font-weight: 500; }
+    .opt-btn.correct { border-color: var(--ok-border); background: var(--ok-bg); color: #064e3b; font-weight: 600; }
+    .opt-btn.wrong { border-color: var(--bad-border); background: var(--bad-bg); color: #7f1d1d; }
+    .opt-letter {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .opt-btn.selected .opt-letter { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .tf-list { display: flex; flex-direction: column; gap: 10px; }
+    .tf-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+    }
+    .tf-row.ok { border-color: var(--ok-border); background: var(--ok-bg); }
+    .tf-row.bad { border-color: var(--bad-border); background: var(--bad-bg); }
+    .tf-text { font-size: 14px; flex: 1; }
+    .tf-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .tf-choice {
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tf-choice.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .tf-choice.right-ans { border-color: var(--ok); color: var(--ok); }
+    .short-box { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .short-input {
+      width: 240px;
+      max-width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+    }
+    .short-input:focus { outline: 2px solid var(--accent); border-color: var(--accent); }
+    .short-feedback { font-size: 13px; font-weight: 600; }
+    .solution-box {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      font-size: 13px;
+      color: #334155;
+    }
+    .solution-box.visible { display: block; }
+    .sidebar {
+      position: sticky;
+      top: 76px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .palette-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+      margin: 12px 0 16px;
+    }
+    .p-btn {
+      height: 34px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      cursor: pointer;
+    }
+    .p-btn.done { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .p-btn.ok { background: var(--ok); color: #fff; border-color: var(--ok); }
+    .p-btn.bad { background: var(--bad); color: #fff; border-color: var(--bad); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <h1 class="exam-title">Từ Trường</h1>
+        <div class="exam-meta">Vật Lý · Khối 12 · chương 3: vật lý từ trường · 20 câu · Thang 10 điểm</div>
+      </div>
+      <div class="topbar-actions">
+        <span id="progressLabel" class="exam-meta mono">0/20</span>
+        <div id="timerBox" class="timer-box mono">00:00</div>
+        <button id="topSubmitBtn" type="button" class="btn btn-primary">Nộp bài</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <main class="main-col">
+      <div id="confirmBar" class="confirm-bar">
+        <span id="confirmMsg">Bạn vẫn còn câu chưa trả lời. Xác nhận nộp bài ngay?</span>
+        <div style="display:flex;gap:8px;">
+          <button id="confirmCancelBtn" type="button" class="btn btn-secondary">Làm tiếp</button>
+          <button id="confirmYesBtn" type="button" class="btn btn-primary">Xác nhận nộp</button>
+        </div>
+      </div>
+
+      <section id="resultScreen" class="result-card">
+        <div style="font-size:12px;font-weight:700;color:#047857;">KẾT QUẢ BÀI LÀM</div>
+        <div id="scoreText" class="result-score mono">0 / 10</div>
+        <div id="correctText" class="result-sub mono">0 / 20</div>
+        <div id="explanationsSection" class="result-sub" style="margin-top:6px;">
+          Xem lại từng câu và lời giải chi tiết ở bên dưới.
+        </div>
+      </section>
+
+      <div id="questionsRoot" class="main-col"></div>
+    </main>
+
+    <aside class="sidebar">
+      <div style="font-size:14px;font-weight:700;">Bảng câu hỏi</div>
+      <div id="sidebarCount" class="exam-meta mono">Đã làm 0/20</div>
+      <div id="paletteRoot" class="palette-grid"></div>
+      <button id="sideSubmitBtn" type="button" class="btn btn-primary" style="width:100%;">Nộp bài &amp; Chấm điểm</button>
+    </aside>
+  </div>
+
+  <script type="application/json" id="edusync-exam-json">{
+  "id": "cd059341-b27f-4294-8beb-c4e7492686c2",
+  "title": "Từ Trường",
+  "subject": "Vật Lý",
+  "grade": "12",
+  "type": "test",
+  "category": "chương 3: vật lý từ trường",
+  "durationMinutes": 20,
+  "shuffleQuestions": false,
+  "shuffleOptions": false,
+  "questionCount": 20,
+  "questions": [
+    {
+      "id": "dc936aab-a231-4a48-a5c5-6e8943beaadb",
+      "index": 1,
+      "type": "mcq",
+      "level": "B",
+      "text": "Từ trường là gì?",
+      "options": [
+        "Là một dạng vật chất tồn tại xung quanh các điện tích đứng yên.",
+        "Là trường lực gây ra bởi dòng điện hoặc nam châm, là một dạng vật chất tồn tại xung quanh dòng điện hoặc nam châm.",
+        "Là môi trường không khí xung quanh các vật mang điện tích âm.",
+        "Là lực hút cơ học giữa hai vật rắn có khối lượng lớn."
+      ],
+      "correctAnswer": "Là trường lực gây ra bởi dòng điện hoặc nam châm, là một dạng vật chất tồn tại xung quanh dòng điện hoặc nam châm.",
+      "solution": "Theo định nghĩa SGK Bài 14: Từ trường là trường lực gây ra bởi dòng điện hoặc nam châm, là một dạng vật chất tồn tại xung quanh dòng điện hoặc nam châm mà biểu hiện cụ thể là sự xuất hiện của lực từ tác dụng lên một dòng điện hay một nam châm khác đặt trong nó.",
+      "points": 0.5,
+      "chapterName": "chương 3: vật lý từ trường"
+    },
+    {
+      "id": "b735175b-d998-4269-810b-ce7e8869536e",
+      "index": 2,
+      "type": "mcq",
+      "level": "B",
+      "text": "Tính chất cơ bản của từ trường là gì?",
+      "options": [
+        "Tác dụng lực hấp dẫn lên mọi vật rắn đặt trong nó.",
+        "Gây ra sự nhiễm điện do tiếp xúc cho các vật kim loại.",
+        "Gây ra lực từ tác dụng lên một nam châm hay một dòng điện đặt trong nó.",
+        "Làm biến đổi màu sắc của các mạt sắt khi đặt gần."
+      ],
+      "correctAnswer": "Gây ra lực từ tác dụng lên một nam châm hay một dòng điện đặt trong nó.",
+      "solution": "Tính chất cơ bản của từ trường là nó gây ra lực từ tác dụng lên một nam châm hay một dòng điện đặt trong nó. Nhờ tính chất này người ta dùng kim nam châm thử để phát hiện sự tồn tại của từ trường.",
+      "points": 0.5,
+      "chapterName": "chương 3: vật lý từ trường"
+    },
+    {
+      "id": "f73d75d6-c7e8-430f-a468-860331d413ae",
+      "index": 3,
+      "type": "mcq",
+      "level": "B",
+      "text": "Dụng cụ nào sau đây được dùng làm \"nam châm thử\" để phát hiện sự tồn tại của từ trường?",
+      "options": [
+        "Một điện tích điểm dương nhỏ.",
+        "Một kim nam châm nhỏ có thể quay tự do xung quanh một trục.",
+        "Một thanh thủy tinh đã được cọ xát với lụa.",
+        "Một quả cầu kim loại trung hòa về điện."
+      ],
+      "correctAnswer": "Một kim nam châm nhỏ có thể quay tự do xung quanh một trục.",
+      "solution": "Người ta dùng kim nam châm nhỏ (gọi là nam châm thử) để phát hiện sự tồn tại của từ trường tại một điểm trong không gian.",
+      "points": 0.5,
+      "chapterName": "chương 3: vật lý từ trường"
+    },
+    {
+      "id": "8c192a8e-468c-4d94-9082-e95320bfc4b4",
+      "index": 4,
+      "type": "mcq",
+      "level": "B",
+      "text": "Quy ước chiều của vectơ cảm ứng từ $\\vec{B}$ tại một điểm là chiều nào của kim nam châm thử nằm cân bằng tại điểm đó?",
+      "options": [
+        "Chiều từ cực Bắc (N) sang cực Nam (S) của kim nam châm thử.",
+        "Chiều từ cực Nam (S) sang cực Bắc (N) của kim nam châm thử.",
+        "Chiều vuông góc với trục của kim nam châm thử.",
+        "Chiều trùng với chiều dòng điện trong dây dẫn."
+      ],
+      "correctAnswer": "Chiều từ cực Nam (S) sang cực Bắc (N) của kim nam châm thử.",
+      "solution": "Theo quy ước SGK: Chiều từ cực Nam (S) sang cực Bắc (N) của kim nam châm thử nằm cân bằng tại một điểm là chiều của vectơ cảm ứng từ $\\vec{B}$ tại điểm đó.",
+      "points": 0.5,
+      "chapterName": "chương 3: vật lý từ trường"
+    },
+    {
+      "id": "9823a6a5-7cbb-40fd-89ca-c16ba525cd0e",
+      "index": 5,
+      "type": "mcq",
+      "level": "B",
+      "text": "Hình ảnh các mạt sắt phân bố xung quanh nam châm hoặc dòng điện khi gõ nhẹ hộp nhựa chứa mạt sắt được gọi là gì?",
+      "options": [
+        "Từ trường đều.",
+        "Từ phổ.",
+        "Đường sức điện.",
+        "Điện trường đều."
+      ],
+      "correctAnswer": "Từ phổ.",
+      "solution": "Hình ảnh những đường tạo ra bởi các mạt sắt trong các thí nghiệm được gọi là từ phổ. Từ phổ cho ta thấy hình ảnh trực quan của từ trường.",
+      "points": 0.5,
+      "chapterName": "chương 3: vật lý từ trường"
+    },
+    {
+      "id": "82237746-b9c1-4abd-a037-6be9da4778a1",
+      "index": 6,
+      "type": "mcq",
+      "level": "B",
+      "text": "Đường sức từ là những đường vẽ trong không gian sao cho tiếp tuyến với nó tại mỗi điểm trùng với phương nào?",
+      "options": [
+        "Phương của lực hấp dẫn.",
+        "Phương của vectơ cảm ứng từ $\\vec{B}$ tại điểm đó.",
+        "Phương của dây dẫn mang dòng điện.",
+        "Phương nối từ tâm Trái Đất đến điểm đó."
+      ],
+      "correctAnswer": "Phương của vectơ cảm ứng từ $\\vec{B}$ tại điểm đó.",
+      "solution": "Đường sức từ là những đường vẽ ở trong không gian có từ trường sao cho tiếp tuyến với nó tại mỗi điểm trùng với phương của vectơ cảm ứng từ $\\vec{B}$ tại điểm đó.",
+      "points": 0.5,
+      "chapterName": "chương 3: vật lý từ trường"
+    },
+    {
+      "id": "472e57e8-b4ac-4265-8290-0b7dbb67db0a",
+      "index": 7,
+      "type": "mcq",
+      "level": "B",
+      "text": "Ở bên ngoài thanh nam châm thẳng, các đường sức từ có chiều đi ra và đi vào ở các cực như thế nào?",
+      "options": [
+        "Đi ra từ cực Nam (S) và đi vào cực Bắc (N).",
+        "Đi ra từ cực Bắc (N) và đi vào cực Nam (S).",
+        "Đi ra từ cả hai cực và gặp nhau ở giữa thanh nam châm.",
+        "Đi vào ở cả hai cực và đi ra ở giữa thanh nam châm."
+      ],
+      "correctAnswer": "Đi ra từ cực Bắc (N) và đi vào cực Nam (S).",
+      "solution": "Đối với nam châm, các đường sức từ ở bên ngoài nam châm có chiều đi ra từ cực Bắc (N) và đi vào cực Nam (S).",
+      "points": 0.5,
+      "chapterName": "chương 3: vật lý từ trường"
+    },
+    {
+      "id": "76b60330-1636-4f7a-945e-d8166bf5aeb6",
+      "index": 8,
+      "type": "mcq",
+      "level": "B",
+      "text": "Từ trường đều là từ trường có đặc điểm nào sau đây?",
+      "options": [
+        "Có cảm ứng từ $\\vec{B}$ tại mọi điểm đều bằng nhau.",
+        "Các đường sức từ là những đường tròn đồng tâm.",
+        "Độ lớn cảm ứng từ giảm dần theo khoảng cách.",
+        "Chỉ tồn tại duy nhất ở hai đầu cực của nam châm hình chữ U."
+      ],
+      "correctAnswer": "Có cảm ứng từ $\\vec{B}$ tại mọi điểm đều bằng nhau.",
+      "solution": "SGK định nghĩa: Từ trường đều là từ trường có vectơ cảm ứng từ $\\vec{B}$ tại mọi điểm đều bằng nhau. Các đường sức từ của từ trường đều là những đường thẳng song song và cách đều nhau.",
+      "points": 0.5,
+      "chapterName": "chương 3: vật lý từ trường"
+    },
+    {
+      "id": "870a0f87-e4b3-48d2-918d-00a2c57ec132",
+      "index": 9,
+      "type": "mcq",
+      "level": "H",
+      "text": "Thí nghiệm Oersted (O-xtét) phát hiện ra tương tác từ bằng cách nào?",
+      "options": [
+        "Cho hai quả cầu tích điện lại gần nhau.",
+        "Cho dòng điện chạy qua dây dẫn đặt song song gần kim nam châm, làm kim nam châm bị lệch góc.",
+        "Thả rơi tự do một nam châm thẳng qua một vòng dây kim loại.",
+        "Cọ xát thanh thước nhựa rồi đưa lại gần các mẩu giấy vụn."
+      ],
+      "correctAnswer": "Cho dòng điện chạy qua dây dẫn đặt song song gần kim nam châm, làm kim nam châm bị lệch góc.",
+      "solution": "Thí nghiệm Oersted tiến hành cho dòng điện chạy qua dây dẫn đè lên song song với kim nam châm đang nằm cân bằng, ta thấy kim nam châm bị lệch đi một góc. Thí nghiệm chứng minh dòng điện sinh ra từ trường.",
+      "points": 0.5,
+      "chapterName": "chương 3: vật lý từ trường"
+    },
+    {
+      "id": "b09b4d6c-ddbf-46f6-a7e1-fc32762072e2",
+      "index": 10,
+      "type": "mcq",
+      "level": "H",
+      "text": "Nhận xét nào sau đây về các đặc điểm của đường sức từ là **SAI**?",
+      "options": [
+        "Tại mỗi điểm trong từ trường chỉ có thể vẽ được một đường sức từ đi qua.",
+        "Các đường sức từ là những đường cong khép kín.",
+        "Các đường sức từ của cùng một từ trường có thể cắt nhau tại vùng từ trường mạnh.",
+        "Nơi nào từ trường mạnh hơn thì các đường sức từ ở đó được vẽ dày hơn."
+      ],
+      "correctAnswer": "Các đường sức từ của cùng một từ trường có thể cắt nhau tại vùng từ trường mạnh.",
+      "solution": "Phát biểu C SAI vì các đường sức từ KHÔNG BAO GIỜ CẮT NHAU. Tại mỗi điểm chỉ có duy nhất một đường sức từ đi qua.",
+      "points": 0.5,
+      "chapterName": "chương 3: vật lý từ trường"
+    },
+    {
+      "id": "e9103b64-a4f0-4b7a-8a1b-57550f64ce1b",
+      "index": 11,
+      "type": "mcq",
+      "level": "H",
+      "text": "Khi cho hai dòng điện chạy qua hai tấm kim loại mỏng, nhẹ đặt song song cùng chiều thì hiện tượng gì xảy ra?",
+      "options": [
+        "Hai tấm kim loại hút nhau.",
+        "Hai tấm kim loại đẩy nhau.",
+        "Hai tấm kim loại không tương tác.",
+        "Hai tấm kim loại xoay quanh trục dọc."
+      ],
+      "correctAnswer": "Hai tấm kim loại hút nhau.",
+      "solution": "Thí nghiệm tương tác giữa hai dòng điện song song: Hai dòng điện cùng chiều thì HÚT NHAU, hai dòng điện ngược chiều thì ĐẨY NHAU (như hình 14.3 SGK mô tả hai dòng ngược chiều đẩy nhau).",
+      "points": 0.5,
+      "chapterName": "chương 3: vật lý từ trường"
+    },
+    {
+      "id": "010ccd16-efcf-49ae-b5a2-aba1bc573696",
+      "index": 12,
+      "type": "mcq",
+      "level": "H",
+      "text": "Quy tắc nắm bàn tay phải dùng cho dây dẫn thẳng mang dòng điện $I$ được phát biểu như thế nào?",
+      "options": [
+        "Khum bàn tay phải sao cho chiều từ cổ tay đến các ngón tay chỉ chiều dòng điện, ngón cái choãi ra chỉ chiều đường sức từ.",
+        "Giơ ngón cái của bàn tay phải hướng theo chiều dòng điện, khum bốn ngón tay kia xung quanh dây dẫn thì chiều từ cổ tay đến bốn ngón tay là chiều đường sức từ.",
+        "Dùng tay trái nắm lấy dây dẫn sao cho ngón cái chỉ chiều đường sức từ.",
+        "Xoay bàn tay phải sao cho lòng bàn tay hứng lấy các đường sức từ."
+      ],
+      "correctAnswer": "Giơ ngón cái của bàn tay phải hướng theo chiều dòng điện, khum bốn ngón tay kia xung quanh dây dẫn thì chiều từ cổ tay đến bốn ngón tay là chiều đường sức từ.",
+      "solution": "Quy tắc nắm tay phải cho dòng điện thẳng: Giơ ngón cái bàn tay phải hướng theo chiều dòng điện, khum 4 ngón tay kia xung quanh dây dẫn thì chiều từ cổ tay đến 4 ngón tay là chiều của đường sức từ.",
+      "points": 0.5,
+      "chapterName": "chương 3: vật lý từ trường"
+    },
+    {
+      "id": "b68224e4-378e-4042-9256-0913b01ff2b7",
+      "index": 13,
+      "type": "mcq",
+      "level": "H",
+      "text": "Khi áp dụng quy tắc nắm bàn tay phải cho ống dây mang dòng điện, chiều từ cổ tay đến các ngón tay khum lại chỉ đại lượng nào?",
+      "options": [
+        "Chiều của lực từ tác dụng lên ống dây.",
+        "Chiều dòng điện chạy qua các vòng dây của ống dây.",
+        "Chiều của vectơ cảm ứng từ bên ngoài ống dây.",
+        "Chiều di chuyển của các mạt sắt."
+      ],
+      "correctAnswer": "Chiều dòng điện chạy qua các vòng dây của ống dây.",
+      "solution": "Đối với dòng điện tròn và ống dây: Khum bàn tay phải sao cho chiều từ cổ tay đến các ngón tay trùng với chiều dòng điện chạy qua các vòng dây thì chiều ngón tay cái choãi ra chỉ chiều đường sức từ trong lòng ống dây.",
+      "points": 0.5,
+      "chapterName": "chương 3: vật lý từ trường"
+    },
+    {
+      "id": "1696f082-e912-45c8-ad23-c7ae7c008c98",
+      "index": 14,
+      "type": "mcq",
+      "level": "H",
+      "text": "Một kim nam châm thử đang nằm cân bằng song song dưới một dây dẫn thẳng. Nếu đổi chiều dòng điện chạy trong dây dẫn thì kim nam châm sẽ phản ứng như thế nào?",
+      "options": [
+        "Đứng yên không quay.",
+        "Quay theo hướng ngược lại so với vị trí lệch ban đầu.",
+        "Bị hút chặt vào dây dẫn.",
+        "Bị đẩy văng ra xa dây dẫn."
+      ],
+      "correctAnswer": "Quay theo hướng ngược lại so với vị trí lệch ban đầu.",
+      "solution": "Đổi chiều dòng điện làm đổi chiều cảm ứng từ $\\vec{B}$ do dòng điện sinh ra, dẫn đến lực từ tác dụng lên các cực kim nam châm đảo chiều, làm kim nam châm quay theo hướng ngược lại.",
+      "points": 0.5,
+      "chapterName": "chương 3: vật lý từ trường"
+    },
+    {
+      "id": "6bdf981e-0286-457d-85b4-11d18f6017f1",
+      "index": 15,
+      "type": "mcq",
+      "level": "H",
+      "text": "Giải thích vì sao đường sức từ trong lòng nam châm hình chữ U ở khoảng giữa hai cực lại là các đường thẳng song song cách đều?",
+      "options": [
+        "Vì từ trường ở khoảng giữa hai cực của nam châm chữ U là từ trường đều.",
+        "Vì cực Bắc hút cực Nam tạo nên lực đàn hồi.",
+        "Vì không khí ở giữa hai cực bị ion hóa.",
+        "Vì mạt sắt xếp hàng ngẫu nhiên."
+      ],
+      "correctAnswer": "Vì từ trường ở khoảng giữa hai cực của nam châm chữ U là từ trường đều.",
+      "solution": "Từ phổ ở khoảng giữa hai cực của nam châm hình chữ U cho thấy các đường mạt sắt song song cách đều nhau. Đó là hình ảnh biểu diễn từ trường đều.",
+      "points": 0.5,
+      "chapterName": "chương 3: vật lý từ trường"
+    },
+    {
+      "id": "6187ed67-2bd6-45a2-b1b2-50ea1a369687",
+      "index": 16,
+      "type": "mcq",
+      "level": "VD",
+      "text": "Một dây dẫn thẳng đứng có dòng điện $I$ chạy theo chiều từ dưới lên trên. Đặt một kim nam châm thử nhỏ ở vị trí phía **Bắc** của dây dẫn. Chiều của cực Bắc (N) của kim nam châm thử khi cân bằng (bỏ qua từ trường Trái Đất) sẽ bị lệch về hướng nào?",
+      "options": [
+        "Hướng Đông.",
+        "Hướng Tây.",
+        "Hướng Nam.",
+        "Thẳng đứng lên trên."
+      ],
+      "correctAnswer": "Hướng Tây.",
+      "solution": "Áp dụng quy tắc nắm tay phải đối với dòng điện thẳng từ dưới lên: Ngón tay cái chỉ từ dưới lên. Khum 4 ngón tay xung quanh dây dẫn. Tại vị trí phía BẮC của dây dẫn, chiều khum của 4 ngón tay đi từ ĐÔNG sang TÂY. Do đó cực Bắc (N) của kim nam châm chỉ theo hướng TÂY.",
+      "points": 0.5,
+      "chapterName": "chương 3: vật lý từ trường"
+    },
+    {
+      "id": "940e1a46-f9ee-4a4a-95db-f60e68cfd414",
+      "index": 17,
+      "type": "mcq",
+      "level": "VD",
+      "text": "Quan sát một ống dây hình trụ nối với nguồn điện. Khi nhìn trực diện vào đầu A của ống dây, ta thấy dòng điện trong các vòng dây chạy theo **chiều ngược chiều kim đồng hồ**. Xác định tên cực từ tại đầu A và chiều đường sức từ tại đó?",
+      "options": [
+        "Đầu A là cực Nam (S), đường sức từ đi vào đầu A.",
+        "Đầu A là cực Bắc (N), đường sức từ đi ra từ đầu A.",
+        "Đầu A là cực Nam (S), đường sức từ đi ra từ đầu A.",
+        "Đầu A là cực Bắc (N), đường sức từ đi vào đầu A."
+      ],
+      "correctAnswer": "Đầu A là cực Bắc (N), đường sức từ đi ra từ đầu A.",
+      "solution": "Theo quy tắc xác định cực của dòng điện tròn/ống dây: Dòng điện chạy ngược chiều kim đồng hồ tương ứng với cực Bắc (N). Mặt khác, quy tắc đường sức từ của nam châm/ống dây là \"Vào Nam - Ra Bắc\", do đó đường sức từ sẽ ĐI RA từ đầu A.",
+      "points": 0.5,
+      "chapterName": "chương 3: vật lý từ trường"
+    },
+    {
+      "id": "e3ebb301-11b9-4718-abcb-fa43d302e8c1",
+      "index": 18,
+      "type": "mcq",
+      "level": "VD",
+      "text": "Cho hai vòng dây tròn cùng bán kính đặt đồng trục, nằm trong hai mặt phẳng song song gần nhau. Để lực từ giữa hai vòng dây là **lực hút**, chiều dòng điện trong hai vòng dây phải như thế nào?",
+      "options": [
+        "Ngược chiều nhau.",
+        "Cùng chiều nhau.",
+        "Vuông góc nhau.",
+        "Một vòng có dòng điện một chiều, một vòng có dòng điện xoay chiều."
+      ],
+      "correctAnswer": "Cùng chiều nhau.",
+      "solution": "Hai phần tử dòng điện cùng chiều thì hút nhau, ngược chiều thì đẩy nhau. Tương tự hai vòng dây mang dòng điện CÙNG CHIỀU thì từ trường của chúng tương tác tạo ra lực hút kéo hai vòng dây lại gần nhau.",
+      "points": 0.5,
+      "chapterName": "chương 3: vật lý từ trường"
+    },
+    {
+      "id": "2cffb841-faa7-49f4-9976-2531941c185e",
+      "index": 19,
+      "type": "mcq",
+      "level": "VD",
+      "text": "Đặt một kim nam châm thử tại vị trí phía **Đông** của một dây dẫn thẳng dài thẳng đứng. Ban đầu khi chưa có dòng điện, kim nam châm nằm theo hướng Nam - Bắc (do từ trường Trái Đất $\\vec{B}_0$). Cho dòng điện $I$ chạy qua dây dẫn thì thấy cực Bắc của kim nam châm lệch về hướng **Nam** (lệch $180^\\circ$). Xác định chiều của dòng điện $I$ trong dây dẫn và điều kiện độ lớn cảm ứng từ $B$ do dòng điện gây ra?",
+      "options": [
+        "Dòng điện chạy từ trên xuống dưới; độ lớn $B > B_0$.",
+        "Dòng điện chạy từ dưới lên trên; độ lớn $B > B_0$.",
+        "Dòng điện chạy từ trên xuống dưới; độ lớn $B < B_0$.",
+        "Dòng điện chạy từ dưới lên trên; độ lớn $B = B_0$."
+      ],
+      "correctAnswer": "Dòng điện chạy từ trên xuống dưới; độ lớn $B > B_0$.",
+      "solution": "Để cực Bắc kim nam châm quay hoàn toàn về hướng Nam, từ trường tổng hợp $\\vec{B}_{th} = \\vec{B}_0 + \\vec{B}$ phải hướng về phía Nam. Do $\\vec{B}_0$ hướng Bắc, nên vectơ cảm ứng từ $\\vec{B}$ do dòng điện gây ra phải hướng về phía NAM và có độ lớn $B > B_0$. Đặt kim ở phía ĐÔNG của dây dẫn, áp dụng quy tắc nắm tay phải: Để tại phía Đông đường sức từ hướng về phía Nam thì ngón cái phải chỉ TRÊN XUỐNG DƯỚI.",
+      "points": 0.5,
+      "chapterName": "chương 3: vật lý từ trường"
+    },
+    {
+      "id": "5d843ae6-d955-46d9-bc7f-9455cb1b7865",
+      "index": 20,
+      "type": "mcq",
+      "level": "VD",
+      "text": "Trong một ống dây dài mang dòng điện, vectơ cảm ứng từ $\\vec{B}$ trong lòng ống dây có chiều đi từ đầu M đến đầu N. Đặt một kim nam châm thử nhỏ vào chính giữa lòng ống dây. Khi cân bằng, hướng của các cực kim nam châm thử và chiều của đường sức từ qua kim tuân theo quy luật nào?",
+      "options": [
+        "Cực Bắc (N) của kim chỉ về đầu N, cực Nam (S) chỉ về đầu M; chiều đường sức từ qua kim trùng chiều từ cực Nam sang cực Bắc của kim.",
+        "Cực Bắc (N) của kim chỉ về đầu M, cực Nam (S) chỉ về đầu N; chiều đường sức từ ngược chiều kim.",
+        "Kim nam châm bị xoay liên tục không có vị trí cân bằng xác định.",
+        "Cực Bắc (N) chỉ vuông góc với trục ống dây."
+      ],
+      "correctAnswer": "Cực Bắc (N) của kim chỉ về đầu N, cực Nam (S) chỉ về đầu M; chiều đường sức từ qua kim trùng chiều từ cực Nam sang cực Bắc của kim.",
+      "solution": "Trong từ trường, kim nam châm thử cân bằng sao cho chiều của đường sức từ trùng với chiều từ cực Nam (S) đến cực Bắc (N) của kim. Vì đường sức từ trong lòng ống dây đi từ M đến N, nên cực Nam (S) của kim hướng về M và cực Bắc (N) của kim hướng về N.",
+      "points": 0.5,
+      "chapterName": "chương 3: vật lý từ trường"
+    }
+  ]
+}</script>
+  <script id="edusync-runtime-data" type="application/json">{"examId":"cd059341-b27f-4294-8beb-c4e7492686c2","title":"Từ Trường","subject":"Vật Lý","grade":"12","category":"chương 3: vật lý từ trường","durationMinutes":20,"maxScore":10,"shuffleQuestions":false,"shuffleOptions":false,"blocks":[{"blockId":"single_dc936aab-a231-4a48-a5c5-6e8943beaadb_0","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"dc936aab-a231-4a48-a5c5-6e8943beaadb","type":"mcq","level":"B","chapterName":"chương 3: vật lý từ trường","points":0.5,"textHtml":"Từ trường là gì?","rawText":"Từ trường là gì?","ownImageUrl":"","optionsHtml":["Là một dạng vật chất tồn tại xung quanh các điện tích đứng yên.","Là trường lực gây ra bởi dòng điện hoặc nam châm, là một dạng vật chất tồn tại xung quanh dòng điện hoặc nam châm.","Là môi trường không khí xung quanh các vật mang điện tích âm.","Là lực hút cơ học giữa hai vật rắn có khối lượng lớn."],"optionsRaw":["Là một dạng vật chất tồn tại xung quanh các điện tích đứng yên.","Là trường lực gây ra bởi dòng điện hoặc nam châm, là một dạng vật chất tồn tại xung quanh dòng điện hoặc nam châm.","Là môi trường không khí xung quanh các vật mang điện tích âm.","Là lực hút cơ học giữa hai vật rắn có khối lượng lớn."],"correctIndex":1,"correctAnswer":"Là trường lực gây ra bởi dòng điện hoặc nam châm, là một dạng vật chất tồn tại xung quanh dòng điện hoặc nam châm.","subQuestions":[],"solutionHtml":"Theo định nghĩa SGK Bài 14: Từ trường là trường lực gây ra bởi dòng điện hoặc nam châm, là một dạng vật chất tồn tại xung quanh dòng điện hoặc nam châm mà biểu hiện cụ thể là sự xuất hiện của lực từ tác dụng lên một dòng điện hay một nam châm khác đặt trong nó.","rawSolution":"Theo định nghĩa SGK Bài 14: Từ trường là trường lực gây ra bởi dòng điện hoặc nam châm, là một dạng vật chất tồn tại xung quanh dòng điện hoặc nam châm mà biểu hiện cụ thể là sự xuất hiện của lực từ tác dụng lên một dòng điện hay một nam châm khác đặt trong nó."}]},{"blockId":"single_b735175b-d998-4269-810b-ce7e8869536e_1","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"b735175b-d998-4269-810b-ce7e8869536e","type":"mcq","level":"B","chapterName":"chương 3: vật lý từ trường","points":0.5,"textHtml":"Tính chất cơ bản của từ trường là gì?","rawText":"Tính chất cơ bản của từ trường là gì?","ownImageUrl":"","optionsHtml":["Tác dụng lực hấp dẫn lên mọi vật rắn đặt trong nó.","Gây ra sự nhiễm điện do tiếp xúc cho các vật kim loại.","Gây ra lực từ tác dụng lên một nam châm hay một dòng điện đặt trong nó.","Làm biến đổi màu sắc của các mạt sắt khi đặt gần."],"optionsRaw":["Tác dụng lực hấp dẫn lên mọi vật rắn đặt trong nó.","Gây ra sự nhiễm điện do tiếp xúc cho các vật kim loại.","Gây ra lực từ tác dụng lên một nam châm hay một dòng điện đặt trong nó.","Làm biến đổi màu sắc của các mạt sắt khi đặt gần."],"correctIndex":2,"correctAnswer":"Gây ra lực từ tác dụng lên một nam châm hay một dòng điện đặt trong nó.","subQuestions":[],"solutionHtml":"Tính chất cơ bản của từ trường là nó gây ra lực từ tác dụng lên một nam châm hay một dòng điện đặt trong nó. Nhờ tính chất này người ta dùng kim nam châm thử để phát hiện sự tồn tại của từ trường.","rawSolution":"Tính chất cơ bản của từ trường là nó gây ra lực từ tác dụng lên một nam châm hay một dòng điện đặt trong nó. Nhờ tính chất này người ta dùng kim nam châm thử để phát hiện sự tồn tại của từ trường."}]},{"blockId":"single_f73d75d6-c7e8-430f-a468-860331d413ae_2","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"f73d75d6-c7e8-430f-a468-860331d413ae","type":"mcq","level":"B","chapterName":"chương 3: vật lý từ trường","points":0.5,"textHtml":"Dụng cụ nào sau đây được dùng làm &quot;nam châm thử&quot; để phát hiện sự tồn tại của từ trường?","rawText":"Dụng cụ nào sau đây được dùng làm \"nam châm thử\" để phát hiện sự tồn tại của từ trường?","ownImageUrl":"","optionsHtml":["Một điện tích điểm dương nhỏ.","Một kim nam châm nhỏ có thể quay tự do xung quanh một trục.","Một thanh thủy tinh đã được cọ xát với lụa.","Một quả cầu kim loại trung hòa về điện."],"optionsRaw":["Một điện tích điểm dương nhỏ.","Một kim nam châm nhỏ có thể quay tự do xung quanh một trục.","Một thanh thủy tinh đã được cọ xát với lụa.","Một quả cầu kim loại trung hòa về điện."],"correctIndex":1,"correctAnswer":"Một kim nam châm nhỏ có thể quay tự do xung quanh một trục.","subQuestions":[],"solutionHtml":"Người ta dùng kim nam châm nhỏ (gọi là nam châm thử) để phát hiện sự tồn tại của từ trường tại một điểm trong không gian.","rawSolution":"Người ta dùng kim nam châm nhỏ (gọi là nam châm thử) để phát hiện sự tồn tại của từ trường tại một điểm trong không gian."}]},{"blockId":"single_8c192a8e-468c-4d94-9082-e95320bfc4b4_3","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"8c192a8e-468c-4d94-9082-e95320bfc4b4","type":"mcq","level":"B","chapterName":"chương 3: vật lý từ trường","points":0.5,"textHtml":"Quy ước chiều của vectơ cảm ứng từ $\\vec{B}$ tại một điểm là chiều nào của kim nam châm thử nằm cân bằng tại điểm đó?","rawText":"Quy ước chiều của vectơ cảm ứng từ $\\vec{B}$ tại một điểm là chiều nào của kim nam châm thử nằm cân bằng tại điểm đó?","ownImageUrl":"","optionsHtml":["Chiều từ cực Bắc (N) sang cực Nam (S) của kim nam châm thử.","Chiều từ cực Nam (S) sang cực Bắc (N) của kim nam châm thử.","Chiều vuông góc với trục của kim nam châm thử.","Chiều trùng với chiều dòng điện trong dây dẫn."],"optionsRaw":["Chiều từ cực Bắc (N) sang cực Nam (S) của kim nam châm thử.","Chiều từ cực Nam (S) sang cực Bắc (N) của kim nam châm thử.","Chiều vuông góc với trục của kim nam châm thử.","Chiều trùng với chiều dòng điện trong dây dẫn."],"correctIndex":1,"correctAnswer":"Chiều từ cực Nam (S) sang cực Bắc (N) của kim nam châm thử.","subQuestions":[],"solutionHtml":"Theo quy ước SGK: Chiều từ cực Nam (S) sang cực Bắc (N) của kim nam châm thử nằm cân bằng tại một điểm là chiều của vectơ cảm ứng từ $\\vec{B}$ tại điểm đó.","rawSolution":"Theo quy ước SGK: Chiều từ cực Nam (S) sang cực Bắc (N) của kim nam châm thử nằm cân bằng tại một điểm là chiều của vectơ cảm ứng từ $\\vec{B}$ tại điểm đó."}]},{"blockId":"single_9823a6a5-7cbb-40fd-89ca-c16ba525cd0e_4","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"9823a6a5-7cbb-40fd-89ca-c16ba525cd0e","type":"mcq","level":"B","chapterName":"chương 3: vật lý từ trường","points":0.5,"textHtml":"Hình ảnh các mạt sắt phân bố xung quanh nam châm hoặc dòng điện khi gõ nhẹ hộp nhựa chứa mạt sắt được gọi là gì?","rawText":"Hình ảnh các mạt sắt phân bố xung quanh nam châm hoặc dòng điện khi gõ nhẹ hộp nhựa chứa mạt sắt được gọi là gì?","ownImageUrl":"","optionsHtml":["Từ trường đều.","Từ phổ.","Đường sức điện.","Điện trường đều."],"optionsRaw":["Từ trường đều.","Từ phổ.","Đường sức điện.","Điện trường đều."],"correctIndex":1,"correctAnswer":"Từ phổ.","subQuestions":[],"solutionHtml":"Hình ảnh những đường tạo ra bởi các mạt sắt trong các thí nghiệm được gọi là từ phổ. Từ phổ cho ta thấy hình ảnh trực quan của từ trường.","rawSolution":"Hình ảnh những đường tạo ra bởi các mạt sắt trong các thí nghiệm được gọi là từ phổ. Từ phổ cho ta thấy hình ảnh trực quan của từ trường."}]},{"blockId":"single_82237746-b9c1-4abd-a037-6be9da4778a1_5","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"82237746-b9c1-4abd-a037-6be9da4778a1","type":"mcq","level":"B","chapterName":"chương 3: vật lý từ trường","points":0.5,"textHtml":"Đường sức từ là những đường vẽ trong không gian sao cho tiếp tuyến với nó tại mỗi điểm trùng với phương nào?","rawText":"Đường sức từ là những đường vẽ trong không gian sao cho tiếp tuyến với nó tại mỗi điểm trùng với phương nào?","ownImageUrl":"","optionsHtml":["Phương của lực hấp dẫn.","Phương của vectơ cảm ứng từ $\\vec{B}$ tại điểm đó.","Phương của dây dẫn mang dòng điện.","Phương nối từ tâm Trái Đất đến điểm đó."],"optionsRaw":["Phương của lực hấp dẫn.","Phương của vectơ cảm ứng từ $\\vec{B}$ tại điểm đó.","Phương của dây dẫn mang dòng điện.","Phương nối từ tâm Trái Đất đến điểm đó."],"correctIndex":1,"correctAnswer":"Phương của vectơ cảm ứng từ $\\vec{B}$ tại điểm đó.","subQuestions":[],"solutionHtml":"Đường sức từ là những đường vẽ ở trong không gian có từ trường sao cho tiếp tuyến với nó tại mỗi điểm trùng với phương của vectơ cảm ứng từ $\\vec{B}$ tại điểm đó.","rawSolution":"Đường sức từ là những đường vẽ ở trong không gian có từ trường sao cho tiếp tuyến với nó tại mỗi điểm trùng với phương của vectơ cảm ứng từ $\\vec{B}$ tại điểm đó."}]},{"blockId":"single_472e57e8-b4ac-4265-8290-0b7dbb67db0a_6","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"472e57e8-b4ac-4265-8290-0b7dbb67db0a","type":"mcq","level":"B","chapterName":"chương 3: vật lý từ trường","points":0.5,"textHtml":"Ở bên ngoài thanh nam châm thẳng, các đường sức từ có chiều đi ra và đi vào ở các cực như thế nào?","rawText":"Ở bên ngoài thanh nam châm thẳng, các đường sức từ có chiều đi ra và đi vào ở các cực như thế nào?","ownImageUrl":"","optionsHtml":["Đi ra từ cực Nam (S) và đi vào cực Bắc (N).","Đi ra từ cực Bắc (N) và đi vào cực Nam (S).","Đi ra từ cả hai cực và gặp nhau ở giữa thanh nam châm.","Đi vào ở cả hai cực và đi ra ở giữa thanh nam châm."],"optionsRaw":["Đi ra từ cực Nam (S) và đi vào cực Bắc (N).","Đi ra từ cực Bắc (N) và đi vào cực Nam (S).","Đi ra từ cả hai cực và gặp nhau ở giữa thanh nam châm.","Đi vào ở cả hai cực và đi ra ở giữa thanh nam châm."],"correctIndex":1,"correctAnswer":"Đi ra từ cực Bắc (N) và đi vào cực Nam (S).","subQuestions":[],"solutionHtml":"Đối với nam châm, các đường sức từ ở bên ngoài nam châm có chiều đi ra từ cực Bắc (N) và đi vào cực Nam (S).","rawSolution":"Đối với nam châm, các đường sức từ ở bên ngoài nam châm có chiều đi ra từ cực Bắc (N) và đi vào cực Nam (S)."}]},{"blockId":"single_76b60330-1636-4f7a-945e-d8166bf5aeb6_7","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"76b60330-1636-4f7a-945e-d8166bf5aeb6","type":"mcq","level":"B","chapterName":"chương 3: vật lý từ trường","points":0.5,"textHtml":"Từ trường đều là từ trường có đặc điểm nào sau đây?","rawText":"Từ trường đều là từ trường có đặc điểm nào sau đây?","ownImageUrl":"","optionsHtml":["Có cảm ứng từ $\\vec{B}$ tại mọi điểm đều bằng nhau.","Các đường sức từ là những đường tròn đồng tâm.","Độ lớn cảm ứng từ giảm dần theo khoảng cách.","Chỉ tồn tại duy nhất ở hai đầu cực của nam châm hình chữ U."],"optionsRaw":["Có cảm ứng từ $\\vec{B}$ tại mọi điểm đều bằng nhau.","Các đường sức từ là những đường tròn đồng tâm.","Độ lớn cảm ứng từ giảm dần theo khoảng cách.","Chỉ tồn tại duy nhất ở hai đầu cực của nam châm hình chữ U."],"correctIndex":0,"correctAnswer":"Có cảm ứng từ $\\vec{B}$ tại mọi điểm đều bằng nhau.","subQuestions":[],"solutionHtml":"SGK định nghĩa: Từ trường đều là từ trường có vectơ cảm ứng từ $\\vec{B}$ tại mọi điểm đều bằng nhau. Các đường sức từ của từ trường đều là những đường thẳng song song và cách đều nhau.","rawSolution":"SGK định nghĩa: Từ trường đều là từ trường có vectơ cảm ứng từ $\\vec{B}$ tại mọi điểm đều bằng nhau. Các đường sức từ của từ trường đều là những đường thẳng song song và cách đều nhau."}]},{"blockId":"single_870a0f87-e4b3-48d2-918d-00a2c57ec132_8","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"870a0f87-e4b3-48d2-918d-00a2c57ec132","type":"mcq","level":"H","chapterName":"chương 3: vật lý từ trường","points":0.5,"textHtml":"Thí nghiệm Oersted (O-xtét) phát hiện ra tương tác từ bằng cách nào?","rawText":"Thí nghiệm Oersted (O-xtét) phát hiện ra tương tác từ bằng cách nào?","ownImageUrl":"","optionsHtml":["Cho hai quả cầu tích điện lại gần nhau.","Cho dòng điện chạy qua dây dẫn đặt song song gần kim nam châm, làm kim nam châm bị lệch góc.","Thả rơi tự do một nam châm thẳng qua một vòng dây kim loại.","Cọ xát thanh thước nhựa rồi đưa lại gần các mẩu giấy vụn."],"optionsRaw":["Cho hai quả cầu tích điện lại gần nhau.","Cho dòng điện chạy qua dây dẫn đặt song song gần kim nam châm, làm kim nam châm bị lệch góc.","Thả rơi tự do một nam châm thẳng qua một vòng dây kim loại.","Cọ xát thanh thước nhựa rồi đưa lại gần các mẩu giấy vụn."],"correctIndex":1,"correctAnswer":"Cho dòng điện chạy qua dây dẫn đặt song song gần kim nam châm, làm kim nam châm bị lệch góc.","subQuestions":[],"solutionHtml":"Thí nghiệm Oersted tiến hành cho dòng điện chạy qua dây dẫn đè lên song song với kim nam châm đang nằm cân bằng, ta thấy kim nam châm bị lệch đi một góc. Thí nghiệm chứng minh dòng điện sinh ra từ trường.","rawSolution":"Thí nghiệm Oersted tiến hành cho dòng điện chạy qua dây dẫn đè lên song song với kim nam châm đang nằm cân bằng, ta thấy kim nam châm bị lệch đi một góc. Thí nghiệm chứng minh dòng điện sinh ra từ trường."}]},{"blockId":"single_b09b4d6c-ddbf-46f6-a7e1-fc32762072e2_9","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"b09b4d6c-ddbf-46f6-a7e1-fc32762072e2","type":"mcq","level":"H","chapterName":"chương 3: vật lý từ trường","points":0.5,"textHtml":"Nhận xét nào sau đây về các đặc điểm của đường sức từ là **SAI**?","rawText":"Nhận xét nào sau đây về các đặc điểm của đường sức từ là **SAI**?","ownImageUrl":"","optionsHtml":["Tại mỗi điểm trong từ trường chỉ có thể vẽ được một đường sức từ đi qua.","Các đường sức từ là những đường cong khép kín.","Các đường sức từ của cùng một từ trường có thể cắt nhau tại vùng từ trường mạnh.","Nơi nào từ trường mạnh hơn thì các đường sức từ ở đó được vẽ dày hơn."],"optionsRaw":["Tại mỗi điểm trong từ trường chỉ có thể vẽ được một đường sức từ đi qua.","Các đường sức từ là những đường cong khép kín.","Các đường sức từ của cùng một từ trường có thể cắt nhau tại vùng từ trường mạnh.","Nơi nào từ trường mạnh hơn thì các đường sức từ ở đó được vẽ dày hơn."],"correctIndex":2,"correctAnswer":"Các đường sức từ của cùng một từ trường có thể cắt nhau tại vùng từ trường mạnh.","subQuestions":[],"solutionHtml":"Phát biểu C SAI vì các đường sức từ KHÔNG BAO GIỜ CẮT NHAU. Tại mỗi điểm chỉ có duy nhất một đường sức từ đi qua.","rawSolution":"Phát biểu C SAI vì các đường sức từ KHÔNG BAO GIỜ CẮT NHAU. Tại mỗi điểm chỉ có duy nhất một đường sức từ đi qua."}]},{"blockId":"single_e9103b64-a4f0-4b7a-8a1b-57550f64ce1b_10","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"e9103b64-a4f0-4b7a-8a1b-57550f64ce1b","type":"mcq","level":"H","chapterName":"chương 3: vật lý từ trường","points":0.5,"textHtml":"Khi cho hai dòng điện chạy qua hai tấm kim loại mỏng, nhẹ đặt song song cùng chiều thì hiện tượng gì xảy ra?","rawText":"Khi cho hai dòng điện chạy qua hai tấm kim loại mỏng, nhẹ đặt song song cùng chiều thì hiện tượng gì xảy ra?","ownImageUrl":"","optionsHtml":["Hai tấm kim loại hút nhau.","Hai tấm kim loại đẩy nhau.","Hai tấm kim loại không tương tác.","Hai tấm kim loại xoay quanh trục dọc."],"optionsRaw":["Hai tấm kim loại hút nhau.","Hai tấm kim loại đẩy nhau.","Hai tấm kim loại không tương tác.","Hai tấm kim loại xoay quanh trục dọc."],"correctIndex":0,"correctAnswer":"Hai tấm kim loại hút nhau.","subQuestions":[],"solutionHtml":"Thí nghiệm tương tác giữa hai dòng điện song song: Hai dòng điện cùng chiều thì HÚT NHAU, hai dòng điện ngược chiều thì ĐẨY NHAU (như hình 14.3 SGK mô tả hai dòng ngược chiều đẩy nhau).","rawSolution":"Thí nghiệm tương tác giữa hai dòng điện song song: Hai dòng điện cùng chiều thì HÚT NHAU, hai dòng điện ngược chiều thì ĐẨY NHAU (như hình 14.3 SGK mô tả hai dòng ngược chiều đẩy nhau)."}]},{"blockId":"single_010ccd16-efcf-49ae-b5a2-aba1bc573696_11","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"010ccd16-efcf-49ae-b5a2-aba1bc573696","type":"mcq","level":"H","chapterName":"chương 3: vật lý từ trường","points":0.5,"textHtml":"Quy tắc nắm bàn tay phải dùng cho dây dẫn thẳng mang dòng điện $I$ được phát biểu như thế nào?","rawText":"Quy tắc nắm bàn tay phải dùng cho dây dẫn thẳng mang dòng điện $I$ được phát biểu như thế nào?","ownImageUrl":"","optionsHtml":["Khum bàn tay phải sao cho chiều từ cổ tay đến các ngón tay chỉ chiều dòng điện, ngón cái choãi ra chỉ chiều đường sức từ.","Giơ ngón cái của bàn tay phải hướng theo chiều dòng điện, khum bốn ngón tay kia xung quanh dây dẫn thì chiều từ cổ tay đến bốn ngón tay là chiều đường sức từ.","Dùng tay trái nắm lấy dây dẫn sao cho ngón cái chỉ chiều đường sức từ.","Xoay bàn tay phải sao cho lòng bàn tay hứng lấy các đường sức từ."],"optionsRaw":["Khum bàn tay phải sao cho chiều từ cổ tay đến các ngón tay chỉ chiều dòng điện, ngón cái choãi ra chỉ chiều đường sức từ.","Giơ ngón cái của bàn tay phải hướng theo chiều dòng điện, khum bốn ngón tay kia xung quanh dây dẫn thì chiều từ cổ tay đến bốn ngón tay là chiều đường sức từ.","Dùng tay trái nắm lấy dây dẫn sao cho ngón cái chỉ chiều đường sức từ.","Xoay bàn tay phải sao cho lòng bàn tay hứng lấy các đường sức từ."],"correctIndex":1,"correctAnswer":"Giơ ngón cái của bàn tay phải hướng theo chiều dòng điện, khum bốn ngón tay kia xung quanh dây dẫn thì chiều từ cổ tay đến bốn ngón tay là chiều đường sức từ.","subQuestions":[],"solutionHtml":"Quy tắc nắm tay phải cho dòng điện thẳng: Giơ ngón cái bàn tay phải hướng theo chiều dòng điện, khum 4 ngón tay kia xung quanh dây dẫn thì chiều từ cổ tay đến 4 ngón tay là chiều của đường sức từ.","rawSolution":"Quy tắc nắm tay phải cho dòng điện thẳng: Giơ ngón cái bàn tay phải hướng theo chiều dòng điện, khum 4 ngón tay kia xung quanh dây dẫn thì chiều từ cổ tay đến 4 ngón tay là chiều của đường sức từ."}]},{"blockId":"single_b68224e4-378e-4042-9256-0913b01ff2b7_12","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"b68224e4-378e-4042-9256-0913b01ff2b7","type":"mcq","level":"H","chapterName":"chương 3: vật lý từ trường","points":0.5,"textHtml":"Khi áp dụng quy tắc nắm bàn tay phải cho ống dây mang dòng điện, chiều từ cổ tay đến các ngón tay khum lại chỉ đại lượng nào?","rawText":"Khi áp dụng quy tắc nắm bàn tay phải cho ống dây mang dòng điện, chiều từ cổ tay đến các ngón tay khum lại chỉ đại lượng nào?","ownImageUrl":"","optionsHtml":["Chiều của lực từ tác dụng lên ống dây.","Chiều dòng điện chạy qua các vòng dây của ống dây.","Chiều của vectơ cảm ứng từ bên ngoài ống dây.","Chiều di chuyển của các mạt sắt."],"optionsRaw":["Chiều của lực từ tác dụng lên ống dây.","Chiều dòng điện chạy qua các vòng dây của ống dây.","Chiều của vectơ cảm ứng từ bên ngoài ống dây.","Chiều di chuyển của các mạt sắt."],"correctIndex":1,"correctAnswer":"Chiều dòng điện chạy qua các vòng dây của ống dây.","subQuestions":[],"solutionHtml":"Đối với dòng điện tròn và ống dây: Khum bàn tay phải sao cho chiều từ cổ tay đến các ngón tay trùng với chiều dòng điện chạy qua các vòng dây thì chiều ngón tay cái choãi ra chỉ chiều đường sức từ trong lòng ống dây.","rawSolution":"Đối với dòng điện tròn và ống dây: Khum bàn tay phải sao cho chiều từ cổ tay đến các ngón tay trùng với chiều dòng điện chạy qua các vòng dây thì chiều ngón tay cái choãi ra chỉ chiều đường sức từ trong lòng ống dây."}]},{"blockId":"single_1696f082-e912-45c8-ad23-c7ae7c008c98_13","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"1696f082-e912-45c8-ad23-c7ae7c008c98","type":"mcq","level":"H","chapterName":"chương 3: vật lý từ trường","points":0.5,"textHtml":"Một kim nam châm thử đang nằm cân bằng song song dưới một dây dẫn thẳng. Nếu đổi chiều dòng điện chạy trong dây dẫn thì kim nam châm sẽ phản ứng như thế nào?","rawText":"Một kim nam châm thử đang nằm cân bằng song song dưới một dây dẫn thẳng. Nếu đổi chiều dòng điện chạy trong dây dẫn thì kim nam châm sẽ phản ứng như thế nào?","ownImageUrl":"","optionsHtml":["Đứng yên không quay.","Quay theo hướng ngược lại so với vị trí lệch ban đầu.","Bị hút chặt vào dây dẫn.","Bị đẩy văng ra xa dây dẫn."],"optionsRaw":["Đứng yên không quay.","Quay theo hướng ngược lại so với vị trí lệch ban đầu.","Bị hút chặt vào dây dẫn.","Bị đẩy văng ra xa dây dẫn."],"correctIndex":1,"correctAnswer":"Quay theo hướng ngược lại so với vị trí lệch ban đầu.","subQuestions":[],"solutionHtml":"Đổi chiều dòng điện làm đổi chiều cảm ứng từ $\\vec{B}$ do dòng điện sinh ra, dẫn đến lực từ tác dụng lên các cực kim nam châm đảo chiều, làm kim nam châm quay theo hướng ngược lại.","rawSolution":"Đổi chiều dòng điện làm đổi chiều cảm ứng từ $\\vec{B}$ do dòng điện sinh ra, dẫn đến lực từ tác dụng lên các cực kim nam châm đảo chiều, làm kim nam châm quay theo hướng ngược lại."}]},{"blockId":"single_6bdf981e-0286-457d-85b4-11d18f6017f1_14","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"6bdf981e-0286-457d-85b4-11d18f6017f1","type":"mcq","level":"H","chapterName":"chương 3: vật lý từ trường","points":0.5,"textHtml":"Giải thích vì sao đường sức từ trong lòng nam châm hình chữ U ở khoảng giữa hai cực lại là các đường thẳng song song cách đều?","rawText":"Giải thích vì sao đường sức từ trong lòng nam châm hình chữ U ở khoảng giữa hai cực lại là các đường thẳng song song cách đều?","ownImageUrl":"","optionsHtml":["Vì từ trường ở khoảng giữa hai cực của nam châm chữ U là từ trường đều.","Vì cực Bắc hút cực Nam tạo nên lực đàn hồi.","Vì không khí ở giữa hai cực bị ion hóa.","Vì mạt sắt xếp hàng ngẫu nhiên."],"optionsRaw":["Vì từ trường ở khoảng giữa hai cực của nam châm chữ U là từ trường đều.","Vì cực Bắc hút cực Nam tạo nên lực đàn hồi.","Vì không khí ở giữa hai cực bị ion hóa.","Vì mạt sắt xếp hàng ngẫu nhiên."],"correctIndex":0,"correctAnswer":"Vì từ trường ở khoảng giữa hai cực của nam châm chữ U là từ trường đều.","subQuestions":[],"solutionHtml":"Từ phổ ở khoảng giữa hai cực của nam châm hình chữ U cho thấy các đường mạt sắt song song cách đều nhau. Đó là hình ảnh biểu diễn từ trường đều.","rawSolution":"Từ phổ ở khoảng giữa hai cực của nam châm hình chữ U cho thấy các đường mạt sắt song song cách đều nhau. Đó là hình ảnh biểu diễn từ trường đều."}]},{"blockId":"single_6187ed67-2bd6-45a2-b1b2-50ea1a369687_15","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"6187ed67-2bd6-45a2-b1b2-50ea1a369687","type":"mcq","level":"VD","chapterName":"chương 3: vật lý từ trường","points":0.5,"textHtml":"Một dây dẫn thẳng đứng có dòng điện $I$ chạy theo chiều từ dưới lên trên. Đặt một kim nam châm thử nhỏ ở vị trí phía **Bắc** của dây dẫn. Chiều của cực Bắc (N) của kim nam châm thử khi cân bằng (bỏ qua từ trường Trái Đất) sẽ bị lệch về hướng nào?","rawText":"Một dây dẫn thẳng đứng có dòng điện $I$ chạy theo chiều từ dưới lên trên. Đặt một kim nam châm thử nhỏ ở vị trí phía **Bắc** của dây dẫn. Chiều của cực Bắc (N) của kim nam châm thử khi cân bằng (bỏ qua từ trường Trái Đất) sẽ bị lệch về hướng nào?","ownImageUrl":"","optionsHtml":["Hướng Đông.","Hướng Tây.","Hướng Nam.","Thẳng đứng lên trên."],"optionsRaw":["Hướng Đông.","Hướng Tây.","Hướng Nam.","Thẳng đứng lên trên."],"correctIndex":1,"correctAnswer":"Hướng Tây.","subQuestions":[],"solutionHtml":"Áp dụng quy tắc nắm tay phải đối với dòng điện thẳng từ dưới lên: Ngón tay cái chỉ từ dưới lên. Khum 4 ngón tay xung quanh dây dẫn. Tại vị trí phía BẮC của dây dẫn, chiều khum của 4 ngón tay đi từ ĐÔNG sang TÂY. Do đó cực Bắc (N) của kim nam châm chỉ theo hướng TÂY.","rawSolution":"Áp dụng quy tắc nắm tay phải đối với dòng điện thẳng từ dưới lên: Ngón tay cái chỉ từ dưới lên. Khum 4 ngón tay xung quanh dây dẫn. Tại vị trí phía BẮC của dây dẫn, chiều khum của 4 ngón tay đi từ ĐÔNG sang TÂY. Do đó cực Bắc (N) của kim nam châm chỉ theo hướng TÂY."}]},{"blockId":"single_940e1a46-f9ee-4a4a-95db-f60e68cfd414_16","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"940e1a46-f9ee-4a4a-95db-f60e68cfd414","type":"mcq","level":"VD","chapterName":"chương 3: vật lý từ trường","points":0.5,"textHtml":"Quan sát một ống dây hình trụ nối với nguồn điện. Khi nhìn trực diện vào đầu A của ống dây, ta thấy dòng điện trong các vòng dây chạy theo **chiều ngược chiều kim đồng hồ**. Xác định tên cực từ tại đầu A và chiều đường sức từ tại đó?","rawText":"Quan sát một ống dây hình trụ nối với nguồn điện. Khi nhìn trực diện vào đầu A của ống dây, ta thấy dòng điện trong các vòng dây chạy theo **chiều ngược chiều kim đồng hồ**. Xác định tên cực từ tại đầu A và chiều đường sức từ tại đó?","ownImageUrl":"","optionsHtml":["Đầu A là cực Nam (S), đường sức từ đi vào đầu A.","Đầu A là cực Bắc (N), đường sức từ đi ra từ đầu A.","Đầu A là cực Nam (S), đường sức từ đi ra từ đầu A.","Đầu A là cực Bắc (N), đường sức từ đi vào đầu A."],"optionsRaw":["Đầu A là cực Nam (S), đường sức từ đi vào đầu A.","Đầu A là cực Bắc (N), đường sức từ đi ra từ đầu A.","Đầu A là cực Nam (S), đường sức từ đi ra từ đầu A.","Đầu A là cực Bắc (N), đường sức từ đi vào đầu A."],"correctIndex":1,"correctAnswer":"Đầu A là cực Bắc (N), đường sức từ đi ra từ đầu A.","subQuestions":[],"solutionHtml":"Theo quy tắc xác định cực của dòng điện tròn/ống dây: Dòng điện chạy ngược chiều kim đồng hồ tương ứng với cực Bắc (N). Mặt khác, quy tắc đường sức từ của nam châm/ống dây là &quot;Vào Nam - Ra Bắc&quot;, do đó đường sức từ sẽ ĐI RA từ đầu A.","rawSolution":"Theo quy tắc xác định cực của dòng điện tròn/ống dây: Dòng điện chạy ngược chiều kim đồng hồ tương ứng với cực Bắc (N). Mặt khác, quy tắc đường sức từ của nam châm/ống dây là \"Vào Nam - Ra Bắc\", do đó đường sức từ sẽ ĐI RA từ đầu A."}]},{"blockId":"single_e3ebb301-11b9-4718-abcb-fa43d302e8c1_17","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"e3ebb301-11b9-4718-abcb-fa43d302e8c1","type":"mcq","level":"VD","chapterName":"chương 3: vật lý từ trường","points":0.5,"textHtml":"Cho hai vòng dây tròn cùng bán kính đặt đồng trục, nằm trong hai mặt phẳng song song gần nhau. Để lực từ giữa hai vòng dây là **lực hút**, chiều dòng điện trong hai vòng dây phải như thế nào?","rawText":"Cho hai vòng dây tròn cùng bán kính đặt đồng trục, nằm trong hai mặt phẳng song song gần nhau. Để lực từ giữa hai vòng dây là **lực hút**, chiều dòng điện trong hai vòng dây phải như thế nào?","ownImageUrl":"","optionsHtml":["Ngược chiều nhau.","Cùng chiều nhau.","Vuông góc nhau.","Một vòng có dòng điện một chiều, một vòng có dòng điện xoay chiều."],"optionsRaw":["Ngược chiều nhau.","Cùng chiều nhau.","Vuông góc nhau.","Một vòng có dòng điện một chiều, một vòng có dòng điện xoay chiều."],"correctIndex":1,"correctAnswer":"Cùng chiều nhau.","subQuestions":[],"solutionHtml":"Hai phần tử dòng điện cùng chiều thì hút nhau, ngược chiều thì đẩy nhau. Tương tự hai vòng dây mang dòng điện CÙNG CHIỀU thì từ trường của chúng tương tác tạo ra lực hút kéo hai vòng dây lại gần nhau.","rawSolution":"Hai phần tử dòng điện cùng chiều thì hút nhau, ngược chiều thì đẩy nhau. Tương tự hai vòng dây mang dòng điện CÙNG CHIỀU thì từ trường của chúng tương tác tạo ra lực hút kéo hai vòng dây lại gần nhau."}]},{"blockId":"single_2cffb841-faa7-49f4-9976-2531941c185e_18","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"2cffb841-faa7-49f4-9976-2531941c185e","type":"mcq","level":"VD","chapterName":"chương 3: vật lý từ trường","points":0.5,"textHtml":"Đặt một kim nam châm thử tại vị trí phía **Đông** của một dây dẫn thẳng dài thẳng đứng. Ban đầu khi chưa có dòng điện, kim nam châm nằm theo hướng Nam - Bắc (do từ trường Trái Đất $\\vec{B}_0$). Cho dòng điện $I$ chạy qua dây dẫn thì thấy cực Bắc của kim nam châm lệch về hướng **Nam** (lệch $180^\\circ$). Xác định chiều của dòng điện $I$ trong dây dẫn và điều kiện độ lớn cảm ứng từ $B$ do dòng điện gây ra?","rawText":"Đặt một kim nam châm thử tại vị trí phía **Đông** của một dây dẫn thẳng dài thẳng đứng. Ban đầu khi chưa có dòng điện, kim nam châm nằm theo hướng Nam - Bắc (do từ trường Trái Đất $\\vec{B}_0$). Cho dòng điện $I$ chạy qua dây dẫn thì thấy cực Bắc của kim nam châm lệch về hướng **Nam** (lệch $180^\\circ$). Xác định chiều của dòng điện $I$ trong dây dẫn và điều kiện độ lớn cảm ứng từ $B$ do dòng điện gây ra?","ownImageUrl":"","optionsHtml":["Dòng điện chạy từ trên xuống dưới; độ lớn $B &gt; B_0$.","Dòng điện chạy từ dưới lên trên; độ lớn $B &gt; B_0$.","Dòng điện chạy từ trên xuống dưới; độ lớn $B &lt; B_0$.","Dòng điện chạy từ dưới lên trên; độ lớn $B = B_0$."],"optionsRaw":["Dòng điện chạy từ trên xuống dưới; độ lớn $B > B_0$.","Dòng điện chạy từ dưới lên trên; độ lớn $B > B_0$.","Dòng điện chạy từ trên xuống dưới; độ lớn $B < B_0$.","Dòng điện chạy từ dưới lên trên; độ lớn $B = B_0$."],"correctIndex":0,"correctAnswer":"Dòng điện chạy từ trên xuống dưới; độ lớn $B > B_0$.","subQuestions":[],"solutionHtml":"Để cực Bắc kim nam châm quay hoàn toàn về hướng Nam, từ trường tổng hợp $\\vec{B}_{th} = \\vec{B}_0 + \\vec{B}$ phải hướng về phía Nam. Do $\\vec{B}_0$ hướng Bắc, nên vectơ cảm ứng từ $\\vec{B}$ do dòng điện gây ra phải hướng về phía NAM và có độ lớn $B &gt; B_0$. Đặt kim ở phía ĐÔNG của dây dẫn, áp dụng quy tắc nắm tay phải: Để tại phía Đông đường sức từ hướng về phía Nam thì ngón cái phải chỉ TRÊN XUỐNG DƯỚI.","rawSolution":"Để cực Bắc kim nam châm quay hoàn toàn về hướng Nam, từ trường tổng hợp $\\vec{B}_{th} = \\vec{B}_0 + \\vec{B}$ phải hướng về phía Nam. Do $\\vec{B}_0$ hướng Bắc, nên vectơ cảm ứng từ $\\vec{B}$ do dòng điện gây ra phải hướng về phía NAM và có độ lớn $B > B_0$. Đặt kim ở phía ĐÔNG của dây dẫn, áp dụng quy tắc nắm tay phải: Để tại phía Đông đường sức từ hướng về phía Nam thì ngón cái phải chỉ TRÊN XUỐNG DƯỚI."}]},{"blockId":"single_5d843ae6-d955-46d9-bc7f-9455cb1b7865_19","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"5d843ae6-d955-46d9-bc7f-9455cb1b7865","type":"mcq","level":"VD","chapterName":"chương 3: vật lý từ trường","points":0.5,"textHtml":"Trong một ống dây dài mang dòng điện, vectơ cảm ứng từ $\\vec{B}$ trong lòng ống dây có chiều đi từ đầu M đến đầu N. Đặt một kim nam châm thử nhỏ vào chính giữa lòng ống dây. Khi cân bằng, hướng của các cực kim nam châm thử và chiều của đường sức từ qua kim tuân theo quy luật nào?","rawText":"Trong một ống dây dài mang dòng điện, vectơ cảm ứng từ $\\vec{B}$ trong lòng ống dây có chiều đi từ đầu M đến đầu N. Đặt một kim nam châm thử nhỏ vào chính giữa lòng ống dây. Khi cân bằng, hướng của các cực kim nam châm thử và chiều của đường sức từ qua kim tuân theo quy luật nào?","ownImageUrl":"","optionsHtml":["Cực Bắc (N) của kim chỉ về đầu N, cực Nam (S) chỉ về đầu M; chiều đường sức từ qua kim trùng chiều từ cực Nam sang cực Bắc của kim.","Cực Bắc (N) của kim chỉ về đầu M, cực Nam (S) chỉ về đầu N; chiều đường sức từ ngược chiều kim.","Kim nam châm bị xoay liên tục không có vị trí cân bằng xác định.","Cực Bắc (N) chỉ vuông góc với trục ống dây."],"optionsRaw":["Cực Bắc (N) của kim chỉ về đầu N, cực Nam (S) chỉ về đầu M; chiều đường sức từ qua kim trùng chiều từ cực Nam sang cực Bắc của kim.","Cực Bắc (N) của kim chỉ về đầu M, cực Nam (S) chỉ về đầu N; chiều đường sức từ ngược chiều kim.","Kim nam châm bị xoay liên tục không có vị trí cân bằng xác định.","Cực Bắc (N) chỉ vuông góc với trục ống dây."],"correctIndex":0,"correctAnswer":"Cực Bắc (N) của kim chỉ về đầu N, cực Nam (S) chỉ về đầu M; chiều đường sức từ qua kim trùng chiều từ cực Nam sang cực Bắc của kim.","subQuestions":[],"solutionHtml":"Trong từ trường, kim nam châm thử cân bằng sao cho chiều của đường sức từ trùng với chiều từ cực Nam (S) đến cực Bắc (N) của kim. Vì đường sức từ trong lòng ống dây đi từ M đến N, nên cực Nam (S) của kim hướng về M và cực Bắc (N) của kim hướng về N.","rawSolution":"Trong từ trường, kim nam châm thử cân bằng sao cho chiều của đường sức từ trùng với chiều từ cực Nam (S) đến cực Bắc (N) của kim. Vì đường sức từ trong lòng ống dây đi từ M đến N, nên cực Nam (S) của kim hướng về M và cực Bắc (N) của kim hướng về N."}]}]}</script>
+  <script>
+    (function() {
+      var dataEl = document.getElementById('edusync-runtime-data');
+      var EXAM = JSON.parse(dataEl.textContent || '{}');
+      var LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+      var TF_LABELS = ['a', 'b', 'c', 'd', 'e', 'f'];
+
+      function shuffle(arr) {
+        var copy = arr.slice();
+        for (var i = copy.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var tmp = copy[i]; copy[i] = copy[j]; copy[j] = tmp;
+        }
+        return copy;
+      }
+
+      var blocks = EXAM.shuffleQuestions ? shuffle(EXAM.blocks || []) : (EXAM.blocks || []);
+      var flatQuestions = [];
+      blocks.forEach(function(block) {
+        block.questions.forEach(function(q) {
+          if (q.type === 'mcq' && EXAM.shuffleOptions && Array.isArray(q.optionsHtml)) {
+            var tagged = q.optionsHtml.map(function(html, idx) {
+              return { html: html, raw: q.optionsRaw[idx], isCorrect: idx === q.correctIndex };
+            });
+            var mixed = shuffle(tagged);
+            q.optionsHtml = mixed.map(function(m) { return m.html; });
+            q.optionsRaw = mixed.map(function(m) { return m.raw; });
+            q.correctIndex = Math.max(0, mixed.findIndex(function(m) { return m.isCorrect; }));
+          }
+          q.displayNumber = flatQuestions.length + 1;
+          flatQuestions.push(q);
+        });
+      });
+
+      var userAnswers = {};
+      var submitted = false;
+      var durationLimit = (EXAM.durationMinutes || 0) > 0 ? EXAM.durationMinutes * 60 : 0;
+      var startTime = Date.now();
+      var timerHandle = null;
+
+      function fmtTime(sec) {
+        var s = Math.max(0, Math.floor(sec));
+        var m = Math.floor(s / 60);
+        var r = s % 60;
+        return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
+      }
+
+      function isQuestionAnswered(q) {
+        var ans = userAnswers[q.id];
+        if (q.type === 'mcq') return typeof ans === 'number';
+        if (q.type === 'short') return typeof ans === 'string' && ans.trim().length > 0;
+        if (q.type === 'group-tf') {
+          if (!ans || typeof ans !== 'object') return false;
+          return q.subQuestions.some(function(sq) { return ans[sq.id] === 'True' || ans[sq.id] === 'False'; });
+        }
+        return false;
+      }
+
+      function updateProgress() {
+        var done = flatQuestions.filter(isQuestionAnswered).length;
+        document.getElementById('progressLabel').textContent = done + '/' + flatQuestions.length;
+        document.getElementById('sidebarCount').textContent = 'Đã làm ' + done + '/' + flatQuestions.length;
+        flatQuestions.forEach(function(q) {
+          var pBtn = document.getElementById('pbtn_' + q.displayNumber);
+          if (!pBtn || submitted) return;
+          pBtn.className = 'p-btn mono' + (isQuestionAnswered(q) ? ' done' : '');
+        });
+      }
+
+      function buildQuestionEl(q) {
+        var card = document.createElement('article');
+        card.className = 'q-card';
+        card.id = 'qcard_' + q.displayNumber;
+
+        var header = document.createElement('div');
+        header.className = 'q-header';
+        var leftMeta = '<span class="q-num">Câu ' + q.displayNumber + '</span>';
+        var tags = [q.level ? ('Mức ' + q.level) : '', q.points + ' đ', q.chapterName || ''].filter(Boolean).join(' · ');
+        header.innerHTML = leftMeta + '<span id="qstatus_' + q.displayNumber + '" class="q-status">' + tags + '</span>';
+        card.appendChild(header);
+
+        var qTextEl = document.createElement('div');
+        qTextEl.className = 'q-text';
+        qTextEl.innerHTML = q.textHtml;
+        card.appendChild(qTextEl);
+
+        if (q.ownImageUrl) {
+          var fig = document.createElement('div');
+          fig.className = 'q-figure';
+          var img = document.createElement('img');
+          img.src = q.ownImageUrl;
+          img.alt = 'Hình minh họa câu ' + q.displayNumber;
+          fig.appendChild(img);
+          card.appendChild(fig);
+        }
+
+        if (q.type === 'mcq') {
+          var grid = document.createElement('div');
+          grid.className = 'options-grid';
+          q.optionsHtml.forEach(function(optHtml, optIdx) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'opt-btn';
+            btn.id = 'opt_' + q.id + '_' + optIdx;
+            btn.innerHTML = '<span class="opt-letter mono">' + (LETTERS[optIdx] || optIdx + 1) + '</span><span style="flex:1;">' + optHtml + '</span>';
+            btn.addEventListener('click', function() {
+              if (submitted) return;
+              userAnswers[q.id] = optIdx;
+              q.optionsHtml.forEach(function(_, i2) {
+                var el = document.getElementById('opt_' + q.id + '_' + i2);
+                if (el) el.classList.toggle('selected', i2 === optIdx);
+              });
+              updateProgress();
+            });
+            grid.appendChild(btn);
+          });
+          card.appendChild(grid);
+        } else if (q.type === 'group-tf') {
+          var list = document.createElement('div');
+          list.className = 'tf-list';
+          q.subQuestions.forEach(function(sq, sIdx) {
+            var row = document.createElement('div');
+            row.className = 'tf-row';
+            row.id = 'tfrow_' + sq.id;
+
+            var txt = document.createElement('div');
+            txt.className = 'tf-text';
+            txt.innerHTML = '<strong>' + (TF_LABELS[sIdx] || (sIdx + 1)) + ')</strong> ' + sq.textHtml;
+            row.appendChild(txt);
+
+            var actions = document.createElement('div');
+            actions.className = 'tf-actions';
+            ['True', 'False'].forEach(function(val) {
+              var b = document.createElement('button');
+              b.type = 'button';
+              b.className = 'tf-choice';
+              b.id = 'tfbtn_' + sq.id + '_' + val;
+              b.textContent = val === 'True' ? 'Đúng' : 'Sai';
+              b.addEventListener('click', function() {
+                if (submitted) return;
+                if (!userAnswers[q.id] || typeof userAnswers[q.id] !== 'object') userAnswers[q.id] = {};
+                userAnswers[q.id][sq.id] = val;
+                var bt = document.getElementById('tfbtn_' + sq.id + '_True');
+                var bf = document.getElementById('tfbtn_' + sq.id + '_False');
+                if (bt) bt.classList.toggle('active', val === 'True');
+                if (bf) bf.classList.toggle('active', val === 'False');
+                updateProgress();
+              });
+              actions.appendChild(b);
+            });
+            row.appendChild(actions);
+            list.appendChild(row);
+          });
+          card.appendChild(list);
+        } else {
+          var sBox = document.createElement('div');
+          sBox.className = 'short-box';
+          var inp = document.createElement('input');
+          inp.type = 'text';
+          inp.className = 'short-input';
+          inp.id = 'short_' + q.id;
+          inp.placeholder = 'Nhập đáp số (vd: 2.6 hoặc 36)';
+          inp.addEventListener('input', function() {
+            if (submitted) return;
+            userAnswers[q.id] = inp.value;
+            updateProgress();
+          });
+          var fb = document.createElement('span');
+          fb.id = 'shortfb_' + q.id;
+          fb.className = 'short-feedback';
+          sBox.appendChild(inp);
+          sBox.appendChild(fb);
+          card.appendChild(sBox);
+        }
+
+        if (q.solutionHtml) {
+          var sol = document.createElement('div');
+          sol.className = 'solution-box';
+          sol.id = 'sol_' + q.id;
+          sol.innerHTML = '<strong>Lời giải chi tiết:</strong><div style="margin-top:4px;">' + q.solutionHtml + '</div>';
+          card.appendChild(sol);
+        }
+
+        return card;
+      }
+
+      function renderExam() {
+        var root = document.getElementById('questionsRoot');
+        var pal = document.getElementById('paletteRoot');
+        root.innerHTML = '';
+        pal.innerHTML = '';
+
+        blocks.forEach(function(block) {
+          if (block.contextHtml || block.sharedImageUrl) {
+            var groupEl = document.createElement('section');
+            groupEl.className = 'context-group';
+
+            var head = document.createElement('div');
+            head.className = 'context-header';
+            var firstNum = block.questions[0].displayNumber;
+            var lastNum = block.questions[block.questions.length - 1].displayNumber;
+            var labelText = block.questions.length > 1
+              ? 'Dữ liệu dùng chung cho Câu ' + firstNum + ' – Câu ' + lastNum
+              : 'Dữ liệu đề bài (Câu ' + firstNum + ')';
+            var html = '<div class="context-label">' + labelText + '</div>';
+            if (block.contextHtml) {
+              html += '<div class="context-body">' + block.contextHtml + '</div>';
+            }
+            head.innerHTML = html;
+            if (block.sharedImageUrl) {
+              var fig = document.createElement('div');
+              fig.className = 'q-figure';
+              var img = document.createElement('img');
+              img.src = block.sharedImageUrl;
+              img.alt = labelText;
+              fig.appendChild(img);
+              head.appendChild(fig);
+            }
+            groupEl.appendChild(head);
+
+            var inner = document.createElement('div');
+            inner.className = 'context-questions';
+            block.questions.forEach(function(q) {
+              inner.appendChild(buildQuestionEl(q));
+            });
+            groupEl.appendChild(inner);
+            root.appendChild(groupEl);
+          } else {
+            block.questions.forEach(function(q) {
+              root.appendChild(buildQuestionEl(q));
+            });
+          }
+        });
+
+        flatQuestions.forEach(function(q) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'p-btn mono';
+          b.id = 'pbtn_' + q.displayNumber;
+          b.textContent = String(q.displayNumber);
+          b.addEventListener('click', function() {
+            var target = document.getElementById('qcard_' + q.displayNumber);
+            if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+          pal.appendChild(b);
+        });
+
+        updateProgress();
+        if (window.MathJax && window.MathJax.typesetPromise) {
+          window.MathJax.typesetPromise().catch(function() {});
+        }
+      }
+
+      function normalizeShort(val) {
+        return String(val || '').trim().replace(/,/g, '.').replace(/\s+/g, '').toLowerCase();
+      }
+
+      function isShortMatch(userVal, expectedVal) {
+        var u = normalizeShort(userVal);
+        var e = normalizeShort(expectedVal);
+        if (!u) return false;
+        if (u === e) return true;
+        var nu = parseFloat(u);
+        var ne = parseFloat(e);
+        if (!isNaN(nu) && !isNaN(ne) && String(nu) === u || !isNaN(nu) && !isNaN(ne)) {
+          if (/^-?\d+(?:\.\d+)?$/.test(u) && /^-?\d+(?:\.\d+)?$/.test(e)) {
+            return Math.abs(nu - ne) < 1e-6;
+          }
+        }
+        return false;
+      }
+
+      function gradeAndSubmit(force) {
+        if (submitted) return;
+        var answered = flatQuestions.filter(isQuestionAnswered).length;
+        if (!force && answered < flatQuestions.length) {
+          document.getElementById('confirmMsg').textContent =
+            'Bạn mới làm ' + answered + '/' + flatQuestions.length + ' câu. Bạn có chắc muốn nộp bài ngay?';
+          document.getElementById('confirmBar').classList.add('visible');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
+        document.getElementById('confirmBar').classList.remove('visible');
+        submitted = true;
+        if (timerHandle) clearInterval(timerHandle);
+
+        var totalScore = 0;
+        var maxScore = EXAM.maxScore || 10;
+        var correctQuestions = 0;
+        var answerDetails = [];
+
+        flatQuestions.forEach(function(q) {
+          var qCorrect = false;
+          var pBtn = document.getElementById('pbtn_' + q.displayNumber);
+          var stEl = document.getElementById('qstatus_' + q.displayNumber);
+          var solEl = document.getElementById('sol_' + q.id);
+          if (solEl) solEl.classList.add('visible');
+
+          if (q.type === 'mcq') {
+            var chosen = typeof userAnswers[q.id] === 'number' ? userAnswers[q.id] : -1;
+            qCorrect = chosen === q.correctIndex;
+            if (qCorrect) {
+              totalScore += q.points;
+              correctQuestions++;
+            }
+            q.optionsHtml.forEach(function(_, i) {
+              var ob = document.getElementById('opt_' + q.id + '_' + i);
+              if (!ob) return;
+              ob.disabled = true;
+              ob.classList.remove('selected');
+              if (i === q.correctIndex) ob.classList.add('correct');
+              else if (i === chosen) ob.classList.add('wrong');
+            });
+            if (stEl) {
+              stEl.textContent = qCorrect ? ('Đúng (+' + q.points + 'đ)') : 'Sai (0đ)';
+              stEl.className = 'q-status ' + (qCorrect ? 'ok' : 'bad');
+            }
+            answerDetails.push({
+              orderIndex: answerDetails.length,
+              questionText: 'Câu ' + q.displayNumber + ': ' + q.rawText,
+              options: q.optionsRaw,
+              selectedIndex: chosen,
+              correctIndex: q.correctIndex,
+              isCorrect: qCorrect,
+              explanation: q.rawSolution
+            });
+          } else if (q.type === 'group-tf') {
+            var tfMap = (userAnswers[q.id] && typeof userAnswers[q.id] === 'object') ? userAnswers[q.id] : {};
+            var rightSubs = 0;
+            q.subQuestions.forEach(function(sq, sIdx) {
+              var picked = tfMap[sq.id] || '';
+              var subOk = picked === sq.correctAnswer;
+              if (subOk) rightSubs++;
+              var row = document.getElementById('tfrow_' + sq.id);
+              if (row) row.classList.add(subOk ? 'ok' : 'bad');
+              ['True', 'False'].forEach(function(v) {
+                var btn = document.getElementById('tfbtn_' + sq.id + '_' + v);
+                if (!btn) return;
+                btn.disabled = true;
+                if (v === sq.correctAnswer) btn.classList.add('right-ans');
+              });
+              answerDetails.push({
+                orderIndex: answerDetails.length,
+                questionText: 'Câu ' + q.displayNumber + (TF_LABELS[sIdx] || '') + ': ' + sq.rawText,
+                options: ['Đúng', 'Sai'],
+                selectedIndex: picked === 'True' ? 0 : (picked === 'False' ? 1 : -1),
+                correctIndex: sq.correctAnswer === 'True' ? 0 : 1,
+                isCorrect: subOk,
+                explanation: sIdx === q.subQuestions.length - 1 ? q.rawSolution : ''
+              });
+            });
+            var earnedRatio = 0;
+            if (q.subQuestions.length === 4) {
+              earnedRatio = rightSubs === 1 ? 0.1 : rightSubs === 2 ? 0.25 : rightSubs === 3 ? 0.5 : rightSubs === 4 ? 1 : 0;
+            } else if (q.subQuestions.length > 0) {
+              earnedRatio = rightSubs / q.subQuestions.length;
+            }
+            var earned = Math.round(q.points * earnedRatio * 100) / 100;
+            totalScore += earned;
+            qCorrect = rightSubs === q.subQuestions.length;
+            if (qCorrect) correctQuestions++;
+            if (stEl) {
+              stEl.textContent = 'Đúng ' + rightSubs + '/' + q.subQuestions.length + ' ý (+' + earned + 'đ)';
+              stEl.className = 'q-status ' + (qCorrect ? 'ok' : 'bad');
+            }
+          } else {
+            var rawInput = document.getElementById('short_' + q.id);
+            var typed = rawInput ? rawInput.value.trim() : '';
+            if (rawInput) rawInput.disabled = true;
+            qCorrect = isShortMatch(typed, q.correctAnswer);
+            if (qCorrect) {
+              totalScore += q.points;
+              correctQuestions++;
+            }
+            var fbEl = document.getElementById('shortfb_' + q.id);
+            if (fbEl) {
+              fbEl.textContent = qCorrect
+                ? ('Chính xác (+' + q.points + 'đ)')
+                : ('Đáp án đúng: ' + q.correctAnswer);
+              fbEl.style.color = qCorrect ? 'var(--ok)' : 'var(--bad)';
+            }
+            if (stEl) {
+              stEl.textContent = qCorrect ? ('Đúng (+' + q.points + 'đ)') : 'Sai (0đ)';
+              stEl.className = 'q-status ' + (qCorrect ? 'ok' : 'bad');
+            }
+            answerDetails.push({
+              orderIndex: answerDetails.length,
+              questionText: 'Câu ' + q.displayNumber + ': ' + q.rawText,
+              options: ['Bài làm: ' + (typed || '(bỏ trống)'), 'Đáp án chuẩn: ' + q.correctAnswer],
+              selectedIndex: qCorrect ? 1 : 0,
+              correctIndex: 1,
+              isCorrect: qCorrect,
+              explanation: q.rawSolution
+            });
+          }
+
+          if (pBtn) {
+            pBtn.className = 'p-btn mono ' + (qCorrect ? 'ok' : 'bad');
+          }
+        });
+
+        totalScore = Math.round(totalScore * 100) / 100;
+        var pct = maxScore > 0 ? Math.round((totalScore / maxScore) * 1000) / 10 : 0;
+
+        document.getElementById('scoreText').textContent = totalScore + ' / ' + maxScore + ' điểm';
+        document.getElementById('correctText').textContent =
+          'Đúng hoàn toàn ' + correctQuestions + ' / ' + flatQuestions.length + ' câu (' + pct + '%)';
+        document.getElementById('resultScreen').classList.add('visible');
+        document.getElementById('topSubmitBtn').style.display = 'none';
+        document.getElementById('sideSubmitBtn').style.display = 'none';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+
+        if (window.MathJax && window.MathJax.typesetPromise) {
+          window.MathJax.typesetPromise().catch(function() {});
+        }
+
+        if (typeof window.EduSyncSubmitScore === 'function') {
+          window.EduSyncSubmitScore(totalScore, maxScore, correctQuestions, flatQuestions.length, answerDetails);
+        } else if (window.parent && window.parent !== window) {
+          window.parent.postMessage({
+            type: 'QUIZ_RESULT',
+            score: totalScore,
+            maxScore: maxScore,
+            correctCount: correctQuestions,
+            totalQuestions: flatQuestions.length,
+            answerDetails: answerDetails
+          }, '*');
+        }
+      }
+
+      document.getElementById('topSubmitBtn').addEventListener('click', function() { gradeAndSubmit(false); });
+      document.getElementById('sideSubmitBtn').addEventListener('click', function() { gradeAndSubmit(false); });
+      document.getElementById('confirmYesBtn').addEventListener('click', function() { gradeAndSubmit(true); });
+      document.getElementById('confirmCancelBtn').addEventListener('click', function() {
+        document.getElementById('confirmBar').classList.remove('visible');
+      });
+
+      function tickTimer() {
+        if (submitted) return;
+        var elapsed = Math.floor((Date.now() - startTime) / 1000);
+        var box = document.getElementById('timerBox');
+        if (durationLimit > 0) {
+          var rem = Math.max(0, durationLimit - elapsed);
+          box.textContent = fmtTime(rem);
+          box.classList.toggle('urgent', rem <= 60);
+          if (rem <= 0) gradeAndSubmit(true);
+        } else {
+          box.textContent = fmtTime(elapsed);
+        }
+      }
+
+      renderExam();
+      tickTimer();
+      timerHandle = setInterval(tickTimer, 1000);
+    })();
+  </script>
+</body>
+</html>
