@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dao Động Điều Hoà</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true
+      },
+      options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre'] }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --accent-soft: #eff6ff;
+      --ok: #047857;
+      --ok-bg: #ecfdf5;
+      --ok-border: #6ee7b7;
+      --bad: #dc2626;
+      --bad-bg: #fef2f2;
+      --bad-border: #fca5a5;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace; font-variant-numeric: tabular-nums; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .exam-title { font-size: 16px; font-weight: 700; margin: 0; color: var(--text); }
+    .exam-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .topbar-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .timer-box {
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: #f1f5f9;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .timer-box.urgent {
+      background: var(--bad-bg);
+      color: var(--bad);
+      border: 1px solid var(--bad-border);
+    }
+    .btn {
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-secondary { background: #fff; border-color: #cbd5e1; color: #334155; }
+    .btn-secondary:hover { background: #f8fafc; }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 280px;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      .container { grid-template-columns: 1fr; }
+    }
+    .main-col { display: flex; flex-direction: column; gap: 18px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .result-card {
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-border);
+      border-radius: 12px;
+      padding: 20px;
+      display: none;
+    }
+    .result-card.visible { display: block; }
+    .result-score { font-size: 26px; font-weight: 700; color: var(--ok); margin: 4px 0; }
+    .result-sub { font-size: 13px; color: #065f46; }
+    .confirm-bar {
+      display: none;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 4px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: #92400e;
+    }
+    .confirm-bar.visible { display: flex; }
+    .context-group {
+      background: var(--surface);
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .context-header {
+      background: #f1f5f9;
+      border-bottom: 1px solid var(--border);
+      padding: 16px 20px;
+    }
+    .context-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    .context-body { font-size: 14px; color: #1e293b; }
+    .context-questions {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      background: #f8fafc;
+    }
+    .q-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      scroll-margin-top: 84px;
+    }
+    .q-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .q-num { font-size: 14px; font-weight: 700; color: var(--text); }
+    .q-status { font-weight: 600; }
+    .q-status.ok { color: var(--ok); }
+    .q-status.bad { color: var(--bad); }
+    .q-text { font-size: 15px; font-weight: 500; color: var(--text); margin-bottom: 14px; }
+    .q-figure {
+      margin: 12px 0;
+      text-align: center;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+    }
+    .q-figure img { max-width: 100%; max-height: 360px; height: auto; border-radius: 4px; }
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 640px) {
+      .options-grid { grid-template-columns: 1fr; }
+    }
+    .opt-btn {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      text-align: left;
+      padding: 11px 13px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      font-family: inherit;
+      font-size: 14px;
+      color: #1e293b;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: #94a3b8; background: #f8fafc; }
+    .opt-btn.selected { border-color: var(--accent); background: var(--accent-soft); color: #1e3a8a; font-weight: 500; }
+    .opt-btn.correct { border-color: var(--ok-border); background: var(--ok-bg); color: #064e3b; font-weight: 600; }
+    .opt-btn.wrong { border-color: var(--bad-border); background: var(--bad-bg); color: #7f1d1d; }
+    .opt-letter {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .opt-btn.selected .opt-letter { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .tf-list { display: flex; flex-direction: column; gap: 10px; }
+    .tf-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+    }
+    .tf-row.ok { border-color: var(--ok-border); background: var(--ok-bg); }
+    .tf-row.bad { border-color: var(--bad-border); background: var(--bad-bg); }
+    .tf-text { font-size: 14px; flex: 1; }
+    .tf-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .tf-choice {
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tf-choice.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .tf-choice.right-ans { border-color: var(--ok); color: var(--ok); }
+    .short-box { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .short-input {
+      width: 240px;
+      max-width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+    }
+    .short-input:focus { outline: 2px solid var(--accent); border-color: var(--accent); }
+    .short-feedback { font-size: 13px; font-weight: 600; }
+    .solution-box {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      font-size: 13px;
+      color: #334155;
+    }
+    .solution-box.visible { display: block; }
+    .sidebar {
+      position: sticky;
+      top: 76px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .palette-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+      margin: 12px 0 16px;
+    }
+    .p-btn {
+      height: 34px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      cursor: pointer;
+    }
+    .p-btn.done { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .p-btn.ok { background: var(--ok); color: #fff; border-color: var(--ok); }
+    .p-btn.bad { background: var(--bad); color: #fff; border-color: var(--bad); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <h1 class="exam-title">Dao Động Điều Hoà</h1>
+        <div class="exam-meta">Vật lí · Khối 11 · chương 1: dao đông cơ · 25 câu · Thang 6.25 điểm</div>
+      </div>
+      <div class="topbar-actions">
+        <span id="progressLabel" class="exam-meta mono">0/25</span>
+        <div id="timerBox" class="timer-box mono">00:00</div>
+        <button id="topSubmitBtn" type="button" class="btn btn-primary">Nộp bài</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <main class="main-col">
+      <div id="confirmBar" class="confirm-bar">
+        <span id="confirmMsg">Bạn vẫn còn câu chưa trả lời. Xác nhận nộp bài ngay?</span>
+        <div style="display:flex;gap:8px;">
+          <button id="confirmCancelBtn" type="button" class="btn btn-secondary">Làm tiếp</button>
+          <button id="confirmYesBtn" type="button" class="btn btn-primary">Xác nhận nộp</button>
+        </div>
+      </div>
+
+      <section id="resultScreen" class="result-card">
+        <div style="font-size:12px;font-weight:700;color:#047857;">KẾT QUẢ BÀI LÀM</div>
+        <div id="scoreText" class="result-score mono">0 / 6.25</div>
+        <div id="correctText" class="result-sub mono">0 / 25</div>
+        <div id="explanationsSection" class="result-sub" style="margin-top:6px;">
+          Xem lại từng câu và lời giải chi tiết ở bên dưới.
+        </div>
+      </section>
+
+      <div id="questionsRoot" class="main-col"></div>
+    </main>
+
+    <aside class="sidebar">
+      <div style="font-size:14px;font-weight:700;">Bảng câu hỏi</div>
+      <div id="sidebarCount" class="exam-meta mono">Đã làm 0/25</div>
+      <div id="paletteRoot" class="palette-grid"></div>
+      <button id="sideSubmitBtn" type="button" class="btn btn-primary" style="width:100%;">Nộp bài &amp; Chấm điểm</button>
+    </aside>
+  </div>
+
+  <script type="application/json" id="edusync-exam-json">{
+  "id": "c712f4a7-36fe-4f82-bb36-8f778e9c7200",
+  "title": "Dao Động Điều Hoà",
+  "subject": "Vật lí",
+  "grade": "11",
+  "type": "test",
+  "category": "chương 1: dao đông cơ",
+  "durationMinutes": 30,
+  "shuffleQuestions": false,
+  "shuffleOptions": false,
+  "questionCount": 25,
+  "questions": [
+    {
+      "id": "974af352-8b06-4d2a-b514-fde913b27b94",
+      "index": 1,
+      "type": "mcq",
+      "level": "B",
+      "text": "Chuyển động qua lại quanh vị trí cân bằng được gọi là gì?",
+      "options": [
+        "Chuyển động tịnh tiến.",
+        "Chuyển động quay.",
+        "Dao động cơ.",
+        "Chuyển động tròn đều."
+      ],
+      "correctAnswer": "Dao động cơ.",
+      "solution": "Theo định nghĩa SGK, chuyển động qua lại quanh một vị trí cân bằng xác định được gọi là dao động cơ.",
+      "points": 0.25,
+      "chapterName": "chương 1: dao đông cơ"
+    },
+    {
+      "id": "1bc473e1-9a78-4387-92be-7c1486261e7c",
+      "index": 2,
+      "type": "mcq",
+      "level": "B",
+      "text": "Dao động tuần hoàn là dao động mà:",
+      "options": [
+        "Vật chuyển động trên một đường cong khép kín.",
+        "Sau những khoảng thời gian bằng nhau, vật trở lại vị trí cũ theo hướng cũ.",
+        "Vật chuyển động qua lại giữa hai điểm cố định.",
+        "Biên độ dao động không thay đổi theo thời gian."
+      ],
+      "correctAnswer": "Sau những khoảng thời gian bằng nhau, vật trở lại vị trí cũ theo hướng cũ.",
+      "solution": "Nếu sau những khoảng thời gian bằng nhau xác định, vật trở lại vị trí cũ theo hướng cũ thì dao động đó là dao động tuần hoàn.",
+      "points": 0.25,
+      "chapterName": "chương 1: dao đông cơ"
+    },
+    {
+      "id": "bd9311e7-384f-4b31-ac46-d3069391e678",
+      "index": 3,
+      "type": "mcq",
+      "level": "B",
+      "text": "Phương trình của dao động điều hoà có dạng nào sau đây?",
+      "options": [
+        "$x = A \\tan(\\omega t + \\varphi)$",
+        "$x = A \\cos(\\omega t + \\varphi)$",
+        "$x = \\omega \\cos(At + \\varphi)$",
+        "$x = A \\sin(\\omega t) + \\cos(\\varphi)$"
+      ],
+      "correctAnswer": "$x = A \\cos(\\omega t + \\varphi)$",
+      "solution": "Phương trình tổng quát của dao động điều hòa là $x = A \\cos(\\omega t + \\varphi)$.",
+      "points": 0.25,
+      "chapterName": "chương 1: dao đông cơ"
+    },
+    {
+      "id": "5e2ed296-cd64-432e-8ebb-8b7ec2c6b73b",
+      "index": 4,
+      "type": "mcq",
+      "level": "B",
+      "text": "Trong phương trình dao động điều hoà $x = A \\cos(\\omega t + \\varphi)$, đại lượng $A$ gọi là gì và có đặc điểm gì?",
+      "options": [
+        "Chu kì dao động (A > 0).",
+        "Li độ dao động (A tùy ý).",
+        "Pha ban đầu (A > 0).",
+        "Biên độ dao động (A > 0)."
+      ],
+      "correctAnswer": "Biên độ dao động (A > 0).",
+      "solution": "$A$ gọi là biên độ dao động và luôn nhận giá trị dương ($A > 0$).",
+      "points": 0.25,
+      "chapterName": "chương 1: dao đông cơ"
+    },
+    {
+      "id": "e44a694e-34c8-4ffb-b14f-adb64b8d69d5",
+      "index": 5,
+      "type": "mcq",
+      "level": "B",
+      "text": "Đơn vị của tần số (f) là gì?",
+      "options": [
+        "Giây (s).",
+        "Radian trên giây (rad/s).",
+        "Héc (Hz).",
+        "Mét (m)."
+      ],
+      "correctAnswer": "Héc (Hz).",
+      "solution": "Đơn vị đo tần số $f$ là Héc (kí hiệu Hz).",
+      "points": 0.25,
+      "chapterName": "chương 1: dao đông cơ"
+    },
+    {
+      "id": "8c8630fa-bd2f-422e-96fa-fded23dcd414",
+      "index": 6,
+      "type": "mcq",
+      "level": "B",
+      "text": "Đơn vị của tần số góc $(\\omega)$ trong dao động điều hoà là:",
+      "options": [
+        "Hz",
+        "s",
+        "rad",
+        "rad/s"
+      ],
+      "correctAnswer": "rad/s",
+      "solution": "Đơn vị của tần số góc $\\omega$ là radian trên giây (rad/s).",
+      "points": 0.25,
+      "chapterName": "chương 1: dao đông cơ"
+    },
+    {
+      "id": "cbf1a673-b908-43f0-b7e6-5d2d1705411e",
+      "index": 7,
+      "type": "mcq",
+      "level": "B",
+      "text": "Mối liên hệ giữa chu kì $T$, tần số $f$ và tần số góc $\\omega$ là:",
+      "options": [
+        "$\\omega = \\frac{T}{2\\pi} = \\frac{f}{2\\pi}$",
+        "$\\omega = 2\\pi T = \\frac{2\\pi}{f}$",
+        "$\\omega = \\frac{2\\pi}{T} = 2\\pi f$",
+        "$\\omega = \\pi T = \\pi f$"
+      ],
+      "correctAnswer": "$\\omega = \\frac{2\\pi}{T} = 2\\pi f$",
+      "solution": "Công thức mối liên hệ giữa tần số góc, chu kỳ và tần số là $\\omega = \\frac{2\\pi}{T} = 2\\pi f$.",
+      "points": 0.25,
+      "chapterName": "chương 1: dao đông cơ"
+    },
+    {
+      "id": "55d96a36-8442-49d2-b9ad-5562e3604732",
+      "index": 8,
+      "type": "mcq",
+      "level": "B",
+      "text": "Li độ $x$ của một vật dao động điều hoà được định nghĩa là:",
+      "options": [
+        "Độ dịch chuyển cực đại của vật tính từ vị trí cân bằng.",
+        "Độ dịch chuyển từ vị trí cân bằng đến vị trí của vật tại thời điểm $t$.",
+        "Khoảng thời gian để vật thực hiện một dao động.",
+        "Vị trí của vật so với mốc thời gian ban đầu."
+      ],
+      "correctAnswer": "Độ dịch chuyển từ vị trí cân bằng đến vị trí của vật tại thời điểm $t$.",
+      "solution": "Li độ $x$ đại diện cho độ dịch chuyển từ vị trí cân bằng đến vị trí của vật tại thời điểm $t$ đang xét.",
+      "points": 0.25,
+      "chapterName": "chương 1: dao đông cơ"
+    },
+    {
+      "id": "665be9b6-6392-46d2-ac6d-cb8dc40b6ede",
+      "index": 9,
+      "type": "mcq",
+      "level": "H",
+      "text": "Dao động của cành cây đu đưa khi gió thổi là ví dụ về:",
+      "options": [
+        "Dao động điều hoà.",
+        "Dao động tuần hoàn.",
+        "Dao động không tuần hoàn.",
+        "Chuyển động tròn đều."
+      ],
+      "correctAnswer": "Dao động không tuần hoàn.",
+      "solution": "Cành cây đu đưa khi gió thổi chuyển động không có chu kỳ xác định nên là dao động không tuần hoàn.",
+      "points": 0.25,
+      "chapterName": "chương 1: dao đông cơ"
+    },
+    {
+      "id": "63407305-e8e3-4148-8369-88acfec00364",
+      "index": 10,
+      "type": "mcq",
+      "level": "H",
+      "text": "Cho phương trình dao động $x = 2 \\cos(4\\pi t + \\frac{\\pi}{2})$ (cm). Pha của dao động ở thời điểm $t$ là:",
+      "options": [
+        "$2$",
+        "$\\frac{\\pi}{2}$",
+        "$4\\pi t + \\frac{\\pi}{2}$",
+        "$4\\pi$"
+      ],
+      "correctAnswer": "$4\\pi t + \\frac{\\pi}{2}$",
+      "solution": "Pha của dao động tại thời điểm $t$ là toàn bộ biểu thức nằm trong ngoặc của hàm cosine: $(\\omega t + \\varphi) = 4\\pi t + \\frac{\\pi}{2}$.",
+      "points": 0.25,
+      "chapterName": "chương 1: dao đông cơ"
+    },
+    {
+      "id": "6a53ed6c-2bdd-4561-83a5-d2f267062dcf",
+      "index": 11,
+      "type": "mcq",
+      "level": "H",
+      "text": "Pha ban đầu $\\varphi$ của dao động điều hoà cho biết điều gì?",
+      "options": [
+        "Số dao động vật thực hiện được trong 1 giây.",
+        "Độ dịch chuyển cực đại của vật.",
+        "Tại thời điểm bắt đầu quan sát (t=0), vật dao động điều hoà ở đâu và sẽ đi về phía nào.",
+        "Thời gian vật hoàn thành một chu kì."
+      ],
+      "correctAnswer": "Tại thời điểm bắt đầu quan sát (t=0), vật dao động điều hoà ở đâu và sẽ đi về phía nào.",
+      "solution": "Pha ban đầu $\\varphi$ xác định vị trí và chiều chuyển động của vật ở thời điểm ban đầu $t = 0$.",
+      "points": 0.25,
+      "chapterName": "chương 1: dao đông cơ"
+    },
+    {
+      "id": "727dd998-c36e-4d14-9406-30761dd4d6f3",
+      "index": 12,
+      "type": "mcq",
+      "level": "H",
+      "text": "Trong đồ thị biểu diễn mối liên hệ giữa dao động điều hoà và chuyển động tròn đều, bán kính $OM$ của quỹ đạo tròn bằng với đại lượng nào của dao động điều hoà?",
+      "options": [
+        "Li độ x",
+        "Biên độ A",
+        "Chu kì T",
+        "Pha ban đầu $\\varphi$"
+      ],
+      "correctAnswer": "Biên độ A",
+      "solution": "Bán kính của đường tròn trong hình chiếu tương đương với biên độ dao động $A$ ($OM = A$).",
+      "points": 0.25,
+      "chapterName": "chương 1: dao đông cơ"
+    },
+    {
+      "id": "6f489c02-d8e0-473f-8b20-5a68ebd0e0cd",
+      "index": 13,
+      "type": "mcq",
+      "level": "H",
+      "text": "Cho hai dao động điều hoà cùng chu kì. Nếu độ lệch pha giữa hai dao động $\\Delta \\varphi = \\varphi_1 - \\varphi_2 = 0$ thì hai dao động này:",
+      "options": [
+        "Cùng pha (đồng pha).",
+        "Ngược pha.",
+        "Vuông pha.",
+        "Trễ pha nhau."
+      ],
+      "correctAnswer": "Cùng pha (đồng pha).",
+      "solution": "Độ lệch pha bằng $0$ nghía là $\\varphi_1 = \\varphi_2$, tức là hai dao động đồng pha (cùng pha).",
+      "points": 0.25,
+      "chapterName": "chương 1: dao đông cơ"
+    },
+    {
+      "id": "d949f006-59a9-44ce-a4b4-71f938cc8ff4",
+      "index": 14,
+      "type": "mcq",
+      "level": "H",
+      "text": "Theo đồ thị li độ - thời gian của một vật dao động điều hoà, sau mỗi chu kì $T$ thì li độ $x$ của vật sẽ:",
+      "options": [
+        "Giảm đi một nửa.",
+        "Bằng không.",
+        "Lặp lại như cũ.",
+        "Đảo ngược dấu."
+      ],
+      "correctAnswer": "Lặp lại như cũ.",
+      "solution": "Theo tính chất tuần hoàn, sau mỗi khoảng thời gian đúng bằng một chu kỳ $T$, trạng thái (li độ) lặp lại như cũ.",
+      "points": 0.25,
+      "chapterName": "chương 1: dao đông cơ"
+    },
+    {
+      "id": "75eec4a4-e6db-49a7-a4a3-5f0af30eb359",
+      "index": 15,
+      "type": "mcq",
+      "level": "H",
+      "text": "Hai dao động điều hoà 1 và 2 cùng chu kì, có pha ban đầu lần lượt là $\\varphi_1 = 0$ và $\\varphi_2 = -\\frac{\\pi}{2}$. Kết luận nào sau đây đúng?",
+      "options": [
+        "Dao động 1 trễ pha hơn dao động 2 góc $\\frac{\\pi}{2}$.",
+        "Dao động 1 sớm pha hơn dao động 2 góc $\\frac{\\pi}{2}$.",
+        "Hai dao động ngược pha.",
+        "Hai dao động đồng pha."
+      ],
+      "correctAnswer": "Dao động 1 sớm pha hơn dao động 2 góc $\\frac{\\pi}{2}$.",
+      "solution": "Độ lệch pha $\\Delta \\varphi = \\varphi_1 - \\varphi_2 = 0 - (-\\frac{\\pi}{2}) = \\frac{\\pi}{2} > 0$, do đó dao động 1 sớm pha hơn dao động 2 góc $\\frac{\\pi}{2}$.",
+      "points": 0.25,
+      "chapterName": "chương 1: dao đông cơ"
+    },
+    {
+      "id": "d1bfe119-678d-4896-b475-ebaf797597b4",
+      "index": 16,
+      "type": "mcq",
+      "level": "VD",
+      "text": "Một vật dao động điều hoà có phương trình $x = 2 \\cos(4\\pi t + \\frac{\\pi}{2})$ (cm). Biên độ và pha ban đầu của dao động là:",
+      "options": [
+        "$A = 4 cm, \\varphi = \\frac{\\pi}{2}$ rad",
+        "$A = 2 cm, \\varphi = 4\\pi$ rad",
+        "$A = 2 cm, \\varphi = \\frac{\\pi}{2}$ rad",
+        "$A = 4\\pi cm, \\varphi = 2$ rad"
+      ],
+      "correctAnswer": "$A = 2 cm, \\varphi = \\frac{\\pi}{2}$ rad",
+      "solution": "So sánh phương trình $x = 2 \\cos(4\\pi t + \\frac{\\pi}{2})$ với $x = A\\cos(\\omega t + \\varphi)$, thu được $A = 2$ cm và $\\varphi = \\frac{\\pi}{2}$ rad.",
+      "points": 0.25,
+      "chapterName": "chương 1: dao đông cơ"
+    },
+    {
+      "id": "cba5ca04-fd1c-44c8-a85d-e904b3a2ca8d",
+      "index": 17,
+      "type": "mcq",
+      "level": "VD",
+      "text": "Một con lắc lò xo dao động điều hoà với tần số góc $\\omega = \\pi$ (rad/s). Tần số $f$ và chu kì $T$ của dao động là:",
+      "options": [
+        "$f = 0.5 Hz; T = 2.0$ s",
+        "$f = 2.0 Hz; T = 0.5$ s",
+        "$f = 1 Hz; T = 1$ s",
+        "$f = \\pi Hz; T = \\pi$ s"
+      ],
+      "correctAnswer": "$f = 0.5 Hz; T = 2.0$ s",
+      "solution": "$f = \\frac{\\omega}{2\\pi} = 0.5$ Hz và $T = \\frac{1}{f} = 2.0$ s.",
+      "points": 0.25,
+      "chapterName": "chương 1: dao đông cơ"
+    },
+    {
+      "id": "f51ce4c4-2abb-494f-bc0c-1e9d86d89980",
+      "index": 18,
+      "type": "mcq",
+      "level": "VD",
+      "text": "Tại thời điểm ban đầu ($t = 0$), vật dao động điều hoà đang ở vị trí biên dương ($x = A$). Pha ban đầu $\\varphi$ của dao động có giá trị là:",
+      "options": [
+        "$\\varphi = \\frac{\\pi}{2}$ rad",
+        "$\\varphi = -\\frac{\\pi}{2}$ rad",
+        "$\\varphi = 0$ rad",
+        "$\\varphi = \\pi$ rad"
+      ],
+      "correctAnswer": "$\\varphi = 0$ rad",
+      "solution": "Tại $t = 0$, $x = A \\cos\\varphi = A \\Rightarrow \\cos\\varphi = 1 = \\cos 0 \\Rightarrow \\varphi = 0$ rad.",
+      "points": 0.25,
+      "chapterName": "chương 1: dao đông cơ"
+    },
+    {
+      "id": "b3b7d919-1e20-4e53-a8fe-8f2e24b87b87",
+      "index": 19,
+      "type": "mcq",
+      "level": "VD",
+      "text": "Một vật dao động điều hoà, tại thời điểm $t = 0$, vật đang ở vị trí cân bằng ($x = 0$) và có xu hướng dịch chuyển về phía chiều dương ($x > 0$). Pha ban đầu của dao động là:",
+      "options": [
+        "$\\varphi = 0$",
+        "$\\varphi = \\pi$",
+        "$\\varphi = \\frac{\\pi}{2}$",
+        "$\\varphi = -\\frac{\\pi}{2}$"
+      ],
+      "correctAnswer": "$\\varphi = -\\frac{\\pi}{2}$",
+      "solution": "Tại $t = 0$, $x = 0 \\Rightarrow \\varphi = \\pm \\frac{\\pi}{2}$. Vì vật chuyển động theo chiều dương ($v > 0$) nên chọn $\\varphi = -\\frac{\\pi}{2}$.",
+      "points": 0.25,
+      "chapterName": "chương 1: dao đông cơ"
+    },
+    {
+      "id": "cd27a895-1076-45b9-8a52-0f0d00989591",
+      "index": 20,
+      "type": "mcq",
+      "level": "VD",
+      "text": "Một vật dao động điều hoà với biên độ $10$ cm, tần số $5$ Hz. Chu kì $T$ và tần số góc $\\omega$ của dao động lần lượt là:",
+      "options": [
+        "$T = 0.2 s; \\omega = 10\\pi$ rad/s",
+        "$T = 5 s; \\omega = 2\\pi$ rad/s",
+        "$T = 0.2 s; \\omega = 5\\pi$ rad/s",
+        "$T = 2 s; \\omega = 10\\pi$ rad/s"
+      ],
+      "correctAnswer": "$T = 0.2 s; \\omega = 10\\pi$ rad/s",
+      "solution": "$T = \\frac{1}{f} = 0.2$ s và $\\omega = 2\\pi f = 10\\pi$ rad/s.",
+      "points": 0.25,
+      "chapterName": "chương 1: dao đông cơ"
+    },
+    {
+      "id": "243f79ba-6f84-42d6-8498-88c77504855d",
+      "index": 21,
+      "type": "mcq",
+      "level": "VD",
+      "text": "Hai vật A và B dao động điều hoà với cùng tần số. Đồ thị cho thấy khi vật A có li độ cực đại thì vật B có li độ bằng 0. Độ lệch pha giữa dao động của vật A so với vật B có độ lớn là:",
+      "options": [
+        "$0$",
+        "$\\pi$",
+        "$\\frac{\\pi}{2}$",
+        "$\\frac{\\pi}{4}$"
+      ],
+      "correctAnswer": "$\\frac{\\pi}{2}$",
+      "solution": "Một vật ở biên còn một vật ở VTCB lệch nhau $\\frac{T}{4}$, tương ứng độ lệch pha là $\\frac{\\pi}{2}$.",
+      "points": 0.25,
+      "chapterName": "chương 1: dao đông cơ"
+    },
+    {
+      "id": "ad5bc5e9-76e3-4e8b-88b1-a576dd9d4001",
+      "index": 22,
+      "type": "mcq",
+      "level": "VD",
+      "text": "Một vật dao động điều hoà có phương trình $x = 20 \\cos(\\pi t)$ (cm). Li độ của vật tại thời điểm $t = 2.5$ s là:",
+      "options": [
+        "$20$ cm",
+        "$0$ cm",
+        "$-20$ cm",
+        "$10$ cm"
+      ],
+      "correctAnswer": "$0$ cm",
+      "solution": "Thay $t = 2.5$ s vào phương trình: $x = 20 \\cos(2.5\\pi) = 0$ cm.",
+      "points": 0.25,
+      "chapterName": "chương 1: dao đông cơ"
+    },
+    {
+      "id": "cbd42ec3-fd5c-45a8-88f6-6d33c3a427d1",
+      "index": 23,
+      "type": "mcq",
+      "level": "VD",
+      "text": "Phương trình dao động của con lắc thứ nhất là $x = 20 \\cos(20\\pi t + \\frac{\\pi}{2})$ (cm). Con lắc thứ hai có cùng biên độ, cùng tần số nhưng trễ pha so với con lắc thứ nhất một phần tư chu kì (T/4). Phương trình dao động của con lắc thứ hai là:",
+      "options": [
+        "$x = 20 \\cos(20\\pi t + \\pi) (cm)$",
+        "$x = 20 \\cos(20\\pi t) (cm)$",
+        "$x = 20 \\cos(20\\pi t - \\frac{\\pi}{2}) (cm)$",
+        "$x = 20 \\cos(10\\pi t + \\frac{\\pi}{2}) (cm)$"
+      ],
+      "correctAnswer": "$x = 20 \\cos(20\\pi t) (cm)$",
+      "solution": "Trễ pha $\\frac{T}{4}$ tương ứng bớt góc $\\frac{\\pi}{2}$. $\\varphi_2 = \\varphi_1 - \\frac{\\pi}{2} = \\frac{\\pi}{2} - \\frac{\\pi}{2} = 0 \\Rightarrow x = 20\\cos(20\\pi t) (cm)$.",
+      "points": 0.25,
+      "chapterName": "chương 1: dao đông cơ"
+    },
+    {
+      "id": "35171bc4-20f6-4ea9-8c00-a34bd9d04a2c",
+      "index": 24,
+      "type": "mcq",
+      "level": "VD",
+      "text": "Một vật dao động điều hoà có phương trình $x = 2 \\cos(4\\pi t + \\frac{\\pi}{2})$ (cm). Pha và li độ của dao động tại thời điểm $t = 2$ s lần lượt là:",
+      "options": [
+        "Pha: $8\\pi$ rad; Li độ: $x = 2$ cm",
+        "Pha: $8.5\\pi$ rad; Li độ: $x = 0$ cm",
+        "Pha: $4\\pi$ rad; Li độ: $x = -2$ cm",
+        "Pha: $8.5\\pi$ rad; Li độ: $x = -2$ cm"
+      ],
+      "correctAnswer": "Pha: $8.5\\pi$ rad; Li độ: $x = 0$ cm",
+      "solution": "Pha tại $t = 2$ s là $4\\pi(2) + \\frac{\\pi}{2} = 8.5\\pi$ rad. Li độ $x = 2\\cos(8.5\\pi) = 0$ cm.",
+      "points": 0.25,
+      "chapterName": "chương 1: dao đông cơ"
+    },
+    {
+      "id": "ef71cf8f-af45-4c2f-bf8b-f4db10294044",
+      "index": 25,
+      "type": "mcq",
+      "level": "VD",
+      "text": "Tại cùng một thời điểm, con lắc 1 đang ở vị trí biên dương, con lắc 2 đang ở vị trí cân bằng và có hướng chuyển động ra biên dương. Biết chúng có cùng tần số, kết luận nào sau đây đúng về độ lệch pha của chúng?",
+      "options": [
+        "Con lắc 1 sớm pha hơn con lắc 2 góc $\\frac{\\pi}{2}$",
+        "Con lắc 2 sớm pha hơn con lắc 1 góc $\\frac{\\pi}{2}$",
+        "Con lắc 1 ngược pha với con lắc 2",
+        "Con lắc 1 trễ pha hơn con lắc 2 góc $\\pi$"
+      ],
+      "correctAnswer": "Con lắc 1 sớm pha hơn con lắc 2 góc $\\frac{\\pi}{2}$",
+      "solution": "Con lắc 1 ở biên dương thì $\\varphi_1 = 0$. Con lắc 2 ở VTCB theo chiều dương thì $\\varphi_2 = -\\frac{\\pi}{2}$. Ta có $\\varphi_1 - \\varphi_2 = \\frac{\\pi}{2}$, vậy con lắc 1 sớm pha hơn con lắc 2 góc $\\frac{\\pi}{2}$.",
+      "points": 0.25,
+      "chapterName": "chương 1: dao đông cơ"
+    }
+  ]
+}</script>
+  <script id="edusync-runtime-data" type="application/json">{"examId":"c712f4a7-36fe-4f82-bb36-8f778e9c7200","title":"Dao Động Điều Hoà","subject":"Vật lí","grade":"11","category":"chương 1: dao đông cơ","durationMinutes":30,"maxScore":6.25,"shuffleQuestions":false,"shuffleOptions":false,"blocks":[{"blockId":"single_974af352-8b06-4d2a-b514-fde913b27b94_0","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"974af352-8b06-4d2a-b514-fde913b27b94","type":"mcq","level":"B","chapterName":"chương 1: dao đông cơ","points":0.25,"textHtml":"Chuyển động qua lại quanh vị trí cân bằng được gọi là gì?","rawText":"Chuyển động qua lại quanh vị trí cân bằng được gọi là gì?","ownImageUrl":"","optionsHtml":["Chuyển động tịnh tiến.","Chuyển động quay.","Dao động cơ.","Chuyển động tròn đều."],"optionsRaw":["Chuyển động tịnh tiến.","Chuyển động quay.","Dao động cơ.","Chuyển động tròn đều."],"correctIndex":2,"correctAnswer":"Dao động cơ.","subQuestions":[],"solutionHtml":"Theo định nghĩa SGK, chuyển động qua lại quanh một vị trí cân bằng xác định được gọi là dao động cơ.","rawSolution":"Theo định nghĩa SGK, chuyển động qua lại quanh một vị trí cân bằng xác định được gọi là dao động cơ."}]},{"blockId":"single_1bc473e1-9a78-4387-92be-7c1486261e7c_1","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"1bc473e1-9a78-4387-92be-7c1486261e7c","type":"mcq","level":"B","chapterName":"chương 1: dao đông cơ","points":0.25,"textHtml":"Dao động tuần hoàn là dao động mà:","rawText":"Dao động tuần hoàn là dao động mà:","ownImageUrl":"","optionsHtml":["Vật chuyển động trên một đường cong khép kín.","Sau những khoảng thời gian bằng nhau, vật trở lại vị trí cũ theo hướng cũ.","Vật chuyển động qua lại giữa hai điểm cố định.","Biên độ dao động không thay đổi theo thời gian."],"optionsRaw":["Vật chuyển động trên một đường cong khép kín.","Sau những khoảng thời gian bằng nhau, vật trở lại vị trí cũ theo hướng cũ.","Vật chuyển động qua lại giữa hai điểm cố định.","Biên độ dao động không thay đổi theo thời gian."],"correctIndex":1,"correctAnswer":"Sau những khoảng thời gian bằng nhau, vật trở lại vị trí cũ theo hướng cũ.","subQuestions":[],"solutionHtml":"Nếu sau những khoảng thời gian bằng nhau xác định, vật trở lại vị trí cũ theo hướng cũ thì dao động đó là dao động tuần hoàn.","rawSolution":"Nếu sau những khoảng thời gian bằng nhau xác định, vật trở lại vị trí cũ theo hướng cũ thì dao động đó là dao động tuần hoàn."}]},{"blockId":"single_bd9311e7-384f-4b31-ac46-d3069391e678_2","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"bd9311e7-384f-4b31-ac46-d3069391e678","type":"mcq","level":"B","chapterName":"chương 1: dao đông cơ","points":0.25,"textHtml":"Phương trình của dao động điều hoà có dạng nào sau đây?","rawText":"Phương trình của dao động điều hoà có dạng nào sau đây?","ownImageUrl":"","optionsHtml":["$x = A \\tan(\\omega t + \\varphi)$","$x = A \\cos(\\omega t + \\varphi)$","$x = \\omega \\cos(At + \\varphi)$","$x = A \\sin(\\omega t) + \\cos(\\varphi)$"],"optionsRaw":["$x = A \\tan(\\omega t + \\varphi)$","$x = A \\cos(\\omega t + \\varphi)$","$x = \\omega \\cos(At + \\varphi)$","$x = A \\sin(\\omega t) + \\cos(\\varphi)$"],"correctIndex":1,"correctAnswer":"$x = A \\cos(\\omega t + \\varphi)$","subQuestions":[],"solutionHtml":"Phương trình tổng quát của dao động điều hòa là $x = A \\cos(\\omega t + \\varphi)$.","rawSolution":"Phương trình tổng quát của dao động điều hòa là $x = A \\cos(\\omega t + \\varphi)$."}]},{"blockId":"single_5e2ed296-cd64-432e-8ebb-8b7ec2c6b73b_3","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"5e2ed296-cd64-432e-8ebb-8b7ec2c6b73b","type":"mcq","level":"B","chapterName":"chương 1: dao đông cơ","points":0.25,"textHtml":"Trong phương trình dao động điều hoà $x = A \\cos(\\omega t + \\varphi)$, đại lượng $A$ gọi là gì và có đặc điểm gì?","rawText":"Trong phương trình dao động điều hoà $x = A \\cos(\\omega t + \\varphi)$, đại lượng $A$ gọi là gì và có đặc điểm gì?","ownImageUrl":"","optionsHtml":["Chu kì dao động (A &gt; 0).","Li độ dao động (A tùy ý).","Pha ban đầu (A &gt; 0).","Biên độ dao động (A &gt; 0)."],"optionsRaw":["Chu kì dao động (A > 0).","Li độ dao động (A tùy ý).","Pha ban đầu (A > 0).","Biên độ dao động (A > 0)."],"correctIndex":3,"correctAnswer":"Biên độ dao động (A > 0).","subQuestions":[],"solutionHtml":"$A$ gọi là biên độ dao động và luôn nhận giá trị dương ($A &gt; 0$).","rawSolution":"$A$ gọi là biên độ dao động và luôn nhận giá trị dương ($A > 0$)."}]},{"blockId":"single_e44a694e-34c8-4ffb-b14f-adb64b8d69d5_4","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"e44a694e-34c8-4ffb-b14f-adb64b8d69d5","type":"mcq","level":"B","chapterName":"chương 1: dao đông cơ","points":0.25,"textHtml":"Đơn vị của tần số (f) là gì?","rawText":"Đơn vị của tần số (f) là gì?","ownImageUrl":"","optionsHtml":["Giây (s).","Radian trên giây (rad/s).","Héc (Hz).","Mét (m)."],"optionsRaw":["Giây (s).","Radian trên giây (rad/s).","Héc (Hz).","Mét (m)."],"correctIndex":2,"correctAnswer":"Héc (Hz).","subQuestions":[],"solutionHtml":"Đơn vị đo tần số $f$ là Héc (kí hiệu Hz).","rawSolution":"Đơn vị đo tần số $f$ là Héc (kí hiệu Hz)."}]},{"blockId":"single_8c8630fa-bd2f-422e-96fa-fded23dcd414_5","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"8c8630fa-bd2f-422e-96fa-fded23dcd414","type":"mcq","level":"B","chapterName":"chương 1: dao đông cơ","points":0.25,"textHtml":"Đơn vị của tần số góc $(\\omega)$ trong dao động điều hoà là:","rawText":"Đơn vị của tần số góc $(\\omega)$ trong dao động điều hoà là:","ownImageUrl":"","optionsHtml":["Hz","s","rad","rad/s"],"optionsRaw":["Hz","s","rad","rad/s"],"correctIndex":3,"correctAnswer":"rad/s","subQuestions":[],"solutionHtml":"Đơn vị của tần số góc $\\omega$ là radian trên giây (rad/s).","rawSolution":"Đơn vị của tần số góc $\\omega$ là radian trên giây (rad/s)."}]},{"blockId":"single_cbf1a673-b908-43f0-b7e6-5d2d1705411e_6","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"cbf1a673-b908-43f0-b7e6-5d2d1705411e","type":"mcq","level":"B","chapterName":"chương 1: dao đông cơ","points":0.25,"textHtml":"Mối liên hệ giữa chu kì $T$, tần số $f$ và tần số góc $\\omega$ là:","rawText":"Mối liên hệ giữa chu kì $T$, tần số $f$ và tần số góc $\\omega$ là:","ownImageUrl":"","optionsHtml":["$\\omega = \\frac{T}{2\\pi} = \\frac{f}{2\\pi}$","$\\omega = 2\\pi T = \\frac{2\\pi}{f}$","$\\omega = \\frac{2\\pi}{T} = 2\\pi f$","$\\omega = \\pi T = \\pi f$"],"optionsRaw":["$\\omega = \\frac{T}{2\\pi} = \\frac{f}{2\\pi}$","$\\omega = 2\\pi T = \\frac{2\\pi}{f}$","$\\omega = \\frac{2\\pi}{T} = 2\\pi f$","$\\omega = \\pi T = \\pi f$"],"correctIndex":2,"correctAnswer":"$\\omega = \\frac{2\\pi}{T} = 2\\pi f$","subQuestions":[],"solutionHtml":"Công thức mối liên hệ giữa tần số góc, chu kỳ và tần số là $\\omega = \\frac{2\\pi}{T} = 2\\pi f$.","rawSolution":"Công thức mối liên hệ giữa tần số góc, chu kỳ và tần số là $\\omega = \\frac{2\\pi}{T} = 2\\pi f$."}]},{"blockId":"single_55d96a36-8442-49d2-b9ad-5562e3604732_7","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"55d96a36-8442-49d2-b9ad-5562e3604732","type":"mcq","level":"B","chapterName":"chương 1: dao đông cơ","points":0.25,"textHtml":"Li độ $x$ của một vật dao động điều hoà được định nghĩa là:","rawText":"Li độ $x$ của một vật dao động điều hoà được định nghĩa là:","ownImageUrl":"","optionsHtml":["Độ dịch chuyển cực đại của vật tính từ vị trí cân bằng.","Độ dịch chuyển từ vị trí cân bằng đến vị trí của vật tại thời điểm $t$.","Khoảng thời gian để vật thực hiện một dao động.","Vị trí của vật so với mốc thời gian ban đầu."],"optionsRaw":["Độ dịch chuyển cực đại của vật tính từ vị trí cân bằng.","Độ dịch chuyển từ vị trí cân bằng đến vị trí của vật tại thời điểm $t$.","Khoảng thời gian để vật thực hiện một dao động.","Vị trí của vật so với mốc thời gian ban đầu."],"correctIndex":1,"correctAnswer":"Độ dịch chuyển từ vị trí cân bằng đến vị trí của vật tại thời điểm $t$.","subQuestions":[],"solutionHtml":"Li độ $x$ đại diện cho độ dịch chuyển từ vị trí cân bằng đến vị trí của vật tại thời điểm $t$ đang xét.","rawSolution":"Li độ $x$ đại diện cho độ dịch chuyển từ vị trí cân bằng đến vị trí của vật tại thời điểm $t$ đang xét."}]},{"blockId":"single_665be9b6-6392-46d2-ac6d-cb8dc40b6ede_8","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"665be9b6-6392-46d2-ac6d-cb8dc40b6ede","type":"mcq","level":"H","chapterName":"chương 1: dao đông cơ","points":0.25,"textHtml":"Dao động của cành cây đu đưa khi gió thổi là ví dụ về:","rawText":"Dao động của cành cây đu đưa khi gió thổi là ví dụ về:","ownImageUrl":"","optionsHtml":["Dao động điều hoà.","Dao động tuần hoàn.","Dao động không tuần hoàn.","Chuyển động tròn đều."],"optionsRaw":["Dao động điều hoà.","Dao động tuần hoàn.","Dao động không tuần hoàn.","Chuyển động tròn đều."],"correctIndex":2,"correctAnswer":"Dao động không tuần hoàn.","subQuestions":[],"solutionHtml":"Cành cây đu đưa khi gió thổi chuyển động không có chu kỳ xác định nên là dao động không tuần hoàn.","rawSolution":"Cành cây đu đưa khi gió thổi chuyển động không có chu kỳ xác định nên là dao động không tuần hoàn."}]},{"blockId":"single_63407305-e8e3-4148-8369-88acfec00364_9","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"63407305-e8e3-4148-8369-88acfec00364","type":"mcq","level":"H","chapterName":"chương 1: dao đông cơ","points":0.25,"textHtml":"Cho phương trình dao động $x = 2 \\cos(4\\pi t + \\frac{\\pi}{2})$ (cm). Pha của dao động ở thời điểm $t$ là:","rawText":"Cho phương trình dao động $x = 2 \\cos(4\\pi t + \\frac{\\pi}{2})$ (cm). Pha của dao động ở thời điểm $t$ là:","ownImageUrl":"","optionsHtml":["$2$","$\\frac{\\pi}{2}$","$4\\pi t + \\frac{\\pi}{2}$","$4\\pi$"],"optionsRaw":["$2$","$\\frac{\\pi}{2}$","$4\\pi t + \\frac{\\pi}{2}$","$4\\pi$"],"correctIndex":2,"correctAnswer":"$4\\pi t + \\frac{\\pi}{2}$","subQuestions":[],"solutionHtml":"Pha của dao động tại thời điểm $t$ là toàn bộ biểu thức nằm trong ngoặc của hàm cosine: $(\\omega t + \\varphi) = 4\\pi t + \\frac{\\pi}{2}$.","rawSolution":"Pha của dao động tại thời điểm $t$ là toàn bộ biểu thức nằm trong ngoặc của hàm cosine: $(\\omega t + \\varphi) = 4\\pi t + \\frac{\\pi}{2}$."}]},{"blockId":"single_6a53ed6c-2bdd-4561-83a5-d2f267062dcf_10","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"6a53ed6c-2bdd-4561-83a5-d2f267062dcf","type":"mcq","level":"H","chapterName":"chương 1: dao đông cơ","points":0.25,"textHtml":"Pha ban đầu $\\varphi$ của dao động điều hoà cho biết điều gì?","rawText":"Pha ban đầu $\\varphi$ của dao động điều hoà cho biết điều gì?","ownImageUrl":"","optionsHtml":["Số dao động vật thực hiện được trong 1 giây.","Độ dịch chuyển cực đại của vật.","Tại thời điểm bắt đầu quan sát (t=0), vật dao động điều hoà ở đâu và sẽ đi về phía nào.","Thời gian vật hoàn thành một chu kì."],"optionsRaw":["Số dao động vật thực hiện được trong 1 giây.","Độ dịch chuyển cực đại của vật.","Tại thời điểm bắt đầu quan sát (t=0), vật dao động điều hoà ở đâu và sẽ đi về phía nào.","Thời gian vật hoàn thành một chu kì."],"correctIndex":2,"correctAnswer":"Tại thời điểm bắt đầu quan sát (t=0), vật dao động điều hoà ở đâu và sẽ đi về phía nào.","subQuestions":[],"solutionHtml":"Pha ban đầu $\\varphi$ xác định vị trí và chiều chuyển động của vật ở thời điểm ban đầu $t = 0$.","rawSolution":"Pha ban đầu $\\varphi$ xác định vị trí và chiều chuyển động của vật ở thời điểm ban đầu $t = 0$."}]},{"blockId":"single_727dd998-c36e-4d14-9406-30761dd4d6f3_11","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"727dd998-c36e-4d14-9406-30761dd4d6f3","type":"mcq","level":"H","chapterName":"chương 1: dao đông cơ","points":0.25,"textHtml":"Trong đồ thị biểu diễn mối liên hệ giữa dao động điều hoà và chuyển động tròn đều, bán kính $OM$ của quỹ đạo tròn bằng với đại lượng nào của dao động điều hoà?","rawText":"Trong đồ thị biểu diễn mối liên hệ giữa dao động điều hoà và chuyển động tròn đều, bán kính $OM$ của quỹ đạo tròn bằng với đại lượng nào của dao động điều hoà?","ownImageUrl":"","optionsHtml":["Li độ x","Biên độ A","Chu kì T","Pha ban đầu $\\varphi$"],"optionsRaw":["Li độ x","Biên độ A","Chu kì T","Pha ban đầu $\\varphi$"],"correctIndex":1,"correctAnswer":"Biên độ A","subQuestions":[],"solutionHtml":"Bán kính của đường tròn trong hình chiếu tương đương với biên độ dao động $A$ ($OM = A$).","rawSolution":"Bán kính của đường tròn trong hình chiếu tương đương với biên độ dao động $A$ ($OM = A$)."}]},{"blockId":"single_6f489c02-d8e0-473f-8b20-5a68ebd0e0cd_12","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"6f489c02-d8e0-473f-8b20-5a68ebd0e0cd","type":"mcq","level":"H","chapterName":"chương 1: dao đông cơ","points":0.25,"textHtml":"Cho hai dao động điều hoà cùng chu kì. Nếu độ lệch pha giữa hai dao động $\\Delta \\varphi = \\varphi_1 - \\varphi_2 = 0$ thì hai dao động này:","rawText":"Cho hai dao động điều hoà cùng chu kì. Nếu độ lệch pha giữa hai dao động $\\Delta \\varphi = \\varphi_1 - \\varphi_2 = 0$ thì hai dao động này:","ownImageUrl":"","optionsHtml":["Cùng pha (đồng pha).","Ngược pha.","Vuông pha.","Trễ pha nhau."],"optionsRaw":["Cùng pha (đồng pha).","Ngược pha.","Vuông pha.","Trễ pha nhau."],"correctIndex":0,"correctAnswer":"Cùng pha (đồng pha).","subQuestions":[],"solutionHtml":"Độ lệch pha bằng $0$ nghía là $\\varphi_1 = \\varphi_2$, tức là hai dao động đồng pha (cùng pha).","rawSolution":"Độ lệch pha bằng $0$ nghía là $\\varphi_1 = \\varphi_2$, tức là hai dao động đồng pha (cùng pha)."}]},{"blockId":"single_d949f006-59a9-44ce-a4b4-71f938cc8ff4_13","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"d949f006-59a9-44ce-a4b4-71f938cc8ff4","type":"mcq","level":"H","chapterName":"chương 1: dao đông cơ","points":0.25,"textHtml":"Theo đồ thị li độ - thời gian của một vật dao động điều hoà, sau mỗi chu kì $T$ thì li độ $x$ của vật sẽ:","rawText":"Theo đồ thị li độ - thời gian của một vật dao động điều hoà, sau mỗi chu kì $T$ thì li độ $x$ của vật sẽ:","ownImageUrl":"","optionsHtml":["Giảm đi một nửa.","Bằng không.","Lặp lại như cũ.","Đảo ngược dấu."],"optionsRaw":["Giảm đi một nửa.","Bằng không.","Lặp lại như cũ.","Đảo ngược dấu."],"correctIndex":2,"correctAnswer":"Lặp lại như cũ.","subQuestions":[],"solutionHtml":"Theo tính chất tuần hoàn, sau mỗi khoảng thời gian đúng bằng một chu kỳ $T$, trạng thái (li độ) lặp lại như cũ.","rawSolution":"Theo tính chất tuần hoàn, sau mỗi khoảng thời gian đúng bằng một chu kỳ $T$, trạng thái (li độ) lặp lại như cũ."}]},{"blockId":"single_75eec4a4-e6db-49a7-a4a3-5f0af30eb359_14","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"75eec4a4-e6db-49a7-a4a3-5f0af30eb359","type":"mcq","level":"H","chapterName":"chương 1: dao đông cơ","points":0.25,"textHtml":"Hai dao động điều hoà 1 và 2 cùng chu kì, có pha ban đầu lần lượt là $\\varphi_1 = 0$ và $\\varphi_2 = -\\frac{\\pi}{2}$. Kết luận nào sau đây đúng?","rawText":"Hai dao động điều hoà 1 và 2 cùng chu kì, có pha ban đầu lần lượt là $\\varphi_1 = 0$ và $\\varphi_2 = -\\frac{\\pi}{2}$. Kết luận nào sau đây đúng?","ownImageUrl":"","optionsHtml":["Dao động 1 trễ pha hơn dao động 2 góc $\\frac{\\pi}{2}$.","Dao động 1 sớm pha hơn dao động 2 góc $\\frac{\\pi}{2}$.","Hai dao động ngược pha.","Hai dao động đồng pha."],"optionsRaw":["Dao động 1 trễ pha hơn dao động 2 góc $\\frac{\\pi}{2}$.","Dao động 1 sớm pha hơn dao động 2 góc $\\frac{\\pi}{2}$.","Hai dao động ngược pha.","Hai dao động đồng pha."],"correctIndex":1,"correctAnswer":"Dao động 1 sớm pha hơn dao động 2 góc $\\frac{\\pi}{2}$.","subQuestions":[],"solutionHtml":"Độ lệch pha $\\Delta \\varphi = \\varphi_1 - \\varphi_2 = 0 - (-\\frac{\\pi}{2}) = \\frac{\\pi}{2} &gt; 0$, do đó dao động 1 sớm pha hơn dao động 2 góc $\\frac{\\pi}{2}$.","rawSolution":"Độ lệch pha $\\Delta \\varphi = \\varphi_1 - \\varphi_2 = 0 - (-\\frac{\\pi}{2}) = \\frac{\\pi}{2} > 0$, do đó dao động 1 sớm pha hơn dao động 2 góc $\\frac{\\pi}{2}$."}]},{"blockId":"single_d1bfe119-678d-4896-b475-ebaf797597b4_15","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"d1bfe119-678d-4896-b475-ebaf797597b4","type":"mcq","level":"VD","chapterName":"chương 1: dao đông cơ","points":0.25,"textHtml":"Một vật dao động điều hoà có phương trình $x = 2 \\cos(4\\pi t + \\frac{\\pi}{2})$ (cm). Biên độ và pha ban đầu của dao động là:","rawText":"Một vật dao động điều hoà có phương trình $x = 2 \\cos(4\\pi t + \\frac{\\pi}{2})$ (cm). Biên độ và pha ban đầu của dao động là:","ownImageUrl":"","optionsHtml":["$A = 4 cm, \\varphi = \\frac{\\pi}{2}$ rad","$A = 2 cm, \\varphi = 4\\pi$ rad","$A = 2 cm, \\varphi = \\frac{\\pi}{2}$ rad","$A = 4\\pi cm, \\varphi = 2$ rad"],"optionsRaw":["$A = 4 cm, \\varphi = \\frac{\\pi}{2}$ rad","$A = 2 cm, \\varphi = 4\\pi$ rad","$A = 2 cm, \\varphi = \\frac{\\pi}{2}$ rad","$A = 4\\pi cm, \\varphi = 2$ rad"],"correctIndex":2,"correctAnswer":"$A = 2 cm, \\varphi = \\frac{\\pi}{2}$ rad","subQuestions":[],"solutionHtml":"So sánh phương trình $x = 2 \\cos(4\\pi t + \\frac{\\pi}{2})$ với $x = A\\cos(\\omega t + \\varphi)$, thu được $A = 2$ cm và $\\varphi = \\frac{\\pi}{2}$ rad.","rawSolution":"So sánh phương trình $x = 2 \\cos(4\\pi t + \\frac{\\pi}{2})$ với $x = A\\cos(\\omega t + \\varphi)$, thu được $A = 2$ cm và $\\varphi = \\frac{\\pi}{2}$ rad."}]},{"blockId":"single_cba5ca04-fd1c-44c8-a85d-e904b3a2ca8d_16","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"cba5ca04-fd1c-44c8-a85d-e904b3a2ca8d","type":"mcq","level":"VD","chapterName":"chương 1: dao đông cơ","points":0.25,"textHtml":"Một con lắc lò xo dao động điều hoà với tần số góc $\\omega = \\pi$ (rad/s). Tần số $f$ và chu kì $T$ của dao động là:","rawText":"Một con lắc lò xo dao động điều hoà với tần số góc $\\omega = \\pi$ (rad/s). Tần số $f$ và chu kì $T$ của dao động là:","ownImageUrl":"","optionsHtml":["$f = 0.5 Hz; T = 2.0$ s","$f = 2.0 Hz; T = 0.5$ s","$f = 1 Hz; T = 1$ s","$f = \\pi Hz; T = \\pi$ s"],"optionsRaw":["$f = 0.5 Hz; T = 2.0$ s","$f = 2.0 Hz; T = 0.5$ s","$f = 1 Hz; T = 1$ s","$f = \\pi Hz; T = \\pi$ s"],"correctIndex":0,"correctAnswer":"$f = 0.5 Hz; T = 2.0$ s","subQuestions":[],"solutionHtml":"$f = \\frac{\\omega}{2\\pi} = 0.5$ Hz và $T = \\frac{1}{f} = 2.0$ s.","rawSolution":"$f = \\frac{\\omega}{2\\pi} = 0.5$ Hz và $T = \\frac{1}{f} = 2.0$ s."}]},{"blockId":"single_f51ce4c4-2abb-494f-bc0c-1e9d86d89980_17","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"f51ce4c4-2abb-494f-bc0c-1e9d86d89980","type":"mcq","level":"VD","chapterName":"chương 1: dao đông cơ","points":0.25,"textHtml":"Tại thời điểm ban đầu ($t = 0$), vật dao động điều hoà đang ở vị trí biên dương ($x = A$). Pha ban đầu $\\varphi$ của dao động có giá trị là:","rawText":"Tại thời điểm ban đầu ($t = 0$), vật dao động điều hoà đang ở vị trí biên dương ($x = A$). Pha ban đầu $\\varphi$ của dao động có giá trị là:","ownImageUrl":"","optionsHtml":["$\\varphi = \\frac{\\pi}{2}$ rad","$\\varphi = -\\frac{\\pi}{2}$ rad","$\\varphi = 0$ rad","$\\varphi = \\pi$ rad"],"optionsRaw":["$\\varphi = \\frac{\\pi}{2}$ rad","$\\varphi = -\\frac{\\pi}{2}$ rad","$\\varphi = 0$ rad","$\\varphi = \\pi$ rad"],"correctIndex":2,"correctAnswer":"$\\varphi = 0$ rad","subQuestions":[],"solutionHtml":"Tại $t = 0$, $x = A \\cos\\varphi = A \\Rightarrow \\cos\\varphi = 1 = \\cos 0 \\Rightarrow \\varphi = 0$ rad.","rawSolution":"Tại $t = 0$, $x = A \\cos\\varphi = A \\Rightarrow \\cos\\varphi = 1 = \\cos 0 \\Rightarrow \\varphi = 0$ rad."}]},{"blockId":"single_b3b7d919-1e20-4e53-a8fe-8f2e24b87b87_18","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"b3b7d919-1e20-4e53-a8fe-8f2e24b87b87","type":"mcq","level":"VD","chapterName":"chương 1: dao đông cơ","points":0.25,"textHtml":"Một vật dao động điều hoà, tại thời điểm $t = 0$, vật đang ở vị trí cân bằng ($x = 0$) và có xu hướng dịch chuyển về phía chiều dương ($x &gt; 0$). Pha ban đầu của dao động là:","rawText":"Một vật dao động điều hoà, tại thời điểm $t = 0$, vật đang ở vị trí cân bằng ($x = 0$) và có xu hướng dịch chuyển về phía chiều dương ($x > 0$). Pha ban đầu của dao động là:","ownImageUrl":"","optionsHtml":["$\\varphi = 0$","$\\varphi = \\pi$","$\\varphi = \\frac{\\pi}{2}$","$\\varphi = -\\frac{\\pi}{2}$"],"optionsRaw":["$\\varphi = 0$","$\\varphi = \\pi$","$\\varphi = \\frac{\\pi}{2}$","$\\varphi = -\\frac{\\pi}{2}$"],"correctIndex":3,"correctAnswer":"$\\varphi = -\\frac{\\pi}{2}$","subQuestions":[],"solutionHtml":"Tại $t = 0$, $x = 0 \\Rightarrow \\varphi = \\pm \\frac{\\pi}{2}$. Vì vật chuyển động theo chiều dương ($v &gt; 0$) nên chọn $\\varphi = -\\frac{\\pi}{2}$.","rawSolution":"Tại $t = 0$, $x = 0 \\Rightarrow \\varphi = \\pm \\frac{\\pi}{2}$. Vì vật chuyển động theo chiều dương ($v > 0$) nên chọn $\\varphi = -\\frac{\\pi}{2}$."}]},{"blockId":"single_cd27a895-1076-45b9-8a52-0f0d00989591_19","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"cd27a895-1076-45b9-8a52-0f0d00989591","type":"mcq","level":"VD","chapterName":"chương 1: dao đông cơ","points":0.25,"textHtml":"Một vật dao động điều hoà với biên độ $10$ cm, tần số $5$ Hz. Chu kì $T$ và tần số góc $\\omega$ của dao động lần lượt là:","rawText":"Một vật dao động điều hoà với biên độ $10$ cm, tần số $5$ Hz. Chu kì $T$ và tần số góc $\\omega$ của dao động lần lượt là:","ownImageUrl":"","optionsHtml":["$T = 0.2 s; \\omega = 10\\pi$ rad/s","$T = 5 s; \\omega = 2\\pi$ rad/s","$T = 0.2 s; \\omega = 5\\pi$ rad/s","$T = 2 s; \\omega = 10\\pi$ rad/s"],"optionsRaw":["$T = 0.2 s; \\omega = 10\\pi$ rad/s","$T = 5 s; \\omega = 2\\pi$ rad/s","$T = 0.2 s; \\omega = 5\\pi$ rad/s","$T = 2 s; \\omega = 10\\pi$ rad/s"],"correctIndex":0,"correctAnswer":"$T = 0.2 s; \\omega = 10\\pi$ rad/s","subQuestions":[],"solutionHtml":"$T = \\frac{1}{f} = 0.2$ s và $\\omega = 2\\pi f = 10\\pi$ rad/s.","rawSolution":"$T = \\frac{1}{f} = 0.2$ s và $\\omega = 2\\pi f = 10\\pi$ rad/s."}]},{"blockId":"single_243f79ba-6f84-42d6-8498-88c77504855d_20","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"243f79ba-6f84-42d6-8498-88c77504855d","type":"mcq","level":"VD","chapterName":"chương 1: dao đông cơ","points":0.25,"textHtml":"Hai vật A và B dao động điều hoà với cùng tần số. Đồ thị cho thấy khi vật A có li độ cực đại thì vật B có li độ bằng 0. Độ lệch pha giữa dao động của vật A so với vật B có độ lớn là:","rawText":"Hai vật A và B dao động điều hoà với cùng tần số. Đồ thị cho thấy khi vật A có li độ cực đại thì vật B có li độ bằng 0. Độ lệch pha giữa dao động của vật A so với vật B có độ lớn là:","ownImageUrl":"","optionsHtml":["$0$","$\\pi$","$\\frac{\\pi}{2}$","$\\frac{\\pi}{4}$"],"optionsRaw":["$0$","$\\pi$","$\\frac{\\pi}{2}$","$\\frac{\\pi}{4}$"],"correctIndex":2,"correctAnswer":"$\\frac{\\pi}{2}$","subQuestions":[],"solutionHtml":"Một vật ở biên còn một vật ở VTCB lệch nhau $\\frac{T}{4}$, tương ứng độ lệch pha là $\\frac{\\pi}{2}$.","rawSolution":"Một vật ở biên còn một vật ở VTCB lệch nhau $\\frac{T}{4}$, tương ứng độ lệch pha là $\\frac{\\pi}{2}$."}]},{"blockId":"single_ad5bc5e9-76e3-4e8b-88b1-a576dd9d4001_21","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"ad5bc5e9-76e3-4e8b-88b1-a576dd9d4001","type":"mcq","level":"VD","chapterName":"chương 1: dao đông cơ","points":0.25,"textHtml":"Một vật dao động điều hoà có phương trình $x = 20 \\cos(\\pi t)$ (cm). Li độ của vật tại thời điểm $t = 2.5$ s là:","rawText":"Một vật dao động điều hoà có phương trình $x = 20 \\cos(\\pi t)$ (cm). Li độ của vật tại thời điểm $t = 2.5$ s là:","ownImageUrl":"","optionsHtml":["$20$ cm","$0$ cm","$-20$ cm","$10$ cm"],"optionsRaw":["$20$ cm","$0$ cm","$-20$ cm","$10$ cm"],"correctIndex":1,"correctAnswer":"$0$ cm","subQuestions":[],"solutionHtml":"Thay $t = 2.5$ s vào phương trình: $x = 20 \\cos(2.5\\pi) = 0$ cm.","rawSolution":"Thay $t = 2.5$ s vào phương trình: $x = 20 \\cos(2.5\\pi) = 0$ cm."}]},{"blockId":"single_cbd42ec3-fd5c-45a8-88f6-6d33c3a427d1_22","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"cbd42ec3-fd5c-45a8-88f6-6d33c3a427d1","type":"mcq","level":"VD","chapterName":"chương 1: dao đông cơ","points":0.25,"textHtml":"Phương trình dao động của con lắc thứ nhất là $x = 20 \\cos(20\\pi t + \\frac{\\pi}{2})$ (cm). Con lắc thứ hai có cùng biên độ, cùng tần số nhưng trễ pha so với con lắc thứ nhất một phần tư chu kì (T/4). Phương trình dao động của con lắc thứ hai là:","rawText":"Phương trình dao động của con lắc thứ nhất là $x = 20 \\cos(20\\pi t + \\frac{\\pi}{2})$ (cm). Con lắc thứ hai có cùng biên độ, cùng tần số nhưng trễ pha so với con lắc thứ nhất một phần tư chu kì (T/4). Phương trình dao động của con lắc thứ hai là:","ownImageUrl":"","optionsHtml":["$x = 20 \\cos(20\\pi t + \\pi) (cm)$","$x = 20 \\cos(20\\pi t) (cm)$","$x = 20 \\cos(20\\pi t - \\frac{\\pi}{2}) (cm)$","$x = 20 \\cos(10\\pi t + \\frac{\\pi}{2}) (cm)$"],"optionsRaw":["$x = 20 \\cos(20\\pi t + \\pi) (cm)$","$x = 20 \\cos(20\\pi t) (cm)$","$x = 20 \\cos(20\\pi t - \\frac{\\pi}{2}) (cm)$","$x = 20 \\cos(10\\pi t + \\frac{\\pi}{2}) (cm)$"],"correctIndex":1,"correctAnswer":"$x = 20 \\cos(20\\pi t) (cm)$","subQuestions":[],"solutionHtml":"Trễ pha $\\frac{T}{4}$ tương ứng bớt góc $\\frac{\\pi}{2}$. $\\varphi_2 = \\varphi_1 - \\frac{\\pi}{2} = \\frac{\\pi}{2} - \\frac{\\pi}{2} = 0 \\Rightarrow x = 20\\cos(20\\pi t) (cm)$.","rawSolution":"Trễ pha $\\frac{T}{4}$ tương ứng bớt góc $\\frac{\\pi}{2}$. $\\varphi_2 = \\varphi_1 - \\frac{\\pi}{2} = \\frac{\\pi}{2} - \\frac{\\pi}{2} = 0 \\Rightarrow x = 20\\cos(20\\pi t) (cm)$."}]},{"blockId":"single_35171bc4-20f6-4ea9-8c00-a34bd9d04a2c_23","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"35171bc4-20f6-4ea9-8c00-a34bd9d04a2c","type":"mcq","level":"VD","chapterName":"chương 1: dao đông cơ","points":0.25,"textHtml":"Một vật dao động điều hoà có phương trình $x = 2 \\cos(4\\pi t + \\frac{\\pi}{2})$ (cm). Pha và li độ của dao động tại thời điểm $t = 2$ s lần lượt là:","rawText":"Một vật dao động điều hoà có phương trình $x = 2 \\cos(4\\pi t + \\frac{\\pi}{2})$ (cm). Pha và li độ của dao động tại thời điểm $t = 2$ s lần lượt là:","ownImageUrl":"","optionsHtml":["Pha: $8\\pi$ rad; Li độ: $x = 2$ cm","Pha: $8.5\\pi$ rad; Li độ: $x = 0$ cm","Pha: $4\\pi$ rad; Li độ: $x = -2$ cm","Pha: $8.5\\pi$ rad; Li độ: $x = -2$ cm"],"optionsRaw":["Pha: $8\\pi$ rad; Li độ: $x = 2$ cm","Pha: $8.5\\pi$ rad; Li độ: $x = 0$ cm","Pha: $4\\pi$ rad; Li độ: $x = -2$ cm","Pha: $8.5\\pi$ rad; Li độ: $x = -2$ cm"],"correctIndex":1,"correctAnswer":"Pha: $8.5\\pi$ rad; Li độ: $x = 0$ cm","subQuestions":[],"solutionHtml":"Pha tại $t = 2$ s là $4\\pi(2) + \\frac{\\pi}{2} = 8.5\\pi$ rad. Li độ $x = 2\\cos(8.5\\pi) = 0$ cm.","rawSolution":"Pha tại $t = 2$ s là $4\\pi(2) + \\frac{\\pi}{2} = 8.5\\pi$ rad. Li độ $x = 2\\cos(8.5\\pi) = 0$ cm."}]},{"blockId":"single_ef71cf8f-af45-4c2f-bf8b-f4db10294044_24","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"ef71cf8f-af45-4c2f-bf8b-f4db10294044","type":"mcq","level":"VD","chapterName":"chương 1: dao đông cơ","points":0.25,"textHtml":"Tại cùng một thời điểm, con lắc 1 đang ở vị trí biên dương, con lắc 2 đang ở vị trí cân bằng và có hướng chuyển động ra biên dương. Biết chúng có cùng tần số, kết luận nào sau đây đúng về độ lệch pha của chúng?","rawText":"Tại cùng một thời điểm, con lắc 1 đang ở vị trí biên dương, con lắc 2 đang ở vị trí cân bằng và có hướng chuyển động ra biên dương. Biết chúng có cùng tần số, kết luận nào sau đây đúng về độ lệch pha của chúng?","ownImageUrl":"","optionsHtml":["Con lắc 1 sớm pha hơn con lắc 2 góc $\\frac{\\pi}{2}$","Con lắc 2 sớm pha hơn con lắc 1 góc $\\frac{\\pi}{2}$","Con lắc 1 ngược pha với con lắc 2","Con lắc 1 trễ pha hơn con lắc 2 góc $\\pi$"],"optionsRaw":["Con lắc 1 sớm pha hơn con lắc 2 góc $\\frac{\\pi}{2}$","Con lắc 2 sớm pha hơn con lắc 1 góc $\\frac{\\pi}{2}$","Con lắc 1 ngược pha với con lắc 2","Con lắc 1 trễ pha hơn con lắc 2 góc $\\pi$"],"correctIndex":0,"correctAnswer":"Con lắc 1 sớm pha hơn con lắc 2 góc $\\frac{\\pi}{2}$","subQuestions":[],"solutionHtml":"Con lắc 1 ở biên dương thì $\\varphi_1 = 0$. Con lắc 2 ở VTCB theo chiều dương thì $\\varphi_2 = -\\frac{\\pi}{2}$. Ta có $\\varphi_1 - \\varphi_2 = \\frac{\\pi}{2}$, vậy con lắc 1 sớm pha hơn con lắc 2 góc $\\frac{\\pi}{2}$.","rawSolution":"Con lắc 1 ở biên dương thì $\\varphi_1 = 0$. Con lắc 2 ở VTCB theo chiều dương thì $\\varphi_2 = -\\frac{\\pi}{2}$. Ta có $\\varphi_1 - \\varphi_2 = \\frac{\\pi}{2}$, vậy con lắc 1 sớm pha hơn con lắc 2 góc $\\frac{\\pi}{2}$."}]}]}</script>
+  <script>
+    (function() {
+      var dataEl = document.getElementById('edusync-runtime-data');
+      var EXAM = JSON.parse(dataEl.textContent || '{}');
+      var LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+      var TF_LABELS = ['a', 'b', 'c', 'd', 'e', 'f'];
+
+      function shuffle(arr) {
+        var copy = arr.slice();
+        for (var i = copy.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var tmp = copy[i]; copy[i] = copy[j]; copy[j] = tmp;
+        }
+        return copy;
+      }
+
+      var blocks = EXAM.shuffleQuestions ? shuffle(EXAM.blocks || []) : (EXAM.blocks || []);
+      var flatQuestions = [];
+      blocks.forEach(function(block) {
+        block.questions.forEach(function(q) {
+          if (q.type === 'mcq' && EXAM.shuffleOptions && Array.isArray(q.optionsHtml)) {
+            var tagged = q.optionsHtml.map(function(html, idx) {
+              return { html: html, raw: q.optionsRaw[idx], isCorrect: idx === q.correctIndex };
+            });
+            var mixed = shuffle(tagged);
+            q.optionsHtml = mixed.map(function(m) { return m.html; });
+            q.optionsRaw = mixed.map(function(m) { return m.raw; });
+            q.correctIndex = Math.max(0, mixed.findIndex(function(m) { return m.isCorrect; }));
+          }
+          q.displayNumber = flatQuestions.length + 1;
+          flatQuestions.push(q);
+        });
+      });
+
+      var userAnswers = {};
+      var submitted = false;
+      var durationLimit = (EXAM.durationMinutes || 0) > 0 ? EXAM.durationMinutes * 60 : 0;
+      var startTime = Date.now();
+      var timerHandle = null;
+
+      function fmtTime(sec) {
+        var s = Math.max(0, Math.floor(sec));
+        var m = Math.floor(s / 60);
+        var r = s % 60;
+        return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
+      }
+
+      function isQuestionAnswered(q) {
+        var ans = userAnswers[q.id];
+        if (q.type === 'mcq') return typeof ans === 'number';
+        if (q.type === 'short') return typeof ans === 'string' && ans.trim().length > 0;
+        if (q.type === 'group-tf') {
+          if (!ans || typeof ans !== 'object') return false;
+          return q.subQuestions.some(function(sq) { return ans[sq.id] === 'True' || ans[sq.id] === 'False'; });
+        }
+        return false;
+      }
+
+      function updateProgress() {
+        var done = flatQuestions.filter(isQuestionAnswered).length;
+        document.getElementById('progressLabel').textContent = done + '/' + flatQuestions.length;
+        document.getElementById('sidebarCount').textContent = 'Đã làm ' + done + '/' + flatQuestions.length;
+        flatQuestions.forEach(function(q) {
+          var pBtn = document.getElementById('pbtn_' + q.displayNumber);
+          if (!pBtn || submitted) return;
+          pBtn.className = 'p-btn mono' + (isQuestionAnswered(q) ? ' done' : '');
+        });
+      }
+
+      function buildQuestionEl(q) {
+        var card = document.createElement('article');
+        card.className = 'q-card';
+        card.id = 'qcard_' + q.displayNumber;
+
+        var header = document.createElement('div');
+        header.className = 'q-header';
+        var leftMeta = '<span class="q-num">Câu ' + q.displayNumber + '</span>';
+        var tags = [q.level ? ('Mức ' + q.level) : '', q.points + ' đ', q.chapterName || ''].filter(Boolean).join(' · ');
+        header.innerHTML = leftMeta + '<span id="qstatus_' + q.displayNumber + '" class="q-status">' + tags + '</span>';
+        card.appendChild(header);
+
+        var qTextEl = document.createElement('div');
+        qTextEl.className = 'q-text';
+        qTextEl.innerHTML = q.textHtml;
+        card.appendChild(qTextEl);
+
+        if (q.ownImageUrl) {
+          var fig = document.createElement('div');
+          fig.className = 'q-figure';
+          var img = document.createElement('img');
+          img.src = q.ownImageUrl;
+          img.alt = 'Hình minh họa câu ' + q.displayNumber;
+          fig.appendChild(img);
+          card.appendChild(fig);
+        }
+
+        if (q.type === 'mcq') {
+          var grid = document.createElement('div');
+          grid.className = 'options-grid';
+          q.optionsHtml.forEach(function(optHtml, optIdx) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'opt-btn';
+            btn.id = 'opt_' + q.id + '_' + optIdx;
+            btn.innerHTML = '<span class="opt-letter mono">' + (LETTERS[optIdx] || optIdx + 1) + '</span><span style="flex:1;">' + optHtml + '</span>';
+            btn.addEventListener('click', function() {
+              if (submitted) return;
+              userAnswers[q.id] = optIdx;
+              q.optionsHtml.forEach(function(_, i2) {
+                var el = document.getElementById('opt_' + q.id + '_' + i2);
+                if (el) el.classList.toggle('selected', i2 === optIdx);
+              });
+              updateProgress();
+            });
+            grid.appendChild(btn);
+          });
+          card.appendChild(grid);
+        } else if (q.type === 'group-tf') {
+          var list = document.createElement('div');
+          list.className = 'tf-list';
+          q.subQuestions.forEach(function(sq, sIdx) {
+            var row = document.createElement('div');
+            row.className = 'tf-row';
+            row.id = 'tfrow_' + sq.id;
+
+            var txt = document.createElement('div');
+            txt.className = 'tf-text';
+            txt.innerHTML = '<strong>' + (TF_LABELS[sIdx] || (sIdx + 1)) + ')</strong> ' + sq.textHtml;
+            row.appendChild(txt);
+
+            var actions = document.createElement('div');
+            actions.className = 'tf-actions';
+            ['True', 'False'].forEach(function(val) {
+              var b = document.createElement('button');
+              b.type = 'button';
+              b.className = 'tf-choice';
+              b.id = 'tfbtn_' + sq.id + '_' + val;
+              b.textContent = val === 'True' ? 'Đúng' : 'Sai';
+              b.addEventListener('click', function() {
+                if (submitted) return;
+                if (!userAnswers[q.id] || typeof userAnswers[q.id] !== 'object') userAnswers[q.id] = {};
+                userAnswers[q.id][sq.id] = val;
+                var bt = document.getElementById('tfbtn_' + sq.id + '_True');
+                var bf = document.getElementById('tfbtn_' + sq.id + '_False');
+                if (bt) bt.classList.toggle('active', val === 'True');
+                if (bf) bf.classList.toggle('active', val === 'False');
+                updateProgress();
+              });
+              actions.appendChild(b);
+            });
+            row.appendChild(actions);
+            list.appendChild(row);
+          });
+          card.appendChild(list);
+        } else {
+          var sBox = document.createElement('div');
+          sBox.className = 'short-box';
+          var inp = document.createElement('input');
+          inp.type = 'text';
+          inp.className = 'short-input';
+          inp.id = 'short_' + q.id;
+          inp.placeholder = 'Nhập đáp số (vd: 2.6 hoặc 36)';
+          inp.addEventListener('input', function() {
+            if (submitted) return;
+            userAnswers[q.id] = inp.value;
+            updateProgress();
+          });
+          var fb = document.createElement('span');
+          fb.id = 'shortfb_' + q.id;
+          fb.className = 'short-feedback';
+          sBox.appendChild(inp);
+          sBox.appendChild(fb);
+          card.appendChild(sBox);
+        }
+
+        if (q.solutionHtml) {
+          var sol = document.createElement('div');
+          sol.className = 'solution-box';
+          sol.id = 'sol_' + q.id;
+          sol.innerHTML = '<strong>Lời giải chi tiết:</strong><div style="margin-top:4px;">' + q.solutionHtml + '</div>';
+          card.appendChild(sol);
+        }
+
+        return card;
+      }
+
+      function renderExam() {
+        var root = document.getElementById('questionsRoot');
+        var pal = document.getElementById('paletteRoot');
+        root.innerHTML = '';
+        pal.innerHTML = '';
+
+        blocks.forEach(function(block) {
+          if (block.contextHtml || block.sharedImageUrl) {
+            var groupEl = document.createElement('section');
+            groupEl.className = 'context-group';
+
+            var head = document.createElement('div');
+            head.className = 'context-header';
+            var firstNum = block.questions[0].displayNumber;
+            var lastNum = block.questions[block.questions.length - 1].displayNumber;
+            var labelText = block.questions.length > 1
+              ? 'Dữ liệu dùng chung cho Câu ' + firstNum + ' – Câu ' + lastNum
+              : 'Dữ liệu đề bài (Câu ' + firstNum + ')';
+            var html = '<div class="context-label">' + labelText + '</div>';
+            if (block.contextHtml) {
+              html += '<div class="context-body">' + block.contextHtml + '</div>';
+            }
+            head.innerHTML = html;
+            if (block.sharedImageUrl) {
+              var fig = document.createElement('div');
+              fig.className = 'q-figure';
+              var img = document.createElement('img');
+              img.src = block.sharedImageUrl;
+              img.alt = labelText;
+              fig.appendChild(img);
+              head.appendChild(fig);
+            }
+            groupEl.appendChild(head);
+
+            var inner = document.createElement('div');
+            inner.className = 'context-questions';
+            block.questions.forEach(function(q) {
+              inner.appendChild(buildQuestionEl(q));
+            });
+            groupEl.appendChild(inner);
+            root.appendChild(groupEl);
+          } else {
+            block.questions.forEach(function(q) {
+              root.appendChild(buildQuestionEl(q));
+            });
+          }
+        });
+
+        flatQuestions.forEach(function(q) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'p-btn mono';
+          b.id = 'pbtn_' + q.displayNumber;
+          b.textContent = String(q.displayNumber);
+          b.addEventListener('click', function() {
+            var target = document.getElementById('qcard_' + q.displayNumber);
+            if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+          pal.appendChild(b);
+        });
+
+        updateProgress();
+        if (window.MathJax && window.MathJax.typesetPromise) {
+          window.MathJax.typesetPromise().catch(function() {});
+        }
+      }
+
+      function normalizeShort(val) {
+        return String(val || '').trim().replace(/,/g, '.').replace(/\s+/g, '').toLowerCase();
+      }
+
+      function isShortMatch(userVal, expectedVal) {
+        var u = normalizeShort(userVal);
+        var e = normalizeShort(expectedVal);
+        if (!u) return false;
+        if (u === e) return true;
+        var nu = parseFloat(u);
+        var ne = parseFloat(e);
+        if (!isNaN(nu) && !isNaN(ne) && String(nu) === u || !isNaN(nu) && !isNaN(ne)) {
+          if (/^-?\d+(?:\.\d+)?$/.test(u) && /^-?\d+(?:\.\d+)?$/.test(e)) {
+            return Math.abs(nu - ne) < 1e-6;
+          }
+        }
+        return false;
+      }
+
+      function gradeAndSubmit(force) {
+        if (submitted) return;
+        var answered = flatQuestions.filter(isQuestionAnswered).length;
+        if (!force && answered < flatQuestions.length) {
+          document.getElementById('confirmMsg').textContent =
+            'Bạn mới làm ' + answered + '/' + flatQuestions.length + ' câu. Bạn có chắc muốn nộp bài ngay?';
+          document.getElementById('confirmBar').classList.add('visible');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
+        document.getElementById('confirmBar').classList.remove('visible');
+        submitted = true;
+        if (timerHandle) clearInterval(timerHandle);
+
+        var totalScore = 0;
+        var maxScore = EXAM.maxScore || 10;
+        var correctQuestions = 0;
+        var answerDetails = [];
+
+        flatQuestions.forEach(function(q) {
+          var qCorrect = false;
+          var pBtn = document.getElementById('pbtn_' + q.displayNumber);
+          var stEl = document.getElementById('qstatus_' + q.displayNumber);
+          var solEl = document.getElementById('sol_' + q.id);
+          if (solEl) solEl.classList.add('visible');
+
+          if (q.type === 'mcq') {
+            var chosen = typeof userAnswers[q.id] === 'number' ? userAnswers[q.id] : -1;
+            qCorrect = chosen === q.correctIndex;
+            if (qCorrect) {
+              totalScore += q.points;
+              correctQuestions++;
+            }
+            q.optionsHtml.forEach(function(_, i) {
+              var ob = document.getElementById('opt_' + q.id + '_' + i);
+              if (!ob) return;
+              ob.disabled = true;
+              ob.classList.remove('selected');
+              if (i === q.correctIndex) ob.classList.add('correct');
+              else if (i === chosen) ob.classList.add('wrong');
+            });
+            if (stEl) {
+              stEl.textContent = qCorrect ? ('Đúng (+' + q.points + 'đ)') : 'Sai (0đ)';
+              stEl.className = 'q-status ' + (qCorrect ? 'ok' : 'bad');
+            }
+            answerDetails.push({
+              orderIndex: answerDetails.length,
+              questionText: 'Câu ' + q.displayNumber + ': ' + q.rawText,
+              options: q.optionsRaw,
+              selectedIndex: chosen,
+              correctIndex: q.correctIndex,
+              isCorrect: qCorrect,
+              explanation: q.rawSolution
+            });
+          } else if (q.type === 'group-tf') {
+            var tfMap = (userAnswers[q.id] && typeof userAnswers[q.id] === 'object') ? userAnswers[q.id] : {};
+            var rightSubs = 0;
+            q.subQuestions.forEach(function(sq, sIdx) {
+              var picked = tfMap[sq.id] || '';
+              var subOk = picked === sq.correctAnswer;
+              if (subOk) rightSubs++;
+              var row = document.getElementById('tfrow_' + sq.id);
+              if (row) row.classList.add(subOk ? 'ok' : 'bad');
+              ['True', 'False'].forEach(function(v) {
+                var btn = document.getElementById('tfbtn_' + sq.id + '_' + v);
+                if (!btn) return;
+                btn.disabled = true;
+                if (v === sq.correctAnswer) btn.classList.add('right-ans');
+              });
+              answerDetails.push({
+                orderIndex: answerDetails.length,
+                questionText: 'Câu ' + q.displayNumber + (TF_LABELS[sIdx] || '') + ': ' + sq.rawText,
+                options: ['Đúng', 'Sai'],
+                selectedIndex: picked === 'True' ? 0 : (picked === 'False' ? 1 : -1),
+                correctIndex: sq.correctAnswer === 'True' ? 0 : 1,
+                isCorrect: subOk,
+                explanation: sIdx === q.subQuestions.length - 1 ? q.rawSolution : ''
+              });
+            });
+            var earnedRatio = 0;
+            if (q.subQuestions.length === 4) {
+              earnedRatio = rightSubs === 1 ? 0.1 : rightSubs === 2 ? 0.25 : rightSubs === 3 ? 0.5 : rightSubs === 4 ? 1 : 0;
+            } else if (q.subQuestions.length > 0) {
+              earnedRatio = rightSubs / q.subQuestions.length;
+            }
+            var earned = Math.round(q.points * earnedRatio * 100) / 100;
+            totalScore += earned;
+            qCorrect = rightSubs === q.subQuestions.length;
+            if (qCorrect) correctQuestions++;
+            if (stEl) {
+              stEl.textContent = 'Đúng ' + rightSubs + '/' + q.subQuestions.length + ' ý (+' + earned + 'đ)';
+              stEl.className = 'q-status ' + (qCorrect ? 'ok' : 'bad');
+            }
+          } else {
+            var rawInput = document.getElementById('short_' + q.id);
+            var typed = rawInput ? rawInput.value.trim() : '';
+            if (rawInput) rawInput.disabled = true;
+            qCorrect = isShortMatch(typed, q.correctAnswer);
+            if (qCorrect) {
+              totalScore += q.points;
+              correctQuestions++;
+            }
+            var fbEl = document.getElementById('shortfb_' + q.id);
+            if (fbEl) {
+              fbEl.textContent = qCorrect
+                ? ('Chính xác (+' + q.points + 'đ)')
+                : ('Đáp án đúng: ' + q.correctAnswer);
+              fbEl.style.color = qCorrect ? 'var(--ok)' : 'var(--bad)';
+            }
+            if (stEl) {
+              stEl.textContent = qCorrect ? ('Đúng (+' + q.points + 'đ)') : 'Sai (0đ)';
+              stEl.className = 'q-status ' + (qCorrect ? 'ok' : 'bad');
+            }
+            answerDetails.push({
+              orderIndex: answerDetails.length,
+              questionText: 'Câu ' + q.displayNumber + ': ' + q.rawText,
+              options: ['Bài làm: ' + (typed || '(bỏ trống)'), 'Đáp án chuẩn: ' + q.correctAnswer],
+              selectedIndex: qCorrect ? 1 : 0,
+              correctIndex: 1,
+              isCorrect: qCorrect,
+              explanation: q.rawSolution
+            });
+          }
+
+          if (pBtn) {
+            pBtn.className = 'p-btn mono ' + (qCorrect ? 'ok' : 'bad');
+          }
+        });
+
+        totalScore = Math.round(totalScore * 100) / 100;
+        var pct = maxScore > 0 ? Math.round((totalScore / maxScore) * 1000) / 10 : 0;
+
+        document.getElementById('scoreText').textContent = totalScore + ' / ' + maxScore + ' điểm';
+        document.getElementById('correctText').textContent =
+          'Đúng hoàn toàn ' + correctQuestions + ' / ' + flatQuestions.length + ' câu (' + pct + '%)';
+        document.getElementById('resultScreen').classList.add('visible');
+        document.getElementById('topSubmitBtn').style.display = 'none';
+        document.getElementById('sideSubmitBtn').style.display = 'none';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+
+        if (window.MathJax && window.MathJax.typesetPromise) {
+          window.MathJax.typesetPromise().catch(function() {});
+        }
+
+        if (typeof window.EduSyncSubmitScore === 'function') {
+          window.EduSyncSubmitScore(totalScore, maxScore, correctQuestions, flatQuestions.length, answerDetails);
+        } else if (window.parent && window.parent !== window) {
+          window.parent.postMessage({
+            type: 'QUIZ_RESULT',
+            score: totalScore,
+            maxScore: maxScore,
+            correctCount: correctQuestions,
+            totalQuestions: flatQuestions.length,
+            answerDetails: answerDetails
+          }, '*');
+        }
+      }
+
+      document.getElementById('topSubmitBtn').addEventListener('click', function() { gradeAndSubmit(false); });
+      document.getElementById('sideSubmitBtn').addEventListener('click', function() { gradeAndSubmit(false); });
+      document.getElementById('confirmYesBtn').addEventListener('click', function() { gradeAndSubmit(true); });
+      document.getElementById('confirmCancelBtn').addEventListener('click', function() {
+        document.getElementById('confirmBar').classList.remove('visible');
+      });
+
+      function tickTimer() {
+        if (submitted) return;
+        var elapsed = Math.floor((Date.now() - startTime) / 1000);
+        var box = document.getElementById('timerBox');
+        if (durationLimit > 0) {
+          var rem = Math.max(0, durationLimit - elapsed);
+          box.textContent = fmtTime(rem);
+          box.classList.toggle('urgent', rem <= 60);
+          if (rem <= 0) gradeAndSubmit(true);
+        } else {
+          box.textContent = fmtTime(elapsed);
+        }
+      }
+
+      renderExam();
+      tickTimer();
+      timerHandle = setInterval(tickTimer, 1000);
+    })();
+  </script>
+</body>
+</html>
