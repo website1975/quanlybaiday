@@ -1,0 +1,1353 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Đề Ôn Tập Dao Động Cơ - Đề Số 1</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true
+      },
+      options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre'] }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --accent-soft: #eff6ff;
+      --ok: #047857;
+      --ok-bg: #ecfdf5;
+      --ok-border: #6ee7b7;
+      --bad: #dc2626;
+      --bad-bg: #fef2f2;
+      --bad-border: #fca5a5;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace; font-variant-numeric: tabular-nums; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .exam-title { font-size: 16px; font-weight: 700; margin: 0; color: var(--text); }
+    .exam-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .topbar-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .timer-box {
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: #f1f5f9;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .timer-box.urgent {
+      background: var(--bad-bg);
+      color: var(--bad);
+      border: 1px solid var(--bad-border);
+    }
+    .btn {
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-secondary { background: #fff; border-color: #cbd5e1; color: #334155; }
+    .btn-secondary:hover { background: #f8fafc; }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 280px;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      .container { grid-template-columns: 1fr; }
+    }
+    .main-col { display: flex; flex-direction: column; gap: 18px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .result-card {
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-border);
+      border-radius: 12px;
+      padding: 20px;
+      display: none;
+    }
+    .result-card.visible { display: block; }
+    .result-score { font-size: 26px; font-weight: 700; color: var(--ok); margin: 4px 0; }
+    .result-sub { font-size: 13px; color: #065f46; }
+    .confirm-bar {
+      display: none;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 4px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: #92400e;
+    }
+    .confirm-bar.visible { display: flex; }
+    .context-group {
+      background: var(--surface);
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .context-header {
+      background: #f1f5f9;
+      border-bottom: 1px solid var(--border);
+      padding: 16px 20px;
+    }
+    .context-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    .context-body { font-size: 14px; color: #1e293b; }
+    .context-questions {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      background: #f8fafc;
+    }
+    .q-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      scroll-margin-top: 84px;
+    }
+    .q-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .q-num { font-size: 14px; font-weight: 700; color: var(--text); }
+    .q-status { font-weight: 600; }
+    .q-status.ok { color: var(--ok); }
+    .q-status.bad { color: var(--bad); }
+    .q-text { font-size: 15px; font-weight: 500; color: var(--text); margin-bottom: 14px; }
+    .q-figure {
+      margin: 12px 0;
+      text-align: center;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+    }
+    .q-figure img { max-width: 100%; max-height: 360px; height: auto; border-radius: 4px; }
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 640px) {
+      .options-grid { grid-template-columns: 1fr; }
+    }
+    .opt-btn {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      text-align: left;
+      padding: 11px 13px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      font-family: inherit;
+      font-size: 14px;
+      color: #1e293b;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: #94a3b8; background: #f8fafc; }
+    .opt-btn.selected { border-color: var(--accent); background: var(--accent-soft); color: #1e3a8a; font-weight: 500; }
+    .opt-btn.correct { border-color: var(--ok-border); background: var(--ok-bg); color: #064e3b; font-weight: 600; }
+    .opt-btn.wrong { border-color: var(--bad-border); background: var(--bad-bg); color: #7f1d1d; }
+    .opt-letter {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .opt-btn.selected .opt-letter { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .tf-list { display: flex; flex-direction: column; gap: 10px; }
+    .tf-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+    }
+    .tf-row.ok { border-color: var(--ok-border); background: var(--ok-bg); }
+    .tf-row.bad { border-color: var(--bad-border); background: var(--bad-bg); }
+    .tf-text { font-size: 14px; flex: 1; }
+    .tf-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .tf-choice {
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tf-choice.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .tf-choice.right-ans { border-color: var(--ok); color: var(--ok); }
+    .short-box { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .short-input {
+      width: 240px;
+      max-width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+    }
+    .short-input:focus { outline: 2px solid var(--accent); border-color: var(--accent); }
+    .short-feedback { font-size: 13px; font-weight: 600; }
+    .solution-box {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      font-size: 13px;
+      color: #334155;
+    }
+    .solution-box.visible { display: block; }
+    .sidebar {
+      position: sticky;
+      top: 76px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .palette-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+      margin: 12px 0 16px;
+    }
+    .p-btn {
+      height: 34px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      cursor: pointer;
+    }
+    .p-btn.done { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .p-btn.ok { background: var(--ok); color: #fff; border-color: var(--ok); }
+    .p-btn.bad { background: var(--bad); color: #fff; border-color: var(--bad); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <h1 class="exam-title">Đề Ôn Tập Dao Động Cơ - Đề Số 1</h1>
+        <div class="exam-meta">Vật lí · Khối 11 · chương 1: dao đông cơ · 28 câu · Thang 10 điểm</div>
+      </div>
+      <div class="topbar-actions">
+        <span id="progressLabel" class="exam-meta mono">0/28</span>
+        <div id="timerBox" class="timer-box mono">00:00</div>
+        <button id="topSubmitBtn" type="button" class="btn btn-primary">Nộp bài</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <main class="main-col">
+      <div id="confirmBar" class="confirm-bar">
+        <span id="confirmMsg">Bạn vẫn còn câu chưa trả lời. Xác nhận nộp bài ngay?</span>
+        <div style="display:flex;gap:8px;">
+          <button id="confirmCancelBtn" type="button" class="btn btn-secondary">Làm tiếp</button>
+          <button id="confirmYesBtn" type="button" class="btn btn-primary">Xác nhận nộp</button>
+        </div>
+      </div>
+
+      <section id="resultScreen" class="result-card">
+        <div style="font-size:12px;font-weight:700;color:#047857;">KẾT QUẢ BÀI LÀM</div>
+        <div id="scoreText" class="result-score mono">0 / 10</div>
+        <div id="correctText" class="result-sub mono">0 / 28</div>
+        <div id="explanationsSection" class="result-sub" style="margin-top:6px;">
+          Xem lại từng câu và lời giải chi tiết ở bên dưới.
+        </div>
+      </section>
+
+      <div id="questionsRoot" class="main-col"></div>
+    </main>
+
+    <aside class="sidebar">
+      <div style="font-size:14px;font-weight:700;">Bảng câu hỏi</div>
+      <div id="sidebarCount" class="exam-meta mono">Đã làm 0/28</div>
+      <div id="paletteRoot" class="palette-grid"></div>
+      <button id="sideSubmitBtn" type="button" class="btn btn-primary" style="width:100%;">Nộp bài &amp; Chấm điểm</button>
+    </aside>
+  </div>
+
+  <script type="application/json" id="edusync-exam-json">{
+  "id": "3e0af2d0-739c-4cfb-99a9-0dd31e8c3393",
+  "title": "Đề Ôn Tập Dao Động Cơ - Đề Số 1",
+  "subject": "Vật lí",
+  "grade": "11",
+  "type": "test",
+  "category": "chương 1: dao đông cơ",
+  "durationMinutes": 50,
+  "shuffleQuestions": false,
+  "shuffleOptions": false,
+  "questionCount": 28,
+  "questions": [
+    {
+      "id": "82779850-2c7a-4487-a04c-89456eabe96d",
+      "index": 1,
+      "type": "mcq",
+      "level": "H",
+      "text": "Một con lắc lò xo có độ cứng $900$ N/m dao động với biên độ là $10$ cm. Cơ năng của con lắc trong quá trình dao động có giá trị là",
+      "options": [
+        "$5,5$ J.",
+        "$2,5$ J.",
+        "$3,5$ J.",
+        "$4,5$ J."
+      ],
+      "correctAnswer": "$4,5$ J.",
+      "solution": "Cơ năng $W = \\frac{1}{2} k A^2 = 4,5$ J.",
+      "points": 0.25,
+      "chapterName": "chương 1: dao đông cơ"
+    },
+    {
+      "id": "a653b568-6e1d-4036-bbe3-9805faa82a4e",
+      "index": 2,
+      "type": "mcq",
+      "level": "B",
+      "text": "Điều kiện của sự cộng hưởng là",
+      "options": [
+        "tần số của lực cưỡng bức phải lớn hơn nhiều tần số riêng của hệ.",
+        "chu kì của lực cưỡng bức phải lớn hơn chu kì riêng của hệ.",
+        "biên độ của lực cưỡng bức phải lớn bằng biên độ của dao động.",
+        "tần số của lực cưỡng bức bằng tần số riêng của hệ."
+      ],
+      "correctAnswer": "tần số của lực cưỡng bức bằng tần số riêng của hệ.",
+      "solution": "Sự cộng hưởng xảy ra khi tần số lực cưỡng bức bằng tần số riêng của hệ $f = f_0$.",
+      "points": 0.25,
+      "chapterName": "chương 1: dao đông cơ"
+    },
+    {
+      "id": "fdddcb2c-c63e-4034-8f6a-b2c51d1b7f6b",
+      "index": 3,
+      "type": "mcq",
+      "level": "B",
+      "text": "Khi một chất điểm dao động điều hòa tới vị trí cân bằng thì",
+      "options": [
+        "động năng đạt cực đại.",
+        "thế năng đạt cực đại.",
+        "gia tốc đạt cực đại.",
+        "vận tốc đạt cực đại."
+      ],
+      "correctAnswer": "động năng đạt cực đại.",
+      "solution": "Tại VTCB, tốc độ đạt cực đại nên động năng đạt cực đại $W_{d\\max} = \\frac{1}{2}m v_{\\max}^2$.",
+      "points": 0.25,
+      "chapterName": "chương 1: dao đông cơ"
+    },
+    {
+      "id": "509f6959-0708-4095-984b-c9f2c574751a",
+      "index": 4,
+      "type": "mcq",
+      "level": "B",
+      "text": "Dao động của một chiếc xích đu trong không khí sau khi được kích thích là",
+      "options": [
+        "dao động tắt dần.",
+        "dao động cưỡng bức.",
+        "dao động tuần hoàn.",
+        "dao động điều hòa."
+      ],
+      "correctAnswer": "dao động tắt dần.",
+      "solution": "Do chịu tác dụng của lực ma sát với không khí nên dao động là tắt dần.",
+      "points": 0.25,
+      "chapterName": "chương 1: dao đông cơ"
+    },
+    {
+      "id": "c307dcf5-29a6-4219-9df8-7715ad452903",
+      "index": 5,
+      "type": "mcq",
+      "level": "B",
+      "text": "Một vật nhỏ dao động điều hòa theo phương trình $x = A\\cos(\\omega t + \\varphi)$ với $A > 0$; $\\omega > 0$. Đại lượng $A$ được gọi là",
+      "options": [
+        "li độ của dao động.",
+        "biên độ dao động.",
+        "pha của dao động.",
+        "tần số góc của dao động."
+      ],
+      "correctAnswer": "biên độ dao động.",
+      "solution": "Đại lượng $A$ là biên độ dao động.",
+      "points": 0.25,
+      "chapterName": "chương 1: dao đông cơ"
+    },
+    {
+      "id": "818413fb-9c56-42bb-8d66-f4fb83947446",
+      "index": 6,
+      "type": "mcq",
+      "level": "B",
+      "text": "Một vật dao động điều hòa theo phương trình $x = A\\cos(\\omega t + \\varphi)$. Vận tốc của vật được tính bằng công thức",
+      "options": [
+        "$v = -A\\sin(\\omega t + \\varphi)$.",
+        "$v = -A\\omega\\sin(\\omega t + \\varphi)$.",
+        "$v = A\\omega\\cos(\\omega t + \\varphi)$.",
+        "$v = -A\\omega\\cos(\\omega t + \\varphi)$."
+      ],
+      "correctAnswer": "$v = -A\\omega\\sin(\\omega t + \\varphi)$.",
+      "solution": "Vận tốc là đạo hàm bậc nhất của li độ theo thời gian: $v = x' = -A\\omega\\sin(\\omega t + \\varphi)$.",
+      "points": 0.25,
+      "chapterName": "chương 1: dao đông cơ"
+    },
+    {
+      "id": "c497441b-9e36-4276-9d28-1f21697d8f9d",
+      "index": 7,
+      "type": "mcq",
+      "level": "H",
+      "text": "Hai dao động điều hoà cùng phương, cùng tần số có phương trình dao động lần lượt là $x_1 = 4\\cos\\left(10\\pi t + \\frac{\\pi}{2}\\right)$ cm, $x_2 = 4\\sqrt{2}\\cos\\left(10\\pi t - \\frac{\\pi}{6}\\right)$ cm. So với dao động thứ nhất thì dao động thứ hai",
+      "options": [
+        "chậm pha hơn $\\frac{\\pi}{3}$ rad.",
+        "nhanh pha hơn $\\frac{\\pi}{6}$ rad.",
+        "chậm pha hơn $\\frac{2\\pi}{3}$ rad.",
+        "nhanh pha hơn $\\frac{2\\pi}{3}$ rad."
+      ],
+      "correctAnswer": "chậm pha hơn $\\frac{2\\pi}{3}$ rad.",
+      "solution": "Độ lệch pha $\\Delta\\varphi = \\varphi_2 - \\varphi_1 = -\\frac{\\pi}{6} - \\frac{\\pi}{2} = -\\frac{2\\pi}{3} rad \\Rightarrow$ dao động 2 chậm pha hơn dao động 1 góc $\\frac{2\\pi}{3}$ rad.",
+      "points": 0.25,
+      "chapterName": "chương 1: dao đông cơ"
+    },
+    {
+      "id": "ec6d3b2a-49c5-4786-ab31-f6be42711fed",
+      "index": 8,
+      "type": "mcq",
+      "level": "B",
+      "text": "Một vật khối lượng $m$ đang dao động điều hòa với phương trình $x = A\\cos(\\omega t + \\varphi)$, thế năng của vật tại thời điểm bất kì được tính bằng công thức",
+      "options": [
+        "$\\frac{1}{2}m\\omega^2 A^2$.",
+        "$\\frac{1}{2}m\\omega^2 x^2$.",
+        "$\\frac{1}{2}m\\omega^2 (A^2 - x^2)$.",
+        "$\\frac{1}{2}m v^2$."
+      ],
+      "correctAnswer": "$\\frac{1}{2}m\\omega^2 x^2$.",
+      "solution": "Thế năng dao động điều hòa $W_t = \\frac{1}{2} m \\omega^2 x^2$.",
+      "points": 0.25,
+      "chapterName": "chương 1: dao đông cơ"
+    },
+    {
+      "id": "b00ba449-e3eb-41ed-be78-3189f35327d7",
+      "index": 9,
+      "type": "mcq",
+      "level": "H",
+      "text": "Một con lắc lò xo gồm vật nhỏ có khối lượng $40$ g và lò xo nhẹ có độ cứng $16$ N/m, dao động điều hòa với biên độ $8$ cm. Khi đi qua vị trí cân bằng, tốc độ của vật là",
+      "options": [
+        "$4,5$ m/s.",
+        "$0,8$ m/s.",
+        "$1,6$ m/s.",
+        "$3,2$ m/s."
+      ],
+      "correctAnswer": "$1,6$ m/s.",
+      "solution": "Tần số góc $\\omega = \\sqrt{\\frac{k}{m}} = 20$ rad/s. Tốc độ qua VTCB $v_{\\max} = \\omega A = 1,6$ m/s.",
+      "points": 0.25,
+      "chapterName": "chương 1: dao đông cơ"
+    },
+    {
+      "id": "cb18575a-de61-4fa5-8426-7b83a029e434",
+      "index": 10,
+      "type": "mcq",
+      "level": "B",
+      "text": "Đối với một vật dao động điều hòa, khoảng thời gian để vật thực hiện một dao động toàn phần gọi là",
+      "options": [
+        "pha ban đầu.",
+        "chu kì dao động.",
+        "tần số góc.",
+        "tần số dao động."
+      ],
+      "correctAnswer": "chu kì dao động.",
+      "solution": "Định nghĩa chu kì dao động $T$ là khoảng thời gian thực hiện một dao động toàn phần.",
+      "points": 0.25,
+      "chapterName": "chương 1: dao đông cơ"
+    },
+    {
+      "id": "881ffab1-f5b4-4851-bef0-2c6747934c3b",
+      "index": 11,
+      "type": "mcq",
+      "level": "H",
+      "text": "Một con lắc đơn có chiều dài $l$ dao động điều hòa tại nơi có gia tốc trọng trường $g$. Khi tăng chiều dài của con lắc đơn thêm một đoạn $3l$ thì chu kì dao động riêng của con lắc",
+      "options": [
+        "tăng $\\sqrt{3}$ lần.",
+        "tăng 2 lần.",
+        "giảm $\\sqrt{3}$ lần.",
+        "giảm 2 lần."
+      ],
+      "correctAnswer": "tăng 2 lần.",
+      "solution": "Chiều dài mới $l' = l + 3l = 4l$. Tỉ số chu kì $\\frac{T'}{T} = \\sqrt{\\frac{l'}{l}} = \\sqrt{4} = 2 \\Rightarrow$ chu kì tăng 2 lần.",
+      "points": 0.25,
+      "chapterName": "chương 1: dao đông cơ"
+    },
+    {
+      "id": "c583449d-1edc-4ac5-8a76-947df948c1ec",
+      "index": 12,
+      "type": "mcq",
+      "level": "VD",
+      "text": "Con lắc đơn chiều dài $1,44$ m dao động tại nơi có gia tốc trọng trường $g = \\pi^2 m/s^2$. Thời gian ngắn nhất để quả nặng con lắc đi từ biên đến vị trí cân bằng là",
+      "options": [
+        "$1,2$ s.",
+        "$0,6$ s.",
+        "$2,4$ s.",
+        "$0,3$ s."
+      ],
+      "correctAnswer": "$0,6$ s.",
+      "solution": "Chu kì $T = 2\\pi \\sqrt{\\frac{l}{g}} = 2,4$ s. Thời gian từ biên đến VTCB $t = \\frac{T}{4} = 0,6$ s.",
+      "points": 0.25,
+      "chapterName": "chương 1: dao đông cơ"
+    },
+    {
+      "id": "f542d357-7207-43b6-aa3f-ed9147980a77",
+      "index": 13,
+      "type": "mcq",
+      "level": "B",
+      "text": "Một vật dao động điều hòa trên trục Ox. Đồ thị biểu diễn sự phụ thuộc của li độ $x$ vào thời gian $t$. Biên độ dao động của vật bằng",
+      "options": [
+        "$3,0$ cm.",
+        "$1,0$ cm.",
+        "$4,0$ cm.",
+        "$2,0$ cm."
+      ],
+      "correctAnswer": "$2,0$ cm.",
+      "solution": "Nhìn vào đồ thị, giá trị cực đại của li độ là $x_{\\max} = A = 2,0$ cm.",
+      "points": 0.25,
+      "imageUrl": "data:image/jpeg;base64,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",
+      "chapterName": "chương 1: dao đông cơ"
+    },
+    {
+      "id": "fd8dfbdf-30f8-4f7c-8533-de4dea5d862a",
+      "index": 14,
+      "type": "mcq",
+      "level": "B",
+      "text": "Đồ thị li độ theo thời gian của dao động điều hòa là một",
+      "options": [
+        "đường hình sin.",
+        "đoạn thẳng.",
+        "đường thẳng.",
+        "đường tròn."
+      ],
+      "correctAnswer": "đường hình sin.",
+      "solution": "Sự phụ thuộc của li độ $x$ theo thời gian $t$ biểu diễn bằng đồ thị hình sin.",
+      "points": 0.25,
+      "chapterName": "chương 1: dao đông cơ"
+    },
+    {
+      "id": "301172e5-b006-42a1-967d-e3b45ff44a28",
+      "index": 15,
+      "type": "mcq",
+      "level": "B",
+      "text": "Khi một vật dao động điều hòa, chuyển động của vật từ vị trí biên về vị trí cân bằng là chuyển động",
+      "options": [
+        "chậm dần.",
+        "chậm dần đều.",
+        "nhanh dần.",
+        "nhanh dần đều."
+      ],
+      "correctAnswer": "nhanh dần.",
+      "solution": "Từ biên về VTCB, tốc độ tăng từ 0 đến $v_{\\max}$ nên là chuyển động nhanh dần (không đều).",
+      "points": 0.25,
+      "chapterName": "chương 1: dao đông cơ"
+    },
+    {
+      "id": "2e1e9d54-8955-4690-a4ae-60cc5039e75c",
+      "index": 16,
+      "type": "mcq",
+      "level": "VD",
+      "text": "Một vật dao động điều hòa trên một đoạn thẳng dài $10$ cm với tần số $f = 1$ Hz. Tại thời điểm $t = 0$ vật ở vị trí biên âm. Phương trình dao động của vật là",
+      "options": [
+        "$x = 10\\cos(\\pi t + \\pi)$ cm.",
+        "$x = 10\\cos(2\\pi t)$ cm.",
+        "$x = 5\\cos\\left(2\\pi t + \\frac{\\pi}{2}\\right)$ cm.",
+        "$x = 5\\cos(2\\pi t + \\pi)$ cm."
+      ],
+      "correctAnswer": "$x = 5\\cos(2\\pi t + \\pi)$ cm.",
+      "solution": "Biên độ $A = \\frac{10}{2} = 5$ cm. Tần số góc $\\omega = 2\\pi f = 2\\pi$ rad/s. Tại $t = 0, x = -A \\Rightarrow \\varphi = \\pi$ rad. VẬy $x = 5\\cos(2\\pi t + \\pi)$ cm.",
+      "points": 0.25,
+      "chapterName": "chương 1: dao đông cơ"
+    },
+    {
+      "id": "2ec18dba-747a-44eb-b20b-7e31e6d567b2",
+      "index": 17,
+      "type": "mcq",
+      "level": "B",
+      "text": "Trong dao động điều hòa, vận tốc biến đổi điều hòa",
+      "options": [
+        "ngược pha so với li độ.",
+        "sớm pha $\\frac{\\pi}{2}$ so với li độ.",
+        "chậm pha $\\frac{\\pi}{2}$ so với li độ.",
+        "cùng pha so với li độ."
+      ],
+      "correctAnswer": "sớm pha $\\frac{\\pi}{2}$ so với li độ.",
+      "solution": "Vận tốc biến đổi sớm pha $\\frac{\\pi}{2}$ so với li độ.",
+      "points": 0.25,
+      "chapterName": "chương 1: dao đông cơ"
+    },
+    {
+      "id": "5930a010-8e49-498c-8aa9-0cf5eeeb370b",
+      "index": 18,
+      "type": "mcq",
+      "level": "B",
+      "text": "Một vật dao động tắt dần có các đại lượng nào sau đây giảm liên tục theo thời gian?",
+      "options": [
+        "Biên độ và gia tốc.",
+        "Li độ và tốc độ.",
+        "Biên độ và cơ năng.",
+        "Biên độ và tốc độ."
+      ],
+      "correctAnswer": "Biên độ và cơ năng.",
+      "solution": "Dao động tắt dần là dao động có biên độ và cơ năng giảm dần theo thời gian.",
+      "points": 0.25,
+      "chapterName": "chương 1: dao đông cơ"
+    },
+    {
+      "id": "a8c3e3e1-6b5e-4321-8035-4703d743beec",
+      "index": 19,
+      "type": "group-tf",
+      "level": "H",
+      "text": "Một con lắc lò xo gồm vật nặng $0,2$ kg gắn vào đầu lò xo có độ cứng $20$ N/m. Kéo quả nặng ra khỏi vị trí cân bằng rồi thả nhẹ cho nó dao động, tốc độ trung bình trong 1 chu kỳ là $\\frac{160}{\\pi}$ cm/s.",
+      "subQuestions": [
+        {
+          "id": "809ff89b-3d8c-4551-815c-427e26b1befe",
+          "text": "Cơ năng của vật dao động là: $W = 640$ J",
+          "level": "H",
+          "correctAnswer": "False"
+        },
+        {
+          "id": "8b8dab9e-fd9c-4a5f-abce-ffa02b8d6550",
+          "text": "Đổi đơn vị vận tốc: $v = \\frac{160}{\\pi} cm/s = \\frac{1,6}{\\pi}$ m/s",
+          "level": "H",
+          "correctAnswer": "True"
+        },
+        {
+          "id": "7aecd444-2f4b-47b2-ad4c-27dcf6f99fa8",
+          "text": "Biên độ dao động: $A = 8$ m",
+          "level": "H",
+          "correctAnswer": "False"
+        },
+        {
+          "id": "9d693400-512f-47fc-bb2c-bc0de31bff98",
+          "text": "Quãng đường đi được trong 1 chu kỳ là $4A$",
+          "level": "H",
+          "correctAnswer": "True"
+        }
+      ],
+      "solution": "a) Sai: $\\omega = \\sqrt{\\frac{k}{m}} = 10 rad/s \\Rightarrow T = \\frac{2\\pi}{\\omega} = \\frac{\\pi}{5}$ s. Tốc độ trung bình $v_{tb} = \\frac{4A}{T} = \\frac{1,6}{\\pi} \\Rightarrow A = 0,08 m = 8 cm \\Rightarrow W = \\frac{1}{2}kA^2 = 0,064$ J.<br>b) Đúng: Đổi đơn vị $\\frac{160}{\\pi} cm/s = \\frac{1,6}{\\pi}$ m/s.<br>c) Sai: Biên độ $A = 8 cm = 0,08$ m.<br>d) Đúng: Trong 1 chu kỳ quãng đường đi được luôn bằng $4A$.",
+      "points": 1,
+      "chapterName": "chương 1: dao đông cơ"
+    },
+    {
+      "id": "83573657-05f4-4af8-bff6-983a91630a85",
+      "index": 20,
+      "type": "group-tf",
+      "level": "H",
+      "text": "Vật dao động điều hòa có đồ thị li độ phụ thuộc thời gian như hình vẽ.",
+      "subQuestions": [
+        {
+          "id": "96b0e05d-5d62-4798-8ecd-842c27faecf8",
+          "text": "Vật thực hiện được 1 dao động sau $0,2$ s",
+          "level": "H",
+          "correctAnswer": "False"
+        },
+        {
+          "id": "cc8b1768-f2cd-42f2-8a0a-4e62bb11bdbb",
+          "text": "Tại $t = 0,3$ s thì $x = 0$",
+          "level": "H",
+          "correctAnswer": "False"
+        },
+        {
+          "id": "10b2c3d4-5d39-429e-bcae-53b328b69477",
+          "text": "Phương trình dao động có dạng là $x = 2\\cos\\left(\\omega t + \\frac{\\pi}{2}\\right)$ cm",
+          "level": "H",
+          "correctAnswer": "False"
+        },
+        {
+          "id": "14dca46b-ff05-4ed3-ab31-6152dc59f5d9",
+          "text": "Chiều dài quỹ đạo dao động là $4$ cm",
+          "level": "H",
+          "correctAnswer": "True"
+        }
+      ],
+      "solution": "a) Sai: Chu kỳ dao động là $T = 0,4$ s.<br>b) Sai: Tại $t = 0,3$ s, vật ở vị trí biên dương $x = 2$ cm.<br>c) Sai: Tại $t = 0, x = 0$ và đang đi xuống (chiều âm) $\\Rightarrow \\varphi = \\frac{\\pi}{2}$, tuy nhiên phương trình cần có cụ thể $\\omega = 5\\pi$ rad/s.<br>d) Đúng: Chiều dài quỹ đạo $L = 2A = 2 \\cdot 2 = 4$ cm.",
+      "points": 1,
+      "imageUrl": "data:image/jpeg;base64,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",
+      "chapterName": "chương 1: dao đông cơ"
+    },
+    {
+      "id": "27a85851-562a-47cf-b096-3309f8840f3d",
+      "index": 21,
+      "type": "group-tf",
+      "level": "H",
+      "text": "Một vật dao động điều hòa dọc theo trục Ox với phương trình vận tốc là $v = 20\\pi\\cos(4\\pi t + \\pi) (cm/s)$.",
+      "subQuestions": [
+        {
+          "id": "874d00e9-e923-4c36-b27d-a34742647b2c",
+          "text": "Lúc $t = 0$ vật qua vị trí cân bằng O, ngược chiều dương.",
+          "level": "H",
+          "correctAnswer": "False"
+        },
+        {
+          "id": "f55a0245-f2d6-49cb-8340-58cfbd6b9776",
+          "text": "Chiều dài quỹ đạo của vật là $20$ cm.",
+          "level": "H",
+          "correctAnswer": "False"
+        },
+        {
+          "id": "3e2d3438-fd68-42b6-9193-a83666f4b6d1",
+          "text": "Gia tốc cực đại của vật là $20\\pi cm/s^2$.",
+          "level": "H",
+          "correctAnswer": "False"
+        },
+        {
+          "id": "b230f76e-c7ab-4c02-9780-b0bf50c3e8fc",
+          "text": "Vật thực hiện 2 dao động toàn phần trong $1$ s.",
+          "level": "H",
+          "correctAnswer": "True"
+        }
+      ],
+      "solution": "a) Sai: Vận tốc $v(0) = -20\\pi cm/s = -v_{\\max} \\Rightarrow$ qua VTCB theo chiều âm.<br>b) Sai: $v_{\\max} = 20\\pi, \\omega = 4\\pi \\Rightarrow A = 5 cm \\Rightarrow L = 2A = 10$ cm.<br>c) Sai: Gia tốc cực đại $a_{\\max} = \\omega^2 A = 80\\pi^2 cm/s^2$.<br>d) Đúng: Tần số $f = \\frac{\\omega}{2\\pi} = 2 Hz \\Rightarrow$ thực hiện 2 dao động trong $1$ s.",
+      "points": 1,
+      "chapterName": "chương 1: dao đông cơ"
+    },
+    {
+      "id": "cb2f7100-6a9a-43a7-8a3d-b45565bc6533",
+      "index": 22,
+      "type": "group-tf",
+      "level": "VD",
+      "text": "Một vật dao động điều hòa dọc theo trục Ox với phương trình $x = 10\\cos\\left(\\frac{4\\pi}{3}t - \\frac{2\\pi}{3}\\right)$ cm.",
+      "subQuestions": [
+        {
+          "id": "dca067fb-faa9-4658-ab09-7e383776cc8e",
+          "text": "Thời gian vật đi từ vị trí cân bằng ($x = 0$) đến điểm có li độ $x = 5 cm = \\frac{A}{2}$ là: $0,25$ s",
+          "level": "VD",
+          "correctAnswer": "False"
+        },
+        {
+          "id": "72de0289-599c-4246-acbf-60bdc3fb6f39",
+          "text": "Từ phương trình dao động, ta có chu kì là $1,5$ s",
+          "level": "VD",
+          "correctAnswer": "True"
+        },
+        {
+          "id": "c9812530-d018-4d3f-b243-410c0a0b3cfe",
+          "text": "Thời gian vật đi từ vị trí biên dương ($x = A$) đến điểm có li độ $x = 5\\sqrt{3} = \\frac{A\\sqrt{3}}{2}$ là $0,125$ s.",
+          "level": "VD",
+          "correctAnswer": "True"
+        },
+        {
+          "id": "9f18cbc8-1e58-4d75-a215-cd4043fb3bec",
+          "text": "Thời gian vật đi từ vị trí có li độ $x = 5 cm = \\frac{A}{2}$ đến điểm có li độ $x = -5\\sqrt{2} cm = \\frac{-A}{\\sqrt{2}}$ là: $0,3125$ s",
+          "level": "VD",
+          "correctAnswer": "True"
+        }
+      ],
+      "solution": "a) Sai: Chu kì $T = 1,5$ s. Thời gian từ VTCB đến $\\frac{A}{2}$ là $t = \\frac{T}{12} = 0,125$ s.<br>b) Đúng: $T = \\frac{2\\pi}{\\omega} = 1,5$ s.<br>c) Đúng: Thời gian từ biên đến $\\frac{A\\sqrt{3}}{2}$ là $t = \\frac{T}{12} = 0,125$ s.<br>d) Đúng: Thời gian đi là $t = \\frac{T}{12} + \\frac{T}{8} = 0,3125$ s.",
+      "points": 1,
+      "chapterName": "chương 1: dao đông cơ"
+    },
+    {
+      "id": "869e7388-54f1-4761-9a5a-6eeb4a0ab72b",
+      "index": 23,
+      "type": "short",
+      "level": "VD",
+      "text": "Một con lắc lò xo gồm lò xo nhẹ và vật nhỏ dao động điều hòa theo phương ngang với tần số góc $10$ rad/s. Biết rằng khi động năng và thế năng bằng nhau thì vận tốc của vật có độ lớn bằng $0,6\\sqrt{2}$ m/s. Biên độ dao động của con lắc là bao nhiêu mét?",
+      "correctAnswer": "0.12",
+      "solution": "Khi $W_d = W_t \\Rightarrow |v| = \\frac{v_{\\max}}{\\sqrt{2}} \\Rightarrow v_{\\max} = 1,2$ m/s. Biên độ $A = \\frac{v_{\\max}}{\\omega} = 0,12$ m.",
+      "points": 0.25,
+      "chapterName": "chương 1: dao đông cơ"
+    },
+    {
+      "id": "560ce867-b96e-4891-915e-45ae2153a424",
+      "index": 24,
+      "type": "short",
+      "level": "VD",
+      "text": "Một chất điểm dao động điều hòa có đồ thị biểu diễn sự phụ thuộc li độ $x$ theo thời gian $t$. Tại thời điểm $t = 0,2$ s, chất điểm có li độ $2$ cm. Ở thời điểm $t = 0,9$ s, gia tốc của chất điểm có giá trị bằng bao nhiêu $m/s^2$? (Lấy sau dấu phẩy 2 chữ số)",
+      "correctAnswer": "0.57",
+      "solution": "Từ đồ thị $T = 1,6 s \\Rightarrow \\omega = \\frac{5\\pi}{4}$ rad/s. <br>\nt = 0,3 , x = 0 $\\Rightarrow \\varphi_0 = \\pi/8$ <br>\n\nt = 0,2 , x = 2 và v<0 $\\Rightarrow 2=Acos(\\frac{5\\pi}{4}.0,2+\\pi/8)\\Rightarrow A \\approx 5,3 cm$ <br>\ngia tốc tại $t = 0,9$ s là $a = -\\omega^2.A.cos(\\omega.t+\\varphi_0)=0,57 m/s^2 $",
+      "points": 0.25,
+      "imageUrl": "data:image/jpeg;base64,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",
+      "chapterName": "chương 1: dao đông cơ"
+    },
+    {
+      "id": "5703aef7-9060-41f0-94d7-80a215331d1e",
+      "index": 25,
+      "type": "short",
+      "level": "VD",
+      "text": "Một vật dao động điều hòa trong nửa chu kì đi được quãng đường $10$ cm. Khi vật có li độ $3$ cm thì có vận tốc $16\\pi$ cm/s. Chu kì dao động của vật là bao nhiêu giây? Lấy $\\pi^2 = 10$.",
+      "correctAnswer": "0.5",
+      "solution": "Nửa chu kì đi được $2A = 10 \\Rightarrow A = 5$ cm. Công thức độc lập $A^2 = x^2 + \\frac{v^2}{\\omega^2} \\Rightarrow \\omega = 4\\pi rad/s \\Rightarrow T = 0,5$ s.",
+      "points": 0.25,
+      "chapterName": "chương 1: dao đông cơ"
+    },
+    {
+      "id": "3e6d0496-0cc6-4344-919b-3422c64565e4",
+      "index": 26,
+      "type": "short",
+      "level": "VD",
+      "text": "Một vật dao động điều hòa trên quỹ đạo dài $10$ cm. Tại thời điểm $t_1 = 0,25$ s và $t_2 = 0,5$ s thì pha dao động của vật lần lượt là $\\frac{\\pi}{6}$ rad và $\\frac{2\\pi}{3}$ rad. Li độ của vật tại $t = 0$ là bao nhiêu cm?",
+      "correctAnswer": "2.5",
+      "solution": "Quỹ đạo $L = 10 \\Rightarrow A = 5$ cm. Độ lệch pha $\\Delta\\varphi = \\omega(t_2 - t_1) \\Rightarrow \\omega = 2\\pi$ rad/s. Pha ban đầu $\\varphi_0 = -\\frac{\\pi}{3}$ rad. Tại $t = 0, x = A\\cos(\\varphi_0) = 2,5$ cm.",
+      "points": 0.25,
+      "chapterName": "chương 1: dao đông cơ"
+    },
+    {
+      "id": "bfa03c0b-79d3-4355-8180-cd1182ba0e7c",
+      "index": 27,
+      "type": "short",
+      "level": "VD",
+      "text": "Một vật dao động theo phương trình $x = 4\\cos(\\omega t + \\varphi) (cm)$. Tại $t = 0$, vật đi qua vị trí có li độ $3$ cm theo chiều âm của trục Ox. Giá trị của $\\varphi$ là (rad). Lấy sau dấu phẩy 2 chữ số làm tròn.",
+      "correctAnswer": "0.72",
+      "solution": "Tại $t = 0$, $\\cos\\varphi = \\frac{x}{A} = \\frac{3}{4} = 0,75$. Do đi theo chiều âm nên $\\varphi > 0 \\Rightarrow \\varphi = \\arccos(0,75) \\approx 0,72$ rad.",
+      "points": 0.25,
+      "chapterName": "chương 1: dao đông cơ"
+    },
+    {
+      "id": "3c7dc296-0677-445f-ac3b-b3ed27691e1c",
+      "index": 28,
+      "type": "short",
+      "level": "VD",
+      "text": "Một vật dao động điều hòa với phương trình $x = 6\\cos\\left(20t + \\frac{\\pi}{3}\\right)$ cm. Tốc độ trung bình của vật trong khoảng thời gian $t = \\frac{13\\pi}{60}$ s kể từ khi bắt đầu dao động là bao nhiêu m/s (làm tròn 1 số thập phân)?",
+      "correctAnswer": "0.7",
+      "solution": "Thời gian $t = 6,5T$. Quãng đường $S = 6 \\cdot 4A + S_{0,5T} = 26A = 156 cm = 1,56$ m. Tốc độ trung bình $v_{tb} = \\frac{S}{t} \\approx 0,7$ m/s.",
+      "points": 0.25,
+      "chapterName": "chương 1: dao đông cơ"
+    }
+  ]
+}</script>
+  <script id="edusync-runtime-data" type="application/json">{"examId":"3e0af2d0-739c-4cfb-99a9-0dd31e8c3393","title":"Đề Ôn Tập Dao Động Cơ - Đề Số 1","subject":"Vật lí","grade":"11","category":"chương 1: dao đông cơ","durationMinutes":50,"maxScore":10,"shuffleQuestions":false,"shuffleOptions":false,"blocks":[{"blockId":"single_82779850-2c7a-4487-a04c-89456eabe96d_0","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"82779850-2c7a-4487-a04c-89456eabe96d","type":"mcq","level":"H","chapterName":"chương 1: dao đông cơ","points":0.25,"textHtml":"Một con lắc lò xo có độ cứng $900$ N/m dao động với biên độ là $10$ cm. Cơ năng của con lắc trong quá trình dao động có giá trị là","rawText":"Một con lắc lò xo có độ cứng $900$ N/m dao động với biên độ là $10$ cm. Cơ năng của con lắc trong quá trình dao động có giá trị là","ownImageUrl":"","optionsHtml":["$5,5$ J.","$2,5$ J.","$3,5$ J.","$4,5$ J."],"optionsRaw":["$5,5$ J.","$2,5$ J.","$3,5$ J.","$4,5$ J."],"correctIndex":3,"correctAnswer":"$4,5$ J.","subQuestions":[],"solutionHtml":"Cơ năng $W = \\frac{1}{2} k A^2 = 4,5$ J.","rawSolution":"Cơ năng $W = \\frac{1}{2} k A^2 = 4,5$ J."}]},{"blockId":"single_a653b568-6e1d-4036-bbe3-9805faa82a4e_1","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"a653b568-6e1d-4036-bbe3-9805faa82a4e","type":"mcq","level":"B","chapterName":"chương 1: dao đông cơ","points":0.25,"textHtml":"Điều kiện của sự cộng hưởng là","rawText":"Điều kiện của sự cộng hưởng là","ownImageUrl":"","optionsHtml":["tần số của lực cưỡng bức phải lớn hơn nhiều tần số riêng của hệ.","chu kì của lực cưỡng bức phải lớn hơn chu kì riêng của hệ.","biên độ của lực cưỡng bức phải lớn bằng biên độ của dao động.","tần số của lực cưỡng bức bằng tần số riêng của hệ."],"optionsRaw":["tần số của lực cưỡng bức phải lớn hơn nhiều tần số riêng của hệ.","chu kì của lực cưỡng bức phải lớn hơn chu kì riêng của hệ.","biên độ của lực cưỡng bức phải lớn bằng biên độ của dao động.","tần số của lực cưỡng bức bằng tần số riêng của hệ."],"correctIndex":3,"correctAnswer":"tần số của lực cưỡng bức bằng tần số riêng của hệ.","subQuestions":[],"solutionHtml":"Sự cộng hưởng xảy ra khi tần số lực cưỡng bức bằng tần số riêng của hệ $f = f_0$.","rawSolution":"Sự cộng hưởng xảy ra khi tần số lực cưỡng bức bằng tần số riêng của hệ $f = f_0$."}]},{"blockId":"single_fdddcb2c-c63e-4034-8f6a-b2c51d1b7f6b_2","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"fdddcb2c-c63e-4034-8f6a-b2c51d1b7f6b","type":"mcq","level":"B","chapterName":"chương 1: dao đông cơ","points":0.25,"textHtml":"Khi một chất điểm dao động điều hòa tới vị trí cân bằng thì","rawText":"Khi một chất điểm dao động điều hòa tới vị trí cân bằng thì","ownImageUrl":"","optionsHtml":["động năng đạt cực đại.","thế năng đạt cực đại.","gia tốc đạt cực đại.","vận tốc đạt cực đại."],"optionsRaw":["động năng đạt cực đại.","thế năng đạt cực đại.","gia tốc đạt cực đại.","vận tốc đạt cực đại."],"correctIndex":0,"correctAnswer":"động năng đạt cực đại.","subQuestions":[],"solutionHtml":"Tại VTCB, tốc độ đạt cực đại nên động năng đạt cực đại $W_{d\\max} = \\frac{1}{2}m v_{\\max}^2$.","rawSolution":"Tại VTCB, tốc độ đạt cực đại nên động năng đạt cực đại $W_{d\\max} = \\frac{1}{2}m v_{\\max}^2$."}]},{"blockId":"single_509f6959-0708-4095-984b-c9f2c574751a_3","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"509f6959-0708-4095-984b-c9f2c574751a","type":"mcq","level":"B","chapterName":"chương 1: dao đông cơ","points":0.25,"textHtml":"Dao động của một chiếc xích đu trong không khí sau khi được kích thích là","rawText":"Dao động của một chiếc xích đu trong không khí sau khi được kích thích là","ownImageUrl":"","optionsHtml":["dao động tắt dần.","dao động cưỡng bức.","dao động tuần hoàn.","dao động điều hòa."],"optionsRaw":["dao động tắt dần.","dao động cưỡng bức.","dao động tuần hoàn.","dao động điều hòa."],"correctIndex":0,"correctAnswer":"dao động tắt dần.","subQuestions":[],"solutionHtml":"Do chịu tác dụng của lực ma sát với không khí nên dao động là tắt dần.","rawSolution":"Do chịu tác dụng của lực ma sát với không khí nên dao động là tắt dần."}]},{"blockId":"single_c307dcf5-29a6-4219-9df8-7715ad452903_4","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"c307dcf5-29a6-4219-9df8-7715ad452903","type":"mcq","level":"B","chapterName":"chương 1: dao đông cơ","points":0.25,"textHtml":"Một vật nhỏ dao động điều hòa theo phương trình $x = A\\cos(\\omega t + \\varphi)$ với $A &gt; 0$; $\\omega &gt; 0$. Đại lượng $A$ được gọi là","rawText":"Một vật nhỏ dao động điều hòa theo phương trình $x = A\\cos(\\omega t + \\varphi)$ với $A > 0$; $\\omega > 0$. Đại lượng $A$ được gọi là","ownImageUrl":"","optionsHtml":["li độ của dao động.","biên độ dao động.","pha của dao động.","tần số góc của dao động."],"optionsRaw":["li độ của dao động.","biên độ dao động.","pha của dao động.","tần số góc của dao động."],"correctIndex":1,"correctAnswer":"biên độ dao động.","subQuestions":[],"solutionHtml":"Đại lượng $A$ là biên độ dao động.","rawSolution":"Đại lượng $A$ là biên độ dao động."}]},{"blockId":"single_818413fb-9c56-42bb-8d66-f4fb83947446_5","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"818413fb-9c56-42bb-8d66-f4fb83947446","type":"mcq","level":"B","chapterName":"chương 1: dao đông cơ","points":0.25,"textHtml":"Một vật dao động điều hòa theo phương trình $x = A\\cos(\\omega t + \\varphi)$. Vận tốc của vật được tính bằng công thức","rawText":"Một vật dao động điều hòa theo phương trình $x = A\\cos(\\omega t + \\varphi)$. Vận tốc của vật được tính bằng công thức","ownImageUrl":"","optionsHtml":["$v = -A\\sin(\\omega t + \\varphi)$.","$v = -A\\omega\\sin(\\omega t + \\varphi)$.","$v = A\\omega\\cos(\\omega t + \\varphi)$.","$v = -A\\omega\\cos(\\omega t + \\varphi)$."],"optionsRaw":["$v = -A\\sin(\\omega t + \\varphi)$.","$v = -A\\omega\\sin(\\omega t + \\varphi)$.","$v = A\\omega\\cos(\\omega t + \\varphi)$.","$v = -A\\omega\\cos(\\omega t + \\varphi)$."],"correctIndex":1,"correctAnswer":"$v = -A\\omega\\sin(\\omega t + \\varphi)$.","subQuestions":[],"solutionHtml":"Vận tốc là đạo hàm bậc nhất của li độ theo thời gian: $v = x&#39; = -A\\omega\\sin(\\omega t + \\varphi)$.","rawSolution":"Vận tốc là đạo hàm bậc nhất của li độ theo thời gian: $v = x' = -A\\omega\\sin(\\omega t + \\varphi)$."}]},{"blockId":"single_c497441b-9e36-4276-9d28-1f21697d8f9d_6","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"c497441b-9e36-4276-9d28-1f21697d8f9d","type":"mcq","level":"H","chapterName":"chương 1: dao đông cơ","points":0.25,"textHtml":"Hai dao động điều hoà cùng phương, cùng tần số có phương trình dao động lần lượt là $x_1 = 4\\cos\\left(10\\pi t + \\frac{\\pi}{2}\\right)$ cm, $x_2 = 4\\sqrt{2}\\cos\\left(10\\pi t - \\frac{\\pi}{6}\\right)$ cm. So với dao động thứ nhất thì dao động thứ hai","rawText":"Hai dao động điều hoà cùng phương, cùng tần số có phương trình dao động lần lượt là $x_1 = 4\\cos\\left(10\\pi t + \\frac{\\pi}{2}\\right)$ cm, $x_2 = 4\\sqrt{2}\\cos\\left(10\\pi t - \\frac{\\pi}{6}\\right)$ cm. So với dao động thứ nhất thì dao động thứ hai","ownImageUrl":"","optionsHtml":["chậm pha hơn $\\frac{\\pi}{3}$ rad.","nhanh pha hơn $\\frac{\\pi}{6}$ rad.","chậm pha hơn $\\frac{2\\pi}{3}$ rad.","nhanh pha hơn $\\frac{2\\pi}{3}$ rad."],"optionsRaw":["chậm pha hơn $\\frac{\\pi}{3}$ rad.","nhanh pha hơn $\\frac{\\pi}{6}$ rad.","chậm pha hơn $\\frac{2\\pi}{3}$ rad.","nhanh pha hơn $\\frac{2\\pi}{3}$ rad."],"correctIndex":2,"correctAnswer":"chậm pha hơn $\\frac{2\\pi}{3}$ rad.","subQuestions":[],"solutionHtml":"Độ lệch pha $\\Delta\\varphi = \\varphi_2 - \\varphi_1 = -\\frac{\\pi}{6} - \\frac{\\pi}{2} = -\\frac{2\\pi}{3} rad \\Rightarrow$ dao động 2 chậm pha hơn dao động 1 góc $\\frac{2\\pi}{3}$ rad.","rawSolution":"Độ lệch pha $\\Delta\\varphi = \\varphi_2 - \\varphi_1 = -\\frac{\\pi}{6} - \\frac{\\pi}{2} = -\\frac{2\\pi}{3} rad \\Rightarrow$ dao động 2 chậm pha hơn dao động 1 góc $\\frac{2\\pi}{3}$ rad."}]},{"blockId":"single_ec6d3b2a-49c5-4786-ab31-f6be42711fed_7","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"ec6d3b2a-49c5-4786-ab31-f6be42711fed","type":"mcq","level":"B","chapterName":"chương 1: dao đông cơ","points":0.25,"textHtml":"Một vật khối lượng $m$ đang dao động điều hòa với phương trình $x = A\\cos(\\omega t + \\varphi)$, thế năng của vật tại thời điểm bất kì được tính bằng công thức","rawText":"Một vật khối lượng $m$ đang dao động điều hòa với phương trình $x = A\\cos(\\omega t + \\varphi)$, thế năng của vật tại thời điểm bất kì được tính bằng công thức","ownImageUrl":"","optionsHtml":["$\\frac{1}{2}m\\omega^2 A^2$.","$\\frac{1}{2}m\\omega^2 x^2$.","$\\frac{1}{2}m\\omega^2 (A^2 - x^2)$.","$\\frac{1}{2}m v^2$."],"optionsRaw":["$\\frac{1}{2}m\\omega^2 A^2$.","$\\frac{1}{2}m\\omega^2 x^2$.","$\\frac{1}{2}m\\omega^2 (A^2 - x^2)$.","$\\frac{1}{2}m v^2$."],"correctIndex":1,"correctAnswer":"$\\frac{1}{2}m\\omega^2 x^2$.","subQuestions":[],"solutionHtml":"Thế năng dao động điều hòa $W_t = \\frac{1}{2} m \\omega^2 x^2$.","rawSolution":"Thế năng dao động điều hòa $W_t = \\frac{1}{2} m \\omega^2 x^2$."}]},{"blockId":"single_b00ba449-e3eb-41ed-be78-3189f35327d7_8","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"b00ba449-e3eb-41ed-be78-3189f35327d7","type":"mcq","level":"H","chapterName":"chương 1: dao đông cơ","points":0.25,"textHtml":"Một con lắc lò xo gồm vật nhỏ có khối lượng $40$ g và lò xo nhẹ có độ cứng $16$ N/m, dao động điều hòa với biên độ $8$ cm. Khi đi qua vị trí cân bằng, tốc độ của vật là","rawText":"Một con lắc lò xo gồm vật nhỏ có khối lượng $40$ g và lò xo nhẹ có độ cứng $16$ N/m, dao động điều hòa với biên độ $8$ cm. Khi đi qua vị trí cân bằng, tốc độ của vật là","ownImageUrl":"","optionsHtml":["$4,5$ m/s.","$0,8$ m/s.","$1,6$ m/s.","$3,2$ m/s."],"optionsRaw":["$4,5$ m/s.","$0,8$ m/s.","$1,6$ m/s.","$3,2$ m/s."],"correctIndex":2,"correctAnswer":"$1,6$ m/s.","subQuestions":[],"solutionHtml":"Tần số góc $\\omega = \\sqrt{\\frac{k}{m}} = 20$ rad/s. Tốc độ qua VTCB $v_{\\max} = \\omega A = 1,6$ m/s.","rawSolution":"Tần số góc $\\omega = \\sqrt{\\frac{k}{m}} = 20$ rad/s. Tốc độ qua VTCB $v_{\\max} = \\omega A = 1,6$ m/s."}]},{"blockId":"single_cb18575a-de61-4fa5-8426-7b83a029e434_9","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"cb18575a-de61-4fa5-8426-7b83a029e434","type":"mcq","level":"B","chapterName":"chương 1: dao đông cơ","points":0.25,"textHtml":"Đối với một vật dao động điều hòa, khoảng thời gian để vật thực hiện một dao động toàn phần gọi là","rawText":"Đối với một vật dao động điều hòa, khoảng thời gian để vật thực hiện một dao động toàn phần gọi là","ownImageUrl":"","optionsHtml":["pha ban đầu.","chu kì dao động.","tần số góc.","tần số dao động."],"optionsRaw":["pha ban đầu.","chu kì dao động.","tần số góc.","tần số dao động."],"correctIndex":1,"correctAnswer":"chu kì dao động.","subQuestions":[],"solutionHtml":"Định nghĩa chu kì dao động $T$ là khoảng thời gian thực hiện một dao động toàn phần.","rawSolution":"Định nghĩa chu kì dao động $T$ là khoảng thời gian thực hiện một dao động toàn phần."}]},{"blockId":"single_881ffab1-f5b4-4851-bef0-2c6747934c3b_10","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"881ffab1-f5b4-4851-bef0-2c6747934c3b","type":"mcq","level":"H","chapterName":"chương 1: dao đông cơ","points":0.25,"textHtml":"Một con lắc đơn có chiều dài $l$ dao động điều hòa tại nơi có gia tốc trọng trường $g$. Khi tăng chiều dài của con lắc đơn thêm một đoạn $3l$ thì chu kì dao động riêng của con lắc","rawText":"Một con lắc đơn có chiều dài $l$ dao động điều hòa tại nơi có gia tốc trọng trường $g$. Khi tăng chiều dài của con lắc đơn thêm một đoạn $3l$ thì chu kì dao động riêng của con lắc","ownImageUrl":"","optionsHtml":["tăng $\\sqrt{3}$ lần.","tăng 2 lần.","giảm $\\sqrt{3}$ lần.","giảm 2 lần."],"optionsRaw":["tăng $\\sqrt{3}$ lần.","tăng 2 lần.","giảm $\\sqrt{3}$ lần.","giảm 2 lần."],"correctIndex":1,"correctAnswer":"tăng 2 lần.","subQuestions":[],"solutionHtml":"Chiều dài mới $l&#39; = l + 3l = 4l$. Tỉ số chu kì $\\frac{T&#39;}{T} = \\sqrt{\\frac{l&#39;}{l}} = \\sqrt{4} = 2 \\Rightarrow$ chu kì tăng 2 lần.","rawSolution":"Chiều dài mới $l' = l + 3l = 4l$. Tỉ số chu kì $\\frac{T'}{T} = \\sqrt{\\frac{l'}{l}} = \\sqrt{4} = 2 \\Rightarrow$ chu kì tăng 2 lần."}]},{"blockId":"single_c583449d-1edc-4ac5-8a76-947df948c1ec_11","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"c583449d-1edc-4ac5-8a76-947df948c1ec","type":"mcq","level":"VD","chapterName":"chương 1: dao đông cơ","points":0.25,"textHtml":"Con lắc đơn chiều dài $1,44$ m dao động tại nơi có gia tốc trọng trường $g = \\pi^2 m/s^2$. Thời gian ngắn nhất để quả nặng con lắc đi từ biên đến vị trí cân bằng là","rawText":"Con lắc đơn chiều dài $1,44$ m dao động tại nơi có gia tốc trọng trường $g = \\pi^2 m/s^2$. Thời gian ngắn nhất để quả nặng con lắc đi từ biên đến vị trí cân bằng là","ownImageUrl":"","optionsHtml":["$1,2$ s.","$0,6$ s.","$2,4$ s.","$0,3$ s."],"optionsRaw":["$1,2$ s.","$0,6$ s.","$2,4$ s.","$0,3$ s."],"correctIndex":1,"correctAnswer":"$0,6$ s.","subQuestions":[],"solutionHtml":"Chu kì $T = 2\\pi \\sqrt{\\frac{l}{g}} = 2,4$ s. Thời gian từ biên đến VTCB $t = \\frac{T}{4} = 0,6$ s.","rawSolution":"Chu kì $T = 2\\pi \\sqrt{\\frac{l}{g}} = 2,4$ s. Thời gian từ biên đến VTCB $t = \\frac{T}{4} = 0,6$ s."}]},{"blockId":"single_f542d357-7207-43b6-aa3f-ed9147980a77_12","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"f542d357-7207-43b6-aa3f-ed9147980a77","type":"mcq","level":"B","chapterName":"chương 1: dao đông cơ","points":0.25,"textHtml":"Một vật dao động điều hòa trên trục Ox. Đồ thị biểu diễn sự phụ thuộc của li độ $x$ vào thời gian $t$. Biên độ dao động của vật bằng","rawText":"Một vật dao động điều hòa trên trục Ox. Đồ thị biểu diễn sự phụ thuộc của li độ $x$ vào thời gian $t$. Biên độ dao động của vật bằng","ownImageUrl":"data:image/jpeg;base64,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","optionsHtml":["$3,0$ cm.","$1,0$ cm.","$4,0$ cm.","$2,0$ cm."],"optionsRaw":["$3,0$ cm.","$1,0$ cm.","$4,0$ cm.","$2,0$ cm."],"correctIndex":3,"correctAnswer":"$2,0$ cm.","subQuestions":[],"solutionHtml":"Nhìn vào đồ thị, giá trị cực đại của li độ là $x_{\\max} = A = 2,0$ cm.","rawSolution":"Nhìn vào đồ thị, giá trị cực đại của li độ là $x_{\\max} = A = 2,0$ cm."}]},{"blockId":"single_fd8dfbdf-30f8-4f7c-8533-de4dea5d862a_13","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"fd8dfbdf-30f8-4f7c-8533-de4dea5d862a","type":"mcq","level":"B","chapterName":"chương 1: dao đông cơ","points":0.25,"textHtml":"Đồ thị li độ theo thời gian của dao động điều hòa là một","rawText":"Đồ thị li độ theo thời gian của dao động điều hòa là một","ownImageUrl":"","optionsHtml":["đường hình sin.","đoạn thẳng.","đường thẳng.","đường tròn."],"optionsRaw":["đường hình sin.","đoạn thẳng.","đường thẳng.","đường tròn."],"correctIndex":0,"correctAnswer":"đường hình sin.","subQuestions":[],"solutionHtml":"Sự phụ thuộc của li độ $x$ theo thời gian $t$ biểu diễn bằng đồ thị hình sin.","rawSolution":"Sự phụ thuộc của li độ $x$ theo thời gian $t$ biểu diễn bằng đồ thị hình sin."}]},{"blockId":"single_301172e5-b006-42a1-967d-e3b45ff44a28_14","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"301172e5-b006-42a1-967d-e3b45ff44a28","type":"mcq","level":"B","chapterName":"chương 1: dao đông cơ","points":0.25,"textHtml":"Khi một vật dao động điều hòa, chuyển động của vật từ vị trí biên về vị trí cân bằng là chuyển động","rawText":"Khi một vật dao động điều hòa, chuyển động của vật từ vị trí biên về vị trí cân bằng là chuyển động","ownImageUrl":"","optionsHtml":["chậm dần.","chậm dần đều.","nhanh dần.","nhanh dần đều."],"optionsRaw":["chậm dần.","chậm dần đều.","nhanh dần.","nhanh dần đều."],"correctIndex":2,"correctAnswer":"nhanh dần.","subQuestions":[],"solutionHtml":"Từ biên về VTCB, tốc độ tăng từ 0 đến $v_{\\max}$ nên là chuyển động nhanh dần (không đều).","rawSolution":"Từ biên về VTCB, tốc độ tăng từ 0 đến $v_{\\max}$ nên là chuyển động nhanh dần (không đều)."}]},{"blockId":"single_2e1e9d54-8955-4690-a4ae-60cc5039e75c_15","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"2e1e9d54-8955-4690-a4ae-60cc5039e75c","type":"mcq","level":"VD","chapterName":"chương 1: dao đông cơ","points":0.25,"textHtml":"Một vật dao động điều hòa trên một đoạn thẳng dài $10$ cm với tần số $f = 1$ Hz. Tại thời điểm $t = 0$ vật ở vị trí biên âm. Phương trình dao động của vật là","rawText":"Một vật dao động điều hòa trên một đoạn thẳng dài $10$ cm với tần số $f = 1$ Hz. Tại thời điểm $t = 0$ vật ở vị trí biên âm. Phương trình dao động của vật là","ownImageUrl":"","optionsHtml":["$x = 10\\cos(\\pi t + \\pi)$ cm.","$x = 10\\cos(2\\pi t)$ cm.","$x = 5\\cos\\left(2\\pi t + \\frac{\\pi}{2}\\right)$ cm.","$x = 5\\cos(2\\pi t + \\pi)$ cm."],"optionsRaw":["$x = 10\\cos(\\pi t + \\pi)$ cm.","$x = 10\\cos(2\\pi t)$ cm.","$x = 5\\cos\\left(2\\pi t + \\frac{\\pi}{2}\\right)$ cm.","$x = 5\\cos(2\\pi t + \\pi)$ cm."],"correctIndex":3,"correctAnswer":"$x = 5\\cos(2\\pi t + \\pi)$ cm.","subQuestions":[],"solutionHtml":"Biên độ $A = \\frac{10}{2} = 5$ cm. Tần số góc $\\omega = 2\\pi f = 2\\pi$ rad/s. Tại $t = 0, x = -A \\Rightarrow \\varphi = \\pi$ rad. VẬy $x = 5\\cos(2\\pi t + \\pi)$ cm.","rawSolution":"Biên độ $A = \\frac{10}{2} = 5$ cm. Tần số góc $\\omega = 2\\pi f = 2\\pi$ rad/s. Tại $t = 0, x = -A \\Rightarrow \\varphi = \\pi$ rad. VẬy $x = 5\\cos(2\\pi t + \\pi)$ cm."}]},{"blockId":"single_2ec18dba-747a-44eb-b20b-7e31e6d567b2_16","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"2ec18dba-747a-44eb-b20b-7e31e6d567b2","type":"mcq","level":"B","chapterName":"chương 1: dao đông cơ","points":0.25,"textHtml":"Trong dao động điều hòa, vận tốc biến đổi điều hòa","rawText":"Trong dao động điều hòa, vận tốc biến đổi điều hòa","ownImageUrl":"","optionsHtml":["ngược pha so với li độ.","sớm pha $\\frac{\\pi}{2}$ so với li độ.","chậm pha $\\frac{\\pi}{2}$ so với li độ.","cùng pha so với li độ."],"optionsRaw":["ngược pha so với li độ.","sớm pha $\\frac{\\pi}{2}$ so với li độ.","chậm pha $\\frac{\\pi}{2}$ so với li độ.","cùng pha so với li độ."],"correctIndex":1,"correctAnswer":"sớm pha $\\frac{\\pi}{2}$ so với li độ.","subQuestions":[],"solutionHtml":"Vận tốc biến đổi sớm pha $\\frac{\\pi}{2}$ so với li độ.","rawSolution":"Vận tốc biến đổi sớm pha $\\frac{\\pi}{2}$ so với li độ."}]},{"blockId":"single_5930a010-8e49-498c-8aa9-0cf5eeeb370b_17","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"5930a010-8e49-498c-8aa9-0cf5eeeb370b","type":"mcq","level":"B","chapterName":"chương 1: dao đông cơ","points":0.25,"textHtml":"Một vật dao động tắt dần có các đại lượng nào sau đây giảm liên tục theo thời gian?","rawText":"Một vật dao động tắt dần có các đại lượng nào sau đây giảm liên tục theo thời gian?","ownImageUrl":"","optionsHtml":["Biên độ và gia tốc.","Li độ và tốc độ.","Biên độ và cơ năng.","Biên độ và tốc độ."],"optionsRaw":["Biên độ và gia tốc.","Li độ và tốc độ.","Biên độ và cơ năng.","Biên độ và tốc độ."],"correctIndex":2,"correctAnswer":"Biên độ và cơ năng.","subQuestions":[],"solutionHtml":"Dao động tắt dần là dao động có biên độ và cơ năng giảm dần theo thời gian.","rawSolution":"Dao động tắt dần là dao động có biên độ và cơ năng giảm dần theo thời gian."}]},{"blockId":"single_a8c3e3e1-6b5e-4321-8035-4703d743beec_18","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"a8c3e3e1-6b5e-4321-8035-4703d743beec","type":"group-tf","level":"H","chapterName":"chương 1: dao đông cơ","points":1,"textHtml":"Một con lắc lò xo gồm vật nặng $0,2$ kg gắn vào đầu lò xo có độ cứng $20$ N/m. Kéo quả nặng ra khỏi vị trí cân bằng rồi thả nhẹ cho nó dao động, tốc độ trung bình trong 1 chu kỳ là $\\frac{160}{\\pi}$ cm/s.","rawText":"Một con lắc lò xo gồm vật nặng $0,2$ kg gắn vào đầu lò xo có độ cứng $20$ N/m. Kéo quả nặng ra khỏi vị trí cân bằng rồi thả nhẹ cho nó dao động, tốc độ trung bình trong 1 chu kỳ là $\\frac{160}{\\pi}$ cm/s.","ownImageUrl":"","optionsHtml":[],"optionsRaw":[],"correctIndex":0,"correctAnswer":"","subQuestions":[{"id":"809ff89b-3d8c-4551-815c-427e26b1befe","level":"H","textHtml":"Cơ năng của vật dao động là: $W = 640$ J","rawText":"Cơ năng của vật dao động là: $W = 640$ J","correctAnswer":"False"},{"id":"8b8dab9e-fd9c-4a5f-abce-ffa02b8d6550","level":"H","textHtml":"Đổi đơn vị vận tốc: $v = \\frac{160}{\\pi} cm/s = \\frac{1,6}{\\pi}$ m/s","rawText":"Đổi đơn vị vận tốc: $v = \\frac{160}{\\pi} cm/s = \\frac{1,6}{\\pi}$ m/s","correctAnswer":"True"},{"id":"7aecd444-2f4b-47b2-ad4c-27dcf6f99fa8","level":"H","textHtml":"Biên độ dao động: $A = 8$ m","rawText":"Biên độ dao động: $A = 8$ m","correctAnswer":"False"},{"id":"9d693400-512f-47fc-bb2c-bc0de31bff98","level":"H","textHtml":"Quãng đường đi được trong 1 chu kỳ là $4A$","rawText":"Quãng đường đi được trong 1 chu kỳ là $4A$","correctAnswer":"True"}],"solutionHtml":"a) Sai: $\\omega = \\sqrt{\\frac{k}{m}} = 10 rad/s \\Rightarrow T = \\frac{2\\pi}{\\omega} = \\frac{\\pi}{5}$ s. Tốc độ trung bình $v_{tb} = \\frac{4A}{T} = \\frac{1,6}{\\pi} \\Rightarrow A = 0,08 m = 8 cm \\Rightarrow W = \\frac{1}{2}kA^2 = 0,064$ J.<br>b) Đúng: Đổi đơn vị $\\frac{160}{\\pi} cm/s = \\frac{1,6}{\\pi}$ m/s.<br>c) Sai: Biên độ $A = 8 cm = 0,08$ m.<br>d) Đúng: Trong 1 chu kỳ quãng đường đi được luôn bằng $4A$.","rawSolution":"a) Sai: $\\omega = \\sqrt{\\frac{k}{m}} = 10 rad/s \\Rightarrow T = \\frac{2\\pi}{\\omega} = \\frac{\\pi}{5}$ s. Tốc độ trung bình $v_{tb} = \\frac{4A}{T} = \\frac{1,6}{\\pi} \\Rightarrow A = 0,08 m = 8 cm \\Rightarrow W = \\frac{1}{2}kA^2 = 0,064$ J.<br>b) Đúng: Đổi đơn vị $\\frac{160}{\\pi} cm/s = \\frac{1,6}{\\pi}$ m/s.<br>c) Sai: Biên độ $A = 8 cm = 0,08$ m.<br>d) Đúng: Trong 1 chu kỳ quãng đường đi được luôn bằng $4A$."}]},{"blockId":"single_83573657-05f4-4af8-bff6-983a91630a85_19","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"83573657-05f4-4af8-bff6-983a91630a85","type":"group-tf","level":"H","chapterName":"chương 1: dao đông cơ","points":1,"textHtml":"Vật dao động điều hòa có đồ thị li độ phụ thuộc thời gian như hình vẽ.","rawText":"Vật dao động điều hòa có đồ thị li độ phụ thuộc thời gian như hình vẽ.","ownImageUrl":"data:image/jpeg;base64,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","optionsHtml":[],"optionsRaw":[],"correctIndex":0,"correctAnswer":"","subQuestions":[{"id":"96b0e05d-5d62-4798-8ecd-842c27faecf8","level":"H","textHtml":"Vật thực hiện được 1 dao động sau $0,2$ s","rawText":"Vật thực hiện được 1 dao động sau $0,2$ s","correctAnswer":"False"},{"id":"cc8b1768-f2cd-42f2-8a0a-4e62bb11bdbb","level":"H","textHtml":"Tại $t = 0,3$ s thì $x = 0$","rawText":"Tại $t = 0,3$ s thì $x = 0$","correctAnswer":"False"},{"id":"10b2c3d4-5d39-429e-bcae-53b328b69477","level":"H","textHtml":"Phương trình dao động có dạng là $x = 2\\cos\\left(\\omega t + \\frac{\\pi}{2}\\right)$ cm","rawText":"Phương trình dao động có dạng là $x = 2\\cos\\left(\\omega t + \\frac{\\pi}{2}\\right)$ cm","correctAnswer":"False"},{"id":"14dca46b-ff05-4ed3-ab31-6152dc59f5d9","level":"H","textHtml":"Chiều dài quỹ đạo dao động là $4$ cm","rawText":"Chiều dài quỹ đạo dao động là $4$ cm","correctAnswer":"True"}],"solutionHtml":"a) Sai: Chu kỳ dao động là $T = 0,4$ s.<br>b) Sai: Tại $t = 0,3$ s, vật ở vị trí biên dương $x = 2$ cm.<br>c) Sai: Tại $t = 0, x = 0$ và đang đi xuống (chiều âm) $\\Rightarrow \\varphi = \\frac{\\pi}{2}$, tuy nhiên phương trình cần có cụ thể $\\omega = 5\\pi$ rad/s.<br>d) Đúng: Chiều dài quỹ đạo $L = 2A = 2 \\cdot 2 = 4$ cm.","rawSolution":"a) Sai: Chu kỳ dao động là $T = 0,4$ s.<br>b) Sai: Tại $t = 0,3$ s, vật ở vị trí biên dương $x = 2$ cm.<br>c) Sai: Tại $t = 0, x = 0$ và đang đi xuống (chiều âm) $\\Rightarrow \\varphi = \\frac{\\pi}{2}$, tuy nhiên phương trình cần có cụ thể $\\omega = 5\\pi$ rad/s.<br>d) Đúng: Chiều dài quỹ đạo $L = 2A = 2 \\cdot 2 = 4$ cm."}]},{"blockId":"single_27a85851-562a-47cf-b096-3309f8840f3d_20","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"27a85851-562a-47cf-b096-3309f8840f3d","type":"group-tf","level":"H","chapterName":"chương 1: dao đông cơ","points":1,"textHtml":"Một vật dao động điều hòa dọc theo trục Ox với phương trình vận tốc là $v = 20\\pi\\cos(4\\pi t + \\pi) (cm/s)$.","rawText":"Một vật dao động điều hòa dọc theo trục Ox với phương trình vận tốc là $v = 20\\pi\\cos(4\\pi t + \\pi) (cm/s)$.","ownImageUrl":"","optionsHtml":[],"optionsRaw":[],"correctIndex":0,"correctAnswer":"","subQuestions":[{"id":"874d00e9-e923-4c36-b27d-a34742647b2c","level":"H","textHtml":"Lúc $t = 0$ vật qua vị trí cân bằng O, ngược chiều dương.","rawText":"Lúc $t = 0$ vật qua vị trí cân bằng O, ngược chiều dương.","correctAnswer":"False"},{"id":"f55a0245-f2d6-49cb-8340-58cfbd6b9776","level":"H","textHtml":"Chiều dài quỹ đạo của vật là $20$ cm.","rawText":"Chiều dài quỹ đạo của vật là $20$ cm.","correctAnswer":"False"},{"id":"3e2d3438-fd68-42b6-9193-a83666f4b6d1","level":"H","textHtml":"Gia tốc cực đại của vật là $20\\pi cm/s^2$.","rawText":"Gia tốc cực đại của vật là $20\\pi cm/s^2$.","correctAnswer":"False"},{"id":"b230f76e-c7ab-4c02-9780-b0bf50c3e8fc","level":"H","textHtml":"Vật thực hiện 2 dao động toàn phần trong $1$ s.","rawText":"Vật thực hiện 2 dao động toàn phần trong $1$ s.","correctAnswer":"True"}],"solutionHtml":"a) Sai: Vận tốc $v(0) = -20\\pi cm/s = -v_{\\max} \\Rightarrow$ qua VTCB theo chiều âm.<br>b) Sai: $v_{\\max} = 20\\pi, \\omega = 4\\pi \\Rightarrow A = 5 cm \\Rightarrow L = 2A = 10$ cm.<br>c) Sai: Gia tốc cực đại $a_{\\max} = \\omega^2 A = 80\\pi^2 cm/s^2$.<br>d) Đúng: Tần số $f = \\frac{\\omega}{2\\pi} = 2 Hz \\Rightarrow$ thực hiện 2 dao động trong $1$ s.","rawSolution":"a) Sai: Vận tốc $v(0) = -20\\pi cm/s = -v_{\\max} \\Rightarrow$ qua VTCB theo chiều âm.<br>b) Sai: $v_{\\max} = 20\\pi, \\omega = 4\\pi \\Rightarrow A = 5 cm \\Rightarrow L = 2A = 10$ cm.<br>c) Sai: Gia tốc cực đại $a_{\\max} = \\omega^2 A = 80\\pi^2 cm/s^2$.<br>d) Đúng: Tần số $f = \\frac{\\omega}{2\\pi} = 2 Hz \\Rightarrow$ thực hiện 2 dao động trong $1$ s."}]},{"blockId":"single_cb2f7100-6a9a-43a7-8a3d-b45565bc6533_21","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"cb2f7100-6a9a-43a7-8a3d-b45565bc6533","type":"group-tf","level":"VD","chapterName":"chương 1: dao đông cơ","points":1,"textHtml":"Một vật dao động điều hòa dọc theo trục Ox với phương trình $x = 10\\cos\\left(\\frac{4\\pi}{3}t - \\frac{2\\pi}{3}\\right)$ cm.","rawText":"Một vật dao động điều hòa dọc theo trục Ox với phương trình $x = 10\\cos\\left(\\frac{4\\pi}{3}t - \\frac{2\\pi}{3}\\right)$ cm.","ownImageUrl":"","optionsHtml":[],"optionsRaw":[],"correctIndex":0,"correctAnswer":"","subQuestions":[{"id":"dca067fb-faa9-4658-ab09-7e383776cc8e","level":"VD","textHtml":"Thời gian vật đi từ vị trí cân bằng ($x = 0$) đến điểm có li độ $x = 5 cm = \\frac{A}{2}$ là: $0,25$ s","rawText":"Thời gian vật đi từ vị trí cân bằng ($x = 0$) đến điểm có li độ $x = 5 cm = \\frac{A}{2}$ là: $0,25$ s","correctAnswer":"False"},{"id":"72de0289-599c-4246-acbf-60bdc3fb6f39","level":"VD","textHtml":"Từ phương trình dao động, ta có chu kì là $1,5$ s","rawText":"Từ phương trình dao động, ta có chu kì là $1,5$ s","correctAnswer":"True"},{"id":"c9812530-d018-4d3f-b243-410c0a0b3cfe","level":"VD","textHtml":"Thời gian vật đi từ vị trí biên dương ($x = A$) đến điểm có li độ $x = 5\\sqrt{3} = \\frac{A\\sqrt{3}}{2}$ là $0,125$ s.","rawText":"Thời gian vật đi từ vị trí biên dương ($x = A$) đến điểm có li độ $x = 5\\sqrt{3} = \\frac{A\\sqrt{3}}{2}$ là $0,125$ s.","correctAnswer":"True"},{"id":"9f18cbc8-1e58-4d75-a215-cd4043fb3bec","level":"VD","textHtml":"Thời gian vật đi từ vị trí có li độ $x = 5 cm = \\frac{A}{2}$ đến điểm có li độ $x = -5\\sqrt{2} cm = \\frac{-A}{\\sqrt{2}}$ là: $0,3125$ s","rawText":"Thời gian vật đi từ vị trí có li độ $x = 5 cm = \\frac{A}{2}$ đến điểm có li độ $x = -5\\sqrt{2} cm = \\frac{-A}{\\sqrt{2}}$ là: $0,3125$ s","correctAnswer":"True"}],"solutionHtml":"a) Sai: Chu kì $T = 1,5$ s. Thời gian từ VTCB đến $\\frac{A}{2}$ là $t = \\frac{T}{12} = 0,125$ s.<br>b) Đúng: $T = \\frac{2\\pi}{\\omega} = 1,5$ s.<br>c) Đúng: Thời gian từ biên đến $\\frac{A\\sqrt{3}}{2}$ là $t = \\frac{T}{12} = 0,125$ s.<br>d) Đúng: Thời gian đi là $t = \\frac{T}{12} + \\frac{T}{8} = 0,3125$ s.","rawSolution":"a) Sai: Chu kì $T = 1,5$ s. Thời gian từ VTCB đến $\\frac{A}{2}$ là $t = \\frac{T}{12} = 0,125$ s.<br>b) Đúng: $T = \\frac{2\\pi}{\\omega} = 1,5$ s.<br>c) Đúng: Thời gian từ biên đến $\\frac{A\\sqrt{3}}{2}$ là $t = \\frac{T}{12} = 0,125$ s.<br>d) Đúng: Thời gian đi là $t = \\frac{T}{12} + \\frac{T}{8} = 0,3125$ s."}]},{"blockId":"single_869e7388-54f1-4761-9a5a-6eeb4a0ab72b_22","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"869e7388-54f1-4761-9a5a-6eeb4a0ab72b","type":"short","level":"VD","chapterName":"chương 1: dao đông cơ","points":0.25,"textHtml":"Một con lắc lò xo gồm lò xo nhẹ và vật nhỏ dao động điều hòa theo phương ngang với tần số góc $10$ rad/s. Biết rằng khi động năng và thế năng bằng nhau thì vận tốc của vật có độ lớn bằng $0,6\\sqrt{2}$ m/s. Biên độ dao động của con lắc là bao nhiêu mét?","rawText":"Một con lắc lò xo gồm lò xo nhẹ và vật nhỏ dao động điều hòa theo phương ngang với tần số góc $10$ rad/s. Biết rằng khi động năng và thế năng bằng nhau thì vận tốc của vật có độ lớn bằng $0,6\\sqrt{2}$ m/s. Biên độ dao động của con lắc là bao nhiêu mét?","ownImageUrl":"","optionsHtml":[],"optionsRaw":[],"correctIndex":0,"correctAnswer":"0.12","subQuestions":[],"solutionHtml":"Khi $W_d = W_t \\Rightarrow |v| = \\frac{v_{\\max}}{\\sqrt{2}} \\Rightarrow v_{\\max} = 1,2$ m/s. Biên độ $A = \\frac{v_{\\max}}{\\omega} = 0,12$ m.","rawSolution":"Khi $W_d = W_t \\Rightarrow |v| = \\frac{v_{\\max}}{\\sqrt{2}} \\Rightarrow v_{\\max} = 1,2$ m/s. Biên độ $A = \\frac{v_{\\max}}{\\omega} = 0,12$ m."}]},{"blockId":"single_560ce867-b96e-4891-915e-45ae2153a424_23","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"560ce867-b96e-4891-915e-45ae2153a424","type":"short","level":"VD","chapterName":"chương 1: dao đông cơ","points":0.25,"textHtml":"Một chất điểm dao động điều hòa có đồ thị biểu diễn sự phụ thuộc li độ $x$ theo thời gian $t$. Tại thời điểm $t = 0,2$ s, chất điểm có li độ $2$ cm. Ở thời điểm $t = 0,9$ s, gia tốc của chất điểm có giá trị bằng bao nhiêu $m/s^2$? (Lấy sau dấu phẩy 2 chữ số)","rawText":"Một chất điểm dao động điều hòa có đồ thị biểu diễn sự phụ thuộc li độ $x$ theo thời gian $t$. Tại thời điểm $t = 0,2$ s, chất điểm có li độ $2$ cm. Ở thời điểm $t = 0,9$ s, gia tốc của chất điểm có giá trị bằng bao nhiêu $m/s^2$? (Lấy sau dấu phẩy 2 chữ số)","ownImageUrl":"data:image/jpeg;base64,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","optionsHtml":[],"optionsRaw":[],"correctIndex":0,"correctAnswer":"0.57","subQuestions":[],"solutionHtml":"Từ đồ thị $T = 1,6 s \\Rightarrow \\omega = \\frac{5\\pi}{4}$ rad/s. <br><br>t = 0,3 , x = 0 $\\Rightarrow \\varphi_0 = \\pi/8$ <br><br><br>t = 0,2 , x = 2 và v&lt;0 $\\Rightarrow 2=Acos(\\frac{5\\pi}{4}.0,2+\\pi/8)\\Rightarrow A \\approx 5,3 cm$ <br><br>gia tốc tại $t = 0,9$ s là $a = -\\omega^2.A.cos(\\omega.t+\\varphi_0)=0,57 m/s^2 $","rawSolution":"Từ đồ thị $T = 1,6 s \\Rightarrow \\omega = \\frac{5\\pi}{4}$ rad/s. <br>\nt = 0,3 , x = 0 $\\Rightarrow \\varphi_0 = \\pi/8$ <br>\n\nt = 0,2 , x = 2 và v<0 $\\Rightarrow 2=Acos(\\frac{5\\pi}{4}.0,2+\\pi/8)\\Rightarrow A \\approx 5,3 cm$ <br>\ngia tốc tại $t = 0,9$ s là $a = -\\omega^2.A.cos(\\omega.t+\\varphi_0)=0,57 m/s^2 $"}]},{"blockId":"single_5703aef7-9060-41f0-94d7-80a215331d1e_24","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"5703aef7-9060-41f0-94d7-80a215331d1e","type":"short","level":"VD","chapterName":"chương 1: dao đông cơ","points":0.25,"textHtml":"Một vật dao động điều hòa trong nửa chu kì đi được quãng đường $10$ cm. Khi vật có li độ $3$ cm thì có vận tốc $16\\pi$ cm/s. Chu kì dao động của vật là bao nhiêu giây? Lấy $\\pi^2 = 10$.","rawText":"Một vật dao động điều hòa trong nửa chu kì đi được quãng đường $10$ cm. Khi vật có li độ $3$ cm thì có vận tốc $16\\pi$ cm/s. Chu kì dao động của vật là bao nhiêu giây? Lấy $\\pi^2 = 10$.","ownImageUrl":"","optionsHtml":[],"optionsRaw":[],"correctIndex":0,"correctAnswer":"0.5","subQuestions":[],"solutionHtml":"Nửa chu kì đi được $2A = 10 \\Rightarrow A = 5$ cm. Công thức độc lập $A^2 = x^2 + \\frac{v^2}{\\omega^2} \\Rightarrow \\omega = 4\\pi rad/s \\Rightarrow T = 0,5$ s.","rawSolution":"Nửa chu kì đi được $2A = 10 \\Rightarrow A = 5$ cm. Công thức độc lập $A^2 = x^2 + \\frac{v^2}{\\omega^2} \\Rightarrow \\omega = 4\\pi rad/s \\Rightarrow T = 0,5$ s."}]},{"blockId":"single_3e6d0496-0cc6-4344-919b-3422c64565e4_25","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"3e6d0496-0cc6-4344-919b-3422c64565e4","type":"short","level":"VD","chapterName":"chương 1: dao đông cơ","points":0.25,"textHtml":"Một vật dao động điều hòa trên quỹ đạo dài $10$ cm. Tại thời điểm $t_1 = 0,25$ s và $t_2 = 0,5$ s thì pha dao động của vật lần lượt là $\\frac{\\pi}{6}$ rad và $\\frac{2\\pi}{3}$ rad. Li độ của vật tại $t = 0$ là bao nhiêu cm?","rawText":"Một vật dao động điều hòa trên quỹ đạo dài $10$ cm. Tại thời điểm $t_1 = 0,25$ s và $t_2 = 0,5$ s thì pha dao động của vật lần lượt là $\\frac{\\pi}{6}$ rad và $\\frac{2\\pi}{3}$ rad. Li độ của vật tại $t = 0$ là bao nhiêu cm?","ownImageUrl":"","optionsHtml":[],"optionsRaw":[],"correctIndex":0,"correctAnswer":"2.5","subQuestions":[],"solutionHtml":"Quỹ đạo $L = 10 \\Rightarrow A = 5$ cm. Độ lệch pha $\\Delta\\varphi = \\omega(t_2 - t_1) \\Rightarrow \\omega = 2\\pi$ rad/s. Pha ban đầu $\\varphi_0 = -\\frac{\\pi}{3}$ rad. Tại $t = 0, x = A\\cos(\\varphi_0) = 2,5$ cm.","rawSolution":"Quỹ đạo $L = 10 \\Rightarrow A = 5$ cm. Độ lệch pha $\\Delta\\varphi = \\omega(t_2 - t_1) \\Rightarrow \\omega = 2\\pi$ rad/s. Pha ban đầu $\\varphi_0 = -\\frac{\\pi}{3}$ rad. Tại $t = 0, x = A\\cos(\\varphi_0) = 2,5$ cm."}]},{"blockId":"single_bfa03c0b-79d3-4355-8180-cd1182ba0e7c_26","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"bfa03c0b-79d3-4355-8180-cd1182ba0e7c","type":"short","level":"VD","chapterName":"chương 1: dao đông cơ","points":0.25,"textHtml":"Một vật dao động theo phương trình $x = 4\\cos(\\omega t + \\varphi) (cm)$. Tại $t = 0$, vật đi qua vị trí có li độ $3$ cm theo chiều âm của trục Ox. Giá trị của $\\varphi$ là (rad). Lấy sau dấu phẩy 2 chữ số làm tròn.","rawText":"Một vật dao động theo phương trình $x = 4\\cos(\\omega t + \\varphi) (cm)$. Tại $t = 0$, vật đi qua vị trí có li độ $3$ cm theo chiều âm của trục Ox. Giá trị của $\\varphi$ là (rad). Lấy sau dấu phẩy 2 chữ số làm tròn.","ownImageUrl":"","optionsHtml":[],"optionsRaw":[],"correctIndex":0,"correctAnswer":"0.72","subQuestions":[],"solutionHtml":"Tại $t = 0$, $\\cos\\varphi = \\frac{x}{A} = \\frac{3}{4} = 0,75$. Do đi theo chiều âm nên $\\varphi &gt; 0 \\Rightarrow \\varphi = \\arccos(0,75) \\approx 0,72$ rad.","rawSolution":"Tại $t = 0$, $\\cos\\varphi = \\frac{x}{A} = \\frac{3}{4} = 0,75$. Do đi theo chiều âm nên $\\varphi > 0 \\Rightarrow \\varphi = \\arccos(0,75) \\approx 0,72$ rad."}]},{"blockId":"single_3c7dc296-0677-445f-ac3b-b3ed27691e1c_27","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"3c7dc296-0677-445f-ac3b-b3ed27691e1c","type":"short","level":"VD","chapterName":"chương 1: dao đông cơ","points":0.25,"textHtml":"Một vật dao động điều hòa với phương trình $x = 6\\cos\\left(20t + \\frac{\\pi}{3}\\right)$ cm. Tốc độ trung bình của vật trong khoảng thời gian $t = \\frac{13\\pi}{60}$ s kể từ khi bắt đầu dao động là bao nhiêu m/s (làm tròn 1 số thập phân)?","rawText":"Một vật dao động điều hòa với phương trình $x = 6\\cos\\left(20t + \\frac{\\pi}{3}\\right)$ cm. Tốc độ trung bình của vật trong khoảng thời gian $t = \\frac{13\\pi}{60}$ s kể từ khi bắt đầu dao động là bao nhiêu m/s (làm tròn 1 số thập phân)?","ownImageUrl":"","optionsHtml":[],"optionsRaw":[],"correctIndex":0,"correctAnswer":"0.7","subQuestions":[],"solutionHtml":"Thời gian $t = 6,5T$. Quãng đường $S = 6 \\cdot 4A + S_{0,5T} = 26A = 156 cm = 1,56$ m. Tốc độ trung bình $v_{tb} = \\frac{S}{t} \\approx 0,7$ m/s.","rawSolution":"Thời gian $t = 6,5T$. Quãng đường $S = 6 \\cdot 4A + S_{0,5T} = 26A = 156 cm = 1,56$ m. Tốc độ trung bình $v_{tb} = \\frac{S}{t} \\approx 0,7$ m/s."}]}]}</script>
+  <script>
+    (function() {
+      var dataEl = document.getElementById('edusync-runtime-data');
+      var EXAM = JSON.parse(dataEl.textContent || '{}');
+      var LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+      var TF_LABELS = ['a', 'b', 'c', 'd', 'e', 'f'];
+
+      function shuffle(arr) {
+        var copy = arr.slice();
+        for (var i = copy.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var tmp = copy[i]; copy[i] = copy[j]; copy[j] = tmp;
+        }
+        return copy;
+      }
+
+      var blocks = EXAM.shuffleQuestions ? shuffle(EXAM.blocks || []) : (EXAM.blocks || []);
+      var flatQuestions = [];
+      blocks.forEach(function(block) {
+        block.questions.forEach(function(q) {
+          if (q.type === 'mcq' && EXAM.shuffleOptions && Array.isArray(q.optionsHtml)) {
+            var tagged = q.optionsHtml.map(function(html, idx) {
+              return { html: html, raw: q.optionsRaw[idx], isCorrect: idx === q.correctIndex };
+            });
+            var mixed = shuffle(tagged);
+            q.optionsHtml = mixed.map(function(m) { return m.html; });
+            q.optionsRaw = mixed.map(function(m) { return m.raw; });
+            q.correctIndex = Math.max(0, mixed.findIndex(function(m) { return m.isCorrect; }));
+          }
+          q.displayNumber = flatQuestions.length + 1;
+          flatQuestions.push(q);
+        });
+      });
+
+      var userAnswers = {};
+      var submitted = false;
+      var durationLimit = (EXAM.durationMinutes || 0) > 0 ? EXAM.durationMinutes * 60 : 0;
+      var startTime = Date.now();
+      var timerHandle = null;
+
+      function fmtTime(sec) {
+        var s = Math.max(0, Math.floor(sec));
+        var m = Math.floor(s / 60);
+        var r = s % 60;
+        return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
+      }
+
+      function isQuestionAnswered(q) {
+        var ans = userAnswers[q.id];
+        if (q.type === 'mcq') return typeof ans === 'number';
+        if (q.type === 'short') return typeof ans === 'string' && ans.trim().length > 0;
+        if (q.type === 'group-tf') {
+          if (!ans || typeof ans !== 'object') return false;
+          return q.subQuestions.some(function(sq) { return ans[sq.id] === 'True' || ans[sq.id] === 'False'; });
+        }
+        return false;
+      }
+
+      function updateProgress() {
+        var done = flatQuestions.filter(isQuestionAnswered).length;
+        document.getElementById('progressLabel').textContent = done + '/' + flatQuestions.length;
+        document.getElementById('sidebarCount').textContent = 'Đã làm ' + done + '/' + flatQuestions.length;
+        flatQuestions.forEach(function(q) {
+          var pBtn = document.getElementById('pbtn_' + q.displayNumber);
+          if (!pBtn || submitted) return;
+          pBtn.className = 'p-btn mono' + (isQuestionAnswered(q) ? ' done' : '');
+        });
+      }
+
+      function buildQuestionEl(q) {
+        var card = document.createElement('article');
+        card.className = 'q-card';
+        card.id = 'qcard_' + q.displayNumber;
+
+        var header = document.createElement('div');
+        header.className = 'q-header';
+        var leftMeta = '<span class="q-num">Câu ' + q.displayNumber + '</span>';
+        var tags = [q.level ? ('Mức ' + q.level) : '', q.points + ' đ', q.chapterName || ''].filter(Boolean).join(' · ');
+        header.innerHTML = leftMeta + '<span id="qstatus_' + q.displayNumber + '" class="q-status">' + tags + '</span>';
+        card.appendChild(header);
+
+        var qTextEl = document.createElement('div');
+        qTextEl.className = 'q-text';
+        qTextEl.innerHTML = q.textHtml;
+        card.appendChild(qTextEl);
+
+        if (q.ownImageUrl) {
+          var fig = document.createElement('div');
+          fig.className = 'q-figure';
+          var img = document.createElement('img');
+          img.src = q.ownImageUrl;
+          img.alt = 'Hình minh họa câu ' + q.displayNumber;
+          fig.appendChild(img);
+          card.appendChild(fig);
+        }
+
+        if (q.type === 'mcq') {
+          var grid = document.createElement('div');
+          grid.className = 'options-grid';
+          q.optionsHtml.forEach(function(optHtml, optIdx) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'opt-btn';
+            btn.id = 'opt_' + q.id + '_' + optIdx;
+            btn.innerHTML = '<span class="opt-letter mono">' + (LETTERS[optIdx] || optIdx + 1) + '</span><span style="flex:1;">' + optHtml + '</span>';
+            btn.addEventListener('click', function() {
+              if (submitted) return;
+              userAnswers[q.id] = optIdx;
+              q.optionsHtml.forEach(function(_, i2) {
+                var el = document.getElementById('opt_' + q.id + '_' + i2);
+                if (el) el.classList.toggle('selected', i2 === optIdx);
+              });
+              updateProgress();
+            });
+            grid.appendChild(btn);
+          });
+          card.appendChild(grid);
+        } else if (q.type === 'group-tf') {
+          var list = document.createElement('div');
+          list.className = 'tf-list';
+          q.subQuestions.forEach(function(sq, sIdx) {
+            var row = document.createElement('div');
+            row.className = 'tf-row';
+            row.id = 'tfrow_' + sq.id;
+
+            var txt = document.createElement('div');
+            txt.className = 'tf-text';
+            txt.innerHTML = '<strong>' + (TF_LABELS[sIdx] || (sIdx + 1)) + ')</strong> ' + sq.textHtml;
+            row.appendChild(txt);
+
+            var actions = document.createElement('div');
+            actions.className = 'tf-actions';
+            ['True', 'False'].forEach(function(val) {
+              var b = document.createElement('button');
+              b.type = 'button';
+              b.className = 'tf-choice';
+              b.id = 'tfbtn_' + sq.id + '_' + val;
+              b.textContent = val === 'True' ? 'Đúng' : 'Sai';
+              b.addEventListener('click', function() {
+                if (submitted) return;
+                if (!userAnswers[q.id] || typeof userAnswers[q.id] !== 'object') userAnswers[q.id] = {};
+                userAnswers[q.id][sq.id] = val;
+                var bt = document.getElementById('tfbtn_' + sq.id + '_True');
+                var bf = document.getElementById('tfbtn_' + sq.id + '_False');
+                if (bt) bt.classList.toggle('active', val === 'True');
+                if (bf) bf.classList.toggle('active', val === 'False');
+                updateProgress();
+              });
+              actions.appendChild(b);
+            });
+            row.appendChild(actions);
+            list.appendChild(row);
+          });
+          card.appendChild(list);
+        } else {
+          var sBox = document.createElement('div');
+          sBox.className = 'short-box';
+          var inp = document.createElement('input');
+          inp.type = 'text';
+          inp.className = 'short-input';
+          inp.id = 'short_' + q.id;
+          inp.placeholder = 'Nhập đáp số (vd: 2.6 hoặc 36)';
+          inp.addEventListener('input', function() {
+            if (submitted) return;
+            userAnswers[q.id] = inp.value;
+            updateProgress();
+          });
+          var fb = document.createElement('span');
+          fb.id = 'shortfb_' + q.id;
+          fb.className = 'short-feedback';
+          sBox.appendChild(inp);
+          sBox.appendChild(fb);
+          card.appendChild(sBox);
+        }
+
+        if (q.solutionHtml) {
+          var sol = document.createElement('div');
+          sol.className = 'solution-box';
+          sol.id = 'sol_' + q.id;
+          sol.innerHTML = '<strong>Lời giải chi tiết:</strong><div style="margin-top:4px;">' + q.solutionHtml + '</div>';
+          card.appendChild(sol);
+        }
+
+        return card;
+      }
+
+      function renderExam() {
+        var root = document.getElementById('questionsRoot');
+        var pal = document.getElementById('paletteRoot');
+        root.innerHTML = '';
+        pal.innerHTML = '';
+
+        blocks.forEach(function(block) {
+          if (block.contextHtml || block.sharedImageUrl) {
+            var groupEl = document.createElement('section');
+            groupEl.className = 'context-group';
+
+            var head = document.createElement('div');
+            head.className = 'context-header';
+            var firstNum = block.questions[0].displayNumber;
+            var lastNum = block.questions[block.questions.length - 1].displayNumber;
+            var labelText = block.questions.length > 1
+              ? 'Dữ liệu dùng chung cho Câu ' + firstNum + ' – Câu ' + lastNum
+              : 'Dữ liệu đề bài (Câu ' + firstNum + ')';
+            var html = '<div class="context-label">' + labelText + '</div>';
+            if (block.contextHtml) {
+              html += '<div class="context-body">' + block.contextHtml + '</div>';
+            }
+            head.innerHTML = html;
+            if (block.sharedImageUrl) {
+              var fig = document.createElement('div');
+              fig.className = 'q-figure';
+              var img = document.createElement('img');
+              img.src = block.sharedImageUrl;
+              img.alt = labelText;
+              fig.appendChild(img);
+              head.appendChild(fig);
+            }
+            groupEl.appendChild(head);
+
+            var inner = document.createElement('div');
+            inner.className = 'context-questions';
+            block.questions.forEach(function(q) {
+              inner.appendChild(buildQuestionEl(q));
+            });
+            groupEl.appendChild(inner);
+            root.appendChild(groupEl);
+          } else {
+            block.questions.forEach(function(q) {
+              root.appendChild(buildQuestionEl(q));
+            });
+          }
+        });
+
+        flatQuestions.forEach(function(q) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'p-btn mono';
+          b.id = 'pbtn_' + q.displayNumber;
+          b.textContent = String(q.displayNumber);
+          b.addEventListener('click', function() {
+            var target = document.getElementById('qcard_' + q.displayNumber);
+            if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+          pal.appendChild(b);
+        });
+
+        updateProgress();
+        if (window.MathJax && window.MathJax.typesetPromise) {
+          window.MathJax.typesetPromise().catch(function() {});
+        }
+      }
+
+      function normalizeShort(val) {
+        return String(val || '').trim().replace(/,/g, '.').replace(/\s+/g, '').toLowerCase();
+      }
+
+      function isShortMatch(userVal, expectedVal) {
+        var u = normalizeShort(userVal);
+        var e = normalizeShort(expectedVal);
+        if (!u) return false;
+        if (u === e) return true;
+        var nu = parseFloat(u);
+        var ne = parseFloat(e);
+        if (!isNaN(nu) && !isNaN(ne) && String(nu) === u || !isNaN(nu) && !isNaN(ne)) {
+          if (/^-?\d+(?:\.\d+)?$/.test(u) && /^-?\d+(?:\.\d+)?$/.test(e)) {
+            return Math.abs(nu - ne) < 1e-6;
+          }
+        }
+        return false;
+      }
+
+      function gradeAndSubmit(force) {
+        if (submitted) return;
+        var answered = flatQuestions.filter(isQuestionAnswered).length;
+        if (!force && answered < flatQuestions.length) {
+          document.getElementById('confirmMsg').textContent =
+            'Bạn mới làm ' + answered + '/' + flatQuestions.length + ' câu. Bạn có chắc muốn nộp bài ngay?';
+          document.getElementById('confirmBar').classList.add('visible');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
+        document.getElementById('confirmBar').classList.remove('visible');
+        submitted = true;
+        if (timerHandle) clearInterval(timerHandle);
+
+        var totalScore = 0;
+        var maxScore = EXAM.maxScore || 10;
+        var correctQuestions = 0;
+        var answerDetails = [];
+
+        flatQuestions.forEach(function(q) {
+          var qCorrect = false;
+          var pBtn = document.getElementById('pbtn_' + q.displayNumber);
+          var stEl = document.getElementById('qstatus_' + q.displayNumber);
+          var solEl = document.getElementById('sol_' + q.id);
+          if (solEl) solEl.classList.add('visible');
+
+          if (q.type === 'mcq') {
+            var chosen = typeof userAnswers[q.id] === 'number' ? userAnswers[q.id] : -1;
+            qCorrect = chosen === q.correctIndex;
+            if (qCorrect) {
+              totalScore += q.points;
+              correctQuestions++;
+            }
+            q.optionsHtml.forEach(function(_, i) {
+              var ob = document.getElementById('opt_' + q.id + '_' + i);
+              if (!ob) return;
+              ob.disabled = true;
+              ob.classList.remove('selected');
+              if (i === q.correctIndex) ob.classList.add('correct');
+              else if (i === chosen) ob.classList.add('wrong');
+            });
+            if (stEl) {
+              stEl.textContent = qCorrect ? ('Đúng (+' + q.points + 'đ)') : 'Sai (0đ)';
+              stEl.className = 'q-status ' + (qCorrect ? 'ok' : 'bad');
+            }
+            answerDetails.push({
+              orderIndex: answerDetails.length,
+              questionText: 'Câu ' + q.displayNumber + ': ' + q.rawText,
+              options: q.optionsRaw,
+              selectedIndex: chosen,
+              correctIndex: q.correctIndex,
+              isCorrect: qCorrect,
+              explanation: q.rawSolution
+            });
+          } else if (q.type === 'group-tf') {
+            var tfMap = (userAnswers[q.id] && typeof userAnswers[q.id] === 'object') ? userAnswers[q.id] : {};
+            var rightSubs = 0;
+            q.subQuestions.forEach(function(sq, sIdx) {
+              var picked = tfMap[sq.id] || '';
+              var subOk = picked === sq.correctAnswer;
+              if (subOk) rightSubs++;
+              var row = document.getElementById('tfrow_' + sq.id);
+              if (row) row.classList.add(subOk ? 'ok' : 'bad');
+              ['True', 'False'].forEach(function(v) {
+                var btn = document.getElementById('tfbtn_' + sq.id + '_' + v);
+                if (!btn) return;
+                btn.disabled = true;
+                if (v === sq.correctAnswer) btn.classList.add('right-ans');
+              });
+              answerDetails.push({
+                orderIndex: answerDetails.length,
+                questionText: 'Câu ' + q.displayNumber + (TF_LABELS[sIdx] || '') + ': ' + sq.rawText,
+                options: ['Đúng', 'Sai'],
+                selectedIndex: picked === 'True' ? 0 : (picked === 'False' ? 1 : -1),
+                correctIndex: sq.correctAnswer === 'True' ? 0 : 1,
+                isCorrect: subOk,
+                explanation: sIdx === q.subQuestions.length - 1 ? q.rawSolution : ''
+              });
+            });
+            var earnedRatio = 0;
+            if (q.subQuestions.length === 4) {
+              earnedRatio = rightSubs === 1 ? 0.1 : rightSubs === 2 ? 0.25 : rightSubs === 3 ? 0.5 : rightSubs === 4 ? 1 : 0;
+            } else if (q.subQuestions.length > 0) {
+              earnedRatio = rightSubs / q.subQuestions.length;
+            }
+            var earned = Math.round(q.points * earnedRatio * 100) / 100;
+            totalScore += earned;
+            qCorrect = rightSubs === q.subQuestions.length;
+            if (qCorrect) correctQuestions++;
+            if (stEl) {
+              stEl.textContent = 'Đúng ' + rightSubs + '/' + q.subQuestions.length + ' ý (+' + earned + 'đ)';
+              stEl.className = 'q-status ' + (qCorrect ? 'ok' : 'bad');
+            }
+          } else {
+            var rawInput = document.getElementById('short_' + q.id);
+            var typed = rawInput ? rawInput.value.trim() : '';
+            if (rawInput) rawInput.disabled = true;
+            qCorrect = isShortMatch(typed, q.correctAnswer);
+            if (qCorrect) {
+              totalScore += q.points;
+              correctQuestions++;
+            }
+            var fbEl = document.getElementById('shortfb_' + q.id);
+            if (fbEl) {
+              fbEl.textContent = qCorrect
+                ? ('Chính xác (+' + q.points + 'đ)')
+                : ('Đáp án đúng: ' + q.correctAnswer);
+              fbEl.style.color = qCorrect ? 'var(--ok)' : 'var(--bad)';
+            }
+            if (stEl) {
+              stEl.textContent = qCorrect ? ('Đúng (+' + q.points + 'đ)') : 'Sai (0đ)';
+              stEl.className = 'q-status ' + (qCorrect ? 'ok' : 'bad');
+            }
+            answerDetails.push({
+              orderIndex: answerDetails.length,
+              questionText: 'Câu ' + q.displayNumber + ': ' + q.rawText,
+              options: ['Bài làm: ' + (typed || '(bỏ trống)'), 'Đáp án chuẩn: ' + q.correctAnswer],
+              selectedIndex: qCorrect ? 1 : 0,
+              correctIndex: 1,
+              isCorrect: qCorrect,
+              explanation: q.rawSolution
+            });
+          }
+
+          if (pBtn) {
+            pBtn.className = 'p-btn mono ' + (qCorrect ? 'ok' : 'bad');
+          }
+        });
+
+        totalScore = Math.round(totalScore * 100) / 100;
+        var pct = maxScore > 0 ? Math.round((totalScore / maxScore) * 1000) / 10 : 0;
+
+        document.getElementById('scoreText').textContent = totalScore + ' / ' + maxScore + ' điểm';
+        document.getElementById('correctText').textContent =
+          'Đúng hoàn toàn ' + correctQuestions + ' / ' + flatQuestions.length + ' câu (' + pct + '%)';
+        document.getElementById('resultScreen').classList.add('visible');
+        document.getElementById('topSubmitBtn').style.display = 'none';
+        document.getElementById('sideSubmitBtn').style.display = 'none';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+
+        if (window.MathJax && window.MathJax.typesetPromise) {
+          window.MathJax.typesetPromise().catch(function() {});
+        }
+
+        if (typeof window.EduSyncSubmitScore === 'function') {
+          window.EduSyncSubmitScore(totalScore, maxScore, correctQuestions, flatQuestions.length, answerDetails);
+        } else if (window.parent && window.parent !== window) {
+          window.parent.postMessage({
+            type: 'QUIZ_RESULT',
+            score: totalScore,
+            maxScore: maxScore,
+            correctCount: correctQuestions,
+            totalQuestions: flatQuestions.length,
+            answerDetails: answerDetails
+          }, '*');
+        }
+      }
+
+      document.getElementById('topSubmitBtn').addEventListener('click', function() { gradeAndSubmit(false); });
+      document.getElementById('sideSubmitBtn').addEventListener('click', function() { gradeAndSubmit(false); });
+      document.getElementById('confirmYesBtn').addEventListener('click', function() { gradeAndSubmit(true); });
+      document.getElementById('confirmCancelBtn').addEventListener('click', function() {
+        document.getElementById('confirmBar').classList.remove('visible');
+      });
+
+      function tickTimer() {
+        if (submitted) return;
+        var elapsed = Math.floor((Date.now() - startTime) / 1000);
+        var box = document.getElementById('timerBox');
+        if (durationLimit > 0) {
+          var rem = Math.max(0, durationLimit - elapsed);
+          box.textContent = fmtTime(rem);
+          box.classList.toggle('urgent', rem <= 60);
+          if (rem <= 0) gradeAndSubmit(true);
+        } else {
+          box.textContent = fmtTime(elapsed);
+        }
+      }
+
+      renderExam();
+      tickTimer();
+      timerHandle = setInterval(tickTimer, 1000);
+    })();
+  </script>
+</body>
+</html>
