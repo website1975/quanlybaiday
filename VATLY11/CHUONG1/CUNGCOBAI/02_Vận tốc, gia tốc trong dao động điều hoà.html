@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vận tốc, gia tốc trong dao động điều hoà</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true
+      },
+      options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre'] }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --accent-soft: #eff6ff;
+      --ok: #047857;
+      --ok-bg: #ecfdf5;
+      --ok-border: #6ee7b7;
+      --bad: #dc2626;
+      --bad-bg: #fef2f2;
+      --bad-border: #fca5a5;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace; font-variant-numeric: tabular-nums; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .exam-title { font-size: 16px; font-weight: 700; margin: 0; color: var(--text); }
+    .exam-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .topbar-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .timer-box {
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: #f1f5f9;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .timer-box.urgent {
+      background: var(--bad-bg);
+      color: var(--bad);
+      border: 1px solid var(--bad-border);
+    }
+    .btn {
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-secondary { background: #fff; border-color: #cbd5e1; color: #334155; }
+    .btn-secondary:hover { background: #f8fafc; }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 280px;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      .container { grid-template-columns: 1fr; }
+    }
+    .main-col { display: flex; flex-direction: column; gap: 18px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .result-card {
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-border);
+      border-radius: 12px;
+      padding: 20px;
+      display: none;
+    }
+    .result-card.visible { display: block; }
+    .result-score { font-size: 26px; font-weight: 700; color: var(--ok); margin: 4px 0; }
+    .result-sub { font-size: 13px; color: #065f46; }
+    .confirm-bar {
+      display: none;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 4px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: #92400e;
+    }
+    .confirm-bar.visible { display: flex; }
+    .context-group {
+      background: var(--surface);
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .context-header {
+      background: #f1f5f9;
+      border-bottom: 1px solid var(--border);
+      padding: 16px 20px;
+    }
+    .context-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    .context-body { font-size: 14px; color: #1e293b; }
+    .context-questions {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      background: #f8fafc;
+    }
+    .q-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      scroll-margin-top: 84px;
+    }
+    .q-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .q-num { font-size: 14px; font-weight: 700; color: var(--text); }
+    .q-status { font-weight: 600; }
+    .q-status.ok { color: var(--ok); }
+    .q-status.bad { color: var(--bad); }
+    .q-text { font-size: 15px; font-weight: 500; color: var(--text); margin-bottom: 14px; }
+    .q-figure {
+      margin: 12px 0;
+      text-align: center;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+    }
+    .q-figure img { max-width: 100%; max-height: 360px; height: auto; border-radius: 4px; }
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 640px) {
+      .options-grid { grid-template-columns: 1fr; }
+    }
+    .opt-btn {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      text-align: left;
+      padding: 11px 13px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      font-family: inherit;
+      font-size: 14px;
+      color: #1e293b;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: #94a3b8; background: #f8fafc; }
+    .opt-btn.selected { border-color: var(--accent); background: var(--accent-soft); color: #1e3a8a; font-weight: 500; }
+    .opt-btn.correct { border-color: var(--ok-border); background: var(--ok-bg); color: #064e3b; font-weight: 600; }
+    .opt-btn.wrong { border-color: var(--bad-border); background: var(--bad-bg); color: #7f1d1d; }
+    .opt-letter {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .opt-btn.selected .opt-letter { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .tf-list { display: flex; flex-direction: column; gap: 10px; }
+    .tf-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+    }
+    .tf-row.ok { border-color: var(--ok-border); background: var(--ok-bg); }
+    .tf-row.bad { border-color: var(--bad-border); background: var(--bad-bg); }
+    .tf-text { font-size: 14px; flex: 1; }
+    .tf-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .tf-choice {
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tf-choice.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .tf-choice.right-ans { border-color: var(--ok); color: var(--ok); }
+    .short-box { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .short-input {
+      width: 240px;
+      max-width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+    }
+    .short-input:focus { outline: 2px solid var(--accent); border-color: var(--accent); }
+    .short-feedback { font-size: 13px; font-weight: 600; }
+    .solution-box {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      font-size: 13px;
+      color: #334155;
+    }
+    .solution-box.visible { display: block; }
+    .sidebar {
+      position: sticky;
+      top: 76px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .palette-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+      margin: 12px 0 16px;
+    }
+    .p-btn {
+      height: 34px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      cursor: pointer;
+    }
+    .p-btn.done { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .p-btn.ok { background: var(--ok); color: #fff; border-color: var(--ok); }
+    .p-btn.bad { background: var(--bad); color: #fff; border-color: var(--bad); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <h1 class="exam-title">Vận tốc, gia tốc trong dao động điều hoà</h1>
+        <div class="exam-meta">Vật lí · Khối 11 · chương 1: dao đông cơ · 25 câu · Thang 6.25 điểm</div>
+      </div>
+      <div class="topbar-actions">
+        <span id="progressLabel" class="exam-meta mono">0/25</span>
+        <div id="timerBox" class="timer-box mono">00:00</div>
+        <button id="topSubmitBtn" type="button" class="btn btn-primary">Nộp bài</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <main class="main-col">
+      <div id="confirmBar" class="confirm-bar">
+        <span id="confirmMsg">Bạn vẫn còn câu chưa trả lời. Xác nhận nộp bài ngay?</span>
+        <div style="display:flex;gap:8px;">
+          <button id="confirmCancelBtn" type="button" class="btn btn-secondary">Làm tiếp</button>
+          <button id="confirmYesBtn" type="button" class="btn btn-primary">Xác nhận nộp</button>
+        </div>
+      </div>
+
+      <section id="resultScreen" class="result-card">
+        <div style="font-size:12px;font-weight:700;color:#047857;">KẾT QUẢ BÀI LÀM</div>
+        <div id="scoreText" class="result-score mono">0 / 6.25</div>
+        <div id="correctText" class="result-sub mono">0 / 25</div>
+        <div id="explanationsSection" class="result-sub" style="margin-top:6px;">
+          Xem lại từng câu và lời giải chi tiết ở bên dưới.
+        </div>
+      </section>
+
+      <div id="questionsRoot" class="main-col"></div>
+    </main>
+
+    <aside class="sidebar">
+      <div style="font-size:14px;font-weight:700;">Bảng câu hỏi</div>
+      <div id="sidebarCount" class="exam-meta mono">Đã làm 0/25</div>
+      <div id="paletteRoot" class="palette-grid"></div>
+      <button id="sideSubmitBtn" type="button" class="btn btn-primary" style="width:100%;">Nộp bài &amp; Chấm điểm</button>
+    </aside>
+  </div>
+
+  <script type="application/json" id="edusync-exam-json">{
+  "id": "9a9797d0-8aa5-452c-b48c-ae1f33b2aba1",
+  "title": "Vận tốc, gia tốc trong dao động điều hoà",
+  "subject": "Vật lí",
+  "grade": "11",
+  "type": "test",
+  "category": "chương 1: dao đông cơ",
+  "durationMinutes": 30,
+  "shuffleQuestions": false,
+  "shuffleOptions": false,
+  "questionCount": 25,
+  "questions": [
+    {
+      "id": "8e0a6e4e-6751-4f91-8d47-ae916b4532b7",
+      "index": 1,
+      "type": "mcq",
+      "level": "B",
+      "text": "Theo định nghĩa, vận tốc tức thời của một vật dao động điều hoá được xác định bằng công thức nào sau đây?",
+      "options": [
+        "$v = \\frac{\\Delta t}{\\Delta x}$",
+        "$v = \\frac{\\Delta x}{\\Delta t}$",
+        "$v = x \\cdot \\Delta t$",
+        "$v = \\frac{\\Delta v}{\\Delta t}$"
+      ],
+      "correctAnswer": "$v = \\frac{\\Delta x}{\\Delta t}$",
+      "solution": "Theo định nghĩa, vận tốc tức thời của vật được xác định bằng $v = \\frac{\\Delta x}{\\Delta t}$ (với $\\Delta t$ rất nhỏ).",
+      "points": 0.25,
+      "chapterName": "chương 1: dao đông cơ"
+    },
+    {
+      "id": "67920177-c4ed-4ae5-8b4c-c0a4164069dc",
+      "index": 2,
+      "type": "mcq",
+      "level": "B",
+      "text": "Khi vật dao động điều hoá có phương trình li độ là $x = A \\cos(\\omega t + \\varphi)$, phương trình của vận tốc là:",
+      "options": [
+        "$v = -\\omega A \\sin(\\omega t + \\varphi)$",
+        "$v = \\omega A \\sin(\\omega t + \\varphi)$",
+        "$v = -\\omega^2 A \\cos(\\omega t + \\varphi)$",
+        "$v = -\\omega A \\cos(\\omega t + \\varphi)$"
+      ],
+      "correctAnswer": "$v = -\\omega A \\sin(\\omega t + \\varphi)$",
+      "solution": "Phương trình vận tốc là đạo hàm bậc nhất của li độ theo thời gian: $v = x' = -\\omega A \\sin(\\omega t + \\varphi)$.",
+      "points": 0.25,
+      "chapterName": "chương 1: dao đông cơ"
+    },
+    {
+      "id": "11c3ac03-213d-4ad5-83d7-440b13b70e01",
+      "index": 3,
+      "type": "mcq",
+      "level": "B",
+      "text": "Khi vật dao động điều hoá ở vị trí biên, vận tốc của vật có giá trị bằng bao nhiêu?",
+      "options": [
+        "$v = \\pm \\omega A$",
+        "$v = \\pm \\omega^2 A$",
+        "$v = 0$",
+        "Đạt giá trị cực đại"
+      ],
+      "correctAnswer": "$v = 0$",
+      "solution": "Tại vị trí biên ($x = \\pm A$), vật dừng lại đổi chiều chuyển động nên $v = 0$.",
+      "points": 0.25,
+      "chapterName": "chương 1: dao đông cơ"
+    },
+    {
+      "id": "3024cde3-b61e-4b94-929a-b7f59849cdc9",
+      "index": 4,
+      "type": "mcq",
+      "level": "B",
+      "text": "Gia tốc tức thời của một vật dao động điều hoá được xác định bằng công thức:",
+      "options": [
+        "$a = \\frac{\\Delta x}{\\Delta t}$",
+        "$a = \\frac{\\Delta v}{\\Delta t}$",
+        "$a = \\Delta v \\cdot \\Delta t$",
+        "$a = \\frac{\\Delta a}{\\Delta t}$"
+      ],
+      "correctAnswer": "$a = \\frac{\\Delta v}{\\Delta t}$",
+      "solution": "Gia tốc tức thời đặc trưng cho sự biến thiên vận tốc theo thời gian: $a = \\frac{\\Delta v}{\\Delta t}$.",
+      "points": 0.25,
+      "chapterName": "chương 1: dao đông cơ"
+    },
+    {
+      "id": "1e88ae9a-7ba4-41dc-ba1c-c46aee6a070b",
+      "index": 5,
+      "type": "mcq",
+      "level": "B",
+      "text": "Phương trình của gia tốc trong dao động điều hoá (gốc là $x = A \\cos(\\omega t + \\varphi)$) được viết dưới dạng:",
+      "options": [
+        "$a = -\\omega^2 A \\sin(\\omega t + \\varphi)$",
+        "$a = \\omega^2 A \\cos(\\omega t + \\varphi)$",
+        "$a = -\\omega A \\cos(\\omega t + \\varphi)$",
+        "$a = -\\omega^2 A \\cos(\\omega t + \\varphi)$"
+      ],
+      "correctAnswer": "$a = -\\omega^2 A \\cos(\\omega t + \\varphi)$",
+      "solution": "Gia tốc là đạo hàm bậc nhất của vận tốc: $a = v' = -\\omega^2 A \\cos(\\omega t + \\varphi)$.",
+      "points": 0.25,
+      "chapterName": "chương 1: dao đông cơ"
+    },
+    {
+      "id": "b41f5d19-cc00-4c25-a8d8-9b8611c39b21",
+      "index": 6,
+      "type": "mcq",
+      "level": "B",
+      "text": "Mối liên hệ giữa gia tốc $a$ và li độ $x$ của một vật dao động điều hoá là:",
+      "options": [
+        "$a = \\omega^2 x$",
+        "$a = -\\omega x$",
+        "$a = -\\omega^2 x$",
+        "$a = -\\omega x^2$"
+      ],
+      "correctAnswer": "$a = -\\omega^2 x$",
+      "solution": "Thay $x = A \\cos(\\omega t + \\varphi)$ vào phương trình gia tốc thu được $a = -\\omega^2 x$.",
+      "points": 0.25,
+      "chapterName": "chương 1: dao đông cơ"
+    },
+    {
+      "id": "6d70ad2a-2c14-4739-a297-4edd3ab5a80f",
+      "index": 7,
+      "type": "mcq",
+      "level": "B",
+      "text": "Trong dao động điều hoá, vectơ gia tốc của vật có đặc điểm gì?",
+      "options": [
+        "Luôn hướng ra xa vị trí cân bằng.",
+        "Luôn hướng về vị trí cân bằng.",
+        "Luôn cùng chiều chuyển động.",
+        "Luôn ngược chiều chuyển động."
+      ],
+      "correctAnswer": "Luôn hướng về vị trí cân bằng.",
+      "solution": "Vectơ gia tốc $a = -\\omega^2 x$ luôn mang dấu ngược với li độ $x$, do đó luôn hướng về vị trí cân bằng.",
+      "points": 0.25,
+      "chapterName": "chương 1: dao đông cơ"
+    },
+    {
+      "id": "7fea6fc1-0cab-469a-b9b1-e7dc2e737b8e",
+      "index": 8,
+      "type": "mcq",
+      "level": "B",
+      "text": "Tại vị trí cân bằng, vận tốc và gia tốc của vật dao động điều hoá có đặc điểm:",
+      "options": [
+        "Vận tốc bằng 0, gia tốc bằng 0.",
+        "Vận tốc có độ lớn cực đại, gia tốc bằng 0.",
+        "Vận tốc bằng 0, gia tốc có độ lớn cực đại.",
+        "Vận tốc có độ lớn cực đại, gia tốc có độ lớn cực đại."
+      ],
+      "correctAnswer": "Vận tốc có độ lớn cực đại, gia tốc bằng 0.",
+      "solution": "Tại vị trí cân bằng ($x = 0$): gia tốc $a = -\\omega^2 x = 0$, tốc độ $|v| = v_{max} = \\omega A$.",
+      "points": 0.25,
+      "chapterName": "chương 1: dao đông cơ"
+    },
+    {
+      "id": "3c29b529-efd9-41c6-af28-7bd142a5a04f",
+      "index": 9,
+      "type": "mcq",
+      "level": "H",
+      "text": "Vận tốc của một vật dao động điều hoá biến thiên tuần hoàn theo thời gian và:",
+      "options": [
+        "sớm pha $\\frac{\\pi}{2}$ so với li độ.",
+        "trễ pha $\\frac{\\pi}{2}$ so với li độ.",
+        "cùng pha so với li độ.",
+        "ngược pha so với li độ."
+      ],
+      "correctAnswer": "sớm pha $\\frac{\\pi}{2}$ so với li độ.",
+      "solution": "Ta có $v = -\\omega A \\sin(\\omega t + \\varphi) = \\omega A \\cos(\\omega t + \\varphi + \\frac{\\pi}{2})$. Do đó vận tốc sớm pha $\\frac{\\pi}{2}$ so với li độ.",
+      "points": 0.25,
+      "chapterName": "chương 1: dao đông cơ"
+    },
+    {
+      "id": "1d56e2fd-1aa2-47e8-b36d-df9fc357a0e3",
+      "index": 10,
+      "type": "mcq",
+      "level": "H",
+      "text": "Pha của gia tốc so với li độ trong dao động điều hoá được biểu diễn như thế nào?",
+      "options": [
+        "Sớm pha $\\frac{\\pi}{2}$.",
+        "Vuông pha.",
+        "Ngược pha.",
+        "Cùng pha."
+      ],
+      "correctAnswer": "Ngược pha.",
+      "solution": "Do $a = -\\omega^2 x = \\omega^2 x \\cos(\\omega t + \\varphi + \\pi)$, gia tốc biến thiên ngược pha với li độ.",
+      "points": 0.25,
+      "chapterName": "chương 1: dao đông cơ"
+    },
+    {
+      "id": "589cbd2c-aa8a-4304-999a-fecc97a42c1d",
+      "index": 11,
+      "type": "mcq",
+      "level": "H",
+      "text": "Công thức biểu diễn mối liên hệ giữa vận tốc, tần số góc, biên độ và li độ (độc lập với thời gian) là:",
+      "options": [
+        "$v = \\pm \\omega \\sqrt{x^2 - A^2}$",
+        "$v = \\pm \\omega \\sqrt{A^2 + x^2}$",
+        "$v = \\omega \\sqrt{A^2 - x^2}$",
+        "$v = \\pm \\omega \\sqrt{A^2 - x^2}$"
+      ],
+      "correctAnswer": "$v = \\pm \\omega \\sqrt{A^2 - x^2}$",
+      "solution": "Từ công thức vuông pha $x^2 + \\frac{v^2}{\\omega^2} = A^2 \\Rightarrow v = \\pm \\omega \\sqrt{A^2 - x^2}$.",
+      "points": 0.25,
+      "chapterName": "chương 1: dao đông cơ"
+    },
+    {
+      "id": "042f627f-2106-4d71-99e3-7b9e8d0b9195",
+      "index": 12,
+      "type": "mcq",
+      "level": "H",
+      "text": "Khi một vật dao động điều hoá đi từ vị trí cân bằng ra vị trí biên, phát biểu nào sau đây đúng?",
+      "options": [
+        "Độ lớn vận tốc tăng, độ lớn gia tốc tăng.",
+        "Độ lớn vận tốc giảm, độ lớn gia tốc tăng.",
+        "Độ lớn vận tốc giảm, độ lớn gia tốc giảm.",
+        "Độ lớn vận tốc tăng, độ lớn gia tốc giảm."
+      ],
+      "correctAnswer": "Độ lớn vận tốc giảm, độ lớn gia tốc tăng.",
+      "solution": "Khi đi từ VTCB ra biên: $|x|$ tăng nên độ lớn gia tốc $|a| = \\omega^2|x|$ tăng, tốc độ $|v|$ giảm từ $v_{max}$ về $0$.",
+      "points": 0.25,
+      "chapterName": "chương 1: dao đông cơ"
+    },
+    {
+      "id": "2c31f40f-aa72-4ff1-894e-d5b651b5dfa1",
+      "index": 13,
+      "type": "mcq",
+      "level": "H",
+      "text": "Đồ thị vận tốc - thời gian của một dao động điều hoá có dạng là:",
+      "options": [
+        "Đường thẳng đi qua gốc tọa độ.",
+        "Đường parabol.",
+        "Đường hình sin.",
+        "Đường elip."
+      ],
+      "correctAnswer": "Đường hình sin.",
+      "solution": "Do phương trình $v = -\\omega A \\sin(\\omega t + \\varphi)$ biến thiên điều hòa theo thời gian nên đồ thị có dạng đường hình sin.",
+      "points": 0.25,
+      "chapterName": "chương 1: dao đông cơ"
+    },
+    {
+      "id": "947bada1-ea16-405d-972a-5fad7933f266",
+      "index": 14,
+      "type": "mcq",
+      "level": "H",
+      "text": "Cho phương trình li độ $x = 5 \\cos(4\\pi t)$ (cm, s). Phương trình gia tốc của vật là:",
+      "options": [
+        "$a = -20\\pi \\sin(4\\pi t)$ (cm/s$^2$)",
+        "$a = -80\\pi^2 \\cos(4\\pi t)$ (cm/s$^2$)",
+        "$a = 80\\pi^2 \\cos(4\\pi t)$ (cm/s$^2$)",
+        "$a = -16\\pi^2 \\cos(4\\pi t)$ (cm/s$^2$)"
+      ],
+      "correctAnswer": "$a = -80\\pi^2 \\cos(4\\pi t)$ (cm/s$^2$)",
+      "solution": "Gia tốc $a = -\\omega^2 x = -(4\\pi)^2 \\cdot 5 \\cos(4\\pi t) = -80\\pi^2 \\cos(4\\pi t)$ cm/s$^2$.",
+      "points": 0.25,
+      "chapterName": "chương 1: dao đông cơ"
+    },
+    {
+      "id": "9665f2aa-8f0c-4b89-809c-e4017e680598",
+      "index": 15,
+      "type": "mcq",
+      "level": "H",
+      "text": "Dựa vào đồ thị li độ - thời gian, tại các điểm tiếp tuyến của đồ thị nằm ngang (độ dốc bằng 0), kết luận nào sau đây đúng?",
+      "options": [
+        "Vận tốc của vật đạt độ lớn cực đại.",
+        "Vật đang ở vị trí cân bằng.",
+        "Vận tốc của vật bằng 0.",
+        "Gia tốc của vật bằng 0."
+      ],
+      "correctAnswer": "Vận tốc của vật bằng 0.",
+      "solution": "Độ dốc tiếp tuyến của đồ thị $(x - t)$ thể hiện vận tốc. Độ dốc bằng $0$ tương ứng $v = 0$ (vật ở vị trí biên).",
+      "points": 0.25,
+      "chapterName": "chương 1: dao đông cơ"
+    },
+    {
+      "id": "9a06a606-ab1d-482b-acee-8f97f3333d7c",
+      "index": 16,
+      "type": "mcq",
+      "level": "VD",
+      "text": "Một vật dao động điều hoá có phương trình $x = 5 \\cos(4\\pi t)$ cm. Tốc độ cực đại của vật là:",
+      "options": [
+        "$5\\pi$ cm/s",
+        "$10\\pi$ cm/s",
+        "$20\\pi$ cm/s",
+        "$40\\pi$ cm/s"
+      ],
+      "correctAnswer": "$20\\pi$ cm/s",
+      "solution": "Tốc độ cực đại $v_{max} = \\omega A = 4\\pi \\cdot 5 = 20\\pi$ cm/s.",
+      "points": 0.25,
+      "chapterName": "chương 1: dao đông cơ"
+    },
+    {
+      "id": "1d7503d9-d2a1-49fb-b2b9-17e6e0e2ffb5",
+      "index": 17,
+      "type": "mcq",
+      "level": "VD",
+      "text": "Một vật dao động điều hoá có phương trình $x = 5 \\cos(4\\pi t)$ cm. Gia tốc cực đại của vật có độ lớn bằng:",
+      "options": [
+        "$20\\pi^2$ cm/s$^2$",
+        "$80\\pi^2$ cm/s$^2$",
+        "$40\\pi^2$ cm/s$^2$",
+        "$100\\pi^2$ cm/s$^2$"
+      ],
+      "correctAnswer": "$80\\pi^2$ cm/s$^2$",
+      "solution": "Độ lớn gia tốc cực đại $a_{max} = \\omega^2 A = (4\\pi)^2 \\cdot 5 = 80\\pi^2$ cm/s$^2$.",
+      "points": 0.25,
+      "chapterName": "chương 1: dao đông cơ"
+    },
+    {
+      "id": "6794d43d-9b62-4d9a-a959-2d3d9cc0f1fb",
+      "index": 18,
+      "type": "mcq",
+      "level": "VD",
+      "text": "Quan sát đồ thị li độ - thời gian, tại $t = 0$ đồ thị ở vị trí cực đại $x = 40$ mm và hoàn thành một nửa chu kì tại $t = 2.0$ s. Tốc độ cực đại của vật là:",
+      "options": [
+        "$10\\pi$ mm/s",
+        "$20\\pi$ mm/s",
+        "$40\\pi$ mm/s",
+        "$80\\pi$ mm/s"
+      ],
+      "correctAnswer": "$20\\pi$ mm/s",
+      "solution": "Nửa chu kì $\\frac{T}{2} = 2.0 s \\Rightarrow T = 4.0 s \\Rightarrow \\omega = \\frac{2\\pi}{T} = 0.5\\pi$ rad/s. Tốc độ cực đại $v_{max} = \\omega A = 0.5\\pi \\cdot 40 = 20\\pi$ mm/s.",
+      "points": 0.25,
+      "chapterName": "chương 1: dao đông cơ"
+    },
+    {
+      "id": "3e348fc1-a949-421e-bbac-d02a287ad87a",
+      "index": 19,
+      "type": "mcq",
+      "level": "VD",
+      "text": "Sử dụng dữ liệu từ đồ thị ($A = 40$ mm, $T = 4$ s), tại thời điểm ban đầu $t = 0$, tốc độ của vật bằng bao nhiêu?",
+      "options": [
+        "$20\\pi$ mm/s",
+        "$10\\pi$ mm/s",
+        "$0$ mm/s",
+        "$40$ mm/s"
+      ],
+      "correctAnswer": "$0$ mm/s",
+      "solution": "Tại $t = 0$, vật ở vị trí biên dương $x = A = 40$ mm, do đó vận tốc bằng $0$.",
+      "points": 0.25,
+      "chapterName": "chương 1: dao đông cơ"
+    },
+    {
+      "id": "640089bc-2a71-489e-8d86-4574d35bd007",
+      "index": 20,
+      "type": "mcq",
+      "level": "VD",
+      "text": "Sử dụng dữ liệu đồ thị ($A = 40$ mm, $T = 4$ s), tính gia tốc của vật tại thời điểm $t = 1.0$ s.",
+      "options": [
+        "$0$ mm/s$^2$",
+        "$10\\pi^2$ mm/s$^2$",
+        "$-10\\pi^2$ mm/s$^2$",
+        "$20\\pi^2$ mm/s$^2$"
+      ],
+      "correctAnswer": "$0$ mm/s$^2$",
+      "solution": "Tại $t = 1.0 s = \\frac{T}{4}$, vật qua vị trí cân bằng ($x = 0$), nên $a = -\\omega^2 x = 0$.",
+      "points": 0.25,
+      "chapterName": "chương 1: dao đông cơ"
+    },
+    {
+      "id": "ec8e0a19-16ab-438f-974d-a71855475874",
+      "index": 21,
+      "type": "mcq",
+      "level": "VD",
+      "text": "Một vật dao động điều hoá với tần số góc $\\omega = 10$ rad/s. Khi vật đi qua vị trí có li độ $x = 3$ cm thì tốc độ của nó là $40$ cm/s. Biên độ dao động của vật là:",
+      "options": [
+        "cm",
+        "cm",
+        "cm",
+        "cm"
+      ],
+      "correctAnswer": "cm",
+      "solution": "Công thức độc lập thời gian: $A = \\sqrt{x^2 + \\frac{v^2}{\\omega^2}} = \\sqrt{3^2 + \\left(\\frac{40}{10}\\right)^2} = 5$ cm.",
+      "points": 0.25,
+      "chapterName": "chương 1: dao đông cơ"
+    },
+    {
+      "id": "19a290c9-46bc-41f2-8390-8015c68c721f",
+      "index": 22,
+      "type": "mcq",
+      "level": "VD",
+      "text": "Một vật dao động điều hoá. Khi vật qua vị trí cân bằng thì tốc độ của nó là $20$ cm/s. Khi vật có tốc độ là $10$ cm/s thì gia tốc của nó có độ lớn là $40\\sqrt{3} cm/s^2$. Biên độ dao động của vật là:",
+      "options": [
+        "cm",
+        "cm",
+        "cm",
+        "10 cm"
+      ],
+      "correctAnswer": "cm",
+      "solution": "Ta có $v_{max} = \\omega A = 20$. Hệ thức vuông pha: $\\left(\\frac{v}{v_{max}}\\right)^2 + \\left(\\frac{a}{a_{max}}\\right)^2 = 1 \\Rightarrow \\left(\\frac{10}{20}\\right)^2 + \\left(\\frac{40\\sqrt{3}}{\\omega^2 A}\\right)^2 = 1 \\Rightarrow \\omega = 4$ rad/s. Biên độ $A = \\frac{20}{4} = 5$ cm.",
+      "points": 0.25,
+      "chapterName": "chương 1: dao đông cơ"
+    },
+    {
+      "id": "44ab54ca-7bb6-4c17-aec9-17c259b56f57",
+      "index": 23,
+      "type": "mcq",
+      "level": "VD",
+      "text": "Phân tích đồ thị vận tốc - thời gian. Từ thời điểm ban đầu $t = 0$ đến $t = \\frac{T}{4}$, tính chất chuyển động và sự thay đổi vận tốc của vật được mô tả đúng nhất là:",
+      "options": [
+        "Vận tốc từ cực đại giảm dần về 0, chuyển động chậm dần.",
+        "Vận tốc có giá trị từ 0 giảm đến $-\\omega A$, tốc độ của vật tăng dần từ 0 lên cực đại.",
+        "Vận tốc từ $-\\omega A$ tăng lên 0, chuyển động nhanh dần.",
+        "Vận tốc từ 0 tăng lên cực đại, chuyển động nhanh dần."
+      ],
+      "correctAnswer": "Vận tốc có giá trị từ 0 giảm đến $-\\omega A$, tốc độ của vật tăng dần từ 0 lên cực đại.",
+      "solution": "Từ $t = 0$ đến $t = \\frac{T}{4}$, vận tốc mang giá trị âm và giảm từ $0$ xuống $-\\omega A$, do đó tốc độ $|v|$ tăng từ $0$ lên $v_{max}$ (chuyển động nhanh dần).",
+      "points": 0.25,
+      "chapterName": "chương 1: dao đông cơ"
+    },
+    {
+      "id": "dc963000-f1b1-4ab2-b56b-d8af1334395d",
+      "index": 24,
+      "type": "mcq",
+      "level": "VD",
+      "text": "Một vật dao động điều hòa, tốc độ cực đại của vật là $v_{max}$, độ lớn gia tốc cực đại là $a_{max}$. Chu kì dao động $T$ của vật được xác định bằng công thức nào dưới đây?",
+      "options": [
+        "$T = 2\\pi \\frac{v_{max}}{a_{max}}$",
+        "$T = 2\\pi \\frac{a_{max}}{v_{max}}$",
+        "$T = \\frac{1}{2\\pi} \\frac{v_{max}}{a_{max}}$",
+        "$T = 2\\pi \\sqrt{\\frac{v_{max}}{a_{max}}}$"
+      ],
+      "correctAnswer": "$T = 2\\pi \\frac{v_{max}}{a_{max}}$",
+      "solution": "Ta có $\\frac{a_{max}}{v_{max}} = \\frac{\\omega^2 A}{\\omega A} = \\omega$. Suy ra chu kì $T = \\frac{2\\pi}{\\omega} = 2\\pi \\frac{v_{max}}{a_{max}}$.",
+      "points": 0.25,
+      "chapterName": "chương 1: dao đông cơ"
+    },
+    {
+      "id": "d39709fa-741c-4fd5-a54a-e36bad135a71",
+      "index": 25,
+      "type": "mcq",
+      "level": "VD",
+      "text": "Dựa vào đồ thị li độ - thời gian và vận tốc - thời gian, nếu tịnh tiến đồ thị li độ dọc theo trục thời gian sang trái một khoảng $\\Delta t$ nhỏ nhất bằng bao nhiêu thì đồ thị mới sẽ trùng hình dáng với đồ thị vận tốc?",
+      "options": [
+        "$\\Delta t = \\frac{T}{2}$",
+        "$\\Delta t = T$",
+        "$\\Delta t = \\frac{T}{4}$",
+        "$\\Delta t = \\frac{3T}{4}$"
+      ],
+      "correctAnswer": "$\\Delta t = \\frac{T}{4}$",
+      "solution": "Vận tốc sớm pha hơn li độ góc $\\frac{\\pi}{2}$ tương ứng với thời gian sớm hơn $\\Delta t = \\frac{T}{4}$. Do đó tịnh tiến sang trái $\\frac{T}{4}$ sẽ trùng dạng đồ thị.",
+      "points": 0.25,
+      "chapterName": "chương 1: dao đông cơ"
+    }
+  ]
+}</script>
+  <script id="edusync-runtime-data" type="application/json">{"examId":"9a9797d0-8aa5-452c-b48c-ae1f33b2aba1","title":"Vận tốc, gia tốc trong dao động điều hoà","subject":"Vật lí","grade":"11","category":"chương 1: dao đông cơ","durationMinutes":30,"maxScore":6.25,"shuffleQuestions":false,"shuffleOptions":false,"blocks":[{"blockId":"single_8e0a6e4e-6751-4f91-8d47-ae916b4532b7_0","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"8e0a6e4e-6751-4f91-8d47-ae916b4532b7","type":"mcq","level":"B","chapterName":"chương 1: dao đông cơ","points":0.25,"textHtml":"Theo định nghĩa, vận tốc tức thời của một vật dao động điều hoá được xác định bằng công thức nào sau đây?","rawText":"Theo định nghĩa, vận tốc tức thời của một vật dao động điều hoá được xác định bằng công thức nào sau đây?","ownImageUrl":"","optionsHtml":["$v = \\frac{\\Delta t}{\\Delta x}$","$v = \\frac{\\Delta x}{\\Delta t}$","$v = x \\cdot \\Delta t$","$v = \\frac{\\Delta v}{\\Delta t}$"],"optionsRaw":["$v = \\frac{\\Delta t}{\\Delta x}$","$v = \\frac{\\Delta x}{\\Delta t}$","$v = x \\cdot \\Delta t$","$v = \\frac{\\Delta v}{\\Delta t}$"],"correctIndex":1,"correctAnswer":"$v = \\frac{\\Delta x}{\\Delta t}$","subQuestions":[],"solutionHtml":"Theo định nghĩa, vận tốc tức thời của vật được xác định bằng $v = \\frac{\\Delta x}{\\Delta t}$ (với $\\Delta t$ rất nhỏ).","rawSolution":"Theo định nghĩa, vận tốc tức thời của vật được xác định bằng $v = \\frac{\\Delta x}{\\Delta t}$ (với $\\Delta t$ rất nhỏ)."}]},{"blockId":"single_67920177-c4ed-4ae5-8b4c-c0a4164069dc_1","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"67920177-c4ed-4ae5-8b4c-c0a4164069dc","type":"mcq","level":"B","chapterName":"chương 1: dao đông cơ","points":0.25,"textHtml":"Khi vật dao động điều hoá có phương trình li độ là $x = A \\cos(\\omega t + \\varphi)$, phương trình của vận tốc là:","rawText":"Khi vật dao động điều hoá có phương trình li độ là $x = A \\cos(\\omega t + \\varphi)$, phương trình của vận tốc là:","ownImageUrl":"","optionsHtml":["$v = -\\omega A \\sin(\\omega t + \\varphi)$","$v = \\omega A \\sin(\\omega t + \\varphi)$","$v = -\\omega^2 A \\cos(\\omega t + \\varphi)$","$v = -\\omega A \\cos(\\omega t + \\varphi)$"],"optionsRaw":["$v = -\\omega A \\sin(\\omega t + \\varphi)$","$v = \\omega A \\sin(\\omega t + \\varphi)$","$v = -\\omega^2 A \\cos(\\omega t + \\varphi)$","$v = -\\omega A \\cos(\\omega t + \\varphi)$"],"correctIndex":0,"correctAnswer":"$v = -\\omega A \\sin(\\omega t + \\varphi)$","subQuestions":[],"solutionHtml":"Phương trình vận tốc là đạo hàm bậc nhất của li độ theo thời gian: $v = x&#39; = -\\omega A \\sin(\\omega t + \\varphi)$.","rawSolution":"Phương trình vận tốc là đạo hàm bậc nhất của li độ theo thời gian: $v = x' = -\\omega A \\sin(\\omega t + \\varphi)$."}]},{"blockId":"single_11c3ac03-213d-4ad5-83d7-440b13b70e01_2","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"11c3ac03-213d-4ad5-83d7-440b13b70e01","type":"mcq","level":"B","chapterName":"chương 1: dao đông cơ","points":0.25,"textHtml":"Khi vật dao động điều hoá ở vị trí biên, vận tốc của vật có giá trị bằng bao nhiêu?","rawText":"Khi vật dao động điều hoá ở vị trí biên, vận tốc của vật có giá trị bằng bao nhiêu?","ownImageUrl":"","optionsHtml":["$v = \\pm \\omega A$","$v = \\pm \\omega^2 A$","$v = 0$","Đạt giá trị cực đại"],"optionsRaw":["$v = \\pm \\omega A$","$v = \\pm \\omega^2 A$","$v = 0$","Đạt giá trị cực đại"],"correctIndex":2,"correctAnswer":"$v = 0$","subQuestions":[],"solutionHtml":"Tại vị trí biên ($x = \\pm A$), vật dừng lại đổi chiều chuyển động nên $v = 0$.","rawSolution":"Tại vị trí biên ($x = \\pm A$), vật dừng lại đổi chiều chuyển động nên $v = 0$."}]},{"blockId":"single_3024cde3-b61e-4b94-929a-b7f59849cdc9_3","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"3024cde3-b61e-4b94-929a-b7f59849cdc9","type":"mcq","level":"B","chapterName":"chương 1: dao đông cơ","points":0.25,"textHtml":"Gia tốc tức thời của một vật dao động điều hoá được xác định bằng công thức:","rawText":"Gia tốc tức thời của một vật dao động điều hoá được xác định bằng công thức:","ownImageUrl":"","optionsHtml":["$a = \\frac{\\Delta x}{\\Delta t}$","$a = \\frac{\\Delta v}{\\Delta t}$","$a = \\Delta v \\cdot \\Delta t$","$a = \\frac{\\Delta a}{\\Delta t}$"],"optionsRaw":["$a = \\frac{\\Delta x}{\\Delta t}$","$a = \\frac{\\Delta v}{\\Delta t}$","$a = \\Delta v \\cdot \\Delta t$","$a = \\frac{\\Delta a}{\\Delta t}$"],"correctIndex":1,"correctAnswer":"$a = \\frac{\\Delta v}{\\Delta t}$","subQuestions":[],"solutionHtml":"Gia tốc tức thời đặc trưng cho sự biến thiên vận tốc theo thời gian: $a = \\frac{\\Delta v}{\\Delta t}$.","rawSolution":"Gia tốc tức thời đặc trưng cho sự biến thiên vận tốc theo thời gian: $a = \\frac{\\Delta v}{\\Delta t}$."}]},{"blockId":"single_1e88ae9a-7ba4-41dc-ba1c-c46aee6a070b_4","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"1e88ae9a-7ba4-41dc-ba1c-c46aee6a070b","type":"mcq","level":"B","chapterName":"chương 1: dao đông cơ","points":0.25,"textHtml":"Phương trình của gia tốc trong dao động điều hoá (gốc là $x = A \\cos(\\omega t + \\varphi)$) được viết dưới dạng:","rawText":"Phương trình của gia tốc trong dao động điều hoá (gốc là $x = A \\cos(\\omega t + \\varphi)$) được viết dưới dạng:","ownImageUrl":"","optionsHtml":["$a = -\\omega^2 A \\sin(\\omega t + \\varphi)$","$a = \\omega^2 A \\cos(\\omega t + \\varphi)$","$a = -\\omega A \\cos(\\omega t + \\varphi)$","$a = -\\omega^2 A \\cos(\\omega t + \\varphi)$"],"optionsRaw":["$a = -\\omega^2 A \\sin(\\omega t + \\varphi)$","$a = \\omega^2 A \\cos(\\omega t + \\varphi)$","$a = -\\omega A \\cos(\\omega t + \\varphi)$","$a = -\\omega^2 A \\cos(\\omega t + \\varphi)$"],"correctIndex":3,"correctAnswer":"$a = -\\omega^2 A \\cos(\\omega t + \\varphi)$","subQuestions":[],"solutionHtml":"Gia tốc là đạo hàm bậc nhất của vận tốc: $a = v&#39; = -\\omega^2 A \\cos(\\omega t + \\varphi)$.","rawSolution":"Gia tốc là đạo hàm bậc nhất của vận tốc: $a = v' = -\\omega^2 A \\cos(\\omega t + \\varphi)$."}]},{"blockId":"single_b41f5d19-cc00-4c25-a8d8-9b8611c39b21_5","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"b41f5d19-cc00-4c25-a8d8-9b8611c39b21","type":"mcq","level":"B","chapterName":"chương 1: dao đông cơ","points":0.25,"textHtml":"Mối liên hệ giữa gia tốc $a$ và li độ $x$ của một vật dao động điều hoá là:","rawText":"Mối liên hệ giữa gia tốc $a$ và li độ $x$ của một vật dao động điều hoá là:","ownImageUrl":"","optionsHtml":["$a = \\omega^2 x$","$a = -\\omega x$","$a = -\\omega^2 x$","$a = -\\omega x^2$"],"optionsRaw":["$a = \\omega^2 x$","$a = -\\omega x$","$a = -\\omega^2 x$","$a = -\\omega x^2$"],"correctIndex":2,"correctAnswer":"$a = -\\omega^2 x$","subQuestions":[],"solutionHtml":"Thay $x = A \\cos(\\omega t + \\varphi)$ vào phương trình gia tốc thu được $a = -\\omega^2 x$.","rawSolution":"Thay $x = A \\cos(\\omega t + \\varphi)$ vào phương trình gia tốc thu được $a = -\\omega^2 x$."}]},{"blockId":"single_6d70ad2a-2c14-4739-a297-4edd3ab5a80f_6","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"6d70ad2a-2c14-4739-a297-4edd3ab5a80f","type":"mcq","level":"B","chapterName":"chương 1: dao đông cơ","points":0.25,"textHtml":"Trong dao động điều hoá, vectơ gia tốc của vật có đặc điểm gì?","rawText":"Trong dao động điều hoá, vectơ gia tốc của vật có đặc điểm gì?","ownImageUrl":"","optionsHtml":["Luôn hướng ra xa vị trí cân bằng.","Luôn hướng về vị trí cân bằng.","Luôn cùng chiều chuyển động.","Luôn ngược chiều chuyển động."],"optionsRaw":["Luôn hướng ra xa vị trí cân bằng.","Luôn hướng về vị trí cân bằng.","Luôn cùng chiều chuyển động.","Luôn ngược chiều chuyển động."],"correctIndex":1,"correctAnswer":"Luôn hướng về vị trí cân bằng.","subQuestions":[],"solutionHtml":"Vectơ gia tốc $a = -\\omega^2 x$ luôn mang dấu ngược với li độ $x$, do đó luôn hướng về vị trí cân bằng.","rawSolution":"Vectơ gia tốc $a = -\\omega^2 x$ luôn mang dấu ngược với li độ $x$, do đó luôn hướng về vị trí cân bằng."}]},{"blockId":"single_7fea6fc1-0cab-469a-b9b1-e7dc2e737b8e_7","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"7fea6fc1-0cab-469a-b9b1-e7dc2e737b8e","type":"mcq","level":"B","chapterName":"chương 1: dao đông cơ","points":0.25,"textHtml":"Tại vị trí cân bằng, vận tốc và gia tốc của vật dao động điều hoá có đặc điểm:","rawText":"Tại vị trí cân bằng, vận tốc và gia tốc của vật dao động điều hoá có đặc điểm:","ownImageUrl":"","optionsHtml":["Vận tốc bằng 0, gia tốc bằng 0.","Vận tốc có độ lớn cực đại, gia tốc bằng 0.","Vận tốc bằng 0, gia tốc có độ lớn cực đại.","Vận tốc có độ lớn cực đại, gia tốc có độ lớn cực đại."],"optionsRaw":["Vận tốc bằng 0, gia tốc bằng 0.","Vận tốc có độ lớn cực đại, gia tốc bằng 0.","Vận tốc bằng 0, gia tốc có độ lớn cực đại.","Vận tốc có độ lớn cực đại, gia tốc có độ lớn cực đại."],"correctIndex":1,"correctAnswer":"Vận tốc có độ lớn cực đại, gia tốc bằng 0.","subQuestions":[],"solutionHtml":"Tại vị trí cân bằng ($x = 0$): gia tốc $a = -\\omega^2 x = 0$, tốc độ $|v| = v_{max} = \\omega A$.","rawSolution":"Tại vị trí cân bằng ($x = 0$): gia tốc $a = -\\omega^2 x = 0$, tốc độ $|v| = v_{max} = \\omega A$."}]},{"blockId":"single_3c29b529-efd9-41c6-af28-7bd142a5a04f_8","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"3c29b529-efd9-41c6-af28-7bd142a5a04f","type":"mcq","level":"H","chapterName":"chương 1: dao đông cơ","points":0.25,"textHtml":"Vận tốc của một vật dao động điều hoá biến thiên tuần hoàn theo thời gian và:","rawText":"Vận tốc của một vật dao động điều hoá biến thiên tuần hoàn theo thời gian và:","ownImageUrl":"","optionsHtml":["sớm pha $\\frac{\\pi}{2}$ so với li độ.","trễ pha $\\frac{\\pi}{2}$ so với li độ.","cùng pha so với li độ.","ngược pha so với li độ."],"optionsRaw":["sớm pha $\\frac{\\pi}{2}$ so với li độ.","trễ pha $\\frac{\\pi}{2}$ so với li độ.","cùng pha so với li độ.","ngược pha so với li độ."],"correctIndex":0,"correctAnswer":"sớm pha $\\frac{\\pi}{2}$ so với li độ.","subQuestions":[],"solutionHtml":"Ta có $v = -\\omega A \\sin(\\omega t + \\varphi) = \\omega A \\cos(\\omega t + \\varphi + \\frac{\\pi}{2})$. Do đó vận tốc sớm pha $\\frac{\\pi}{2}$ so với li độ.","rawSolution":"Ta có $v = -\\omega A \\sin(\\omega t + \\varphi) = \\omega A \\cos(\\omega t + \\varphi + \\frac{\\pi}{2})$. Do đó vận tốc sớm pha $\\frac{\\pi}{2}$ so với li độ."}]},{"blockId":"single_1d56e2fd-1aa2-47e8-b36d-df9fc357a0e3_9","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"1d56e2fd-1aa2-47e8-b36d-df9fc357a0e3","type":"mcq","level":"H","chapterName":"chương 1: dao đông cơ","points":0.25,"textHtml":"Pha của gia tốc so với li độ trong dao động điều hoá được biểu diễn như thế nào?","rawText":"Pha của gia tốc so với li độ trong dao động điều hoá được biểu diễn như thế nào?","ownImageUrl":"","optionsHtml":["Sớm pha $\\frac{\\pi}{2}$.","Vuông pha.","Ngược pha.","Cùng pha."],"optionsRaw":["Sớm pha $\\frac{\\pi}{2}$.","Vuông pha.","Ngược pha.","Cùng pha."],"correctIndex":2,"correctAnswer":"Ngược pha.","subQuestions":[],"solutionHtml":"Do $a = -\\omega^2 x = \\omega^2 x \\cos(\\omega t + \\varphi + \\pi)$, gia tốc biến thiên ngược pha với li độ.","rawSolution":"Do $a = -\\omega^2 x = \\omega^2 x \\cos(\\omega t + \\varphi + \\pi)$, gia tốc biến thiên ngược pha với li độ."}]},{"blockId":"single_589cbd2c-aa8a-4304-999a-fecc97a42c1d_10","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"589cbd2c-aa8a-4304-999a-fecc97a42c1d","type":"mcq","level":"H","chapterName":"chương 1: dao đông cơ","points":0.25,"textHtml":"Công thức biểu diễn mối liên hệ giữa vận tốc, tần số góc, biên độ và li độ (độc lập với thời gian) là:","rawText":"Công thức biểu diễn mối liên hệ giữa vận tốc, tần số góc, biên độ và li độ (độc lập với thời gian) là:","ownImageUrl":"","optionsHtml":["$v = \\pm \\omega \\sqrt{x^2 - A^2}$","$v = \\pm \\omega \\sqrt{A^2 + x^2}$","$v = \\omega \\sqrt{A^2 - x^2}$","$v = \\pm \\omega \\sqrt{A^2 - x^2}$"],"optionsRaw":["$v = \\pm \\omega \\sqrt{x^2 - A^2}$","$v = \\pm \\omega \\sqrt{A^2 + x^2}$","$v = \\omega \\sqrt{A^2 - x^2}$","$v = \\pm \\omega \\sqrt{A^2 - x^2}$"],"correctIndex":3,"correctAnswer":"$v = \\pm \\omega \\sqrt{A^2 - x^2}$","subQuestions":[],"solutionHtml":"Từ công thức vuông pha $x^2 + \\frac{v^2}{\\omega^2} = A^2 \\Rightarrow v = \\pm \\omega \\sqrt{A^2 - x^2}$.","rawSolution":"Từ công thức vuông pha $x^2 + \\frac{v^2}{\\omega^2} = A^2 \\Rightarrow v = \\pm \\omega \\sqrt{A^2 - x^2}$."}]},{"blockId":"single_042f627f-2106-4d71-99e3-7b9e8d0b9195_11","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"042f627f-2106-4d71-99e3-7b9e8d0b9195","type":"mcq","level":"H","chapterName":"chương 1: dao đông cơ","points":0.25,"textHtml":"Khi một vật dao động điều hoá đi từ vị trí cân bằng ra vị trí biên, phát biểu nào sau đây đúng?","rawText":"Khi một vật dao động điều hoá đi từ vị trí cân bằng ra vị trí biên, phát biểu nào sau đây đúng?","ownImageUrl":"","optionsHtml":["Độ lớn vận tốc tăng, độ lớn gia tốc tăng.","Độ lớn vận tốc giảm, độ lớn gia tốc tăng.","Độ lớn vận tốc giảm, độ lớn gia tốc giảm.","Độ lớn vận tốc tăng, độ lớn gia tốc giảm."],"optionsRaw":["Độ lớn vận tốc tăng, độ lớn gia tốc tăng.","Độ lớn vận tốc giảm, độ lớn gia tốc tăng.","Độ lớn vận tốc giảm, độ lớn gia tốc giảm.","Độ lớn vận tốc tăng, độ lớn gia tốc giảm."],"correctIndex":1,"correctAnswer":"Độ lớn vận tốc giảm, độ lớn gia tốc tăng.","subQuestions":[],"solutionHtml":"Khi đi từ VTCB ra biên: $|x|$ tăng nên độ lớn gia tốc $|a| = \\omega^2|x|$ tăng, tốc độ $|v|$ giảm từ $v_{max}$ về $0$.","rawSolution":"Khi đi từ VTCB ra biên: $|x|$ tăng nên độ lớn gia tốc $|a| = \\omega^2|x|$ tăng, tốc độ $|v|$ giảm từ $v_{max}$ về $0$."}]},{"blockId":"single_2c31f40f-aa72-4ff1-894e-d5b651b5dfa1_12","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"2c31f40f-aa72-4ff1-894e-d5b651b5dfa1","type":"mcq","level":"H","chapterName":"chương 1: dao đông cơ","points":0.25,"textHtml":"Đồ thị vận tốc - thời gian của một dao động điều hoá có dạng là:","rawText":"Đồ thị vận tốc - thời gian của một dao động điều hoá có dạng là:","ownImageUrl":"","optionsHtml":["Đường thẳng đi qua gốc tọa độ.","Đường parabol.","Đường hình sin.","Đường elip."],"optionsRaw":["Đường thẳng đi qua gốc tọa độ.","Đường parabol.","Đường hình sin.","Đường elip."],"correctIndex":2,"correctAnswer":"Đường hình sin.","subQuestions":[],"solutionHtml":"Do phương trình $v = -\\omega A \\sin(\\omega t + \\varphi)$ biến thiên điều hòa theo thời gian nên đồ thị có dạng đường hình sin.","rawSolution":"Do phương trình $v = -\\omega A \\sin(\\omega t + \\varphi)$ biến thiên điều hòa theo thời gian nên đồ thị có dạng đường hình sin."}]},{"blockId":"single_947bada1-ea16-405d-972a-5fad7933f266_13","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"947bada1-ea16-405d-972a-5fad7933f266","type":"mcq","level":"H","chapterName":"chương 1: dao đông cơ","points":0.25,"textHtml":"Cho phương trình li độ $x = 5 \\cos(4\\pi t)$ (cm, s). Phương trình gia tốc của vật là:","rawText":"Cho phương trình li độ $x = 5 \\cos(4\\pi t)$ (cm, s). Phương trình gia tốc của vật là:","ownImageUrl":"","optionsHtml":["$a = -20\\pi \\sin(4\\pi t)$ (cm/s$^2$)","$a = -80\\pi^2 \\cos(4\\pi t)$ (cm/s$^2$)","$a = 80\\pi^2 \\cos(4\\pi t)$ (cm/s$^2$)","$a = -16\\pi^2 \\cos(4\\pi t)$ (cm/s$^2$)"],"optionsRaw":["$a = -20\\pi \\sin(4\\pi t)$ (cm/s$^2$)","$a = -80\\pi^2 \\cos(4\\pi t)$ (cm/s$^2$)","$a = 80\\pi^2 \\cos(4\\pi t)$ (cm/s$^2$)","$a = -16\\pi^2 \\cos(4\\pi t)$ (cm/s$^2$)"],"correctIndex":1,"correctAnswer":"$a = -80\\pi^2 \\cos(4\\pi t)$ (cm/s$^2$)","subQuestions":[],"solutionHtml":"Gia tốc $a = -\\omega^2 x = -(4\\pi)^2 \\cdot 5 \\cos(4\\pi t) = -80\\pi^2 \\cos(4\\pi t)$ cm/s$^2$.","rawSolution":"Gia tốc $a = -\\omega^2 x = -(4\\pi)^2 \\cdot 5 \\cos(4\\pi t) = -80\\pi^2 \\cos(4\\pi t)$ cm/s$^2$."}]},{"blockId":"single_9665f2aa-8f0c-4b89-809c-e4017e680598_14","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"9665f2aa-8f0c-4b89-809c-e4017e680598","type":"mcq","level":"H","chapterName":"chương 1: dao đông cơ","points":0.25,"textHtml":"Dựa vào đồ thị li độ - thời gian, tại các điểm tiếp tuyến của đồ thị nằm ngang (độ dốc bằng 0), kết luận nào sau đây đúng?","rawText":"Dựa vào đồ thị li độ - thời gian, tại các điểm tiếp tuyến của đồ thị nằm ngang (độ dốc bằng 0), kết luận nào sau đây đúng?","ownImageUrl":"","optionsHtml":["Vận tốc của vật đạt độ lớn cực đại.","Vật đang ở vị trí cân bằng.","Vận tốc của vật bằng 0.","Gia tốc của vật bằng 0."],"optionsRaw":["Vận tốc của vật đạt độ lớn cực đại.","Vật đang ở vị trí cân bằng.","Vận tốc của vật bằng 0.","Gia tốc của vật bằng 0."],"correctIndex":2,"correctAnswer":"Vận tốc của vật bằng 0.","subQuestions":[],"solutionHtml":"Độ dốc tiếp tuyến của đồ thị $(x - t)$ thể hiện vận tốc. Độ dốc bằng $0$ tương ứng $v = 0$ (vật ở vị trí biên).","rawSolution":"Độ dốc tiếp tuyến của đồ thị $(x - t)$ thể hiện vận tốc. Độ dốc bằng $0$ tương ứng $v = 0$ (vật ở vị trí biên)."}]},{"blockId":"single_9a06a606-ab1d-482b-acee-8f97f3333d7c_15","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"9a06a606-ab1d-482b-acee-8f97f3333d7c","type":"mcq","level":"VD","chapterName":"chương 1: dao đông cơ","points":0.25,"textHtml":"Một vật dao động điều hoá có phương trình $x = 5 \\cos(4\\pi t)$ cm. Tốc độ cực đại của vật là:","rawText":"Một vật dao động điều hoá có phương trình $x = 5 \\cos(4\\pi t)$ cm. Tốc độ cực đại của vật là:","ownImageUrl":"","optionsHtml":["$5\\pi$ cm/s","$10\\pi$ cm/s","$20\\pi$ cm/s","$40\\pi$ cm/s"],"optionsRaw":["$5\\pi$ cm/s","$10\\pi$ cm/s","$20\\pi$ cm/s","$40\\pi$ cm/s"],"correctIndex":2,"correctAnswer":"$20\\pi$ cm/s","subQuestions":[],"solutionHtml":"Tốc độ cực đại $v_{max} = \\omega A = 4\\pi \\cdot 5 = 20\\pi$ cm/s.","rawSolution":"Tốc độ cực đại $v_{max} = \\omega A = 4\\pi \\cdot 5 = 20\\pi$ cm/s."}]},{"blockId":"single_1d7503d9-d2a1-49fb-b2b9-17e6e0e2ffb5_16","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"1d7503d9-d2a1-49fb-b2b9-17e6e0e2ffb5","type":"mcq","level":"VD","chapterName":"chương 1: dao đông cơ","points":0.25,"textHtml":"Một vật dao động điều hoá có phương trình $x = 5 \\cos(4\\pi t)$ cm. Gia tốc cực đại của vật có độ lớn bằng:","rawText":"Một vật dao động điều hoá có phương trình $x = 5 \\cos(4\\pi t)$ cm. Gia tốc cực đại của vật có độ lớn bằng:","ownImageUrl":"","optionsHtml":["$20\\pi^2$ cm/s$^2$","$80\\pi^2$ cm/s$^2$","$40\\pi^2$ cm/s$^2$","$100\\pi^2$ cm/s$^2$"],"optionsRaw":["$20\\pi^2$ cm/s$^2$","$80\\pi^2$ cm/s$^2$","$40\\pi^2$ cm/s$^2$","$100\\pi^2$ cm/s$^2$"],"correctIndex":1,"correctAnswer":"$80\\pi^2$ cm/s$^2$","subQuestions":[],"solutionHtml":"Độ lớn gia tốc cực đại $a_{max} = \\omega^2 A = (4\\pi)^2 \\cdot 5 = 80\\pi^2$ cm/s$^2$.","rawSolution":"Độ lớn gia tốc cực đại $a_{max} = \\omega^2 A = (4\\pi)^2 \\cdot 5 = 80\\pi^2$ cm/s$^2$."}]},{"blockId":"single_6794d43d-9b62-4d9a-a959-2d3d9cc0f1fb_17","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"6794d43d-9b62-4d9a-a959-2d3d9cc0f1fb","type":"mcq","level":"VD","chapterName":"chương 1: dao đông cơ","points":0.25,"textHtml":"Quan sát đồ thị li độ - thời gian, tại $t = 0$ đồ thị ở vị trí cực đại $x = 40$ mm và hoàn thành một nửa chu kì tại $t = 2.0$ s. Tốc độ cực đại của vật là:","rawText":"Quan sát đồ thị li độ - thời gian, tại $t = 0$ đồ thị ở vị trí cực đại $x = 40$ mm và hoàn thành một nửa chu kì tại $t = 2.0$ s. Tốc độ cực đại của vật là:","ownImageUrl":"","optionsHtml":["$10\\pi$ mm/s","$20\\pi$ mm/s","$40\\pi$ mm/s","$80\\pi$ mm/s"],"optionsRaw":["$10\\pi$ mm/s","$20\\pi$ mm/s","$40\\pi$ mm/s","$80\\pi$ mm/s"],"correctIndex":1,"correctAnswer":"$20\\pi$ mm/s","subQuestions":[],"solutionHtml":"Nửa chu kì $\\frac{T}{2} = 2.0 s \\Rightarrow T = 4.0 s \\Rightarrow \\omega = \\frac{2\\pi}{T} = 0.5\\pi$ rad/s. Tốc độ cực đại $v_{max} = \\omega A = 0.5\\pi \\cdot 40 = 20\\pi$ mm/s.","rawSolution":"Nửa chu kì $\\frac{T}{2} = 2.0 s \\Rightarrow T = 4.0 s \\Rightarrow \\omega = \\frac{2\\pi}{T} = 0.5\\pi$ rad/s. Tốc độ cực đại $v_{max} = \\omega A = 0.5\\pi \\cdot 40 = 20\\pi$ mm/s."}]},{"blockId":"single_3e348fc1-a949-421e-bbac-d02a287ad87a_18","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"3e348fc1-a949-421e-bbac-d02a287ad87a","type":"mcq","level":"VD","chapterName":"chương 1: dao đông cơ","points":0.25,"textHtml":"Sử dụng dữ liệu từ đồ thị ($A = 40$ mm, $T = 4$ s), tại thời điểm ban đầu $t = 0$, tốc độ của vật bằng bao nhiêu?","rawText":"Sử dụng dữ liệu từ đồ thị ($A = 40$ mm, $T = 4$ s), tại thời điểm ban đầu $t = 0$, tốc độ của vật bằng bao nhiêu?","ownImageUrl":"","optionsHtml":["$20\\pi$ mm/s","$10\\pi$ mm/s","$0$ mm/s","$40$ mm/s"],"optionsRaw":["$20\\pi$ mm/s","$10\\pi$ mm/s","$0$ mm/s","$40$ mm/s"],"correctIndex":2,"correctAnswer":"$0$ mm/s","subQuestions":[],"solutionHtml":"Tại $t = 0$, vật ở vị trí biên dương $x = A = 40$ mm, do đó vận tốc bằng $0$.","rawSolution":"Tại $t = 0$, vật ở vị trí biên dương $x = A = 40$ mm, do đó vận tốc bằng $0$."}]},{"blockId":"single_640089bc-2a71-489e-8d86-4574d35bd007_19","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"640089bc-2a71-489e-8d86-4574d35bd007","type":"mcq","level":"VD","chapterName":"chương 1: dao đông cơ","points":0.25,"textHtml":"Sử dụng dữ liệu đồ thị ($A = 40$ mm, $T = 4$ s), tính gia tốc của vật tại thời điểm $t = 1.0$ s.","rawText":"Sử dụng dữ liệu đồ thị ($A = 40$ mm, $T = 4$ s), tính gia tốc của vật tại thời điểm $t = 1.0$ s.","ownImageUrl":"","optionsHtml":["$0$ mm/s$^2$","$10\\pi^2$ mm/s$^2$","$-10\\pi^2$ mm/s$^2$","$20\\pi^2$ mm/s$^2$"],"optionsRaw":["$0$ mm/s$^2$","$10\\pi^2$ mm/s$^2$","$-10\\pi^2$ mm/s$^2$","$20\\pi^2$ mm/s$^2$"],"correctIndex":0,"correctAnswer":"$0$ mm/s$^2$","subQuestions":[],"solutionHtml":"Tại $t = 1.0 s = \\frac{T}{4}$, vật qua vị trí cân bằng ($x = 0$), nên $a = -\\omega^2 x = 0$.","rawSolution":"Tại $t = 1.0 s = \\frac{T}{4}$, vật qua vị trí cân bằng ($x = 0$), nên $a = -\\omega^2 x = 0$."}]},{"blockId":"single_ec8e0a19-16ab-438f-974d-a71855475874_20","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"ec8e0a19-16ab-438f-974d-a71855475874","type":"mcq","level":"VD","chapterName":"chương 1: dao đông cơ","points":0.25,"textHtml":"Một vật dao động điều hoá với tần số góc $\\omega = 10$ rad/s. Khi vật đi qua vị trí có li độ $x = 3$ cm thì tốc độ của nó là $40$ cm/s. Biên độ dao động của vật là:","rawText":"Một vật dao động điều hoá với tần số góc $\\omega = 10$ rad/s. Khi vật đi qua vị trí có li độ $x = 3$ cm thì tốc độ của nó là $40$ cm/s. Biên độ dao động của vật là:","ownImageUrl":"","optionsHtml":["cm","cm","cm","cm"],"optionsRaw":["cm","cm","cm","cm"],"correctIndex":0,"correctAnswer":"cm","subQuestions":[],"solutionHtml":"Công thức độc lập thời gian: $A = \\sqrt{x^2 + \\frac{v^2}{\\omega^2}} = \\sqrt{3^2 + \\left(\\frac{40}{10}\\right)^2} = 5$ cm.","rawSolution":"Công thức độc lập thời gian: $A = \\sqrt{x^2 + \\frac{v^2}{\\omega^2}} = \\sqrt{3^2 + \\left(\\frac{40}{10}\\right)^2} = 5$ cm."}]},{"blockId":"single_19a290c9-46bc-41f2-8390-8015c68c721f_21","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"19a290c9-46bc-41f2-8390-8015c68c721f","type":"mcq","level":"VD","chapterName":"chương 1: dao đông cơ","points":0.25,"textHtml":"Một vật dao động điều hoá. Khi vật qua vị trí cân bằng thì tốc độ của nó là $20$ cm/s. Khi vật có tốc độ là $10$ cm/s thì gia tốc của nó có độ lớn là $40\\sqrt{3} cm/s^2$. Biên độ dao động của vật là:","rawText":"Một vật dao động điều hoá. Khi vật qua vị trí cân bằng thì tốc độ của nó là $20$ cm/s. Khi vật có tốc độ là $10$ cm/s thì gia tốc của nó có độ lớn là $40\\sqrt{3} cm/s^2$. Biên độ dao động của vật là:","ownImageUrl":"","optionsHtml":["cm","cm","cm","10 cm"],"optionsRaw":["cm","cm","cm","10 cm"],"correctIndex":0,"correctAnswer":"cm","subQuestions":[],"solutionHtml":"Ta có $v_{max} = \\omega A = 20$. Hệ thức vuông pha: $\\left(\\frac{v}{v_{max}}\\right)^2 + \\left(\\frac{a}{a_{max}}\\right)^2 = 1 \\Rightarrow \\left(\\frac{10}{20}\\right)^2 + \\left(\\frac{40\\sqrt{3}}{\\omega^2 A}\\right)^2 = 1 \\Rightarrow \\omega = 4$ rad/s. Biên độ $A = \\frac{20}{4} = 5$ cm.","rawSolution":"Ta có $v_{max} = \\omega A = 20$. Hệ thức vuông pha: $\\left(\\frac{v}{v_{max}}\\right)^2 + \\left(\\frac{a}{a_{max}}\\right)^2 = 1 \\Rightarrow \\left(\\frac{10}{20}\\right)^2 + \\left(\\frac{40\\sqrt{3}}{\\omega^2 A}\\right)^2 = 1 \\Rightarrow \\omega = 4$ rad/s. Biên độ $A = \\frac{20}{4} = 5$ cm."}]},{"blockId":"single_44ab54ca-7bb6-4c17-aec9-17c259b56f57_22","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"44ab54ca-7bb6-4c17-aec9-17c259b56f57","type":"mcq","level":"VD","chapterName":"chương 1: dao đông cơ","points":0.25,"textHtml":"Phân tích đồ thị vận tốc - thời gian. Từ thời điểm ban đầu $t = 0$ đến $t = \\frac{T}{4}$, tính chất chuyển động và sự thay đổi vận tốc của vật được mô tả đúng nhất là:","rawText":"Phân tích đồ thị vận tốc - thời gian. Từ thời điểm ban đầu $t = 0$ đến $t = \\frac{T}{4}$, tính chất chuyển động và sự thay đổi vận tốc của vật được mô tả đúng nhất là:","ownImageUrl":"","optionsHtml":["Vận tốc từ cực đại giảm dần về 0, chuyển động chậm dần.","Vận tốc có giá trị từ 0 giảm đến $-\\omega A$, tốc độ của vật tăng dần từ 0 lên cực đại.","Vận tốc từ $-\\omega A$ tăng lên 0, chuyển động nhanh dần.","Vận tốc từ 0 tăng lên cực đại, chuyển động nhanh dần."],"optionsRaw":["Vận tốc từ cực đại giảm dần về 0, chuyển động chậm dần.","Vận tốc có giá trị từ 0 giảm đến $-\\omega A$, tốc độ của vật tăng dần từ 0 lên cực đại.","Vận tốc từ $-\\omega A$ tăng lên 0, chuyển động nhanh dần.","Vận tốc từ 0 tăng lên cực đại, chuyển động nhanh dần."],"correctIndex":1,"correctAnswer":"Vận tốc có giá trị từ 0 giảm đến $-\\omega A$, tốc độ của vật tăng dần từ 0 lên cực đại.","subQuestions":[],"solutionHtml":"Từ $t = 0$ đến $t = \\frac{T}{4}$, vận tốc mang giá trị âm và giảm từ $0$ xuống $-\\omega A$, do đó tốc độ $|v|$ tăng từ $0$ lên $v_{max}$ (chuyển động nhanh dần).","rawSolution":"Từ $t = 0$ đến $t = \\frac{T}{4}$, vận tốc mang giá trị âm và giảm từ $0$ xuống $-\\omega A$, do đó tốc độ $|v|$ tăng từ $0$ lên $v_{max}$ (chuyển động nhanh dần)."}]},{"blockId":"single_dc963000-f1b1-4ab2-b56b-d8af1334395d_23","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"dc963000-f1b1-4ab2-b56b-d8af1334395d","type":"mcq","level":"VD","chapterName":"chương 1: dao đông cơ","points":0.25,"textHtml":"Một vật dao động điều hòa, tốc độ cực đại của vật là $v_{max}$, độ lớn gia tốc cực đại là $a_{max}$. Chu kì dao động $T$ của vật được xác định bằng công thức nào dưới đây?","rawText":"Một vật dao động điều hòa, tốc độ cực đại của vật là $v_{max}$, độ lớn gia tốc cực đại là $a_{max}$. Chu kì dao động $T$ của vật được xác định bằng công thức nào dưới đây?","ownImageUrl":"","optionsHtml":["$T = 2\\pi \\frac{v_{max}}{a_{max}}$","$T = 2\\pi \\frac{a_{max}}{v_{max}}$","$T = \\frac{1}{2\\pi} \\frac{v_{max}}{a_{max}}$","$T = 2\\pi \\sqrt{\\frac{v_{max}}{a_{max}}}$"],"optionsRaw":["$T = 2\\pi \\frac{v_{max}}{a_{max}}$","$T = 2\\pi \\frac{a_{max}}{v_{max}}$","$T = \\frac{1}{2\\pi} \\frac{v_{max}}{a_{max}}$","$T = 2\\pi \\sqrt{\\frac{v_{max}}{a_{max}}}$"],"correctIndex":0,"correctAnswer":"$T = 2\\pi \\frac{v_{max}}{a_{max}}$","subQuestions":[],"solutionHtml":"Ta có $\\frac{a_{max}}{v_{max}} = \\frac{\\omega^2 A}{\\omega A} = \\omega$. Suy ra chu kì $T = \\frac{2\\pi}{\\omega} = 2\\pi \\frac{v_{max}}{a_{max}}$.","rawSolution":"Ta có $\\frac{a_{max}}{v_{max}} = \\frac{\\omega^2 A}{\\omega A} = \\omega$. Suy ra chu kì $T = \\frac{2\\pi}{\\omega} = 2\\pi \\frac{v_{max}}{a_{max}}$."}]},{"blockId":"single_d39709fa-741c-4fd5-a54a-e36bad135a71_24","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"d39709fa-741c-4fd5-a54a-e36bad135a71","type":"mcq","level":"VD","chapterName":"chương 1: dao đông cơ","points":0.25,"textHtml":"Dựa vào đồ thị li độ - thời gian và vận tốc - thời gian, nếu tịnh tiến đồ thị li độ dọc theo trục thời gian sang trái một khoảng $\\Delta t$ nhỏ nhất bằng bao nhiêu thì đồ thị mới sẽ trùng hình dáng với đồ thị vận tốc?","rawText":"Dựa vào đồ thị li độ - thời gian và vận tốc - thời gian, nếu tịnh tiến đồ thị li độ dọc theo trục thời gian sang trái một khoảng $\\Delta t$ nhỏ nhất bằng bao nhiêu thì đồ thị mới sẽ trùng hình dáng với đồ thị vận tốc?","ownImageUrl":"","optionsHtml":["$\\Delta t = \\frac{T}{2}$","$\\Delta t = T$","$\\Delta t = \\frac{T}{4}$","$\\Delta t = \\frac{3T}{4}$"],"optionsRaw":["$\\Delta t = \\frac{T}{2}$","$\\Delta t = T$","$\\Delta t = \\frac{T}{4}$","$\\Delta t = \\frac{3T}{4}$"],"correctIndex":2,"correctAnswer":"$\\Delta t = \\frac{T}{4}$","subQuestions":[],"solutionHtml":"Vận tốc sớm pha hơn li độ góc $\\frac{\\pi}{2}$ tương ứng với thời gian sớm hơn $\\Delta t = \\frac{T}{4}$. Do đó tịnh tiến sang trái $\\frac{T}{4}$ sẽ trùng dạng đồ thị.","rawSolution":"Vận tốc sớm pha hơn li độ góc $\\frac{\\pi}{2}$ tương ứng với thời gian sớm hơn $\\Delta t = \\frac{T}{4}$. Do đó tịnh tiến sang trái $\\frac{T}{4}$ sẽ trùng dạng đồ thị."}]}]}</script>
+  <script>
+    (function() {
+      var dataEl = document.getElementById('edusync-runtime-data');
+      var EXAM = JSON.parse(dataEl.textContent || '{}');
+      var LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+      var TF_LABELS = ['a', 'b', 'c', 'd', 'e', 'f'];
+
+      function shuffle(arr) {
+        var copy = arr.slice();
+        for (var i = copy.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var tmp = copy[i]; copy[i] = copy[j]; copy[j] = tmp;
+        }
+        return copy;
+      }
+
+      var blocks = EXAM.shuffleQuestions ? shuffle(EXAM.blocks || []) : (EXAM.blocks || []);
+      var flatQuestions = [];
+      blocks.forEach(function(block) {
+        block.questions.forEach(function(q) {
+          if (q.type === 'mcq' && EXAM.shuffleOptions && Array.isArray(q.optionsHtml)) {
+            var tagged = q.optionsHtml.map(function(html, idx) {
+              return { html: html, raw: q.optionsRaw[idx], isCorrect: idx === q.correctIndex };
+            });
+            var mixed = shuffle(tagged);
+            q.optionsHtml = mixed.map(function(m) { return m.html; });
+            q.optionsRaw = mixed.map(function(m) { return m.raw; });
+            q.correctIndex = Math.max(0, mixed.findIndex(function(m) { return m.isCorrect; }));
+          }
+          q.displayNumber = flatQuestions.length + 1;
+          flatQuestions.push(q);
+        });
+      });
+
+      var userAnswers = {};
+      var submitted = false;
+      var durationLimit = (EXAM.durationMinutes || 0) > 0 ? EXAM.durationMinutes * 60 : 0;
+      var startTime = Date.now();
+      var timerHandle = null;
+
+      function fmtTime(sec) {
+        var s = Math.max(0, Math.floor(sec));
+        var m = Math.floor(s / 60);
+        var r = s % 60;
+        return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
+      }
+
+      function isQuestionAnswered(q) {
+        var ans = userAnswers[q.id];
+        if (q.type === 'mcq') return typeof ans === 'number';
+        if (q.type === 'short') return typeof ans === 'string' && ans.trim().length > 0;
+        if (q.type === 'group-tf') {
+          if (!ans || typeof ans !== 'object') return false;
+          return q.subQuestions.some(function(sq) { return ans[sq.id] === 'True' || ans[sq.id] === 'False'; });
+        }
+        return false;
+      }
+
+      function updateProgress() {
+        var done = flatQuestions.filter(isQuestionAnswered).length;
+        document.getElementById('progressLabel').textContent = done + '/' + flatQuestions.length;
+        document.getElementById('sidebarCount').textContent = 'Đã làm ' + done + '/' + flatQuestions.length;
+        flatQuestions.forEach(function(q) {
+          var pBtn = document.getElementById('pbtn_' + q.displayNumber);
+          if (!pBtn || submitted) return;
+          pBtn.className = 'p-btn mono' + (isQuestionAnswered(q) ? ' done' : '');
+        });
+      }
+
+      function buildQuestionEl(q) {
+        var card = document.createElement('article');
+        card.className = 'q-card';
+        card.id = 'qcard_' + q.displayNumber;
+
+        var header = document.createElement('div');
+        header.className = 'q-header';
+        var leftMeta = '<span class="q-num">Câu ' + q.displayNumber + '</span>';
+        var tags = [q.level ? ('Mức ' + q.level) : '', q.points + ' đ', q.chapterName || ''].filter(Boolean).join(' · ');
+        header.innerHTML = leftMeta + '<span id="qstatus_' + q.displayNumber + '" class="q-status">' + tags + '</span>';
+        card.appendChild(header);
+
+        var qTextEl = document.createElement('div');
+        qTextEl.className = 'q-text';
+        qTextEl.innerHTML = q.textHtml;
+        card.appendChild(qTextEl);
+
+        if (q.ownImageUrl) {
+          var fig = document.createElement('div');
+          fig.className = 'q-figure';
+          var img = document.createElement('img');
+          img.src = q.ownImageUrl;
+          img.alt = 'Hình minh họa câu ' + q.displayNumber;
+          fig.appendChild(img);
+          card.appendChild(fig);
+        }
+
+        if (q.type === 'mcq') {
+          var grid = document.createElement('div');
+          grid.className = 'options-grid';
+          q.optionsHtml.forEach(function(optHtml, optIdx) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'opt-btn';
+            btn.id = 'opt_' + q.id + '_' + optIdx;
+            btn.innerHTML = '<span class="opt-letter mono">' + (LETTERS[optIdx] || optIdx + 1) + '</span><span style="flex:1;">' + optHtml + '</span>';
+            btn.addEventListener('click', function() {
+              if (submitted) return;
+              userAnswers[q.id] = optIdx;
+              q.optionsHtml.forEach(function(_, i2) {
+                var el = document.getElementById('opt_' + q.id + '_' + i2);
+                if (el) el.classList.toggle('selected', i2 === optIdx);
+              });
+              updateProgress();
+            });
+            grid.appendChild(btn);
+          });
+          card.appendChild(grid);
+        } else if (q.type === 'group-tf') {
+          var list = document.createElement('div');
+          list.className = 'tf-list';
+          q.subQuestions.forEach(function(sq, sIdx) {
+            var row = document.createElement('div');
+            row.className = 'tf-row';
+            row.id = 'tfrow_' + sq.id;
+
+            var txt = document.createElement('div');
+            txt.className = 'tf-text';
+            txt.innerHTML = '<strong>' + (TF_LABELS[sIdx] || (sIdx + 1)) + ')</strong> ' + sq.textHtml;
+            row.appendChild(txt);
+
+            var actions = document.createElement('div');
+            actions.className = 'tf-actions';
+            ['True', 'False'].forEach(function(val) {
+              var b = document.createElement('button');
+              b.type = 'button';
+              b.className = 'tf-choice';
+              b.id = 'tfbtn_' + sq.id + '_' + val;
+              b.textContent = val === 'True' ? 'Đúng' : 'Sai';
+              b.addEventListener('click', function() {
+                if (submitted) return;
+                if (!userAnswers[q.id] || typeof userAnswers[q.id] !== 'object') userAnswers[q.id] = {};
+                userAnswers[q.id][sq.id] = val;
+                var bt = document.getElementById('tfbtn_' + sq.id + '_True');
+                var bf = document.getElementById('tfbtn_' + sq.id + '_False');
+                if (bt) bt.classList.toggle('active', val === 'True');
+                if (bf) bf.classList.toggle('active', val === 'False');
+                updateProgress();
+              });
+              actions.appendChild(b);
+            });
+            row.appendChild(actions);
+            list.appendChild(row);
+          });
+          card.appendChild(list);
+        } else {
+          var sBox = document.createElement('div');
+          sBox.className = 'short-box';
+          var inp = document.createElement('input');
+          inp.type = 'text';
+          inp.className = 'short-input';
+          inp.id = 'short_' + q.id;
+          inp.placeholder = 'Nhập đáp số (vd: 2.6 hoặc 36)';
+          inp.addEventListener('input', function() {
+            if (submitted) return;
+            userAnswers[q.id] = inp.value;
+            updateProgress();
+          });
+          var fb = document.createElement('span');
+          fb.id = 'shortfb_' + q.id;
+          fb.className = 'short-feedback';
+          sBox.appendChild(inp);
+          sBox.appendChild(fb);
+          card.appendChild(sBox);
+        }
+
+        if (q.solutionHtml) {
+          var sol = document.createElement('div');
+          sol.className = 'solution-box';
+          sol.id = 'sol_' + q.id;
+          sol.innerHTML = '<strong>Lời giải chi tiết:</strong><div style="margin-top:4px;">' + q.solutionHtml + '</div>';
+          card.appendChild(sol);
+        }
+
+        return card;
+      }
+
+      function renderExam() {
+        var root = document.getElementById('questionsRoot');
+        var pal = document.getElementById('paletteRoot');
+        root.innerHTML = '';
+        pal.innerHTML = '';
+
+        blocks.forEach(function(block) {
+          if (block.contextHtml || block.sharedImageUrl) {
+            var groupEl = document.createElement('section');
+            groupEl.className = 'context-group';
+
+            var head = document.createElement('div');
+            head.className = 'context-header';
+            var firstNum = block.questions[0].displayNumber;
+            var lastNum = block.questions[block.questions.length - 1].displayNumber;
+            var labelText = block.questions.length > 1
+              ? 'Dữ liệu dùng chung cho Câu ' + firstNum + ' – Câu ' + lastNum
+              : 'Dữ liệu đề bài (Câu ' + firstNum + ')';
+            var html = '<div class="context-label">' + labelText + '</div>';
+            if (block.contextHtml) {
+              html += '<div class="context-body">' + block.contextHtml + '</div>';
+            }
+            head.innerHTML = html;
+            if (block.sharedImageUrl) {
+              var fig = document.createElement('div');
+              fig.className = 'q-figure';
+              var img = document.createElement('img');
+              img.src = block.sharedImageUrl;
+              img.alt = labelText;
+              fig.appendChild(img);
+              head.appendChild(fig);
+            }
+            groupEl.appendChild(head);
+
+            var inner = document.createElement('div');
+            inner.className = 'context-questions';
+            block.questions.forEach(function(q) {
+              inner.appendChild(buildQuestionEl(q));
+            });
+            groupEl.appendChild(inner);
+            root.appendChild(groupEl);
+          } else {
+            block.questions.forEach(function(q) {
+              root.appendChild(buildQuestionEl(q));
+            });
+          }
+        });
+
+        flatQuestions.forEach(function(q) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'p-btn mono';
+          b.id = 'pbtn_' + q.displayNumber;
+          b.textContent = String(q.displayNumber);
+          b.addEventListener('click', function() {
+            var target = document.getElementById('qcard_' + q.displayNumber);
+            if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+          pal.appendChild(b);
+        });
+
+        updateProgress();
+        if (window.MathJax && window.MathJax.typesetPromise) {
+          window.MathJax.typesetPromise().catch(function() {});
+        }
+      }
+
+      function normalizeShort(val) {
+        return String(val || '').trim().replace(/,/g, '.').replace(/\s+/g, '').toLowerCase();
+      }
+
+      function isShortMatch(userVal, expectedVal) {
+        var u = normalizeShort(userVal);
+        var e = normalizeShort(expectedVal);
+        if (!u) return false;
+        if (u === e) return true;
+        var nu = parseFloat(u);
+        var ne = parseFloat(e);
+        if (!isNaN(nu) && !isNaN(ne) && String(nu) === u || !isNaN(nu) && !isNaN(ne)) {
+          if (/^-?\d+(?:\.\d+)?$/.test(u) && /^-?\d+(?:\.\d+)?$/.test(e)) {
+            return Math.abs(nu - ne) < 1e-6;
+          }
+        }
+        return false;
+      }
+
+      function gradeAndSubmit(force) {
+        if (submitted) return;
+        var answered = flatQuestions.filter(isQuestionAnswered).length;
+        if (!force && answered < flatQuestions.length) {
+          document.getElementById('confirmMsg').textContent =
+            'Bạn mới làm ' + answered + '/' + flatQuestions.length + ' câu. Bạn có chắc muốn nộp bài ngay?';
+          document.getElementById('confirmBar').classList.add('visible');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
+        document.getElementById('confirmBar').classList.remove('visible');
+        submitted = true;
+        if (timerHandle) clearInterval(timerHandle);
+
+        var totalScore = 0;
+        var maxScore = EXAM.maxScore || 10;
+        var correctQuestions = 0;
+        var answerDetails = [];
+
+        flatQuestions.forEach(function(q) {
+          var qCorrect = false;
+          var pBtn = document.getElementById('pbtn_' + q.displayNumber);
+          var stEl = document.getElementById('qstatus_' + q.displayNumber);
+          var solEl = document.getElementById('sol_' + q.id);
+          if (solEl) solEl.classList.add('visible');
+
+          if (q.type === 'mcq') {
+            var chosen = typeof userAnswers[q.id] === 'number' ? userAnswers[q.id] : -1;
+            qCorrect = chosen === q.correctIndex;
+            if (qCorrect) {
+              totalScore += q.points;
+              correctQuestions++;
+            }
+            q.optionsHtml.forEach(function(_, i) {
+              var ob = document.getElementById('opt_' + q.id + '_' + i);
+              if (!ob) return;
+              ob.disabled = true;
+              ob.classList.remove('selected');
+              if (i === q.correctIndex) ob.classList.add('correct');
+              else if (i === chosen) ob.classList.add('wrong');
+            });
+            if (stEl) {
+              stEl.textContent = qCorrect ? ('Đúng (+' + q.points + 'đ)') : 'Sai (0đ)';
+              stEl.className = 'q-status ' + (qCorrect ? 'ok' : 'bad');
+            }
+            answerDetails.push({
+              orderIndex: answerDetails.length,
+              questionText: 'Câu ' + q.displayNumber + ': ' + q.rawText,
+              options: q.optionsRaw,
+              selectedIndex: chosen,
+              correctIndex: q.correctIndex,
+              isCorrect: qCorrect,
+              explanation: q.rawSolution
+            });
+          } else if (q.type === 'group-tf') {
+            var tfMap = (userAnswers[q.id] && typeof userAnswers[q.id] === 'object') ? userAnswers[q.id] : {};
+            var rightSubs = 0;
+            q.subQuestions.forEach(function(sq, sIdx) {
+              var picked = tfMap[sq.id] || '';
+              var subOk = picked === sq.correctAnswer;
+              if (subOk) rightSubs++;
+              var row = document.getElementById('tfrow_' + sq.id);
+              if (row) row.classList.add(subOk ? 'ok' : 'bad');
+              ['True', 'False'].forEach(function(v) {
+                var btn = document.getElementById('tfbtn_' + sq.id + '_' + v);
+                if (!btn) return;
+                btn.disabled = true;
+                if (v === sq.correctAnswer) btn.classList.add('right-ans');
+              });
+              answerDetails.push({
+                orderIndex: answerDetails.length,
+                questionText: 'Câu ' + q.displayNumber + (TF_LABELS[sIdx] || '') + ': ' + sq.rawText,
+                options: ['Đúng', 'Sai'],
+                selectedIndex: picked === 'True' ? 0 : (picked === 'False' ? 1 : -1),
+                correctIndex: sq.correctAnswer === 'True' ? 0 : 1,
+                isCorrect: subOk,
+                explanation: sIdx === q.subQuestions.length - 1 ? q.rawSolution : ''
+              });
+            });
+            var earnedRatio = 0;
+            if (q.subQuestions.length === 4) {
+              earnedRatio = rightSubs === 1 ? 0.1 : rightSubs === 2 ? 0.25 : rightSubs === 3 ? 0.5 : rightSubs === 4 ? 1 : 0;
+            } else if (q.subQuestions.length > 0) {
+              earnedRatio = rightSubs / q.subQuestions.length;
+            }
+            var earned = Math.round(q.points * earnedRatio * 100) / 100;
+            totalScore += earned;
+            qCorrect = rightSubs === q.subQuestions.length;
+            if (qCorrect) correctQuestions++;
+            if (stEl) {
+              stEl.textContent = 'Đúng ' + rightSubs + '/' + q.subQuestions.length + ' ý (+' + earned + 'đ)';
+              stEl.className = 'q-status ' + (qCorrect ? 'ok' : 'bad');
+            }
+          } else {
+            var rawInput = document.getElementById('short_' + q.id);
+            var typed = rawInput ? rawInput.value.trim() : '';
+            if (rawInput) rawInput.disabled = true;
+            qCorrect = isShortMatch(typed, q.correctAnswer);
+            if (qCorrect) {
+              totalScore += q.points;
+              correctQuestions++;
+            }
+            var fbEl = document.getElementById('shortfb_' + q.id);
+            if (fbEl) {
+              fbEl.textContent = qCorrect
+                ? ('Chính xác (+' + q.points + 'đ)')
+                : ('Đáp án đúng: ' + q.correctAnswer);
+              fbEl.style.color = qCorrect ? 'var(--ok)' : 'var(--bad)';
+            }
+            if (stEl) {
+              stEl.textContent = qCorrect ? ('Đúng (+' + q.points + 'đ)') : 'Sai (0đ)';
+              stEl.className = 'q-status ' + (qCorrect ? 'ok' : 'bad');
+            }
+            answerDetails.push({
+              orderIndex: answerDetails.length,
+              questionText: 'Câu ' + q.displayNumber + ': ' + q.rawText,
+              options: ['Bài làm: ' + (typed || '(bỏ trống)'), 'Đáp án chuẩn: ' + q.correctAnswer],
+              selectedIndex: qCorrect ? 1 : 0,
+              correctIndex: 1,
+              isCorrect: qCorrect,
+              explanation: q.rawSolution
+            });
+          }
+
+          if (pBtn) {
+            pBtn.className = 'p-btn mono ' + (qCorrect ? 'ok' : 'bad');
+          }
+        });
+
+        totalScore = Math.round(totalScore * 100) / 100;
+        var pct = maxScore > 0 ? Math.round((totalScore / maxScore) * 1000) / 10 : 0;
+
+        document.getElementById('scoreText').textContent = totalScore + ' / ' + maxScore + ' điểm';
+        document.getElementById('correctText').textContent =
+          'Đúng hoàn toàn ' + correctQuestions + ' / ' + flatQuestions.length + ' câu (' + pct + '%)';
+        document.getElementById('resultScreen').classList.add('visible');
+        document.getElementById('topSubmitBtn').style.display = 'none';
+        document.getElementById('sideSubmitBtn').style.display = 'none';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+
+        if (window.MathJax && window.MathJax.typesetPromise) {
+          window.MathJax.typesetPromise().catch(function() {});
+        }
+
+        if (typeof window.EduSyncSubmitScore === 'function') {
+          window.EduSyncSubmitScore(totalScore, maxScore, correctQuestions, flatQuestions.length, answerDetails);
+        } else if (window.parent && window.parent !== window) {
+          window.parent.postMessage({
+            type: 'QUIZ_RESULT',
+            score: totalScore,
+            maxScore: maxScore,
+            correctCount: correctQuestions,
+            totalQuestions: flatQuestions.length,
+            answerDetails: answerDetails
+          }, '*');
+        }
+      }
+
+      document.getElementById('topSubmitBtn').addEventListener('click', function() { gradeAndSubmit(false); });
+      document.getElementById('sideSubmitBtn').addEventListener('click', function() { gradeAndSubmit(false); });
+      document.getElementById('confirmYesBtn').addEventListener('click', function() { gradeAndSubmit(true); });
+      document.getElementById('confirmCancelBtn').addEventListener('click', function() {
+        document.getElementById('confirmBar').classList.remove('visible');
+      });
+
+      function tickTimer() {
+        if (submitted) return;
+        var elapsed = Math.floor((Date.now() - startTime) / 1000);
+        var box = document.getElementById('timerBox');
+        if (durationLimit > 0) {
+          var rem = Math.max(0, durationLimit - elapsed);
+          box.textContent = fmtTime(rem);
+          box.classList.toggle('urgent', rem <= 60);
+          if (rem <= 0) gradeAndSubmit(true);
+        } else {
+          box.textContent = fmtTime(elapsed);
+        }
+      }
+
+      renderExam();
+      tickTimer();
+      timerHandle = setInterval(tickTimer, 1000);
+    })();
+  </script>
+</body>
+</html>
