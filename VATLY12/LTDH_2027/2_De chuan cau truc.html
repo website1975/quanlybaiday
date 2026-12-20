@@ -1,0 +1,1354 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>đề luyện thi số 2</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true
+      },
+      options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre'] }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --accent-soft: #eff6ff;
+      --ok: #047857;
+      --ok-bg: #ecfdf5;
+      --ok-border: #6ee7b7;
+      --bad: #dc2626;
+      --bad-bg: #fef2f2;
+      --bad-border: #fca5a5;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace; font-variant-numeric: tabular-nums; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .exam-title { font-size: 16px; font-weight: 700; margin: 0; color: var(--text); }
+    .exam-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .topbar-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .timer-box {
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: #f1f5f9;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .timer-box.urgent {
+      background: var(--bad-bg);
+      color: var(--bad);
+      border: 1px solid var(--bad-border);
+    }
+    .btn {
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-secondary { background: #fff; border-color: #cbd5e1; color: #334155; }
+    .btn-secondary:hover { background: #f8fafc; }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 280px;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      .container { grid-template-columns: 1fr; }
+    }
+    .main-col { display: flex; flex-direction: column; gap: 18px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .result-card {
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-border);
+      border-radius: 12px;
+      padding: 20px;
+      display: none;
+    }
+    .result-card.visible { display: block; }
+    .result-score { font-size: 26px; font-weight: 700; color: var(--ok); margin: 4px 0; }
+    .result-sub { font-size: 13px; color: #065f46; }
+    .confirm-bar {
+      display: none;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 4px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: #92400e;
+    }
+    .confirm-bar.visible { display: flex; }
+    .context-group {
+      background: var(--surface);
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .context-header {
+      background: #f1f5f9;
+      border-bottom: 1px solid var(--border);
+      padding: 16px 20px;
+    }
+    .context-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    .context-body { font-size: 14px; color: #1e293b; }
+    .context-questions {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      background: #f8fafc;
+    }
+    .q-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      scroll-margin-top: 84px;
+    }
+    .q-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .q-num { font-size: 14px; font-weight: 700; color: var(--text); }
+    .q-status { font-weight: 600; }
+    .q-status.ok { color: var(--ok); }
+    .q-status.bad { color: var(--bad); }
+    .q-text { font-size: 15px; font-weight: 500; color: var(--text); margin-bottom: 14px; }
+    .q-figure {
+      margin: 12px 0;
+      text-align: center;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+    }
+    .q-figure img { max-width: 100%; max-height: 360px; height: auto; border-radius: 4px; }
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 640px) {
+      .options-grid { grid-template-columns: 1fr; }
+    }
+    .opt-btn {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      text-align: left;
+      padding: 11px 13px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      font-family: inherit;
+      font-size: 14px;
+      color: #1e293b;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: #94a3b8; background: #f8fafc; }
+    .opt-btn.selected { border-color: var(--accent); background: var(--accent-soft); color: #1e3a8a; font-weight: 500; }
+    .opt-btn.correct { border-color: var(--ok-border); background: var(--ok-bg); color: #064e3b; font-weight: 600; }
+    .opt-btn.wrong { border-color: var(--bad-border); background: var(--bad-bg); color: #7f1d1d; }
+    .opt-letter {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .opt-btn.selected .opt-letter { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .tf-list { display: flex; flex-direction: column; gap: 10px; }
+    .tf-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+    }
+    .tf-row.ok { border-color: var(--ok-border); background: var(--ok-bg); }
+    .tf-row.bad { border-color: var(--bad-border); background: var(--bad-bg); }
+    .tf-text { font-size: 14px; flex: 1; }
+    .tf-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .tf-choice {
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tf-choice.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .tf-choice.right-ans { border-color: var(--ok); color: var(--ok); }
+    .short-box { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .short-input {
+      width: 240px;
+      max-width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+    }
+    .short-input:focus { outline: 2px solid var(--accent); border-color: var(--accent); }
+    .short-feedback { font-size: 13px; font-weight: 600; }
+    .solution-box {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      font-size: 13px;
+      color: #334155;
+    }
+    .solution-box.visible { display: block; }
+    .sidebar {
+      position: sticky;
+      top: 76px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .palette-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+      margin: 12px 0 16px;
+    }
+    .p-btn {
+      height: 34px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      cursor: pointer;
+    }
+    .p-btn.done { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .p-btn.ok { background: var(--ok); color: #fff; border-color: var(--ok); }
+    .p-btn.bad { background: var(--bad); color: #fff; border-color: var(--bad); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <h1 class="exam-title">đề luyện thi số 2</h1>
+        <div class="exam-meta">Vật lý · Khối 12 · ltđh 2027 · 28 câu · Thang 10 điểm</div>
+      </div>
+      <div class="topbar-actions">
+        <span id="progressLabel" class="exam-meta mono">0/28</span>
+        <div id="timerBox" class="timer-box mono">00:00</div>
+        <button id="topSubmitBtn" type="button" class="btn btn-primary">Nộp bài</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <main class="main-col">
+      <div id="confirmBar" class="confirm-bar">
+        <span id="confirmMsg">Bạn vẫn còn câu chưa trả lời. Xác nhận nộp bài ngay?</span>
+        <div style="display:flex;gap:8px;">
+          <button id="confirmCancelBtn" type="button" class="btn btn-secondary">Làm tiếp</button>
+          <button id="confirmYesBtn" type="button" class="btn btn-primary">Xác nhận nộp</button>
+        </div>
+      </div>
+
+      <section id="resultScreen" class="result-card">
+        <div style="font-size:12px;font-weight:700;color:#047857;">KẾT QUẢ BÀI LÀM</div>
+        <div id="scoreText" class="result-score mono">0 / 10</div>
+        <div id="correctText" class="result-sub mono">0 / 28</div>
+        <div id="explanationsSection" class="result-sub" style="margin-top:6px;">
+          Xem lại từng câu và lời giải chi tiết ở bên dưới.
+        </div>
+      </section>
+
+      <div id="questionsRoot" class="main-col"></div>
+    </main>
+
+    <aside class="sidebar">
+      <div style="font-size:14px;font-weight:700;">Bảng câu hỏi</div>
+      <div id="sidebarCount" class="exam-meta mono">Đã làm 0/28</div>
+      <div id="paletteRoot" class="palette-grid"></div>
+      <button id="sideSubmitBtn" type="button" class="btn btn-primary" style="width:100%;">Nộp bài &amp; Chấm điểm</button>
+    </aside>
+  </div>
+
+  <script type="application/json" id="edusync-exam-json">{
+  "id": "56b20f12-638f-462d-8440-3360a413477d",
+  "title": "đề luyện thi số 2",
+  "subject": "Vật lý",
+  "grade": "12",
+  "type": "test",
+  "category": "ltđh 2027",
+  "durationMinutes": 50,
+  "shuffleQuestions": false,
+  "shuffleOptions": false,
+  "questionCount": 28,
+  "questions": [
+    {
+      "id": "f713ff9d-ddd2-41d4-a481-35cfee438ea4",
+      "index": 1,
+      "type": "mcq",
+      "level": "B",
+      "text": "Cho các chất sau: Thủy tinh, Muối ăn ($\\text{NaCl}$), Nhựa đường, Thạch anh. Hãy xếp đúng các chất này vào hai nhóm chất rắn kết tinh và chất rắn vô định hình:",
+      "options": [
+        "Chất rắn kết tinh: Muối ăn, Thạch anh; Chất rắn vô định hình: Thủy tinh, Nhựa đường.",
+        "Chất rắn kết tinh: Thủy tinh, Nhựa đường; Chất rắn vô định hình: Muối ăn, Thạch anh.",
+        "Chất rắn kết tinh: Muối ăn, Thủy tinh; Chất rắn vô định hình: Thạch anh, Nhựa đường.",
+        "Chất rắn kết tinh: Nhựa đường, Thạch anh; Chất rắn vô định hình: Muối ăn, Thủy tinh."
+      ],
+      "correctAnswer": "Chất rắn kết tinh: Muối ăn, Thạch anh; Chất rắn vô định hình: Thủy tinh, Nhựa đường.",
+      "solution": "Hầu hết các kim loại, muối ăn, thạch anh... có cấu trúc mạng tinh thể nên là <strong>chất rắn kết tinh</strong>. Thủy tinh, nhựa đường, chất dẻo... không có mạng tinh thể nên là <strong>chất rắn vô định hình</strong>.",
+      "points": 0.25,
+      "chapterName": "Chương 1: Vật lí nhiệt"
+    },
+    {
+      "id": "59ede8e6-dc26-4d80-987b-586b03df18c9",
+      "index": 2,
+      "type": "mcq",
+      "level": "B",
+      "text": "Công thức nào sau đây là của tốc độ toàn phương trung bình $v_{rms}$ (tốc độ căn quân phương) của phân tử chất khí:",
+      "options": [
+        "$v_{rms} = \\sqrt{\\frac{3RT}{2M}}$",
+        "$v_{rms} = \\sqrt{\\frac{3RT}{M}}$",
+        "$v_{rms} = \\sqrt{\\frac{2RT}{M}}$",
+        "$v_{rms} = \\sqrt{\\frac{8RT}{\\pi M}}$"
+      ],
+      "correctAnswer": "$v_{rms} = \\sqrt{\\frac{3RT}{M}}$",
+      "solution": "Tốc độ căn quân phương được tính theo công thức chuẩn $v_{rms} = \\sqrt{\\frac{3RT}{M}}$.",
+      "points": 0.25,
+      "chapterName": "Chương 1: Vật lí nhiệt"
+    },
+    {
+      "id": "ea877025-8669-4f46-97ba-95a82d12cc4a",
+      "index": 3,
+      "type": "mcq",
+      "level": "B",
+      "text": "Điền vào chỗ trống: “Khối lượng của một hạt nhân bất kì ... tổng khối lượng của các nucleon riêng lẻ cấu tạo thành hạt nhân đó”.",
+      "options": [
+        "luôn lớn hơn",
+        "luôn bằng",
+        "luôn nhỏ hơn",
+        "có lúc lớn hơn, có lúc nhỏ hơn"
+      ],
+      "correctAnswer": "luôn nhỏ hơn",
+      "solution": "Do có độ hụt khối $\\Delta m > 0$, khối lượng hạt nhân luôn nhỏ hơn tổng khối lượng các nucleon tạo nên nó.",
+      "points": 0.25,
+      "chapterName": "Chương 1: Vật lí nhiệt"
+    },
+    {
+      "id": "017018c2-df47-4b80-9d3b-aa9e2d38e748",
+      "index": 4,
+      "type": "mcq",
+      "level": "B",
+      "text": "Quá trình biến đổi trạng thái của một lượng khí xác định trong đó áp suất được giữ không đổi gọi là:",
+      "options": [
+        "Quá trình đẳng áp.",
+        "Quá trình đẳng tích.",
+        "Quá trình đẳng nhiệt.",
+        "Quá trình đoạn nhiệt."
+      ],
+      "correctAnswer": "Quá trình đẳng áp.",
+      "solution": "Quá trình giữ áp suất không đổi gọi là quá trình đẳng áp.",
+      "points": 0.25,
+      "chapterName": "Chương 2: Khí lí tưởng"
+    },
+    {
+      "id": "e9da99bb-15c9-423d-a39a-c5af3a2d4e58",
+      "index": 5,
+      "type": "mcq",
+      "level": "B",
+      "text": "Trong hệ trục tọa độ $(p, T)$ đường biểu diễn nào sau đây là đường đẳng tích?",
+      "options": [
+        "đường hypebol.",
+        "đường thẳng kéo dài đi qua gốc tọa độ.",
+        "đường thẳng không đi qua gốc tọa độ.",
+        "đường thẳng cắt trục p tại điểm $p = p_0$."
+      ],
+      "correctAnswer": "đường thẳng kéo dài đi qua gốc tọa độ.",
+      "solution": "Trong hệ $(p, T)$, đường đẳng tích là đường thẳng có đường kéo dài đi qua gốc tọa độ.",
+      "points": 0.25,
+      "chapterName": "Chương 2: Khí lí tưởng"
+    },
+    {
+      "id": "2dbcc6a5-d3d9-472d-b6a5-089bb074a929",
+      "index": 6,
+      "type": "mcq",
+      "level": "B",
+      "text": "Quá trình đẳng áp là quá trình biến đổi trạng thái của một lượng khí trong đó yếu tố nào sau đây được giữ không đổi?",
+      "options": [
+        "Thể tích",
+        "Nhiệt độ",
+        "Áp suất",
+        "Nội năng"
+      ],
+      "correctAnswer": "Áp suất",
+      "solution": "Đẳng áp nghĩa là áp suất (pressure) không đổi. Trong quá trình đẳng áp, thể tích và nhiệt độ của khí có thể thay đổi, nhưng áp suất của hệ được giữ không đổi.",
+      "points": 0.25,
+      "chapterName": "Chương 2: Khí lí tưởng"
+    },
+    {
+      "id": "f263f0f2-8c5d-4dfa-8ff9-1a4f126b3f13",
+      "index": 7,
+      "type": "mcq",
+      "level": "B",
+      "text": "Trong các bếp từ gia đình, đáy nồi làm bằng vật liệu nhiễm từ bị nóng lên nhanh chóng khi đặt trên mặt bếp có dòng điện xoay chiều chạy qua cuộn dây bên trong. Hiện tượng vật lý chính làm xuất hiện dòng điện cảm ứng Fu-cô gây phát nhiệt ở đáy nồi là",
+      "options": [
+        "hiện tượng cảm ứng điện từ.",
+        "hiện tượng bức xạ nhiệt.",
+        "hiện tượng nhiễm điện do cọ xát.",
+        "hiện tượng quang điện ngoài."
+      ],
+      "correctAnswer": "hiện tượng cảm ứng điện từ.",
+      "solution": "Dòng điện Fu-cô sinh ra trong khối kim loại đáy nồi do từ thông biến thiên qua nó, đây là ứng dụng của hiện tượng cảm ứng điện từ.",
+      "points": 0.25,
+      "chapterName": "Chương 3: Từ trường"
+    },
+    {
+      "id": "6051b580-c6be-4b01-83c4-dc560fa2e032",
+      "index": 8,
+      "type": "mcq",
+      "level": "B",
+      "text": "Dây đàn của đàn ghi ta điện bắt buộc phải làm bằng vật liệu gì để thiết bị cảm ứng hoạt động được?",
+      "options": [
+        "Dây nhựa nilon.",
+        "Dây tơ tằm.",
+        "Dây thép.",
+        "Dây đồng nguyên chất."
+      ],
+      "correctAnswer": "Dây thép.",
+      "solution": "Vì dây đàn ghi ta điện phải làm bằng thép nên đoạn dây đàn nằm sát ngay bên trên nam châm của cuộn dây cảm ứng mới bị từ hóa và trở thành một nam châm.",
+      "points": 0.25,
+      "chapterName": "Chương 3: Từ trường"
+    },
+    {
+      "id": "58756873-9374-4537-b1f7-f249f89294c7",
+      "index": 9,
+      "type": "mcq",
+      "level": "B",
+      "text": "Lực từ tác dụng lên một đoạn dây dẫn thẳng mang dòng điện không đổi đặt trong từ trường đều có hướng",
+      "options": [
+        "trùng với hướng của cảm ứng từ.",
+        "trùng với hướng của dòng điện trong dây dẫn.",
+        "vuông góc với mặt phẳng chứa đoạn dây dẫn và đường sức từ.",
+        "nằm trong mặt phẳng chứa đoạn dây dẫn và đường sức từ."
+      ],
+      "correctAnswer": "vuông góc với mặt phẳng chứa đoạn dây dẫn và đường sức từ.",
+      "solution": "Lực từ F vuông góc với cả đoạn dây dẫn (dòng điện I) và vectơ cảm ứng từ B, tức là vuông góc với mặt phẳng (I, B).",
+      "points": 0.25,
+      "chapterName": "Chương 3: Từ trường"
+    },
+    {
+      "id": "3f06da1b-06c8-464e-9950-4ebbd5735acc",
+      "index": 10,
+      "type": "mcq",
+      "level": "B",
+      "text": "Điểm chung của chất ở thể rắn, thể lỏng và thể khí là các phân tử",
+      "options": [
+        "liên kết chặt chẽ với nhau.",
+        "chuyển động tự do.",
+        "chuyển động hỗn loạn không ngừng.",
+        "không tương tác với nhau."
+      ],
+      "correctAnswer": "chuyển động hỗn loạn không ngừng.",
+      "solution": "- Theo thuyết động học phân tử, các phân tử cấu tạo nên mọi chất luôn chuyển động hỗn loạn không ngừng.\n- Chọn đáp án: chuyển động hỗn loạn không ngừng.",
+      "points": 0.25,
+      "chapterName": "Chương 4: Hạt nhân nguyên tử"
+    },
+    {
+      "id": "14a24723-e6b0-4efd-abdb-0f767b02a460",
+      "index": 11,
+      "type": "mcq",
+      "level": "B",
+      "text": "Phản ứng tổng hợp hạt nhân (nhiệt hạch) là gì?",
+      "options": [
+        "Là phản ứng hạt nhân trong đó hai hay nhiều hạt nhân nhẹ tổng hợp lại thành một hạt nhân nặng hơn.",
+        "Là quá trình bẻ gãy hạt nhân Uranium thành hai mảnh nhỏ hơn.",
+        "Là phản ứng thu năng lượng diễn ra ở nhiệt độ phòng.",
+        "Là quá trình phân rã hạt nhân kèm theo phát xạ tia gamma."
+      ],
+      "correctAnswer": "Là phản ứng hạt nhân trong đó hai hay nhiều hạt nhân nhẹ tổng hợp lại thành một hạt nhân nặng hơn.",
+      "solution": "Phản ứng tổng hợp hạt nhân là phản ứng trong đó hai hay nhiều hạt nhân nhẹ tổng hợp thành hạt nhân nặng hơn.",
+      "points": 0.25,
+      "chapterName": "Chương 4: Hạt nhân nguyên tử"
+    },
+    {
+      "id": "e916c6bd-43ae-438c-a3f1-77a988b2dc19",
+      "index": 12,
+      "type": "mcq",
+      "level": "B",
+      "text": "Phóng xạ là quá trình hạt nhân không bền vững:",
+      "options": [
+        "phóng ra các hạt $\\alpha, \\beta^-, \\beta^+$ khi bị bắn phá bằng các hạt nhân khác bền vững hơn.",
+        "tự phát ra các hạt $\\alpha, \\beta^-, \\beta^+$ mà không xảy ra biến đổi hạt nhân.",
+        "tự phát ra các hạt $\\alpha, \\beta^-, \\beta^+$ và biến đổi thành hạt nhân khác bền vững hơn.",
+        "phát ra các bức xạ điện từ khi bị bắn phá bằng các hạt electron."
+      ],
+      "correctAnswer": "tự phát ra các hạt $\\alpha, \\beta^-, \\beta^+$ và biến đổi thành hạt nhân khác bền vững hơn.",
+      "solution": "Phóng xạ là quá trình phân rã tự phát của hạt nhân không bền vững biến đổi thành hạt nhân khác.",
+      "points": 0.25,
+      "chapterName": "Chương 4: Hạt nhân nguyên tử"
+    },
+    {
+      "id": "46dd6a54-93da-42d2-978c-27cb199c343d",
+      "index": 13,
+      "type": "mcq",
+      "level": "H",
+      "text": "Khi nói về sự khác biệt cơ bản giữa sự bay hơi và sự sôi của chất lỏng, phát biểu nào sau đây là chính xác?",
+      "options": [
+        "Sự bay hơi chỉ diễn ra trong lòng chất lỏng, sự sôi chỉ diễn ra ở bề mặt.",
+        "Sự bay hơi cần cung cấp nhiệt lượng, sự sôi tỏa nhiệt lượng ra ngoài.",
+        "Sự bay hơi diễn ra ở mọi nhiệt độ, sự sôi chỉ diễn ra ở nhiệt độ sôi.",
+        "Sự bay hơi chỉ xảy ra ở nhiệt độ cao, sự sôi xảy ra ở nhiệt độ thấp."
+      ],
+      "correctAnswer": "Sự bay hơi diễn ra ở mọi nhiệt độ, sự sôi chỉ diễn ra ở nhiệt độ sôi.",
+      "solution": "Sự bay hơi xảy ra ở mọi nhiệt độ và chỉ trên bề mặt chất lỏng. Sự sôi chỉ xảy ra ở nhiệt độ sôi nhất định và xảy ra cả ở bề mặt lẫn trong lòng chất lỏng.",
+      "points": 0.25,
+      "chapterName": "Chương 1: Vật lí nhiệt"
+    },
+    {
+      "id": "9c4b5b9d-a0ff-4154-badc-4bacb55e6b4b",
+      "index": 14,
+      "type": "mcq",
+      "level": "H",
+      "text": "Hạn chế hoặc nhược điểm chính của phương pháp bảo quản nông sản thực phẩm bằng công nghệ chiếu xạ phóng xạ là gì?",
+      "options": [
+        "Làm thực phẩm bị nhiễm phóng xạ nặng và không thể ăn được",
+        "Có thể làm thay đổi màu sắc, hương vị thực phẩm và chi phí giá thành cao",
+        "Làm giảm thời gian bảo quản của trái cây tươi",
+        "Bắt buộc phải bảo quản ở nhiệt độ dưới $0^\\circ$ C"
+      ],
+      "correctAnswer": "Có thể làm thay đổi màu sắc, hương vị thực phẩm và chi phí giá thành cao",
+      "solution": "Nhược điểm của phương pháp chiếu xạ là biến đổi mùi vị, màu sắc ở một số loại thực phẩm và đòi hỏi chi phí đầu tư cao.",
+      "points": 0.25,
+      "chapterName": "Chương 1: Vật lí nhiệt"
+    },
+    {
+      "id": "f32541dd-6903-443d-8f63-2ffe97019a09",
+      "index": 15,
+      "type": "mcq",
+      "level": "H",
+      "text": "Một lượng khí lí tưởng bị nén đẳng nhiệt từ thể tích $8$ lít xuống còn $2$ lít. Nếu áp suất ban đầu là $1$ atm thì áp suất sau khi nén là bao nhiêu?",
+      "options": [
+        "$0.25$ atm",
+        "$2$ atm",
+        "$4$ atm",
+        "$8$ atm"
+      ],
+      "correctAnswer": "$4$ atm",
+      "solution": "Quá trình đẳng nhiệt, áp dụng định luật Boyle-Mariotte: $p_1V_1 = p_2V_2$.$p_1 = 1$ atm, $V_1 = 8$ lít, $V_2 = 2$ lít.$p_2 = \\frac{p_1V_1}{V_2} = \\frac{1 { atm} \\times 8 { lít}}{2 { lít}} = 4$ atm.",
+      "points": 0.25,
+      "chapterName": "Chương 2: Khí lí tưởng"
+    },
+    {
+      "id": "49746aac-b6a2-4bdd-a7b9-e654b9293539",
+      "index": 16,
+      "type": "mcq",
+      "level": "H",
+      "text": "Một khối khí lý tưởng được đun nóng đẳng áp từ $27^\\circ C$ lên $127^\\circ C$. Thể tích khối khí thay đổi thế nào?",
+      "options": [
+        "Tăng lên 2 lần",
+        "Tăng lên 4/3 lần",
+        "Giảm còn 3/4 lần",
+        "Không đổi"
+      ],
+      "correctAnswer": "Tăng lên 4/3 lần",
+      "solution": "Đổi sang độ Kelvin: $T_1 = 300 \\text{K}$, $T_2 = 400 \\text{K}$. Theo $V_1/T_1 = V_2/T_2$, ta có $V_2 = (400/300)V_1 = 4/3 V_1$. Vậy thể tích tăng lên 4/3 lần.",
+      "points": 0.25,
+      "chapterName": "Chương 2: Khí lí tưởng"
+    },
+    {
+      "id": "c75fba46-f9e6-4cbe-b803-ba79332f538f",
+      "index": 17,
+      "type": "mcq",
+      "level": "H",
+      "text": "Từ thông gửi qua mặt giới hạn của một khung dây đặt trong từ trường có giá trị biến thiên theo thời gian được cho bởi đồ thị hình bên dưới. Đồ thị nào dưới đây biểu diễn đúng sự biến thiên của suất điện động cảm ứng xuất hiện trong khung dây theo thời gian?<br>\n<img src=\"https://buelyuxsztnhrwinrldp.supabase.co/storage/v1/object/public/quiz-images/fdb80705-f28a-4b24-aa58-e2de04acaf1f.png\" alt=\"Hình minh họa\" style=\"max-height: 260px; max-width: 100%; display: block; margin: 10px auto; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);\" />",
+      "options": [
+        "Hình 3.",
+        "Hình 1.",
+        "Hình 2.",
+        "Hình 4."
+      ],
+      "correctAnswer": "Hình 1.",
+      "solution": "Suất điện động cảm ứng $e = -\\frac{\\Delta\\Phi}{\\Delta t}$. Từ $t = 0$ đến $t = 0{,}1\\text{ s}$, $\\Phi$ tăng đều từ $0$ đến $0{,}3\\text{ Wb}$ $\\Rightarrow e = -\\frac{0{,}3 - 0}{0{,}1} = -3\\text{ V}$. Do đó đồ thị phù hợp là Hình 1.",
+      "points": 0.25,
+      "imageUrl": "https://i.ibb.co/1GRP1QZy/quiz-img-p1-601409.png",
+      "chapterName": "Chương 3: Từ trường"
+    },
+    {
+      "id": "97475a67-2a4a-4919-9efe-99d1521c941c",
+      "index": 18,
+      "type": "mcq",
+      "level": "H",
+      "text": "Ba chùm tia phóng xạ $X, Y, Z$ cùng đi vào vùng không gian chứa một tấm giấy mỏng, một tấm nhôm dày $5$ mm và một khối chì dày $10$ cm. Biết tia $X$ bị dừng lại ngay bởi tấm giấy; tia $Y$ xuyên qua giấy nhưng bị chặn lại bởi tấm nhôm; tia $Z$ xuyên qua cả giấy và nhôm nhưng bị giảm cường độ mạnh bởi khối chì. $X, Y, Z$ lần lượt là các tia phóng xạ nào?",
+      "options": [
+        "Tia $\\alpha$, tia $\\beta$, tia $\\gamma$.",
+        "Tia $\\beta$, tia $\\alpha$, tia $\\gamma$.",
+        "Tia $\\gamma$, tia $\\beta$, tia $\\alpha$.",
+        "Tia $\\alpha$, tia $\\gamma$, tia $\\beta$."
+      ],
+      "correctAnswer": "Tia $\\alpha$, tia $\\beta$, tia $\\gamma$.",
+      "solution": "Tia $\\alpha$ bị chặn bởi tờ giấy ($X$), tia $\\beta$ bị chặn bởi tấm nhôm ($Y$), tia $\\gamma$ có khả năng đâm xuyên mạnh nhất chỉ bị giảm cường độ bởi khối chì dày ($Z$).",
+      "points": 0.25,
+      "chapterName": "Chương 4: Hạt nhân nguyên tử"
+    },
+    {
+      "id": "6c71890c-4305-42aa-bc98-56857a06f403",
+      "index": 19,
+      "type": "group-tf",
+      "level": "H",
+      "text": "Đặt ống nghiệm đựng bột băng phiến vào bình nước. Trong ống nghiệm có nhiệt kế. Dùng đèn cồn đun nóng bình đựng nước. Trong thời gian bị đun, bột băng phiến đang nóng chảy thì:",
+      "subQuestions": [
+        {
+          "id": "ad39d047-d6ff-49d2-a795-532342b79dda",
+          "text": "Nhiệt độ của băng phiến tăng.",
+          "level": "B",
+          "correctAnswer": "False"
+        },
+        {
+          "id": "66cc61a4-6cf7-40db-acc2-c7cf3cb8389f",
+          "text": "Động năng trung bình của các phân tử băng phiến tăng.",
+          "level": "H",
+          "correctAnswer": "False"
+        },
+        {
+          "id": "763e6618-e48f-48f3-9b5f-1b0398cd1cab",
+          "text": "Thế năng của các phân tử băng phiến thay đổi.",
+          "level": "B",
+          "correctAnswer": "True"
+        },
+        {
+          "id": "e9ec6905-7974-4de3-8bc6-4c2446d33219",
+          "text": "Nội năng của bột băng phiến tăng.",
+          "level": "H",
+          "correctAnswer": "True"
+        }
+      ],
+      "solution": "Trong suốt quá trình nóng chảy:<br>\n- Nhiệt độ không đổi $\\Rightarrow$ Động năng trung bình không đổi (a, b Sai).\n- Nhiệt lượng cung cấp làm phá vỡ liên kết tinh thể $\\Rightarrow$ Thế năng phân tử và nội năng tăng (c, d Đúng).",
+      "points": 1,
+      "chapterName": "Chương 1: Vật lí nhiệt"
+    },
+    {
+      "id": "8ed34388-e81c-4621-ba64-fd0104e86c26",
+      "index": 20,
+      "type": "group-tf",
+      "level": "H",
+      "text": "Một nhóm học sinh sử dụng các dụng cụ gồm: bình chứa khí lí tưởng có thể tích 5 lít được gắn với áp kế; nhiệt kế; bình nước để đặt bình chứa khí chìm hoàn toàn trong nước và bếp nhiệt để làm nóng nước. Tiến hành thí nghiệm để tìm hiểu về mối liên hệ giữa áp suất và nhiệt độ của một lượng khí lí tưởng xác định trong bình theo trình tự các bước như sau: (1) Kiểm tra, lắp đặt các dụng cụ theo sơ đồ hình vẽ; (2) Bật bếp nhiệt và làm tăng nhiệt thật chậm để nước truyền nhiệt đồng đều cho khí trong bình; (3) Ghi giá trị nhiệt độ của nhiệt kế và giá trị áp suất của áp kế từ lúc mới truyền nhiệt cho khí và ở các thời điểm sau đó vào bảng số liệu; (4) Tắt bếp, để nguội dụng cụ, vệ sinh và cất dụng cụ thực hành.",
+      "subQuestions": [
+        {
+          "id": "8b570167-8fb8-48e3-a15e-14e25356f371",
+          "text": "Áp kế được gắn với ống dẫn nhỏ tới bình khí trong bước (1) để đo áp suất của khí trong bình.",
+          "level": "B",
+          "correctAnswer": "True"
+        },
+        {
+          "id": "edf9e7e7-6633-42df-ac04-95c889e70987",
+          "text": "Nhiệt độ của khí trong bình luôn bằng với số chỉ của nhiệt kế, không phụ thuộc vào trạng thái phần bình khí chìm trong nước và cách cấp nhiệt trong bước (2).",
+          "level": "H",
+          "correctAnswer": "False"
+        },
+        {
+          "id": "0961e951-e5eb-4943-8799-890dbf6d0fe2",
+          "text": "Kết quả thu được ở bảng 1, bỏ qua sự giãn nở của bình thì lượng khí đã dùng là 0,42 mol.",
+          "level": "VD",
+          "correctAnswer": "True"
+        },
+        {
+          "id": "81e3055d-bec1-40ab-8f7b-f517b6c12c7d",
+          "text": "Kết quả thí nghiệm chứng minh được định luật: Với một lượng khí xác định, khi giữ ở thể tích không đổi thì áp suất tỉ lệ thuận với nhiệt độ tuyệt đối.",
+          "level": "H",
+          "correctAnswer": "False"
+        }
+      ],
+      "solution": "a) ĐÚNG: Áp kế đo áp suất khí kín.<br>\nb) SAI: Nhiệt độ khí chỉ bằng nhiệt độ nước khi đun thật chậm và chìm hoàn toàn.<br>\nc) Đúng : $(\\dfrac{pV}{T})_{tb}=\\frac{\\frac{p_1V}{T_1}+\\frac{p_1V}{T_1}+..}{5}=n.R\\to n = 0,42 mol $<br>\nd) Sai , thí nghiệm kiểm chứng Định luật",
+      "points": 1,
+      "imageUrl": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADb/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCADOAjEDASIAAhEBAxEB/8QAHAAAAgIDAQEAAAAAAAAAAAAAAAYFBwIDBAEI/8QAXhAAAQMCAgMHDAwKBggHAQEAAQIDBAAFBhESITETFhdBUZXTBxQiNlNUYXWRk7PUFTI1VXF0gZKhsdHSIyY0UlZyc5SytAgkJTNCYkNFRmSCg6LCJzdEY2WEwaPh/8QAHAEBAAIDAQEBAAAAAAAAAAAAAAECAwQGBQgH/8QAOBEBAAEBBAYIBQMEAwEAAAAAAAECAxEToQQSFVFS0SExMjNBU4GScbGywfAFFEIiI2JyJTQ1Yf/aAAwDAQACEQMRAD8AvHBOFMOycGWB+RYLS687b461uLhtqUtRbSSSSMySeOuVjBFnuV3vQEaJEZjSkstNMW2GUhO4NLOtbKiTpLVx0y4B7RcOeLY3ok1nYPdXEnjBH8rHrWiyommno/Lnt16bpFFtbzFc9F/X0/yjeguDWzcqObYHq9HBrZuVHNsD1eneir4Fnuau1tL48o5Ejg1s3Kjm2B6vRwa2blRzbA9Xp3oJypgWe42tpfHlHIkcGtm5Uc2wPV6ODWzcqObYHq9OL0ltkZurQhOeWalZDOvFSm0LQhS0Ba89FJVkVZbchTAs9xtbS+PKORP4NbNyo5tger0cGtm5Uc2wPV6b2ZTb6AthaHWySNJCgRmK6AcxTAs9xtbS+PKORI4NbNyo5tger0cGtm5Uc2wPV6d6KYFnuNraXx5RyJHBrZuVHNsD1ejg1s3Kjm2B6vTvRTAs9xtbS+PKORI4NbNyo5tger0cGtm5Uc2wPV6d6KYFnuNraXx5RyJHBrZuVHNsD1ejg1s3Kjm2B6vTvRTAs9xtbS+PKORI4NbNyo5tger0cGtm5Uc2wPV6d6KYFnuNraXx5RyJHBrZuVHNsD1ejg1s3Kjm2B6vTvRTAs9xtbS+PKORI4NbNyo5tger0cGtm5Uc2wPV6d6KYFnuNraXx5RyJHBrZuVHNsD1ejg1s3Kjm2B6vTvRTAs9xtbS+PKORI4NbNyo5tger0cGtm5Uc2wPV6d6KYFnuNraXx5RyJHBrZuVHNsD1ejg1s3Kjm2B6vTvRTAs9xtbS+PKORI4NbNyo5tger0cGtm5Uc2wPV6d6KYFnuNraXx5RyJHBrZuVHNsD1ejg1s3Kjm2B6vTvRTAs9xtbS+PKORI4NbNyo5tger0cGtm5Uc2wPV6d6KYFnuNraXx5RyJHBrZuVHNsD1ejg1s3Kjm2B6vTvRTAs9xtbS+PKORI4NbNyo5tger0cGtm5Uc2wPV6d6KYFnuNraXx5RyJHBrZuVHNsD1ejg1s3Kjm2B6vTvRTAs9xtbS+PKORI4NbNyo5tger0cGtm5Uc2wPV6d6KYFnuNraXx5RyJHBrZuVHNsD1ejg1s3Kjm2B6vTvRTAs9xtbS+PKORI4NbNyo5tger0cGtm5Uc2wPV6d6KYFnuNraXx5RyJHBrZuVHNsD1ejg1s3Kjm2B6vTvRTAs9xtbS+PKORI4NbNyo5tger0cGtm5Uc2wPV6d6KYFnuNraXx5RyJHBrZuVHNsD1ejg1s3Kjm2B6vTvRTAs9xtbS+PKORI4NbNyo5tger0cGtm5Uc2wPV6d6KYFnuNraXx5RyJHBrZuVHNsD1ejg1s3Kjm2B6vTvRTAs9xtbS+PKORI4NbNyo5tger0cGtm5Uc2wPV6d6KYFnuNraXx5RyJHBrZuVHNsD1ejg1s3Kjm2B6vTvRTAs9xtbS+PKORI4NbNyo5tger0cGtm5Uc2wPV6d6KYFnuNraXx5RyJHBrZuVHNsD1ejg1s3Kjm2B6vTvRTAs9xtbS+PKORI4NbNyo5tger0cGtm5Uc2wPV6d6KYFnuNraXx5RyVviPANrtuHrpOY3EvRorryAu2QCCpKCRn/V9mYpr3m4Y/Ryy/uLX3azxt2mX/AMXyPRqqaqKbKiKpi7d917XT9Jrsaaprm++ero8Kdz4RooorlX76+0cA9ouHPFsb0SazsHuriTxgj+Vj1hgHtFw54tjeiTWdg91cSeMEfyseurp7NH54Pn+273SPX64TVFFFZnnCuO6rW3CfW04ltaW1FKlDNKTltPgrrJ8BrVIaS+2pDiQpChkoKGYI5KiR8/XXE02+YXbavE+DKU9Ci3FBCQjcnhJCMwAdYI15V3XTGc9qUHnXoM9cBy4x0qU2ndFBATkrMHsQEk55DXlVl9aYaVe1WkW+AZzUcPlrrYdi1pZDXllt4q0sNWtGK026Ja4DaksKdcdDOSkqOrJJ0cjqOvXnr2VIR8OLmsX3DLK7tDjw1y5RCIKkFt1JaCkheQy0tuz66utPtaWI1usmH7dDiSnIqENuqVHXLKArdCSexJy1/BxUwsvNutgtOJcHKkg/VQRmIb7GsbLTkvdlKecDTLTLZcW4rbklI1nUCa6rJdIt5tzE6A6XYzwzSojI6jkQRxEEEZVC4o14lwpq/wDVu+iVXnU3A3uqyGyZJ9Kqga6KKKAooooCjOtMh9DDanHlpQ0gFSlqOQSOUml0Y8wudl8hnwheY8tI6Q0UUs7/ADC/v3E+cfsrzf5hf37ifOP2VN0hnopZ3+YY9+onlP2Ub/MMe/UTyn7KXSGailjf5hf37ieU/ZXu/wAwv79xPnH7KXSXmbOjOlc48wv79w9Wv2x+ypCzYgtd63Q2q4RpQaOSw0sEp+EbRUCYooBzFFAUUUUBRRRQFFea9LwV7QFFFFAUUUUBRRRQFFFFAUUUUBRRRQFFFFAUUUUBRRRQFFFFAUUUUBRRRQFFFFAUUUUBRRRQFFFFAUUUUELjbtMv/i+R6NVTVQuNu0y/+L5Ho1VNVSO1Pp92xV3FPxq+VL4RooorkX0S+0cA9ouHPFsb0SazsHuriTxgj+Vj1hgHtFw54tjeiTWdg91cSeMEfyseurp7NH54Pn+273SPX64TVBoorM855Qa9ooKj6oz7yMcMlMea9bkW4JnCM24HC3uwJ3NaRtGokDWRnWzCSbg5jh12VJuTa21O/gCwoR3Y5y3JRWTlmE5avbZ551axR4a80ABr1ig4ptsh3NgN3CLHlNbQh5sLA8tQj2BLCdIxYrsFR16UN9bOXyJOVNQGqjKgryXY3LRivDBF2uMyOqU6A1McDmidyVrCss6mupx2vL+OSfSqqM6pd8t+Hbhhm5XiQI8JqYsKcKSciWlADIV2dSuWxOwk1KiOB2NIkSHWljYpJdUQaJum6840UUUQKDRWK1aIzyz+CgR+qe2JSLHAeJMSTN/Dt8TqUoUoJVypzAzHHlS9GXeptynRLHa4DjMEobUp+RuWZUkKySlKTkADTLj86dww34Ji8/NKrVgAaF/xVn3wx6EVlpqmmnoVuvlGi3YxH+pbP+/q+5XvsfjD3ks/7+r7lWSlWlq11nlVcSpOrCtBb8Ye8lo/f1fco9j8Ye8toH/31fcqy8qMqnEqNWFZm3Yxz9xrR+/q+5WKrZjE7LLZ8/jyvuVZ1FMSpGrCq37bi9DS3HLNaNFCSo5TlcQz/MqKtshLtwwpe47QjSpUhttzRy7NpxJzQsj2wBGYz5KuC4/kEn9kr6jVN2NOjZ8E/GYv8KqtRXNVMxKJi6V2J2V7QKKwLiiiipBRRRQFFFGeugKKKKAooooCiiigKKKKAooooCiiigKKKKAooooCiiigKKKKAooooCiiigKKKKAooooCiiigKKKKAooooIXG3aZf/F8j0aqmqhcbdpl/8XyPRqqaqkdqfT7tiruKfjV8qXwjRRRXIvol9o4B7RcOeLY3ok1nYPdXEnjBH8rHrDAPaLhzxbG9Ems7B7q4k8YI/lY9dXT2aPzwfP8Abd7pHr9cJqiiiszzhRRRQFeFWWXhr2uedGTLiuMLK0ocSUkoUUqAPIRsoNxXkRnx1ltFIF5jTcIMN3GHdZcq2tLQiTDmr3UlClBOkhe0KGeeWsGn1OoZZ0FL/wBKMZ4Vs/F/X/8AsVTN1Ah/4U2PLV2LnpFUsf0pTlhSzeMAP+hVM/UCIHUqsfwOekVWP+b0a4j9jTP+U/JYlFeZ0Z1kec9qHxbGblYZubT2loGOtWaVFJBCSQQRrBzFS+kKjcSH8X7n8Vd/gNRIo/DUm6yrthZd0vMichYWvcnGkJGluJ15jWa6rsu5tYnxALdd37ejTaJbaZQvSO4g55q1iovBkxqReMIspRKSQhZJdjrQnUydiiMj8ld+IbgzExbiBt1ElRJaVmzHW4ANxG0pBqszXh9HWm6nXWd1JkHg/szq1rdefYDzrjhJU4tRzKj4TThSj1J1A9TnDxHHDRxZU25+GrQh7RXmfhrxR7E66kek15pDPLjpNuDlxvmJJlshz3Lfb4TbZkOMAbs8tYJCUqPtQANu050xWS1ItUYtNPy3wpRWVyXi6rM+E8VB03H8hk/slfUap+zJ/sPBJPfMT+FVXBcPyCT+yV9RqorQD7AYHPF1zE/hVV6OqVZ61zCigUVjhYUUUHZUjRMkNxYzsh5aUNNJK1rUcglIGZJrCJKbkxmn2lBbTgC0KGwpOw0q9VCeuDYo4S+4yl+UhlakkJTonPUpWR0Rq5PBx1WMHE86RZWXJ+JprEtyzpdjIaRkVyUOqQMk6OZJyAKTtoLwmXONDcjNSpLLLslzcmULVkXFbckjjNcl8vabYuC2Q2t2U+lhtCnQ3nntIz25Di46SuqZPkxcO4XlLaaXdxNYWlpR0SXNA6QBy1az/wDlLq7y5OuFpZh351uMW23o8mW0p1ch7dPwzRAGWY1DR1ZZ50F5o2V7WDftRnWdAUUUUBRRRQFFFFAUUUUBRRRQFFFFAUUUUBWuQ7uLDju5rc0ElWggZqVlxDw1srVLcDUV1xSVqCUk5ISVKOriA1k0CFZuq3h26Ltei1cozNylrgxn5EcJQp9JyLZIJyOfLThHu6H7tKgday21R0hReW3k0vP81Wes1854OwfiRhGFXIlmuDV1iX1+VITPbIisxVqJK8lat02ZFOahrqVt1lxOrEr8p6w3ePbn7fdI7yHnA8pxZWSyVkHNZ19jmNQyA1DOg+hwsEZivA4k7NdfKtoseIbBhy5Lmov1pjnCwblSFIdVoykuk5DM7dE5auI6qszqDyLLKl4ikWuey7JfWytyG3GdaEZARojLdUJUQopUdQyzzoLDtOLbRd8QXKy2+QXp1uSlUlIQQlGkSAMztOriqeqscKR5iOrPi24O26c1b5sSM1HkuR1JbcU2DpDMjVt2nbxVZ1AUUUUBRRRQFFFFAUUUUBRRRQQuNu0y/wDi+R6NVTVQuNu0y/8Ai+R6NVTVUjtT6fdsVdxT8avlS+EaKKK5F9EvtHAPaLhzxbG9Ems7B7q4k8YI/lY9YYB7RcOeLY3ok1nYPdXEnjBH8rHrq6ezR+eD5/tu90j1+uE1RRRWZ5wooooCiiigUeqmkqwPc0pWpBVuYC07U/hE6xWRwvcjmRi28AfA19yveqh2k3D9Zr0iaZCvI5UFB/0h7RKtuG7SuTep9wSZwARICMgdBWvUkVP9RexzpvU1szzGIrnDQoOZMshvRT2Z2ZpJrn/pPqzwpZj/APIf9iqZeoGf/CixfqufxqrH/N6Vf/Qp/wBp+Sb3r3L9Lbz5GvuV4cMXEDXi68D5GvuUzlfFnS5ie/qt24QYDIl3mYSI8fSyAA2uLP8AhQOM/JWS55l6Gv0VVijIeuWNbu1pnRbbCWlLcVyJSEZk/BS+5ExZeIzrLF3uNuhugoUu47mt5aDqOi2hOSdXKfkppslgTDkLuE99U+9ujJ2a4Paj8xtOxCByDbx1LFnjrJTTvRMz4IdERtpiKyApaYqAlkr1lGSdHMeEitaWw0t5aOwU8c3CnUV6stfyaqlnG9VcjzeXFWxTcpO4jxoOJbE11tAu0yXaGtTEeOtDb7Sc89EFaSleXwg0xYdyv+6Jh4xvjctkfhoj6GkOtfrJKPpGqup5Oqoa7W5qaW3VLcYmMa48tg5OsnwHjHKk6jVarGJ6aURXMdZrGGLidmLbz5GvuV6cL3LLttvPka+5XJg3E7sqS5ab0EN3hpOmlSRk3Lb7ojw/nJ4jTiFZ5VrTTMTcyxN5RwREchYmxOy/MfmuBcc7s/o6R/B7NQAp1pVw3rxjin9aP6OmqoS5rj7nyf2SvqNVLaR+LeB/jMP+FVW1ch/Z8r9kv+E1U9r7WcDfGIf8KqvR1SiVwiigUVjhIoOyivFakmpGt5CVJyWAoch10uzoFrtd5exBOmdbEshg7u6lLKQDmMgdhzz11x43xYLK2IsPcV3JxsulTysmozQ1F1wjiz1AbVHUKTbXhq436Qzc7pKMfdTk3LuDaVyXM+JplXYMjVqGRVy0DovHeE1gf2tHcCTqUltSx8hyqSs16st5GdnnQ5RSdLRaUNJPhy2ilqXha1wJFvjTbviByROdLLS0zFJGkElWsJySBkDxVG4iwK8l1pcS4InvJzLTE4hp/VrO5SEALBHhzHLQWokjVrrKqtwhjJ+JNTb7+4+tvdBHTIkoCHo7p2NPgatf+FwalfDVntq0hnllQZ0UUUBRRRQFFFFBzXGfGt0VUmc+hhhJAK1nIZk5AVF77rF75sfT9laccgG2QwRmOv4/pBUHjy8v4ZwtOvESFHlmGjdFtOrLeknPXkQDr11Sqq6blZm4xb7bF75sfT9lG+2xe+bH0/ZXFAdcctrMiayw08poOLS2rNCdWeokDy0r4MnQ4cG57vJsrUNp4yM4soLbZCzmQrP2uvM8hz1VXERrHXfbYvfNj6fso33WL3zY+n7K4IFyt1wdebgS4klxkgOpZcSsoz2aQGzOoDqi4rbwnY5ElhqLInJQVtsOupRmBx5E5kfBTEncaxu33WL3zY+n7K833WIDXc2Mvl+yolN6t7EaGq5yIsCRIQlQZfdSk5ni28tSElCDFe7FOW5q4vBTENZtTjCwLSFIukdSTrBGZB+ivd9ti982Pp+yojDimmMK2513QQ2iKlSlEagAnWa8wvfrdia0t3C1OIdYWSNWWYyJGscWeWdMSdxrJjfZYffNn6fsrzfXYffJj6fspXGJ232G5EGKmQ1JmGDDGkE7utIUVKzOoJ7BWXLlWiLjJu6zIMCxwQ/PkRjLdQ+rQRGbCtHsyAdZUCABtyzpiTuNaTPPv2GLjDciTpkV+M4MltuAlKht1jKtUC74TtynHIkqI0tYAWvsiogbMydeQzNQz16uMRq5OT7S0hEBKXlKacKw82QSoo1DWnLYam1OsSrQuRHKHGXo5cQsDUpJTmD5KYkms6k4usCkhSLpHKTrBGZB+is991i982Pp+yojDu5NYZty3NBCExkEqVkABo7Sazg3uzz5XW0G5QJMkoDoaZeStRR+dkDs8NJtJ3GslN91i982Pp+yjfbYvfNj6fsqIud0bjXOBbGW0LmzNNaQrYhtABWtXg1gDlJrFjEdheOizdra4d263yS+gndfzNvtvBtqMSdxrJnfdYvfNj6fso322L3zY+n7KgU3pW/b2AVCQEmCZiZGlnnksJ0dHLVtqI36tflnWTZsguHsaZWn2e6aWjpaOWWhpdjtz46mLSdxrHTfdYvfNj6fsr3fdYvfNj6fspfssmcu93GJdUBtxGTjLaUJKNyKiAQoaydWsEfBUTc8TXWNiW62uLabc8iDBTPDrklSC4gkjR9rkD2J26qYk+EGsdt91i982Pp+yjfbYvfNj6fspaseL7JdbJariqVHhi5MpeZZkuJQvJWoDInl1V3IuaG8QexMptCHXmVSIyhscSkgKH6wzHyGmJO41k7CxJaJspuNFnsuPuZhCATmrIZnL5AT8lS42Unz0J9nMOZAD+vL4v8AdnqcBsq9M60XrRN6Fxt2mX/xfI9GqpqoXG3aZf8AxfI9GqpqojtT6fds1dxT8avlS+EaKKK5F9EvtHAPaLhzxbG9Ems7B7q4k8YI/lY9YYB7RcOeLY3ok1nYPdXEnjBH8rHrq6ezR+eD5/tu90j1+uE1XijkK9pe6objrWCb05HfkR30xlltyOcnArLVo5A686zPOT4VXLdLhHtsJ2XMcDUdoZrWQTl5KpKNdpzVxjqFxuzsOPLhLkKUXDklxgh3PVrTp5auI1ptUm4tW1g3u4YgFvkplqbcIXpIkJXk0jUM8tEAjPUTQX206FtpXxKANbKo6zy7rGm263YsmYiZuLjcd2G/GSVoWs63UuZDRzz1EHYMsquR25wmZSIz0uO3IWnSS2twJURszAPFQQPVQ7SLh+s16RNT5UMz8NL3VOV+JM/kza1/8xNTS1dmr4atEK1SqH+k9rwlZh/8h/2Kpl6hCsupTY/gd9Iqlb+k4c8IWfxh/wBiqZeoWrLqV2L4HfSGqRH9y56Vp/59E/5T8jxcrgxboEiZKVosMNqdWo/mpGZypawfEfeQ7e7mn+07kAtQJ/uGdrbI5MgQTykmvcbBM96zWQ+0nyg494WWRuih8pCRTG1rOoZZnM1liOl5vg2oazGoULay2iutkAAUPAZU1pvTCKeQK4XwM6k3hqrgfyrJTKko54ajXA+NRFSD+w1wPVsUMcwg7zFeeabdhL3K4xV7tEd/NWP8J8CthHhp+wxe0X6yRZ7TRb3VOTjZ2tuDUtJ+BWYpPe8FZ9T6QY2JL1bMzuTyEXFocildg4PnJB+WqW9HRrFnPgZ8M9uOKf1o3o6a6U8LnPGGKP1o3o6bK0mxDmuXudK/ZL+o1U1q7WsDfGIf8Kqtq4e58n9kr6jVSWjtcwP8Zifwqq9HVKJXGNlFAorHCRXNPktw4b8l86LTKFOKPgAzNdNLHVJcU3gm8lByJY0SeQEgH6DUhAwjCcxLfH7jcmi6hsInyGtum8oZssa/8LaMlZbNJWdS89mReJse7tIlpsyVhyXDfbKHmXm1aloG0EceWojlrrwU8u32O9yYsN+e6bq8ktMaOkoJCUjaQNQAp6jqLzDbim1NqUnMoXtT4DUTF6Ym5gwpiYhl9sodSezbXlntG0VpftcVy7tXJxvSlMtKabWSSEpUczkOXUNdc8G3PQLkvrVQEB3NSmT/AKNfKjwHjFTA2a6IVbjVli8W6TfmoMplMQmPKLze5mZFzyUQNvYHskk6806ttNfU6ub0/D5YmO7tNgOqiPOZ/wB4U5aK/wDiSUn5a2Xp+S+q6Qnra6IHWjh68LidBRKT2Ojtzpa6jeuPcCVElbUNxQzz7IsAE+QCpFl0UUUBRRRQFFFFAu449zIfx+P6QUq9VmPKnYAvEG3Q5EyZKa3JpphGkSSRrPINW2mjHrJkWiKyl1xkrnRwHG8tJP4QaxmCKBhh4/69u3zmvuVSqmZm+FZi8szLnNlWZUG32SY7IVDWCJjBaaKg3qQScs9I6tVV7cbLen7ZfP7BualTrE3EQhaEankqPYBCT2KRnq8Guro3sO+/t18rX3K83sO+/t18rX3KrqzCIiSXhiM+zjl2R7FS40N20RmN2UxoI3RBJUk+EZ1C4stN5WrHUH2GkXJF6aSuDJbKClICAnclZkFORBI5c6sZizNSJL8djE1wckM5bq2hxkqRns0hoaq6d7D3v7dfK19ympJqyrmZarmH8TsSrS/LZvUBluMRoqDK0taBaWc+xGl2Wls18tPVqivQMNRYcl0vPx4aWnHCfbqSjInyiuzew97+3XytfcrTMw08mI+r2duuptWrNrXqP+So1JNWZc+GgThe2gbTGSP+mobqYwpsDBEK3XGI9DlRkrZUHMuyOkrsk5E6tdSWFcOOu4ata/Zu6JzjoOiC3kNX6lShww7lrv11+c19ympJqk3qdWhl3AEGz3aOlb9vdWy6gkgocStRCgRkQSDmCDx1i5Z5OHcfOXy3wFyrVNgtw3moyRpxlNklKgnapJBOeWvOp/rC1N35Vv32yEXhxIJj7sxuqgNmadDOupy1xm5yIS8UTxLWM0slxnSPyaFNSo1Zcl9uGeGLtIfjOss9arCA6MlrJSQBo7RmSBr11rwlAftXU+tkCZqkx7cG3ByKCNY+TZUu7hIvaG63q6L0FaSdItHI8R9pWE/DTyIMlXs7dTk0rVm1yH/JTDk1ZctkSF4ThJUAoGGkEEZg9jVcdT21ruVswBKiW1yILYwtyRJU2EBxKkFISkj22kSFeDLXrp/sWFXJ2E4La79eG0PRUpO5ONpIBTxHQzFdNhwE1Y7UxbrffL0mIwNFpDjqFlI5ASjPKp1JNVC3CO5H6qdouDuZiybc9DSriQ4FpXl/xAH4cqgHIk6DjRvEkKxzFxZchUaVBSz2adEZCYBnlpHZylOXHViv4SMhvQevVzWnMKyUWjkRsPtK9dw4tptTjuILohtIzUpSmgAOUnQpqSasldTUo9VhqZ1jLMIWtUUydyO57oXAvLP4Bt5dVLu9W4+wZwsIzu5ezPX3Xhy3Prcu7rnn+dn2Ojt49lWNEsaZkZEiJiO5Px3BmhxtbSkqHKCEa6wXZ2UTG4i8TXBMtxJUhkuM6agNpCdDPKmpJqy3w4EaEt1cdspU6c1qUtS1HwZqJOXg2UiyrOm7dVO4LudomuWl22txUvqSpLK1pUpSknIjMZEbdR2U3PQIbM5MJ3Fc1EtWWTSnWQrXs1aHHXdvZe9/br5WvuU1JNWVY9UGy3OW5eYNrsjvWqoDCIi4aUJS4ULzKFknMaPEkDjphubD0/qh4WcbbU31jEkPSM9qAsJSlJy1Zk5+Sm7ey97+3XytfcrW3hItLcW3erolbhzWoFrNR8PYU1JNWWmf7uYc+Or/AJZ6m4bKS5lmcgX3DjyrnOlAzVp3N4o0fyZ7XqSDnToNgq9EXRctEXIXG3aZf/F8j0aqmqhcbdpl/wDF8j0aqmqiO1Pp92zV3FPxq+VL4RooorkX0S+0cA9ouHPFsb0SazsHuriTxgj+Vj1hgHtFw54tjeiTWdg91cSeMEfyseurp7NH54Pn+273SPX64TVeLTpJyr2iszzmrctmyvNxyz11uooNYaAzPGajrtYbZdkpF0gRpeWoF1sKI+A8VStFBV/VBwba7bhKe/bFToSgW+xZlL0D+ET/AISSPoptgMvRI4YkTXpriVH8M8lKVEZ6gdEAaq5uql2jXH4WvSJrsdX+EXyZ1ks4Y7SblUf0ljnhGz+MR/AaYuocrLqWWL9Vz0iqWf6SSs8I2fj/ALRH8CqYeomrLqWWH9Vz0hqsR/delaT/AMdR/tPyTc8BzH9tJz/q9skLHJmpxCfqFMTSsjx0r3RZaxzZVn2siDKYz/zJKFgeQGp5pzUNdZoh5lM9CWacyGs0LdBGquAO6ttBeIFRNK97Y6oHjrhfIrY47qrjeXV4hWZaHjqOVcD51V1OryBrhfVqNZqYYplyOnb4K57Cvc8eWk8bkWS2T4BoKy8tbH1bcq04fAfx7BSnWYsF95R5AspQPLkfJVrWP6OlWOio54V7bsT/AAxvR03Un4SOeLMT8ucb0dOFedPW2o6nNcPyCT+yV9Rqo7OfxewOP95ifwqq3Lh+Qyf2SvqNVBZz/YeBx/vET+FVXo6pRPXC6BRXia9rFCwqMxFA9k7LPg5j+sMLbB5CQcvpqTrxQ1GpFWdTG6KYlTIUkBL0xPXSW88vw6Eht9r4QUhWXIrOn+xPXGRB3W7RWokhSzky25uminizVlt+CkLHuHHoE1y92sPIZU4H3+t06TkZ4DLrhCf8QI1LR/iGviqSw51QIj0dlu+rZhyHf7qShWlFkj85C9iSfzVZEUD+BXi9mqudqdGcbC25DC05e2S4kj66gb5jO0WxwMJf69nLH4OLEG6uK+HLUkeFRAoIjFV3uUXC8+NcGI7NwmumDD3B3SDoX/jyOtOinMnkyrb1KISG7RMuDee4TX/6ucss2G0htB+UJJ+WlCHHuGO76tyQoNspBZfcZVpNRGieyYaVsW6vYtY1AahVwQGGosVpiO2lplpIQhCRkEpGoAUHTRRRQFFFFAUUUUEDjH8igeMI3pBU8KXMdurZtURxtlb60z4xDTZSFK/CDUNIgeUitwvVxP8AszdPPRemoJ2g5cdQfszcf0ZunnovTUG83E/7NXTz0XpqBdwqhKOqzjbRSE5sQSchtOgun6ky3xkW+8S7rEwjdkT5YAfdMphRcA2Zgv5auLkqX9mbj+jN089F6agnK0T/AMikfs1fUaivZm4/ozdPPRemrROvNw6zfBw1dB+DVr3WNyH/AN2g68Hdqtq+LI+qpg7DSbhO7z04ZtaU4cuawI6AFJdjZHV4Xc6ljebiR2tXTz0XpqCBxNhy2XOfbo0NhhuRFuLdykSwBpt6Jzy0tukrUMuQnwUg3NTxwPjCS4Mr2MTJDZ/0gUHWg0Bx+0yy8FOTuF7S9dFXF3AtxcmLd3ZTipbJ0l8pG75GpV1hDtzFxcwdcFSwQrT3aNkVAZBRG7ZFQGoKIzHFQN7eluadP22Qz+GtNy9zpX7Jf1GosXm45drV089F6atFwvFwMCSDhu6AbkrWXourUf8A3qDtwj2r2r4s3/CKlqTsKXienDVsSnDlzWBHQAoOxsjq8LudSvszcf0ZunnovTUE5WqYkKiPJUAoFBzBGeeqoj2ZuP6M3Tz0Xpq0zbhMmRXY7+GbsWnE6KgmRGScvhD2YoIfqMONsdSjDZcWhtPWwAKiAPbHIVrxClI6sOEFaI0jBnAnLWdTdaZlijO4YTh9nB9zatiVpWhrriOrcyDmCnN/UQdlSEmIiVeYt2fwldl3CKnRZe67YGgDtAAfy18erXx0CLiEvxsRXyUylczCpu0f2USABIjyE7n2TZ2lvPc8xtGvKrtTrSDSY/EZfuCpzuDbgqSpSVrO7RglxSfaqUndslEZDIkEipgXi4gZb2rp56L01BOUVB+zNx/Rm6eei9NR7M3H9Gbp56L01B7iD3Vw38fV/LP1N0o3G4y5N8w4iRZpsNAnLO6POMqTn1s9qyQ4o/RTcNlBC427TL/4vkejVU1ULjbtMv8A4vkejVU1VI7U+n3bFXcU/Gr5UvhGiiiuRfRL7RwD2i4c8WxvRJrOwe6uJPGCP5WPWGAe0XDni2N6JNZ2D3VxJ4wR/Kx66uns0fng+f7bvdI9frhNUUUVmecK8JypZn4sjW3FhtFyXHiRzFEhMl54IClFejoZGtF4uYRjO1tOOhMZDayT12lAKlDUSjaoAA/BnnlQN1FR9vvVsuD62YFwiSXW0hakMvJWUpOwkA7KkKBT6qfaNcv+X6RNbHlfhF5njNa+qn2i3L/l+kTWMhQ3Vf6xrNYx1sFtNyrv6RTid7FmaCk7qZ+kEE6ynQOvLkqe6iy0nqYWQJWklG6pUAc9E6ZOR5DVSdW1el1TZgUVKCIjAQCc9HNOerk10x/0dVlMrEqQewIYVlsGfZa8uWsFNpfbzDo7f9Pmj9Gotr/G9Z+Ngtq1sXOOkqetb6ZeQGstjU6PmEn5KlGX23UocaVpNrAWhQOYUkjMEfIa2kgghQCgQQQdhHGKVLQTYZ4sT6j1qsqXa3lH2yNpYP8AmRxDjT8FbkRdPS5izq6LjbuxFBe+SuEO+GgvCr6rJrOpbuaa5nHBWpTuqtDjvhq0UqzL15erbXE8rjzrNxzMVxSHwhClkKUEgkhIzJy5BxmssUqXsXTpagdZOVbup631wu63pXtJTgjR8+NhokZjwKWVHyUuiaMQuotlikhT8lJ3d0Agw2dilLB1pVxJB2k1YkWOxCiMRIje5x2EBttP5oAyrHa1RV/TCL7umW7B2vFOJj/mjejpypMwYc8TYlP+aN6OnOvPnrbdPVDmuH5BJ/ZK+o1TdkV/Y+CRn/6mJ/CqrjuH5DI/ZK+o1SNrmR4WH8HSZjyGY7UiKpxxZySkaKtZPEKyWUXxKKuuF7ivaWt/OFh/tBbP3hNBx1hb9IbZ+8J+2sUUzC95lopa39YW/SG1/vCfto39YW/SG2fvCftqbpRfBjWkKGR+SlK74Gt8196REU9bZDut1UUgIdP+dsgpV5K62cb4ZeebaaxBa1uOK0EJElOajyDXU2Jcc/6dr54qEqCw1YpF8sk64q9gmzHedbI9jCNIJUQCdFYGvLkpm6meFo+JMJxLndnlKbklWnBioTHjnRUUjSSnWrZxk1p6mhBwPfCNYMqRkeI/hFU1dQ8f+Gdo/wCb6RVA5QoTENlpmM02yy0NFDbadFKRyACuoUUUBRRRQFFFFAUUUUEDjH8igeMI3pBU8KgMZECFAJOQ9kI3pBU6HEfnJ8tBlWD2kG1FABVlqB4zXu6I/OT5aweX+DVuRQV5HRClZAnw0CNAexPbcc2yHcLkxcoNxZedfZTHDZhFABSUkaykk6PZa86fqSMPRsXNXlT949gNweUS87HccU7oDPRQkEAADV9Jp0StOWtafLQZ1on/AJFI/Zq+o1t3RH5yfLWic4jrJ/sk/wB2rj8BoODB3araviyPqqXOw1DYPWkYVtXZJ/JkcfgqXK0Ee2T5aCv8Q3i42zHlhht36IRcJO5qtTjQT+A0VEuJXtKwQBlsOeyo2fjS5It95xGw6BbbXdRbxDKBk62FJQ4snbpaSiRkQABrBplu9km3+Wy3eEW1ESJOblx3mFEukNnSSDmOxJOokHZUTNwK683crW3KjpsVxuKbk6D/AHiDpJUtscRClJBz4szQWKghSEqGwjMVouXudK/ZL+o1tStCUgBSQAMttaLktHsdK7JP90vj8BoOPCPavavizf8ACKlqhsIuI3r2rsh+TN8f+UVL7oj85PloMq0zt06zfLCw26EEpWU6WRy25cdbN0R+cny1z3BTioL6YhaU+UEIDisk5+E0ED1MrtLvuArNc7ktK5kljTdUlOiCcyNQ4qhcXPYqtVwh3KFcY7kZyc1FFp3AHdGlKyJ3TbpgZq5MhXllt2IsK9TW3WuCu3O3eEUtD2ym3UaWZA4wSDlmdQrpmRsYO4hVKaTh8w0EJY3Z1wrZQfbHIDIqP/8AlBpxY9ii1XSHcYdyjuRXbg1F9iutxktlSsirTz0tMDNXJkMqsAUizIuL3MRKktCwKhJVoMF1xwuNIOpStEDIrPw+CndK0gDNafLQZ0VjuiPzk+WjdEfnJ8tBDYg91cN/H1fyz9TdQWIFpN1w3kQf6+rZ8WfqdGyghcbdpl/8XyPRqqaqFxt2mX/xfI9GqpqqR2p9Pu2Ku4p+NXypfCNFFFci+iX2jgHtFw54tjeiTWdg91cSeMEfysesMA9ouHPFsb0SazsHuriTxgj+Vj11dPZo/PB8/wBt3ukev1wmqKK8WtLaSpZCUjWSTkBWZ5xAxnhmZc8QyZTdujTo8q1rgDdVJG5LUrMLIPF8GvVUNFwjcrZKejXCDHuluQluQ1cXpJSphSGgkgt7SdWYOfHrp6xHieLZ7HNuTOhOEUJU40y6nSAUQAfpzrqmXJlcRtcYMS0uOpZWkPJAGZyVt2kcm2grzqV2Jx9nDF7biNQ2Y1qXHUptSSZJWoEZ5cQ0c9evM1bApVGJYNrl3CLJjJgW+A1uhklaA3lnrGiDmnwZjXTLHfbkMNvMLSttaQpKknMEUCv1U+0W5/8AL9Imud5R3Zz4TXR1U+0S6fA36RNcLxzec1/4jWxYRfe1dIm658+9W5tbHVEfkSG1tsPRWS04UnRXojI5HZnnxUx/0emnA5iCQELEZYaQlwpIClDMkDPbVtOpS63ubqUOIzz0VpCh5DWWfYhI0UpGxKQAB8lRGjXWmve9O1/Xa7TQI0GaeiPFuB8Nct1t8a7QlRJySpokKSUK0VtqGxSFcShy1sCqCfDW1NLwtaSyu5S7GsR8RnTjg6LV1bR+Dc5A6B/dr8PtTUuHgtCVpIUhQzC0kKSR4CNRruzzCgrIpUMlJOsEchFQL+F4SFqXaZEuzrUSSmEsbkTyltQKfJlUREwzRaxPW7lObK0rd1+CuBVrv7ee5XW1PDiL0RaD8uirKsfYnEDgAculoa/zNRHFH/qVlV9aINane6luHR7E6uMnUPLUM1OkXWQqLh9CJLyVZOTFZ9bx/CT/AI1f5U+UVJJwpGfWF3mbNugJz3F1QbY82jLP5SaY2EIYYQxHbQ0wgZIbbSEpT8AGylVczF0Ka8eCDZwfbWI+k27KRdSrdF3RpzQkLWduZ2FPIk5jKtnsjdrOD7MxxcYIHuhCbycQP/cZ2/8AEjP4Kms6AoggpJzGzXWLU3IxL+sdTq4RbheMRSoL6JDClR8loOY/u/op8SsKGYqrbHh5u5YlxFKhSX7ZcW1sFMiKQNIlvPJadixny+Wp5GIbnYBueKYOlGSchcoKCprLlcR7ZH0itOrrehR2YOLoCklJAIOojlqq3MKXyzbpCt0CPdLYlRMbSkBpbaCSdzUFAggZ6iOKrNgzo8+MiREeafjrGaXWlBST8BFdBSDSmqaZvhMxEqjNixJ+ikX99Z+7Wve9iQ/7LRR/91r7tXGE0aNZMetTDiVLqwziUnPexE/fWvu15vYxKDnvYi/vrX3aujKvKY9ZhwoqVgnEkm6299eErI80wFpUmbJSpKdIpyWAlOeYy+mp/eJdc8xZ8JcvtXqtfLlr0jIHKsVUzM3yvEXKW6myQrC+J5SWI8RD8hejEighpnQzQdHP84jM/DTd1D//ACzs/wDzfSqpW6mvaPffjUj0iqaeof8A+Wdn/wCb6VVQk+UUUUBRRRQFFFFAUUUUC5jqO1KtcRiS2lxlyfGSpCthG6CtwwjYPeqL82vMY/kUDxhG9IKnhQQW9Gwe9UX5tYuYTw+hJUbVFyH+Wp+sHlhtsrUckpGZPIKBBtSsIXDECrMLG5GmFovsmTFU2iQ2DkVNk7QCRty2imTejYPeqL82lS3OLuHVKt15st29lrVKjPMvtrQCIQABSW1AAjSVkCDmTl4Ksiggt6Ng96ovza0zcJWBMN8i1RgQ2r/D4KY60T/yKR+zV9RoFPCeFLE7hm1rctcZS1R0Ekp2nKpbejYPeqL82tuDu1W1fFkfVUwdhoEq9wsI2efa4cu3RxIuT/W8dCWyolWROZ16hq21xyV4Mj3F2K5a2tBl9EV6SGvwLTywCltSs9pzGwZDMAkUt4vRiZrENhkyrLFdUu/NFt5M3P8ABhDoQjR0OxGRJOs664LhBlIwvibDCkLN7nX7d2EZElba3ELDgP5oSDmeLKgtcYRsGXuVF+bWi4YSsKYElSbVGBDSiOx8BpiaBS2gE5kAAmtNy9zpX7Jf1GgVsLYUsTuG7YtdrjKWqOgklO05VKb0bB71Rfm1vwj2r2r4s3/CKlqCC3o2D3qi/NrXJwvh6PHceXaWCltJUQlsqOQ5ANZphrmub7Ua3yXpDiW2kNqKlqOQAyoFjDtpwriGxxLtbrWwqJKRujRW2UqIzy1g7NlQtynYLtt5at8yzONocfTGE3rRZjB47Gy5sz4uTw1h1McRWyx9RzD825SQ1GbbSwtWiToLKyACANW2tmKMVYWuF2ZsU+6R22oslt15rRUVOupUFIbGQ/OyJPyctBJXKFheFckW5uzImXFSdPraMzpKQjPLSUSQlI+EjPiqZThGwEDO1Rfm1VVyYmRZWMXGJM2Ni5y6tv25KFkdcNZIDactikZaQOezI7KvFrPck6WWllry5aCE3o2D3qi/No3o2D3qi/NqdooFG4WG1W2+YcegwWWHTOWnTQMjl1s9qpuGyoTEHurhv4+r+WfqboIXG3aZf/F8j0aqmqhcbdpl/wDF8j0aqmqpHan0+7Yq7in41fKl8I0UUVyL6JfaOAe0XDni2N6JNZ2D3VxJ4wR/Kx6wwD2i4c8WxvRJrOwe6uJPGCP5WPXV09mj88Hz/bd7pHr9cJquK+NF+zzWUt7qpxlaAj84lJAFdtBGdZnnKMdwZd2rEYsWzqQ47YmoTqUqSNN9LoJB169QOuu6+WSVAN0lptpjW5F2hT0qBSAhtsJ3VeQOo6vlq5chWDrSXEKQtIUlQyKVDMEchoKRRYZN5t96gG3tS7tHjvhmeJgUh9Dx00diONQy9tqGWqrS9mrfZLRDcvTrNrSpCUhDywkJVl7XVqqBtX4l3xFpfH9h3BeVvfP+gc29bqP5u0pJ+Dkpa/pHw5UzDEAQoT0pSH8yltOkRUx1ia6oOKLFc8H3KPBvMB2QpCVIbDwzXoqCsh4TlUcMTWZ4B4XOGlLg0wlToChnxEcRr5ylx7jCZLkm1yG0gZ9kjI+SoTfIwDrYd+Ya2LP+hhtLKLTrfVG+Oze+kHzwo3x2b31heeFfK5xNH4mHfNmvN8rHcHPmGsuIx/tqd76p3x2biusHzwrw4lso23WF54V8rb5WO4O/Mr3fKx3B0f8AAaYh+2h9T757IP8AWsLzoo30WT31hedFfK++dkf6J35hr3fOx3F35lMQ/bRvfU2+iyH/AFrC86KyGJbKT7qwfPCvlY4nj9xd+YaxOJ4+ee4u/MNMRH7aH1Xvks2furB88KN8ln99YPnhXypvoi9xc+Ya830RuJlzzZqMRb9tTvfVm+Szcd1heeFAxJZicvZaD8rwr5T30x+4u+bNG+iKdrLuf6hqcW5H7amfF9aYHxTY490v8iTdYbLTzzaGt0dAKwhABUByZ7Dx08WzENovDzjNsuMWW4kZqQ0sKIFfFMWRMktpcYtUpxCh2JS2TnVu/wBG2NcW8W3J6ZbZMVhTGQW62UjPMatdatdPi2aYui5ck3CKGZS5uG5S7NNWdJwNJ0mHz/naOr5U5Gu6xTrqtbrF7t7cZ5rLReYd02ngeNOesfAan8tVKONbxJss2xuolMsQnphalJWgErTuaiAFH2usfLWNJu0gNVAWKrJ7G8mDf3V3aLKZtSoLMgRlNJDkcqd0NNwg6xsOW3wUyYXui7pcr6OuXVoiTOtgytkNhrJIOo7VZ555mga647pLEC3ypbiSpuO0p0gbSEjP/wDK7K4b1EM+1TYaV6Cn2VtBRGeRUkjP6aBNh44u8qIxIbwu4GnkBxGc5sHRIzHwVuGMLvx4YUB8fbqPhYaxbFgxowkWFYYaS0FFt0ZhIyz21uFgxd3WwfMd+2gU8Kpv9nsM+3u2Btxcl5xxKkXBvIBSioaiPDUpgC5X3DGFIVpk4dS86xplS257eidJZVq8tTHsBi7uth+Y79tHsBi7ulh+Y79tB178Lvs3sq1/7+3U1hG/Kv0aWt2GuE/FkmM60pwLyUADmCNWxQpaNhxZxu2HLj7B37ancDWabZ41xVc3ozsqbLVJV1ukpQjNKU5DM5n2v00DPRRRQFFFFAUUUUC5jrdvYuH1tue7dfxtDdM9HPdBty11uG+UbBZvK7XmMfyKB4wjekFTwoIL8ZuSzeV2j8ZuSzeV2p2tUt5EeO486sIabSVrUdgAGZNBCpTiNOYSmypz5N1FZfjNyWbyu0h2rErF06q1mkJvDK48q3yQ1EbkApTktvQzSD7dQzPKNlWyDnsoIL8ZuSzeV2tM3fIYj+mLPluas8i7yGmOtE/8ikfs1fUaBUwpvi3tWvchaNDrdGjpFzPLKpX8ZuSzeV2tuDu1W1fFkfVUwdlBAnfJqzFm/wD614d8mkDo2XSy2/hc6R8aW+fCx1Avl6jIuFiVJZjMmPJdZdhFRASpSAdFxJUdfHr5BUPcrtNXhzEmKt3fTc4F862jpCzooZQ4hG56OwhQJz1bTQWl+M3JZvK7Wifvk6wk6Qs+juSs8i7yGmJtWk2hWWWYByrTcvc6V+yX9RoFbC2+Pe3bNyFo0Ot0ZaRczyyqU/Gbks3ldrfhHtXtXxZv+EVLUEF+M3JZvK7XihiUghSbMRyHdanq0XBAcgyEEqALahmlWiRq4jxUEBLhX6XGVHfaspZUeyQC6ArwHwVtDWIQcw1Y8/gc+yo3qOPuyOpjh56S6488uNmpxxRUpR0jrJO2l/qhJZtOLsOXJYu7BcntpeuLbilR0IOaQytAOWSiQM9HVtzoHT8YyoEpsulxH8LnWX4zclm8rtVderrNcsONsTF95Fys92MeGAshLbbSkDQ0dhCszny51dbCitltZGRUkHLkoIX8ZuSzeV2j8ZuSzeV2p2igULiLwb3hwXL2P3Hr5eXW5XpZ9bPcurKm9IyAqExB7q4b+Pq/ln6m6CFxt2mX/wAXyPRqqaqFxt2mX/xfI9GqpqqR2p9Pu2Ku4p+NXypfCNFFFci+iX2jgHtFw54tjeiTWdg91cSeMEfysesMA9ouHPFsb0SazsHuriTxgj+Vj11dPZo/PB8/23e6R6/XCaooorM84UUUUEffrTFvdrft89vdI7ydFWWog8SgeIg6waXcL3aXGfk4evzgXdojZWxIIyE1nicH+YagocuvYacqXMaWH2XtqXYrojXSGovQ5OX92sDYeVKhqI5DQVdYLejElxuNzva3ZD7bymUIKzoJSDyVOJwfYc8zbWMzx6NRvU1W8q3TlSkIbkGQouJQrNIVx5Hkpu0uMZZ+GsvTcgrXuz4UskBcy4w4zTCNp0Rn5KhhO6nypEJhtMRx2WcmwlAOR8PJVb9XdN1OIlFSZHsfoDWR+DzqrY4c64bEYK3YnsNHbn4KsPsIYRsJ2W6MR+qKxVhGw5+5sf5tQ3Um9lEYSYTd0vB/S/04yVlTmpWQzNRcIM4RsPvZH+ZWk4SsPvbH+bUm9dYTaihcthKxtBWAayRMZcaLzbqFtDaoHUKm4QxwlYve1j5orE4SsXvbH+bUkq7W/P8ALGM/1xXShxLiQtBCknYRU9IgzhKw+9sf5oqCuowVabk1BnsRWnnBpAlAIA8Jppve7qt0kRkqK9A5FO3PwV8o4hRcUXFwXZDwfzJG7DJRGdB9E2SPg69uvt26PFdUycldgPKKmN6djGy3R/mCvmrBqLkq8xjbEySkODdNwGvLPjr6tj6fW7QWMiEj4dlSFi82yPbHIMm3l2Mtp0EBtZAPgI5Ku+GouRWVqy0lIBOVU5i46MeMTs3VI+mrjgpKIbKTtCAPorFaRclvyNK2NcJoxSiEzIkbnFYe3ZxotBYd7EpyOezLMnMcdNVFYxWc7qazZ8d5qZiN97dYjcNS1RUaZQhzTSSeM8WdMuG8OP2eddpDk9co3CQJBSWgjcyEhOQy26kimeigK8yOde0UHgFe5CiigMhRlRRQeEUAZV7RQFFFFAUUUUBRRRQLePH0xrVEeWlxSUT4xIbSVKP4QbANtbBimJ3pdP3Jz7Kyxj+RwPGEb0gqeFBAb6Ynel0/cnPsrFzE0JxCkOQrmpChkQYLhBHkphrwnIUFepj4ZRiSHemLPOYlRWVsoQ1bSlB0iCVHJOekNHUc+M0x76Ynel0/cnPspawrjGffcdzbcuRFhxYxXlb5MVxqW4gag4lSjoqSTr1DZVi0EBvpid6XT9yc+ytE3FERUR8daXPW2rbCc5D4KZq0TvyKR+zV9RoFHCeJojeGbYgxbmSmOgZiGsjZ8FSpxTEy/JLp+5OfZXRg/tVtXxZH1VMHZQIQkQVT3X5r2I5jCnxIbiPxCWmlDZo5ICsgdYBJ11xyYdgkT33lsXwRpEpE16EIitxdfTlksjRz4gSAQCRrFd8rGzcrFL1nt0yDDbivpjPSZRzLj5AO5NpzAJyIzJO05ZGuKbjyU0xdLw0yybHbbkm3OpOe6OdklK3Ac8hoqVqGWsA6xQM4xTE70un7k59laLhiiIqBJHWlz1tKGuE5yHwUzJIUkEHMEZitFy9zpX7Jf1GgVMLYmiN4btiDEuZKY6BmIayNnwVKb6Ynel0/cnPsrpwkc8MWr4s3/CKlqCA30xO9Lp+5OfZWibiONJiPMoavDCnElIdbgqKk58Y0kkeUGmatMxTiIjy2AgupQSkLz0c/DlQVi3FYt2B42HbNNxQ11qpJYlCNoupAVnoqIQAU8oyzPLUq49BkyHFXF7EU2Kp5L6Yj0P8ABIUkgjLJAVkCM8iTrqd6nt8kYkwXarxMbbakS2d0WhvPRScyMhn8FRmIL7fLXiezsNC2uwJ0oRutdJXXOgQSXgc8sk5axls46CMnRLDMnSnnY98TGlvtypMNMRQZfdRloqUNHPPsU5gEA5DOmgYpiZfkl0/cnPsqOxdit+1XazwYDDb3XE5qNKcUTkyleeQHKo5fIKcRsoIDfTE70un7k59lG+mJ3pdP3Jz7Kn6KBPnXti4X3DjLLE1tQmrVm9GW2n8me4yNtOA2VCYg91cN/H1fyz9TdBC427TL/wCL5Ho1VNVC427TL/4vkejVU1VI7U+n3bFXcU/Gr5UvhGiiiuRfRL7RwD2i4c8WxvRJrOwe6uJPGCP5WPWGAe0XDni2N6JNZ2D3VxJ4wR/Kx66uns0fng+f7bvdI9frhNUUUVmecKKKKArVJ/J3P1T9VbaxUnMEcRoKawFklm5pzBV10s5fLTQTy13XLqfWedclzf6zHeWMlbg6UA/JUXe+psl22PIs1xlMTiPwbjzpUkHwiskVQi5zXO1xLqwtm4NJfZXtSrWKho+B7AzLZkItsdLjCtJopGWRqA4JuqP+llt+a5QepN1R+LFltB/VcqdaILliDwavlrW+C40tvPIqGWfJWnC/UyWzaGkYluL8u45ndHI7qkoPwA1McHFnyy3af+8GmvBco+79SKRNuT8kXt1IdVpaOvV9NNmHsIOWjCkyzqnrdL4IDp2pz5KsLg3s/dp37waODezd1n/vBprwXKG4GpIVpez72o57D9tWnZIKrba48Mul0tJCdMnbTNwb2fjdn/vBrwdTayj/AEk794NMSC5EZZ7Tr+GoS84YtN1lJlzYbT0hCdFKl69VS+LupcuRaSjC9wch3HTBDslxS0aPGMhSOeo91Qj/ALV2/wCa5U69JcZbTh622tKusI7bC1nNRQMs6l8tQGrV4aQj1HeqD+ldv8jlWNZOphDZtrSLvKkSJgSN0cbeUEk+AVOvBcSsbtSHTGQmS20ypYCU7VFWdXlCSUQ2EqJJShIJPHqpZtnU/sdvmIkoZdddQc0l5wrA+Q02BOXFUWtriREblaaIpmZZUUUVhXFFFFAUUUUBRRRQFFFFAUUUUBRRRQFFFFAUUUUEDjH8igeMI3pBU8Nlcd1tzFzi9byg5uYWlwFtxSFJUk5ghQIIOdR+9qN37eOcn/vUE5WLuloEoGastQzyzNQu9qN37eOcn/vUb2o3ft45yf8AvUEZFts+9X+z3e82xq2SLWXtAIfS8XNNBRlpADJORzyPHlyU31B72o3ft45yf+9Rvajd+3jnJ/71BOVon/kUj9mr6jUVvajd+3jnJ/71eKwzFUkpVMu5BGRBuT+v/qoNuDu1W1fFkfVUwdlQDGFYUdlDLEq7NtIASlCbi+Akcg7Ks97Ubv28c5P/AHqBJuGCbm7Ev1kQyyuBdbkLg3O0wFR81JUoFO0qBSciOXiomYHuK4F2w8whv2IuN0TcDLLg0m0FSVrQU7SrSTkDsyPgp23tRu/bxzk/96je1G79vHOT/wB6gm0JCUJSNgGQrRcvc6V+yX9RqL3tRu/bxzk/96vFYZirSUqmXcpIyINyf1j51Bvwj2r2r4s3/CKlqgGMKwmGUNMyrs20gBKUpuL4CQOIdlWe9qN37eOcn/vUE5XPcVOpgSDHZL72gdFoKCSo5bMzqFRe9qN37eOcn/vUb2o3ft45yf8AvUCphpN/wf1K7XGNpaeusIJZcjKkpyWnSOZSoZ5nI6hXTibD7+KZ8fruytQX4Mtp6NdEvpU5uaVBRAyAUM9YKTq10wnDMU5ZzLucv/kn/vV7vajd+3jnJ/71AnYq6n9xlSoL9tvty0PZZE55pS2wltOZzUnNOZIzAAz2VZiBkgDMnIbTx1Cb2o3ft45yf+9Rvajd+3jnJ/71BOUVB72o3ft45yf+9Rvajd+3jnJ/71B7iH3Vw38fV/LP1NioVjDsRmZHk7tPedjqK2xImOupSopKc9FSiM8lEfLU0NlBC427TL/4vkejVU1ULjbtMv8A4vkejVU1VI7U+n3bFXcU/Gr5UvhGiiiuRfRL7RwD2i4c8WxvRJrliXJq2Xm/olx7j+GmIdbU1AfdStPWzKcwpCCNqVDbxVXWGOrTh21YatNvkQrsp6JEZYWpDTZSVIQEkjNwHLMclSfDxhjvC9eZa6SumptqNWnp6uT8Otf03SYt7W+zviqZ8Yj+V/8A93H/AHywe4XbmmV0dG+WD3C7c0yujpA4eMMd4XrzLXSUcPGGO8L15lrpKtjxxZSw7KtPKn308j/vlg9wu3NMro6N8sHuF25pldHSBw8YY7wvXmWuko4eMMd4XrzLXSUx44spNlWnlT76eR/3ywe4XbmmV0dG+WD3C7c0yujpA4eMMd4XrzLXSUcPGGO8L15lrpKY8cWUmyrTyp99PI/75IPcLvzTK6OjfLB7hduaZXR0gcPGGO8L15lrpKOHjDHeF68y10lMeOLKTZVp5U++nkf98sHuF25pldHRvlg9wu3NMro6QOHjDHeF68y10lHDxhjvC9eZa6SmPHFlJsq08qffTyP++SD3C780yujo3ywe4XbmmV0dIHDxhjvC9eZa6Sjh4wx3hevMtdJTHp4spNlWnlT76eR/3yQe4XfmmV0dG+SD3C780yujpA4eMMd4XrzLXSUcPGGO8L15lrpKY8cWUmyrTyp99PI/75IPcLvzTK6OjfJB7hd+aZXR0gcPGGO8L15lrpKOHjDHeF68y10lMeOLKTZVp5U++nkf98sHuF25pldHRvlg9wu3NMro6QOHjDHeF68y10lHDxhjvC9eZa6SmPHFlJsq08qffTyP++WD3C7c0yujo3ywe4XbmmV0dIHDxhjvC9eZa6Sjh4wx3hevMtdJTHjiyk2VaeVPvp5H/fJB7hd+aZXR0b5YPcLtzTK6OkDh4wx3hevMtdJRw8YY7wvXmWukpjxxZSbKtPKn308j/vlg9wu3NMro6N8sHuF25pldHSBw8YY7wvXmWuko4eMMd4XrzLXSUx44spNlWnlT76eR/wB8sHuF25pldHRvlg9wu3NMro6QOHjDHeF68y10lHDxhjvC9eZa6SmPHFlJsq08qffTyP8Avlg9wu3NMro6N8sHuF25pldHSBw8YY7wvXmWuko4eMMd4XrzLXSUx44spNlWnlT76eR/3ywe4XbmmV0dG+WD3C7c0yujpA4eMMd4XrzLXSUcPGGO8L15lrpKY8cWUmyrTyp99PI/75YPcLtzTK6OjfLB7hduaZXR0gcPGGO8L15lrpKOHjDHeF68y10lMeOLKTZVp5U++nkf98sHuF25pldHRvlg9wu3NMro6QOHjDHeF68y10lHDxhjvC9eZa6SmPHFlJsq08qffTyP++WD3C7c0yujo3ywe4XbmmV0dIHDxhjvC9eZa6Sjh4wx3hevMtdJTHjiyk2VaeVPvp5H/fLB7hduaZXR0b5YPcLtzTK6OkDh4wx3hevMtdJRw8YY7wvXmWukpjxxZSbKtPKn308j/vlg9wu3NMro6N8sHuF25pldHSBw8YY7wvXmWuko4eMMd4XrzLXSUx44spNlWnlT76eR/wB8sHuF25pldHRvlg9wu3NMro6QOHjDHeF68y10lHDxhjvC9eZa6SmPHFlJsq08qffTyP8Avlg9wu3NMro6N8sHuF25pldHSBw8YY7wvXmWuko4eMMd4XrzLXSUx44spNlWnlT76eR/3ywe4XbmmV0dG+WD3C7c0yujpA4eMMd4XrzLXSUcPGGO8L15lrpKY8cWUmyrTyp99PI/75YPcLtzTK6OjfLB7hduaZXR0gcPGGO8L15lrpKOHjDHeF68y10lMeOLKTZVp5U++nkf98sHuF25pldHRvlg9wu3NMro6QOHjDHeF68y10lHDxhjvC9eZa6SmPHFlJsq08qffTyP++WD3C7c0yujo3ywe4XbmmV0dIHDxhjvC9eZa6Sjh4wx3hevMtdJTHjiyk2VaeVPvp5H/fLB7hduaZXR0b5YPcLtzTK6OkDh4wx3hevMtdJRw8YY7wvXmWukpjxxZSbKtPKn308j/vlg9wu3NMro6N8sHuF25pldHSBw8YY7wvXmWuko4eMMd4XrzLXSUx44spNlWnlT76eR/wB8sHuF25pldHRvlg9wu3NMro6QOHjDHeF68y10lHDxhjvC9eZa6SmPHFlJsq08qffTyP8Avlg9wu3NMro6N8sHuF25pldHSBw8YY7wvXmWuko4eMMd4XrzLXSUx44spNlWnlT76eR/3ywe4XbmmV0dG+WD3C7c0yujpA4eMMd4XrzLXSUcPGGO8L15lrpKY8cWUmyrTyp99PI/75YPcLtzTK6OjfLB7hduaZXR0gcPGGO8L15lrpKOHjDHeF68y10lMeOLKTZVp5U++nkf98sHuF25pldHRvlg9wu3NMro6QOHjDHeF68y10lHDxhjvC9eZa6SmPHFlJsq08qffTyNeKb3Hm4Yu8WLFu7kh+G802j2KlDSUpBAGtvlNN1VNw8YY7wvXmWuko4eMMd4XrzLXSUptqIm+ZylFp+maTVRFFFnMREzPTVTPXd8Nz5qooorl37w/9k=",
+      "chapterName": "Chương 2: Khí lí tưởng"
+    },
+    {
+      "id": "7ec379f8-89a2-494e-b962-fd97e1f64832",
+      "index": 21,
+      "type": "group-tf",
+      "level": "VD",
+      "text": "Để đo nhiệt hóa hơi riêng của ethanol, một sinh viên chuẩn bị thí nghiệm gồm một bình thủy tinh cách nhiệt chứa $300$ g ethanol ở nhiệt độ sôi. Một bộ đun điện công suất $80$ W nhúng chìm trong chất lỏng được cắm điện trong $300$ s. Khối lượng của chất lỏng còn lại sau khi kết thúc đun đo được trên cân điện tử là $273,6$ g. Bỏ qua hao phí nhiệt ngoài.",
+      "subQuestions": [
+        {
+          "id": "76028882-3b1d-4815-92de-a83c85865512",
+          "text": "Nhiệt lượng tỏa ra từ bộ đun được ethanol hấp thụ hoàn toàn để chuyển từ thể lỏng sang thể hơi ở nhiệt độ sôi.",
+          "level": "H",
+          "correctAnswer": "True"
+        },
+        {
+          "id": "1734c60d-bd9f-414f-a123-7c8c870d3109",
+          "text": "Tổng nhiệt lượng do bộ đun cung cấp cho ethanol trong thời gian 300 s là 24 000 J.",
+          "level": "B",
+          "correctAnswer": "True"
+        },
+        {
+          "id": "bd1e2e59-b2a5-4f58-9eda-19a2c056b353",
+          "text": "Khối lượng ethanol đã hóa hơi trong thí nghiệm là 26,4 g.",
+          "level": "B",
+          "correctAnswer": "True"
+        },
+        {
+          "id": "1a5aad5d-b44e-4e1d-a00e-5d20c26438d8",
+          "text": "Giá trị nhiệt hóa hơi riêng của ethanol tính thu được từ thí nghiệm này là $9,09\\cdot 10^5$ J/kg.",
+          "level": "VD",
+          "correctAnswer": "True"
+        }
+      ],
+      "solution": "a) Đúng theo giả thiết bỏ qua hao phí. <br>b) $Q = P \\cdot t = 80 \\times 300 = 24000$ J. <br>\nc) $\\Delta m = 300 - 273,6 = 26,4\\ {g} = 0,0264$ kg. <br>d) $L = \\frac{Q}{\\Delta m} = \\frac{24000}{0,0264} \\approx 909090,9 {J/kg} \\approx 9,09\\cdot 10^5$ J/kg.",
+      "points": 1,
+      "chapterName": "Chương 1: Vật lí nhiệt"
+    },
+    {
+      "id": "e49154f7-c473-4e93-806c-e0de85ddce60",
+      "index": 22,
+      "type": "group-tf",
+      "level": "VD",
+      "text": "Một lượng khí helium thực hiện quá trình biến đổi trạng thái như hình vẽ. Biết $p_0 = 10^5\\text{ Pa}$, $V_0 = 2\\text{ lít}$, $T_1 = 300\\text{ K}$, $M = 4\\text{ g/mol}$, $k = 1{,}38\\cdot 10^{-23}\\text{ J/K}$.",
+      "subQuestions": [
+        {
+          "id": "9c1138c7-bb46-43e9-8d67-36419084f35f",
+          "text": "Lượng khí helium có khối lượng xấp xỉ bằng 0,32 g.",
+          "level": "H",
+          "correctAnswer": "True"
+        },
+        {
+          "id": "dcdd64d7-1fc7-4516-b1cc-1dc4a3d762e8",
+          "text": "Trong quá trình biến đổi trạng thái từ (2) sang (3), công mà khối khí đã thực hiện có độ lớn bằng 1200 J.",
+          "level": "VD",
+          "correctAnswer": "True"
+        },
+        {
+          "id": "c165e5d4-5186-42a6-b45b-f45083d84b5b",
+          "text": "Động năng tịnh tiến trung bình của các nguyên tử khí helium ở trạng thái (4) bằng $4{,}968\\cdot 10^{-20}\\text{ J}$.",
+          "level": "H",
+          "correctAnswer": "True"
+        },
+        {
+          "id": "251f9fc2-9025-4ad0-8258-3835e84176a7",
+          "text": "Thể tích của lượng khí helium ở trạng thái (5) xấp xỉ bằng 2,7 lít.",
+          "level": "VD",
+          "correctAnswer": "True"
+        }
+      ],
+      "solution": "a) Đúng : $n = \\frac{p_1 V_1}{R T_1} = 0{,}08\\text{ mol} \\Rightarrow m = n\\cdot M = 0{,}32\\text{ g}$.<br>b) Đúng : $A = p\\cdot\\Delta V = 6p_0\\cdot V_0 = 6\\cdot 10^5\\cdot 2\\cdot 10^{-3} = 1200\\text{ J}$.<br>c) Đúng : $\\overline{E_d} = \\frac{3}{2} k T_4 = 4{,}968\\cdot 10^{-20}\\text{ J}$.<br>d) Đúng : Trạng thái (5) nằm trên đường kéo dài qua gốc tọa độ nên $V_5 = 1{,}33V_0 = 2{,}67\\text{ lít}$.",
+      "points": 1,
+      "imageUrl": "https://i.ibb.co/0kBPWc1/quiz-img-p4-741500.png",
+      "chapterName": "Chương 2: Khí lí tưởng"
+    },
+    {
+      "id": "c98ce9fc-88dc-403e-af77-b8d4eb70641c",
+      "index": 23,
+      "type": "short",
+      "level": "VD",
+      "text": "Một bình nhiệt lượng kế bằng đồng có khối lượng là m1 = 0,3 kg, trong bình có một lượng nước có khối lượng là m2 = 2 kg, tất cả đang ở nhiệt độ 20°C. Người ta đổ một lượng nước nóng có khối lượng là m ở nhiệt độ 60°C vào bình, khi cân bằng nhiệt có nhiệt độ là 40°C. Bỏ qua sự trao đổi nhiệt ra ngoài môi trường. Biết nhiệt dung riêng của đồng là c1 = 380J/kg.K, nhiệt dung riêng của nước là c2 = 4200 J/kg.K. Khối lượng m của nước nóng bằng bao nhiêu kg? Kết quả lấy 2 chữ số sau phần thập phân.",
+      "correctAnswer": "2.03",
+      "solution": "Phương trình cân bằng nhiệt: $m c_2 (60 - 40) = (m_1 c_1 + m_2 c_2) (40 - 20) \\Rightarrow m \\cdot 4200 \\cdot 20 = (0,3 \\cdot 380 + 2 \\cdot 4200) \\cdot 20 \\Rightarrow 84000 m = 170280 \\Rightarrow m \\approx 2,03$ kg.",
+      "points": 0.25,
+      "chapterName": "Chương 1: Vật lí nhiệt"
+    },
+    {
+      "id": "3bdd84b9-865a-4120-90a1-1f80df104778",
+      "index": 24,
+      "type": "short",
+      "level": "VD",
+      "context": "Van an toàn là thiết bị bảo vệ quá áp suất trong các hệ thống khí nén. Một bình có dung tích $V = 20\\text{ lít}$ (bao gồm phần khí trong cylinder), chứa $1\\text{ mol}$ khí lý tưởng, được lắp một van an toàn. Van an toàn gồm một cylinder có thể tích rất nhỏ so với dung tích của bình, trong cylinder có một piston mỏng có diện tích $12{,}6\\text{ mm}^2$ được giữ bằng một lò xo có độ cứng $630\\text{ N/m}$. Ban đầu lò xo ở trạng thái tự nhiên, piston cách lỗ thoát khí một đoạn $l = 2\\text{ mm}$. Biết áp suất khí quyển $p_0 = 10^5\\text{ Pa}$ và bỏ qua ma sát giữa piston và thành cylinder.",
+      "text": "Cần nung nóng khối khí trong bình đến nhiệt độ bao nhiêu $^{\\circ}\\text{C}$ thì van an toàn bắt đầu mở? (Làm tròn kết quả đến chữ số hàng đơn vị)",
+      "correctAnswer": "208",
+      "solution": "Khi van bắt đầu bị kích hoạt mở, áp suất $p_{\\max} = 200000\\text{ Pa}$. Áp dụng phương trình $p V = n R T \\Rightarrow T = \\frac{p V}{n R} = \\frac{200000 \\cdot 0{,}020}{1 \\cdot 8{,}31} \\approx 481{,}35\\text{ K}$. Nhiệt độ Celsius: $t = 481{,}35 - 273 \\approx 208{,}35^{\\circ}\\text{C} \\approx 208^{\\circ}\\text{C}$.",
+      "points": 0.25,
+      "chapterName": "Chương 2: Khí lí tưởng"
+    },
+    {
+      "id": "074750b7-46e5-4950-ba39-660a7f1f3b43",
+      "index": 25,
+      "type": "short",
+      "level": "VD",
+      "text": "Một khung dây dẫn hình vuông phẳng cạnh $a = 20$ cm gồm $N = 50$ vòng dây đặt trong từ trường đều sao cho các đường sức từ vuông góc với mặt phẳng khung dây. Trong khoảng thời gian $\\Delta t = 0,40$ s, cảm ứng từ giảm đều từ $0,80$ T xuống $0,20$ T. Độ lớn suất điện động cảm ứng xuất hiện trong khung dây là $x$ V. Tìm $x$ (làm tròn kết quả đến chữ số hàng phần trăm).",
+      "correctAnswer": "3.00",
+      "solution": "Diện tích khung dây $S = a^2 = (0,20)^2 = 0,04 m^2$.\nĐộ biến thiên cảm ứng từ $\\Delta B = |0,20 - 0,80| = 0,60$ T.\nSuất điện động cảm ứng $e_c = N \\frac{\\Delta \\Phi}{\\Delta t} = N \\cdot S \\cdot \\frac{\\Delta B}{\\Delta t} = 50 \\cdot 0,04 \\cdot \\frac{0,60}{0,40} = 3,00$ V.",
+      "points": 0.25,
+      "chapterName": "Chương 3: Từ trường"
+    },
+    {
+      "id": "7ccf0fb9-e909-4201-965b-2e646554bdfd",
+      "index": 26,
+      "type": "short",
+      "level": "VD",
+      "text": "Tính thể tích máu của người bệnh đo được từ phương pháp pha loãng phóng xạ (theo lít, làm tròn đến chữ số hàng phần chục).",
+      "correctAnswer": "4.6",
+      "solution": "Độ phóng xạ của liều sau $72$ h: $H = H_0 \\cdot 2^{-72/(27,7 \\cdot 24)} \\approx 4,635$ mCi. Mẫu $10$ ml có $0,01 mCi \\Rightarrow V = \\frac{4,635}{0,01} \\cdot 10 ml = 4635 ml \\approx 4,6 lít$.",
+      "points": 0.25,
+      "chapterName": "Chương 4: Hạt nhân nguyên tử"
+    },
+    {
+      "id": "50a9d84c-09fc-44d4-b89d-dce9e3e9065c",
+      "index": 27,
+      "type": "short",
+      "level": "VDC",
+      "text": "Một lượng khí lí tưởng đun nóng, khi $T$ tăng thêm $100$ K thì $v_{rms}$ tăng từ $100$ m/s lên $150$ m/s. Phải tăng thêm nhiệt độ của chất khí bao nhiêu K để $v_{rms}$ tăng từ $150$ m/s đến $250$ m/s? (Viết kết quả đến phần nguyên)",
+      "correctAnswer": "320",
+      "solution": "Tỉ lệ $v_{rms}^2 \\sim T$. Ta có: $\\frac{T + 100}{T} = \\left(\\frac{150}{100}\\right)^2 = 2.25 \\Rightarrow 1.25 T = 100 \\Rightarrow T_1 = 80$ K. Nhiệt độ lúc $v = 150$ m/s là $T_2 = 180$ K. Để $v_3 = 250 m/s \\Rightarrow T_3 = T_2 \\cdot \\left(\\frac{250}{150}\\right)^2 = 180 \\cdot \\frac{25}{9} = 500$ K. Cần tăng thêm $\\Delta T = 500 - 180 = 320$ K.",
+      "points": 0.25,
+      "chapterName": "Chương 1: Vật lí nhiệt"
+    },
+    {
+      "id": "fe7fb87e-0854-4789-95a2-9a49f8d0334c",
+      "index": 28,
+      "type": "short",
+      "level": "VDC",
+      "text": "Ống thủy tinh dài $L = 80$ cm nằm ngang, cột thủy ngân $h = 20$ cm ở giữa. Khi nghiêng góc $45^circ$, cột thủy ngân dịch $l = 4$ cm. Tính áp suất không khí trong ống khi nằm ngang (cmHg, làm tròn 1 chữ số thập phân).",
+      "correctAnswer": "37.5",
+      "solution": "Khi nằm ngang: Mỗi bên dài $l_0 = 30$ cm, áp suất $p_0$. Khi nghiêng $45^circ$: Ngăn trên $l_1 = 34$ cm, $p_1 = p_0 \\frac{30}{34}$. Ngăn dưới $l_2 = 26$ cm, $p_2 = p_0 \\frac{30}{26}$. Cân bằng: $p_2 = p_1 + h \\sin 45^circ \\Rightarrow p_0 \\cdot 30 \\cdot (\\frac{1}{26} - \\frac{1}{34}) = 20 \\cdot \\frac{\\sqrt{2}}{2} \\Rightarrow p_0 \\approx 37.5$ cmHg.",
+      "points": 0.25,
+      "chapterName": "Chương 2: Khí lí tưởng"
+    }
+  ]
+}</script>
+  <script id="edusync-runtime-data" type="application/json">{"examId":"56b20f12-638f-462d-8440-3360a413477d","title":"đề luyện thi số 2","subject":"Vật lý","grade":"12","category":"ltđh 2027","durationMinutes":50,"maxScore":10,"shuffleQuestions":false,"shuffleOptions":false,"blocks":[{"blockId":"single_f713ff9d-ddd2-41d4-a481-35cfee438ea4_0","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"f713ff9d-ddd2-41d4-a481-35cfee438ea4","type":"mcq","level":"B","chapterName":"Chương 1: Vật lí nhiệt","points":0.25,"textHtml":"Cho các chất sau: Thủy tinh, Muối ăn ($\\text{NaCl}$), Nhựa đường, Thạch anh. Hãy xếp đúng các chất này vào hai nhóm chất rắn kết tinh và chất rắn vô định hình:","rawText":"Cho các chất sau: Thủy tinh, Muối ăn ($\\text{NaCl}$), Nhựa đường, Thạch anh. Hãy xếp đúng các chất này vào hai nhóm chất rắn kết tinh và chất rắn vô định hình:","ownImageUrl":"","optionsHtml":["Chất rắn kết tinh: Muối ăn, Thạch anh; Chất rắn vô định hình: Thủy tinh, Nhựa đường.","Chất rắn kết tinh: Thủy tinh, Nhựa đường; Chất rắn vô định hình: Muối ăn, Thạch anh.","Chất rắn kết tinh: Muối ăn, Thủy tinh; Chất rắn vô định hình: Thạch anh, Nhựa đường.","Chất rắn kết tinh: Nhựa đường, Thạch anh; Chất rắn vô định hình: Muối ăn, Thủy tinh."],"optionsRaw":["Chất rắn kết tinh: Muối ăn, Thạch anh; Chất rắn vô định hình: Thủy tinh, Nhựa đường.","Chất rắn kết tinh: Thủy tinh, Nhựa đường; Chất rắn vô định hình: Muối ăn, Thạch anh.","Chất rắn kết tinh: Muối ăn, Thủy tinh; Chất rắn vô định hình: Thạch anh, Nhựa đường.","Chất rắn kết tinh: Nhựa đường, Thạch anh; Chất rắn vô định hình: Muối ăn, Thủy tinh."],"correctIndex":0,"correctAnswer":"Chất rắn kết tinh: Muối ăn, Thạch anh; Chất rắn vô định hình: Thủy tinh, Nhựa đường.","subQuestions":[],"solutionHtml":"Hầu hết các kim loại, muối ăn, thạch anh... có cấu trúc mạng tinh thể nên là <strong>chất rắn kết tinh</strong>. Thủy tinh, nhựa đường, chất dẻo... không có mạng tinh thể nên là <strong>chất rắn vô định hình</strong>.","rawSolution":"Hầu hết các kim loại, muối ăn, thạch anh... có cấu trúc mạng tinh thể nên là <strong>chất rắn kết tinh</strong>. Thủy tinh, nhựa đường, chất dẻo... không có mạng tinh thể nên là <strong>chất rắn vô định hình</strong>."}]},{"blockId":"single_59ede8e6-dc26-4d80-987b-586b03df18c9_1","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"59ede8e6-dc26-4d80-987b-586b03df18c9","type":"mcq","level":"B","chapterName":"Chương 1: Vật lí nhiệt","points":0.25,"textHtml":"Công thức nào sau đây là của tốc độ toàn phương trung bình $v_{rms}$ (tốc độ căn quân phương) của phân tử chất khí:","rawText":"Công thức nào sau đây là của tốc độ toàn phương trung bình $v_{rms}$ (tốc độ căn quân phương) của phân tử chất khí:","ownImageUrl":"","optionsHtml":["$v_{rms} = \\sqrt{\\frac{3RT}{2M}}$","$v_{rms} = \\sqrt{\\frac{3RT}{M}}$","$v_{rms} = \\sqrt{\\frac{2RT}{M}}$","$v_{rms} = \\sqrt{\\frac{8RT}{\\pi M}}$"],"optionsRaw":["$v_{rms} = \\sqrt{\\frac{3RT}{2M}}$","$v_{rms} = \\sqrt{\\frac{3RT}{M}}$","$v_{rms} = \\sqrt{\\frac{2RT}{M}}$","$v_{rms} = \\sqrt{\\frac{8RT}{\\pi M}}$"],"correctIndex":1,"correctAnswer":"$v_{rms} = \\sqrt{\\frac{3RT}{M}}$","subQuestions":[],"solutionHtml":"Tốc độ căn quân phương được tính theo công thức chuẩn $v_{rms} = \\sqrt{\\frac{3RT}{M}}$.","rawSolution":"Tốc độ căn quân phương được tính theo công thức chuẩn $v_{rms} = \\sqrt{\\frac{3RT}{M}}$."}]},{"blockId":"single_ea877025-8669-4f46-97ba-95a82d12cc4a_2","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"ea877025-8669-4f46-97ba-95a82d12cc4a","type":"mcq","level":"B","chapterName":"Chương 1: Vật lí nhiệt","points":0.25,"textHtml":"Điền vào chỗ trống: “Khối lượng của một hạt nhân bất kì ... tổng khối lượng của các nucleon riêng lẻ cấu tạo thành hạt nhân đó”.","rawText":"Điền vào chỗ trống: “Khối lượng của một hạt nhân bất kì ... tổng khối lượng của các nucleon riêng lẻ cấu tạo thành hạt nhân đó”.","ownImageUrl":"","optionsHtml":["luôn lớn hơn","luôn bằng","luôn nhỏ hơn","có lúc lớn hơn, có lúc nhỏ hơn"],"optionsRaw":["luôn lớn hơn","luôn bằng","luôn nhỏ hơn","có lúc lớn hơn, có lúc nhỏ hơn"],"correctIndex":2,"correctAnswer":"luôn nhỏ hơn","subQuestions":[],"solutionHtml":"Do có độ hụt khối $\\Delta m &gt; 0$, khối lượng hạt nhân luôn nhỏ hơn tổng khối lượng các nucleon tạo nên nó.","rawSolution":"Do có độ hụt khối $\\Delta m > 0$, khối lượng hạt nhân luôn nhỏ hơn tổng khối lượng các nucleon tạo nên nó."}]},{"blockId":"single_017018c2-df47-4b80-9d3b-aa9e2d38e748_3","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"017018c2-df47-4b80-9d3b-aa9e2d38e748","type":"mcq","level":"B","chapterName":"Chương 2: Khí lí tưởng","points":0.25,"textHtml":"Quá trình biến đổi trạng thái của một lượng khí xác định trong đó áp suất được giữ không đổi gọi là:","rawText":"Quá trình biến đổi trạng thái của một lượng khí xác định trong đó áp suất được giữ không đổi gọi là:","ownImageUrl":"","optionsHtml":["Quá trình đẳng áp.","Quá trình đẳng tích.","Quá trình đẳng nhiệt.","Quá trình đoạn nhiệt."],"optionsRaw":["Quá trình đẳng áp.","Quá trình đẳng tích.","Quá trình đẳng nhiệt.","Quá trình đoạn nhiệt."],"correctIndex":0,"correctAnswer":"Quá trình đẳng áp.","subQuestions":[],"solutionHtml":"Quá trình giữ áp suất không đổi gọi là quá trình đẳng áp.","rawSolution":"Quá trình giữ áp suất không đổi gọi là quá trình đẳng áp."}]},{"blockId":"single_e9da99bb-15c9-423d-a39a-c5af3a2d4e58_4","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"e9da99bb-15c9-423d-a39a-c5af3a2d4e58","type":"mcq","level":"B","chapterName":"Chương 2: Khí lí tưởng","points":0.25,"textHtml":"Trong hệ trục tọa độ $(p, T)$ đường biểu diễn nào sau đây là đường đẳng tích?","rawText":"Trong hệ trục tọa độ $(p, T)$ đường biểu diễn nào sau đây là đường đẳng tích?","ownImageUrl":"","optionsHtml":["đường hypebol.","đường thẳng kéo dài đi qua gốc tọa độ.","đường thẳng không đi qua gốc tọa độ.","đường thẳng cắt trục p tại điểm $p = p_0$."],"optionsRaw":["đường hypebol.","đường thẳng kéo dài đi qua gốc tọa độ.","đường thẳng không đi qua gốc tọa độ.","đường thẳng cắt trục p tại điểm $p = p_0$."],"correctIndex":1,"correctAnswer":"đường thẳng kéo dài đi qua gốc tọa độ.","subQuestions":[],"solutionHtml":"Trong hệ $(p, T)$, đường đẳng tích là đường thẳng có đường kéo dài đi qua gốc tọa độ.","rawSolution":"Trong hệ $(p, T)$, đường đẳng tích là đường thẳng có đường kéo dài đi qua gốc tọa độ."}]},{"blockId":"single_2dbcc6a5-d3d9-472d-b6a5-089bb074a929_5","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"2dbcc6a5-d3d9-472d-b6a5-089bb074a929","type":"mcq","level":"B","chapterName":"Chương 2: Khí lí tưởng","points":0.25,"textHtml":"Quá trình đẳng áp là quá trình biến đổi trạng thái của một lượng khí trong đó yếu tố nào sau đây được giữ không đổi?","rawText":"Quá trình đẳng áp là quá trình biến đổi trạng thái của một lượng khí trong đó yếu tố nào sau đây được giữ không đổi?","ownImageUrl":"","optionsHtml":["Thể tích","Nhiệt độ","Áp suất","Nội năng"],"optionsRaw":["Thể tích","Nhiệt độ","Áp suất","Nội năng"],"correctIndex":2,"correctAnswer":"Áp suất","subQuestions":[],"solutionHtml":"Đẳng áp nghĩa là áp suất (pressure) không đổi. Trong quá trình đẳng áp, thể tích và nhiệt độ của khí có thể thay đổi, nhưng áp suất của hệ được giữ không đổi.","rawSolution":"Đẳng áp nghĩa là áp suất (pressure) không đổi. Trong quá trình đẳng áp, thể tích và nhiệt độ của khí có thể thay đổi, nhưng áp suất của hệ được giữ không đổi."}]},{"blockId":"single_f263f0f2-8c5d-4dfa-8ff9-1a4f126b3f13_6","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"f263f0f2-8c5d-4dfa-8ff9-1a4f126b3f13","type":"mcq","level":"B","chapterName":"Chương 3: Từ trường","points":0.25,"textHtml":"Trong các bếp từ gia đình, đáy nồi làm bằng vật liệu nhiễm từ bị nóng lên nhanh chóng khi đặt trên mặt bếp có dòng điện xoay chiều chạy qua cuộn dây bên trong. Hiện tượng vật lý chính làm xuất hiện dòng điện cảm ứng Fu-cô gây phát nhiệt ở đáy nồi là","rawText":"Trong các bếp từ gia đình, đáy nồi làm bằng vật liệu nhiễm từ bị nóng lên nhanh chóng khi đặt trên mặt bếp có dòng điện xoay chiều chạy qua cuộn dây bên trong. Hiện tượng vật lý chính làm xuất hiện dòng điện cảm ứng Fu-cô gây phát nhiệt ở đáy nồi là","ownImageUrl":"","optionsHtml":["hiện tượng cảm ứng điện từ.","hiện tượng bức xạ nhiệt.","hiện tượng nhiễm điện do cọ xát.","hiện tượng quang điện ngoài."],"optionsRaw":["hiện tượng cảm ứng điện từ.","hiện tượng bức xạ nhiệt.","hiện tượng nhiễm điện do cọ xát.","hiện tượng quang điện ngoài."],"correctIndex":0,"correctAnswer":"hiện tượng cảm ứng điện từ.","subQuestions":[],"solutionHtml":"Dòng điện Fu-cô sinh ra trong khối kim loại đáy nồi do từ thông biến thiên qua nó, đây là ứng dụng của hiện tượng cảm ứng điện từ.","rawSolution":"Dòng điện Fu-cô sinh ra trong khối kim loại đáy nồi do từ thông biến thiên qua nó, đây là ứng dụng của hiện tượng cảm ứng điện từ."}]},{"blockId":"single_6051b580-c6be-4b01-83c4-dc560fa2e032_7","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"6051b580-c6be-4b01-83c4-dc560fa2e032","type":"mcq","level":"B","chapterName":"Chương 3: Từ trường","points":0.25,"textHtml":"Dây đàn của đàn ghi ta điện bắt buộc phải làm bằng vật liệu gì để thiết bị cảm ứng hoạt động được?","rawText":"Dây đàn của đàn ghi ta điện bắt buộc phải làm bằng vật liệu gì để thiết bị cảm ứng hoạt động được?","ownImageUrl":"","optionsHtml":["Dây nhựa nilon.","Dây tơ tằm.","Dây thép.","Dây đồng nguyên chất."],"optionsRaw":["Dây nhựa nilon.","Dây tơ tằm.","Dây thép.","Dây đồng nguyên chất."],"correctIndex":2,"correctAnswer":"Dây thép.","subQuestions":[],"solutionHtml":"Vì dây đàn ghi ta điện phải làm bằng thép nên đoạn dây đàn nằm sát ngay bên trên nam châm của cuộn dây cảm ứng mới bị từ hóa và trở thành một nam châm.","rawSolution":"Vì dây đàn ghi ta điện phải làm bằng thép nên đoạn dây đàn nằm sát ngay bên trên nam châm của cuộn dây cảm ứng mới bị từ hóa và trở thành một nam châm."}]},{"blockId":"single_58756873-9374-4537-b1f7-f249f89294c7_8","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"58756873-9374-4537-b1f7-f249f89294c7","type":"mcq","level":"B","chapterName":"Chương 3: Từ trường","points":0.25,"textHtml":"Lực từ tác dụng lên một đoạn dây dẫn thẳng mang dòng điện không đổi đặt trong từ trường đều có hướng","rawText":"Lực từ tác dụng lên một đoạn dây dẫn thẳng mang dòng điện không đổi đặt trong từ trường đều có hướng","ownImageUrl":"","optionsHtml":["trùng với hướng của cảm ứng từ.","trùng với hướng của dòng điện trong dây dẫn.","vuông góc với mặt phẳng chứa đoạn dây dẫn và đường sức từ.","nằm trong mặt phẳng chứa đoạn dây dẫn và đường sức từ."],"optionsRaw":["trùng với hướng của cảm ứng từ.","trùng với hướng của dòng điện trong dây dẫn.","vuông góc với mặt phẳng chứa đoạn dây dẫn và đường sức từ.","nằm trong mặt phẳng chứa đoạn dây dẫn và đường sức từ."],"correctIndex":2,"correctAnswer":"vuông góc với mặt phẳng chứa đoạn dây dẫn và đường sức từ.","subQuestions":[],"solutionHtml":"Lực từ F vuông góc với cả đoạn dây dẫn (dòng điện I) và vectơ cảm ứng từ B, tức là vuông góc với mặt phẳng (I, B).","rawSolution":"Lực từ F vuông góc với cả đoạn dây dẫn (dòng điện I) và vectơ cảm ứng từ B, tức là vuông góc với mặt phẳng (I, B)."}]},{"blockId":"single_3f06da1b-06c8-464e-9950-4ebbd5735acc_9","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"3f06da1b-06c8-464e-9950-4ebbd5735acc","type":"mcq","level":"B","chapterName":"Chương 4: Hạt nhân nguyên tử","points":0.25,"textHtml":"Điểm chung của chất ở thể rắn, thể lỏng và thể khí là các phân tử","rawText":"Điểm chung của chất ở thể rắn, thể lỏng và thể khí là các phân tử","ownImageUrl":"","optionsHtml":["liên kết chặt chẽ với nhau.","chuyển động tự do.","chuyển động hỗn loạn không ngừng.","không tương tác với nhau."],"optionsRaw":["liên kết chặt chẽ với nhau.","chuyển động tự do.","chuyển động hỗn loạn không ngừng.","không tương tác với nhau."],"correctIndex":2,"correctAnswer":"chuyển động hỗn loạn không ngừng.","subQuestions":[],"solutionHtml":"- Theo thuyết động học phân tử, các phân tử cấu tạo nên mọi chất luôn chuyển động hỗn loạn không ngừng.<br>- Chọn đáp án: chuyển động hỗn loạn không ngừng.","rawSolution":"- Theo thuyết động học phân tử, các phân tử cấu tạo nên mọi chất luôn chuyển động hỗn loạn không ngừng.\n- Chọn đáp án: chuyển động hỗn loạn không ngừng."}]},{"blockId":"single_14a24723-e6b0-4efd-abdb-0f767b02a460_10","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"14a24723-e6b0-4efd-abdb-0f767b02a460","type":"mcq","level":"B","chapterName":"Chương 4: Hạt nhân nguyên tử","points":0.25,"textHtml":"Phản ứng tổng hợp hạt nhân (nhiệt hạch) là gì?","rawText":"Phản ứng tổng hợp hạt nhân (nhiệt hạch) là gì?","ownImageUrl":"","optionsHtml":["Là phản ứng hạt nhân trong đó hai hay nhiều hạt nhân nhẹ tổng hợp lại thành một hạt nhân nặng hơn.","Là quá trình bẻ gãy hạt nhân Uranium thành hai mảnh nhỏ hơn.","Là phản ứng thu năng lượng diễn ra ở nhiệt độ phòng.","Là quá trình phân rã hạt nhân kèm theo phát xạ tia gamma."],"optionsRaw":["Là phản ứng hạt nhân trong đó hai hay nhiều hạt nhân nhẹ tổng hợp lại thành một hạt nhân nặng hơn.","Là quá trình bẻ gãy hạt nhân Uranium thành hai mảnh nhỏ hơn.","Là phản ứng thu năng lượng diễn ra ở nhiệt độ phòng.","Là quá trình phân rã hạt nhân kèm theo phát xạ tia gamma."],"correctIndex":0,"correctAnswer":"Là phản ứng hạt nhân trong đó hai hay nhiều hạt nhân nhẹ tổng hợp lại thành một hạt nhân nặng hơn.","subQuestions":[],"solutionHtml":"Phản ứng tổng hợp hạt nhân là phản ứng trong đó hai hay nhiều hạt nhân nhẹ tổng hợp thành hạt nhân nặng hơn.","rawSolution":"Phản ứng tổng hợp hạt nhân là phản ứng trong đó hai hay nhiều hạt nhân nhẹ tổng hợp thành hạt nhân nặng hơn."}]},{"blockId":"single_e916c6bd-43ae-438c-a3f1-77a988b2dc19_11","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"e916c6bd-43ae-438c-a3f1-77a988b2dc19","type":"mcq","level":"B","chapterName":"Chương 4: Hạt nhân nguyên tử","points":0.25,"textHtml":"Phóng xạ là quá trình hạt nhân không bền vững:","rawText":"Phóng xạ là quá trình hạt nhân không bền vững:","ownImageUrl":"","optionsHtml":["phóng ra các hạt $\\alpha, \\beta^-, \\beta^+$ khi bị bắn phá bằng các hạt nhân khác bền vững hơn.","tự phát ra các hạt $\\alpha, \\beta^-, \\beta^+$ mà không xảy ra biến đổi hạt nhân.","tự phát ra các hạt $\\alpha, \\beta^-, \\beta^+$ và biến đổi thành hạt nhân khác bền vững hơn.","phát ra các bức xạ điện từ khi bị bắn phá bằng các hạt electron."],"optionsRaw":["phóng ra các hạt $\\alpha, \\beta^-, \\beta^+$ khi bị bắn phá bằng các hạt nhân khác bền vững hơn.","tự phát ra các hạt $\\alpha, \\beta^-, \\beta^+$ mà không xảy ra biến đổi hạt nhân.","tự phát ra các hạt $\\alpha, \\beta^-, \\beta^+$ và biến đổi thành hạt nhân khác bền vững hơn.","phát ra các bức xạ điện từ khi bị bắn phá bằng các hạt electron."],"correctIndex":2,"correctAnswer":"tự phát ra các hạt $\\alpha, \\beta^-, \\beta^+$ và biến đổi thành hạt nhân khác bền vững hơn.","subQuestions":[],"solutionHtml":"Phóng xạ là quá trình phân rã tự phát của hạt nhân không bền vững biến đổi thành hạt nhân khác.","rawSolution":"Phóng xạ là quá trình phân rã tự phát của hạt nhân không bền vững biến đổi thành hạt nhân khác."}]},{"blockId":"single_46dd6a54-93da-42d2-978c-27cb199c343d_12","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"46dd6a54-93da-42d2-978c-27cb199c343d","type":"mcq","level":"H","chapterName":"Chương 1: Vật lí nhiệt","points":0.25,"textHtml":"Khi nói về sự khác biệt cơ bản giữa sự bay hơi và sự sôi của chất lỏng, phát biểu nào sau đây là chính xác?","rawText":"Khi nói về sự khác biệt cơ bản giữa sự bay hơi và sự sôi của chất lỏng, phát biểu nào sau đây là chính xác?","ownImageUrl":"","optionsHtml":["Sự bay hơi chỉ diễn ra trong lòng chất lỏng, sự sôi chỉ diễn ra ở bề mặt.","Sự bay hơi cần cung cấp nhiệt lượng, sự sôi tỏa nhiệt lượng ra ngoài.","Sự bay hơi diễn ra ở mọi nhiệt độ, sự sôi chỉ diễn ra ở nhiệt độ sôi.","Sự bay hơi chỉ xảy ra ở nhiệt độ cao, sự sôi xảy ra ở nhiệt độ thấp."],"optionsRaw":["Sự bay hơi chỉ diễn ra trong lòng chất lỏng, sự sôi chỉ diễn ra ở bề mặt.","Sự bay hơi cần cung cấp nhiệt lượng, sự sôi tỏa nhiệt lượng ra ngoài.","Sự bay hơi diễn ra ở mọi nhiệt độ, sự sôi chỉ diễn ra ở nhiệt độ sôi.","Sự bay hơi chỉ xảy ra ở nhiệt độ cao, sự sôi xảy ra ở nhiệt độ thấp."],"correctIndex":2,"correctAnswer":"Sự bay hơi diễn ra ở mọi nhiệt độ, sự sôi chỉ diễn ra ở nhiệt độ sôi.","subQuestions":[],"solutionHtml":"Sự bay hơi xảy ra ở mọi nhiệt độ và chỉ trên bề mặt chất lỏng. Sự sôi chỉ xảy ra ở nhiệt độ sôi nhất định và xảy ra cả ở bề mặt lẫn trong lòng chất lỏng.","rawSolution":"Sự bay hơi xảy ra ở mọi nhiệt độ và chỉ trên bề mặt chất lỏng. Sự sôi chỉ xảy ra ở nhiệt độ sôi nhất định và xảy ra cả ở bề mặt lẫn trong lòng chất lỏng."}]},{"blockId":"single_9c4b5b9d-a0ff-4154-badc-4bacb55e6b4b_13","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"9c4b5b9d-a0ff-4154-badc-4bacb55e6b4b","type":"mcq","level":"H","chapterName":"Chương 1: Vật lí nhiệt","points":0.25,"textHtml":"Hạn chế hoặc nhược điểm chính của phương pháp bảo quản nông sản thực phẩm bằng công nghệ chiếu xạ phóng xạ là gì?","rawText":"Hạn chế hoặc nhược điểm chính của phương pháp bảo quản nông sản thực phẩm bằng công nghệ chiếu xạ phóng xạ là gì?","ownImageUrl":"","optionsHtml":["Làm thực phẩm bị nhiễm phóng xạ nặng và không thể ăn được","Có thể làm thay đổi màu sắc, hương vị thực phẩm và chi phí giá thành cao","Làm giảm thời gian bảo quản của trái cây tươi","Bắt buộc phải bảo quản ở nhiệt độ dưới $0^\\circ$ C"],"optionsRaw":["Làm thực phẩm bị nhiễm phóng xạ nặng và không thể ăn được","Có thể làm thay đổi màu sắc, hương vị thực phẩm và chi phí giá thành cao","Làm giảm thời gian bảo quản của trái cây tươi","Bắt buộc phải bảo quản ở nhiệt độ dưới $0^\\circ$ C"],"correctIndex":1,"correctAnswer":"Có thể làm thay đổi màu sắc, hương vị thực phẩm và chi phí giá thành cao","subQuestions":[],"solutionHtml":"Nhược điểm của phương pháp chiếu xạ là biến đổi mùi vị, màu sắc ở một số loại thực phẩm và đòi hỏi chi phí đầu tư cao.","rawSolution":"Nhược điểm của phương pháp chiếu xạ là biến đổi mùi vị, màu sắc ở một số loại thực phẩm và đòi hỏi chi phí đầu tư cao."}]},{"blockId":"single_f32541dd-6903-443d-8f63-2ffe97019a09_14","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"f32541dd-6903-443d-8f63-2ffe97019a09","type":"mcq","level":"H","chapterName":"Chương 2: Khí lí tưởng","points":0.25,"textHtml":"Một lượng khí lí tưởng bị nén đẳng nhiệt từ thể tích $8$ lít xuống còn $2$ lít. Nếu áp suất ban đầu là $1$ atm thì áp suất sau khi nén là bao nhiêu?","rawText":"Một lượng khí lí tưởng bị nén đẳng nhiệt từ thể tích $8$ lít xuống còn $2$ lít. Nếu áp suất ban đầu là $1$ atm thì áp suất sau khi nén là bao nhiêu?","ownImageUrl":"","optionsHtml":["$0.25$ atm","$2$ atm","$4$ atm","$8$ atm"],"optionsRaw":["$0.25$ atm","$2$ atm","$4$ atm","$8$ atm"],"correctIndex":2,"correctAnswer":"$4$ atm","subQuestions":[],"solutionHtml":"Quá trình đẳng nhiệt, áp dụng định luật Boyle-Mariotte: $p_1V_1 = p_2V_2$.$p_1 = 1$ atm, $V_1 = 8$ lít, $V_2 = 2$ lít.$p_2 = \\frac{p_1V_1}{V_2} = \\frac{1 { atm} \\times 8 { lít}}{2 { lít}} = 4$ atm.","rawSolution":"Quá trình đẳng nhiệt, áp dụng định luật Boyle-Mariotte: $p_1V_1 = p_2V_2$.$p_1 = 1$ atm, $V_1 = 8$ lít, $V_2 = 2$ lít.$p_2 = \\frac{p_1V_1}{V_2} = \\frac{1 { atm} \\times 8 { lít}}{2 { lít}} = 4$ atm."}]},{"blockId":"single_49746aac-b6a2-4bdd-a7b9-e654b9293539_15","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"49746aac-b6a2-4bdd-a7b9-e654b9293539","type":"mcq","level":"H","chapterName":"Chương 2: Khí lí tưởng","points":0.25,"textHtml":"Một khối khí lý tưởng được đun nóng đẳng áp từ $27^\\circ C$ lên $127^\\circ C$. Thể tích khối khí thay đổi thế nào?","rawText":"Một khối khí lý tưởng được đun nóng đẳng áp từ $27^\\circ C$ lên $127^\\circ C$. Thể tích khối khí thay đổi thế nào?","ownImageUrl":"","optionsHtml":["Tăng lên 2 lần","Tăng lên 4/3 lần","Giảm còn 3/4 lần","Không đổi"],"optionsRaw":["Tăng lên 2 lần","Tăng lên 4/3 lần","Giảm còn 3/4 lần","Không đổi"],"correctIndex":1,"correctAnswer":"Tăng lên 4/3 lần","subQuestions":[],"solutionHtml":"Đổi sang độ Kelvin: $T_1 = 300 \\text{K}$, $T_2 = 400 \\text{K}$. Theo $V_1/T_1 = V_2/T_2$, ta có $V_2 = (400/300)V_1 = 4/3 V_1$. Vậy thể tích tăng lên 4/3 lần.","rawSolution":"Đổi sang độ Kelvin: $T_1 = 300 \\text{K}$, $T_2 = 400 \\text{K}$. Theo $V_1/T_1 = V_2/T_2$, ta có $V_2 = (400/300)V_1 = 4/3 V_1$. Vậy thể tích tăng lên 4/3 lần."}]},{"blockId":"single_c75fba46-f9e6-4cbe-b803-ba79332f538f_16","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"c75fba46-f9e6-4cbe-b803-ba79332f538f","type":"mcq","level":"H","chapterName":"Chương 3: Từ trường","points":0.25,"textHtml":"Từ thông gửi qua mặt giới hạn của một khung dây đặt trong từ trường có giá trị biến thiên theo thời gian được cho bởi đồ thị hình bên dưới. Đồ thị nào dưới đây biểu diễn đúng sự biến thiên của suất điện động cảm ứng xuất hiện trong khung dây theo thời gian?<br><br>&lt;img src=&quot;https://buelyuxsztnhrwinrldp.supabase.co/storage/v1/object/public/quiz-images/fdb80705-f28a-4b24-aa58-e2de04acaf1f.png&quot; alt=&quot;Hình minh họa&quot; style=&quot;max-height: 260px; max-width: 100%; display: block; margin: 10px auto; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);&quot; /&gt;","rawText":"Từ thông gửi qua mặt giới hạn của một khung dây đặt trong từ trường có giá trị biến thiên theo thời gian được cho bởi đồ thị hình bên dưới. Đồ thị nào dưới đây biểu diễn đúng sự biến thiên của suất điện động cảm ứng xuất hiện trong khung dây theo thời gian?<br>\n<img src=\"https://buelyuxsztnhrwinrldp.supabase.co/storage/v1/object/public/quiz-images/fdb80705-f28a-4b24-aa58-e2de04acaf1f.png\" alt=\"Hình minh họa\" style=\"max-height: 260px; max-width: 100%; display: block; margin: 10px auto; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);\" />","ownImageUrl":"https://i.ibb.co/1GRP1QZy/quiz-img-p1-601409.png","optionsHtml":["Hình 3.","Hình 1.","Hình 2.","Hình 4."],"optionsRaw":["Hình 3.","Hình 1.","Hình 2.","Hình 4."],"correctIndex":1,"correctAnswer":"Hình 1.","subQuestions":[],"solutionHtml":"Suất điện động cảm ứng $e = -\\frac{\\Delta\\Phi}{\\Delta t}$. Từ $t = 0$ đến $t = 0{,}1\\text{ s}$, $\\Phi$ tăng đều từ $0$ đến $0{,}3\\text{ Wb}$ $\\Rightarrow e = -\\frac{0{,}3 - 0}{0{,}1} = -3\\text{ V}$. Do đó đồ thị phù hợp là Hình 1.","rawSolution":"Suất điện động cảm ứng $e = -\\frac{\\Delta\\Phi}{\\Delta t}$. Từ $t = 0$ đến $t = 0{,}1\\text{ s}$, $\\Phi$ tăng đều từ $0$ đến $0{,}3\\text{ Wb}$ $\\Rightarrow e = -\\frac{0{,}3 - 0}{0{,}1} = -3\\text{ V}$. Do đó đồ thị phù hợp là Hình 1."}]},{"blockId":"single_97475a67-2a4a-4919-9efe-99d1521c941c_17","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"97475a67-2a4a-4919-9efe-99d1521c941c","type":"mcq","level":"H","chapterName":"Chương 4: Hạt nhân nguyên tử","points":0.25,"textHtml":"Ba chùm tia phóng xạ $X, Y, Z$ cùng đi vào vùng không gian chứa một tấm giấy mỏng, một tấm nhôm dày $5$ mm và một khối chì dày $10$ cm. Biết tia $X$ bị dừng lại ngay bởi tấm giấy; tia $Y$ xuyên qua giấy nhưng bị chặn lại bởi tấm nhôm; tia $Z$ xuyên qua cả giấy và nhôm nhưng bị giảm cường độ mạnh bởi khối chì. $X, Y, Z$ lần lượt là các tia phóng xạ nào?","rawText":"Ba chùm tia phóng xạ $X, Y, Z$ cùng đi vào vùng không gian chứa một tấm giấy mỏng, một tấm nhôm dày $5$ mm và một khối chì dày $10$ cm. Biết tia $X$ bị dừng lại ngay bởi tấm giấy; tia $Y$ xuyên qua giấy nhưng bị chặn lại bởi tấm nhôm; tia $Z$ xuyên qua cả giấy và nhôm nhưng bị giảm cường độ mạnh bởi khối chì. $X, Y, Z$ lần lượt là các tia phóng xạ nào?","ownImageUrl":"","optionsHtml":["Tia $\\alpha$, tia $\\beta$, tia $\\gamma$.","Tia $\\beta$, tia $\\alpha$, tia $\\gamma$.","Tia $\\gamma$, tia $\\beta$, tia $\\alpha$.","Tia $\\alpha$, tia $\\gamma$, tia $\\beta$."],"optionsRaw":["Tia $\\alpha$, tia $\\beta$, tia $\\gamma$.","Tia $\\beta$, tia $\\alpha$, tia $\\gamma$.","Tia $\\gamma$, tia $\\beta$, tia $\\alpha$.","Tia $\\alpha$, tia $\\gamma$, tia $\\beta$."],"correctIndex":0,"correctAnswer":"Tia $\\alpha$, tia $\\beta$, tia $\\gamma$.","subQuestions":[],"solutionHtml":"Tia $\\alpha$ bị chặn bởi tờ giấy ($X$), tia $\\beta$ bị chặn bởi tấm nhôm ($Y$), tia $\\gamma$ có khả năng đâm xuyên mạnh nhất chỉ bị giảm cường độ bởi khối chì dày ($Z$).","rawSolution":"Tia $\\alpha$ bị chặn bởi tờ giấy ($X$), tia $\\beta$ bị chặn bởi tấm nhôm ($Y$), tia $\\gamma$ có khả năng đâm xuyên mạnh nhất chỉ bị giảm cường độ bởi khối chì dày ($Z$)."}]},{"blockId":"single_6c71890c-4305-42aa-bc98-56857a06f403_18","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"6c71890c-4305-42aa-bc98-56857a06f403","type":"group-tf","level":"H","chapterName":"Chương 1: Vật lí nhiệt","points":1,"textHtml":"Đặt ống nghiệm đựng bột băng phiến vào bình nước. Trong ống nghiệm có nhiệt kế. Dùng đèn cồn đun nóng bình đựng nước. Trong thời gian bị đun, bột băng phiến đang nóng chảy thì:","rawText":"Đặt ống nghiệm đựng bột băng phiến vào bình nước. Trong ống nghiệm có nhiệt kế. Dùng đèn cồn đun nóng bình đựng nước. Trong thời gian bị đun, bột băng phiến đang nóng chảy thì:","ownImageUrl":"","optionsHtml":[],"optionsRaw":[],"correctIndex":0,"correctAnswer":"","subQuestions":[{"id":"ad39d047-d6ff-49d2-a795-532342b79dda","level":"B","textHtml":"Nhiệt độ của băng phiến tăng.","rawText":"Nhiệt độ của băng phiến tăng.","correctAnswer":"False"},{"id":"66cc61a4-6cf7-40db-acc2-c7cf3cb8389f","level":"H","textHtml":"Động năng trung bình của các phân tử băng phiến tăng.","rawText":"Động năng trung bình của các phân tử băng phiến tăng.","correctAnswer":"False"},{"id":"763e6618-e48f-48f3-9b5f-1b0398cd1cab","level":"B","textHtml":"Thế năng của các phân tử băng phiến thay đổi.","rawText":"Thế năng của các phân tử băng phiến thay đổi.","correctAnswer":"True"},{"id":"e9ec6905-7974-4de3-8bc6-4c2446d33219","level":"H","textHtml":"Nội năng của bột băng phiến tăng.","rawText":"Nội năng của bột băng phiến tăng.","correctAnswer":"True"}],"solutionHtml":"Trong suốt quá trình nóng chảy:<br><br>- Nhiệt độ không đổi $\\Rightarrow$ Động năng trung bình không đổi (a, b Sai).<br>- Nhiệt lượng cung cấp làm phá vỡ liên kết tinh thể $\\Rightarrow$ Thế năng phân tử và nội năng tăng (c, d Đúng).","rawSolution":"Trong suốt quá trình nóng chảy:<br>\n- Nhiệt độ không đổi $\\Rightarrow$ Động năng trung bình không đổi (a, b Sai).\n- Nhiệt lượng cung cấp làm phá vỡ liên kết tinh thể $\\Rightarrow$ Thế năng phân tử và nội năng tăng (c, d Đúng)."}]},{"blockId":"single_8ed34388-e81c-4621-ba64-fd0104e86c26_19","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"8ed34388-e81c-4621-ba64-fd0104e86c26","type":"group-tf","level":"H","chapterName":"Chương 2: Khí lí tưởng","points":1,"textHtml":"Một nhóm học sinh sử dụng các dụng cụ gồm: bình chứa khí lí tưởng có thể tích 5 lít được gắn với áp kế; nhiệt kế; bình nước để đặt bình chứa khí chìm hoàn toàn trong nước và bếp nhiệt để làm nóng nước. Tiến hành thí nghiệm để tìm hiểu về mối liên hệ giữa áp suất và nhiệt độ của một lượng khí lí tưởng xác định trong bình theo trình tự các bước như sau: (1) Kiểm tra, lắp đặt các dụng cụ theo sơ đồ hình vẽ; (2) Bật bếp nhiệt và làm tăng nhiệt thật chậm để nước truyền nhiệt đồng đều cho khí trong bình; (3) Ghi giá trị nhiệt độ của nhiệt kế và giá trị áp suất của áp kế từ lúc mới truyền nhiệt cho khí và ở các thời điểm sau đó vào bảng số liệu; (4) Tắt bếp, để nguội dụng cụ, vệ sinh và cất dụng cụ thực hành.","rawText":"Một nhóm học sinh sử dụng các dụng cụ gồm: bình chứa khí lí tưởng có thể tích 5 lít được gắn với áp kế; nhiệt kế; bình nước để đặt bình chứa khí chìm hoàn toàn trong nước và bếp nhiệt để làm nóng nước. Tiến hành thí nghiệm để tìm hiểu về mối liên hệ giữa áp suất và nhiệt độ của một lượng khí lí tưởng xác định trong bình theo trình tự các bước như sau: (1) Kiểm tra, lắp đặt các dụng cụ theo sơ đồ hình vẽ; (2) Bật bếp nhiệt và làm tăng nhiệt thật chậm để nước truyền nhiệt đồng đều cho khí trong bình; (3) Ghi giá trị nhiệt độ của nhiệt kế và giá trị áp suất của áp kế từ lúc mới truyền nhiệt cho khí và ở các thời điểm sau đó vào bảng số liệu; (4) Tắt bếp, để nguội dụng cụ, vệ sinh và cất dụng cụ thực hành.","ownImageUrl":"data:image/jpeg;base64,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","optionsHtml":[],"optionsRaw":[],"correctIndex":0,"correctAnswer":"","subQuestions":[{"id":"8b570167-8fb8-48e3-a15e-14e25356f371","level":"B","textHtml":"Áp kế được gắn với ống dẫn nhỏ tới bình khí trong bước (1) để đo áp suất của khí trong bình.","rawText":"Áp kế được gắn với ống dẫn nhỏ tới bình khí trong bước (1) để đo áp suất của khí trong bình.","correctAnswer":"True"},{"id":"edf9e7e7-6633-42df-ac04-95c889e70987","level":"H","textHtml":"Nhiệt độ của khí trong bình luôn bằng với số chỉ của nhiệt kế, không phụ thuộc vào trạng thái phần bình khí chìm trong nước và cách cấp nhiệt trong bước (2).","rawText":"Nhiệt độ của khí trong bình luôn bằng với số chỉ của nhiệt kế, không phụ thuộc vào trạng thái phần bình khí chìm trong nước và cách cấp nhiệt trong bước (2).","correctAnswer":"False"},{"id":"0961e951-e5eb-4943-8799-890dbf6d0fe2","level":"VD","textHtml":"Kết quả thu được ở bảng 1, bỏ qua sự giãn nở của bình thì lượng khí đã dùng là 0,42 mol.","rawText":"Kết quả thu được ở bảng 1, bỏ qua sự giãn nở của bình thì lượng khí đã dùng là 0,42 mol.","correctAnswer":"True"},{"id":"81e3055d-bec1-40ab-8f7b-f517b6c12c7d","level":"H","textHtml":"Kết quả thí nghiệm chứng minh được định luật: Với một lượng khí xác định, khi giữ ở thể tích không đổi thì áp suất tỉ lệ thuận với nhiệt độ tuyệt đối.","rawText":"Kết quả thí nghiệm chứng minh được định luật: Với một lượng khí xác định, khi giữ ở thể tích không đổi thì áp suất tỉ lệ thuận với nhiệt độ tuyệt đối.","correctAnswer":"False"}],"solutionHtml":"a) ĐÚNG: Áp kế đo áp suất khí kín.<br><br>b) SAI: Nhiệt độ khí chỉ bằng nhiệt độ nước khi đun thật chậm và chìm hoàn toàn.<br><br>c) Đúng : $(\\dfrac{pV}{T})_{tb}=\\frac{\\frac{p_1V}{T_1}+\\frac{p_1V}{T_1}+..}{5}=n.R\\to n = 0,42 mol $<br><br>d) Sai , thí nghiệm kiểm chứng Định luật","rawSolution":"a) ĐÚNG: Áp kế đo áp suất khí kín.<br>\nb) SAI: Nhiệt độ khí chỉ bằng nhiệt độ nước khi đun thật chậm và chìm hoàn toàn.<br>\nc) Đúng : $(\\dfrac{pV}{T})_{tb}=\\frac{\\frac{p_1V}{T_1}+\\frac{p_1V}{T_1}+..}{5}=n.R\\to n = 0,42 mol $<br>\nd) Sai , thí nghiệm kiểm chứng Định luật"}]},{"blockId":"single_7ec379f8-89a2-494e-b962-fd97e1f64832_20","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"7ec379f8-89a2-494e-b962-fd97e1f64832","type":"group-tf","level":"VD","chapterName":"Chương 1: Vật lí nhiệt","points":1,"textHtml":"Để đo nhiệt hóa hơi riêng của ethanol, một sinh viên chuẩn bị thí nghiệm gồm một bình thủy tinh cách nhiệt chứa $300$ g ethanol ở nhiệt độ sôi. Một bộ đun điện công suất $80$ W nhúng chìm trong chất lỏng được cắm điện trong $300$ s. Khối lượng của chất lỏng còn lại sau khi kết thúc đun đo được trên cân điện tử là $273,6$ g. Bỏ qua hao phí nhiệt ngoài.","rawText":"Để đo nhiệt hóa hơi riêng của ethanol, một sinh viên chuẩn bị thí nghiệm gồm một bình thủy tinh cách nhiệt chứa $300$ g ethanol ở nhiệt độ sôi. Một bộ đun điện công suất $80$ W nhúng chìm trong chất lỏng được cắm điện trong $300$ s. Khối lượng của chất lỏng còn lại sau khi kết thúc đun đo được trên cân điện tử là $273,6$ g. Bỏ qua hao phí nhiệt ngoài.","ownImageUrl":"","optionsHtml":[],"optionsRaw":[],"correctIndex":0,"correctAnswer":"","subQuestions":[{"id":"76028882-3b1d-4815-92de-a83c85865512","level":"H","textHtml":"Nhiệt lượng tỏa ra từ bộ đun được ethanol hấp thụ hoàn toàn để chuyển từ thể lỏng sang thể hơi ở nhiệt độ sôi.","rawText":"Nhiệt lượng tỏa ra từ bộ đun được ethanol hấp thụ hoàn toàn để chuyển từ thể lỏng sang thể hơi ở nhiệt độ sôi.","correctAnswer":"True"},{"id":"1734c60d-bd9f-414f-a123-7c8c870d3109","level":"B","textHtml":"Tổng nhiệt lượng do bộ đun cung cấp cho ethanol trong thời gian 300 s là 24 000 J.","rawText":"Tổng nhiệt lượng do bộ đun cung cấp cho ethanol trong thời gian 300 s là 24 000 J.","correctAnswer":"True"},{"id":"bd1e2e59-b2a5-4f58-9eda-19a2c056b353","level":"B","textHtml":"Khối lượng ethanol đã hóa hơi trong thí nghiệm là 26,4 g.","rawText":"Khối lượng ethanol đã hóa hơi trong thí nghiệm là 26,4 g.","correctAnswer":"True"},{"id":"1a5aad5d-b44e-4e1d-a00e-5d20c26438d8","level":"VD","textHtml":"Giá trị nhiệt hóa hơi riêng của ethanol tính thu được từ thí nghiệm này là $9,09\\cdot 10^5$ J/kg.","rawText":"Giá trị nhiệt hóa hơi riêng của ethanol tính thu được từ thí nghiệm này là $9,09\\cdot 10^5$ J/kg.","correctAnswer":"True"}],"solutionHtml":"a) Đúng theo giả thiết bỏ qua hao phí. <br>b) $Q = P \\cdot t = 80 \\times 300 = 24000$ J. <br><br>c) $\\Delta m = 300 - 273,6 = 26,4\\ {g} = 0,0264$ kg. <br>d) $L = \\frac{Q}{\\Delta m} = \\frac{24000}{0,0264} \\approx 909090,9 {J/kg} \\approx 9,09\\cdot 10^5$ J/kg.","rawSolution":"a) Đúng theo giả thiết bỏ qua hao phí. <br>b) $Q = P \\cdot t = 80 \\times 300 = 24000$ J. <br>\nc) $\\Delta m = 300 - 273,6 = 26,4\\ {g} = 0,0264$ kg. <br>d) $L = \\frac{Q}{\\Delta m} = \\frac{24000}{0,0264} \\approx 909090,9 {J/kg} \\approx 9,09\\cdot 10^5$ J/kg."}]},{"blockId":"single_e49154f7-c473-4e93-806c-e0de85ddce60_21","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"e49154f7-c473-4e93-806c-e0de85ddce60","type":"group-tf","level":"VD","chapterName":"Chương 2: Khí lí tưởng","points":1,"textHtml":"Một lượng khí helium thực hiện quá trình biến đổi trạng thái như hình vẽ. Biết $p_0 = 10^5\\text{ Pa}$, $V_0 = 2\\text{ lít}$, $T_1 = 300\\text{ K}$, $M = 4\\text{ g/mol}$, $k = 1{,}38\\cdot 10^{-23}\\text{ J/K}$.","rawText":"Một lượng khí helium thực hiện quá trình biến đổi trạng thái như hình vẽ. Biết $p_0 = 10^5\\text{ Pa}$, $V_0 = 2\\text{ lít}$, $T_1 = 300\\text{ K}$, $M = 4\\text{ g/mol}$, $k = 1{,}38\\cdot 10^{-23}\\text{ J/K}$.","ownImageUrl":"https://i.ibb.co/0kBPWc1/quiz-img-p4-741500.png","optionsHtml":[],"optionsRaw":[],"correctIndex":0,"correctAnswer":"","subQuestions":[{"id":"9c1138c7-bb46-43e9-8d67-36419084f35f","level":"H","textHtml":"Lượng khí helium có khối lượng xấp xỉ bằng 0,32 g.","rawText":"Lượng khí helium có khối lượng xấp xỉ bằng 0,32 g.","correctAnswer":"True"},{"id":"dcdd64d7-1fc7-4516-b1cc-1dc4a3d762e8","level":"VD","textHtml":"Trong quá trình biến đổi trạng thái từ (2) sang (3), công mà khối khí đã thực hiện có độ lớn bằng 1200 J.","rawText":"Trong quá trình biến đổi trạng thái từ (2) sang (3), công mà khối khí đã thực hiện có độ lớn bằng 1200 J.","correctAnswer":"True"},{"id":"c165e5d4-5186-42a6-b45b-f45083d84b5b","level":"H","textHtml":"Động năng tịnh tiến trung bình của các nguyên tử khí helium ở trạng thái (4) bằng $4{,}968\\cdot 10^{-20}\\text{ J}$.","rawText":"Động năng tịnh tiến trung bình của các nguyên tử khí helium ở trạng thái (4) bằng $4{,}968\\cdot 10^{-20}\\text{ J}$.","correctAnswer":"True"},{"id":"251f9fc2-9025-4ad0-8258-3835e84176a7","level":"VD","textHtml":"Thể tích của lượng khí helium ở trạng thái (5) xấp xỉ bằng 2,7 lít.","rawText":"Thể tích của lượng khí helium ở trạng thái (5) xấp xỉ bằng 2,7 lít.","correctAnswer":"True"}],"solutionHtml":"a) Đúng : $n = \\frac{p_1 V_1}{R T_1} = 0{,}08\\text{ mol} \\Rightarrow m = n\\cdot M = 0{,}32\\text{ g}$.<br>b) Đúng : $A = p\\cdot\\Delta V = 6p_0\\cdot V_0 = 6\\cdot 10^5\\cdot 2\\cdot 10^{-3} = 1200\\text{ J}$.<br>c) Đúng : $\\overline{E_d} = \\frac{3}{2} k T_4 = 4{,}968\\cdot 10^{-20}\\text{ J}$.<br>d) Đúng : Trạng thái (5) nằm trên đường kéo dài qua gốc tọa độ nên $V_5 = 1{,}33V_0 = 2{,}67\\text{ lít}$.","rawSolution":"a) Đúng : $n = \\frac{p_1 V_1}{R T_1} = 0{,}08\\text{ mol} \\Rightarrow m = n\\cdot M = 0{,}32\\text{ g}$.<br>b) Đúng : $A = p\\cdot\\Delta V = 6p_0\\cdot V_0 = 6\\cdot 10^5\\cdot 2\\cdot 10^{-3} = 1200\\text{ J}$.<br>c) Đúng : $\\overline{E_d} = \\frac{3}{2} k T_4 = 4{,}968\\cdot 10^{-20}\\text{ J}$.<br>d) Đúng : Trạng thái (5) nằm trên đường kéo dài qua gốc tọa độ nên $V_5 = 1{,}33V_0 = 2{,}67\\text{ lít}$."}]},{"blockId":"single_c98ce9fc-88dc-403e-af77-b8d4eb70641c_22","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"c98ce9fc-88dc-403e-af77-b8d4eb70641c","type":"short","level":"VD","chapterName":"Chương 1: Vật lí nhiệt","points":0.25,"textHtml":"Một bình nhiệt lượng kế bằng đồng có khối lượng là m1 = 0,3 kg, trong bình có một lượng nước có khối lượng là m2 = 2 kg, tất cả đang ở nhiệt độ 20°C. Người ta đổ một lượng nước nóng có khối lượng là m ở nhiệt độ 60°C vào bình, khi cân bằng nhiệt có nhiệt độ là 40°C. Bỏ qua sự trao đổi nhiệt ra ngoài môi trường. Biết nhiệt dung riêng của đồng là c1 = 380J/kg.K, nhiệt dung riêng của nước là c2 = 4200 J/kg.K. Khối lượng m của nước nóng bằng bao nhiêu kg? Kết quả lấy 2 chữ số sau phần thập phân.","rawText":"Một bình nhiệt lượng kế bằng đồng có khối lượng là m1 = 0,3 kg, trong bình có một lượng nước có khối lượng là m2 = 2 kg, tất cả đang ở nhiệt độ 20°C. Người ta đổ một lượng nước nóng có khối lượng là m ở nhiệt độ 60°C vào bình, khi cân bằng nhiệt có nhiệt độ là 40°C. Bỏ qua sự trao đổi nhiệt ra ngoài môi trường. Biết nhiệt dung riêng của đồng là c1 = 380J/kg.K, nhiệt dung riêng của nước là c2 = 4200 J/kg.K. Khối lượng m của nước nóng bằng bao nhiêu kg? Kết quả lấy 2 chữ số sau phần thập phân.","ownImageUrl":"","optionsHtml":[],"optionsRaw":[],"correctIndex":0,"correctAnswer":"2.03","subQuestions":[],"solutionHtml":"Phương trình cân bằng nhiệt: $m c_2 (60 - 40) = (m_1 c_1 + m_2 c_2) (40 - 20) \\Rightarrow m \\cdot 4200 \\cdot 20 = (0,3 \\cdot 380 + 2 \\cdot 4200) \\cdot 20 \\Rightarrow 84000 m = 170280 \\Rightarrow m \\approx 2,03$ kg.","rawSolution":"Phương trình cân bằng nhiệt: $m c_2 (60 - 40) = (m_1 c_1 + m_2 c_2) (40 - 20) \\Rightarrow m \\cdot 4200 \\cdot 20 = (0,3 \\cdot 380 + 2 \\cdot 4200) \\cdot 20 \\Rightarrow 84000 m = 170280 \\Rightarrow m \\approx 2,03$ kg."}]},{"blockId":"group_3bdd84b9-865a-4120-90a1-1f80df104778_23","isSharedGroup":false,"contextHtml":"Van an toàn là thiết bị bảo vệ quá áp suất trong các hệ thống khí nén. Một bình có dung tích $V = 20\\text{ lít}$ (bao gồm phần khí trong cylinder), chứa $1\\text{ mol}$ khí lý tưởng, được lắp một van an toàn. Van an toàn gồm một cylinder có thể tích rất nhỏ so với dung tích của bình, trong cylinder có một piston mỏng có diện tích $12{,}6\\text{ mm}^2$ được giữ bằng một lò xo có độ cứng $630\\text{ N/m}$. Ban đầu lò xo ở trạng thái tự nhiên, piston cách lỗ thoát khí một đoạn $l = 2\\text{ mm}$. Biết áp suất khí quyển $p_0 = 10^5\\text{ Pa}$ và bỏ qua ma sát giữa piston và thành cylinder.","sharedImageUrl":"","questions":[{"id":"3bdd84b9-865a-4120-90a1-1f80df104778","type":"short","level":"VD","chapterName":"Chương 2: Khí lí tưởng","points":0.25,"textHtml":"Cần nung nóng khối khí trong bình đến nhiệt độ bao nhiêu $^{\\circ}\\text{C}$ thì van an toàn bắt đầu mở? (Làm tròn kết quả đến chữ số hàng đơn vị)","rawText":"Cần nung nóng khối khí trong bình đến nhiệt độ bao nhiêu $^{\\circ}\\text{C}$ thì van an toàn bắt đầu mở? (Làm tròn kết quả đến chữ số hàng đơn vị)","ownImageUrl":"","optionsHtml":[],"optionsRaw":[],"correctIndex":0,"correctAnswer":"208","subQuestions":[],"solutionHtml":"Khi van bắt đầu bị kích hoạt mở, áp suất $p_{\\max} = 200000\\text{ Pa}$. Áp dụng phương trình $p V = n R T \\Rightarrow T = \\frac{p V}{n R} = \\frac{200000 \\cdot 0{,}020}{1 \\cdot 8{,}31} \\approx 481{,}35\\text{ K}$. Nhiệt độ Celsius: $t = 481{,}35 - 273 \\approx 208{,}35^{\\circ}\\text{C} \\approx 208^{\\circ}\\text{C}$.","rawSolution":"Khi van bắt đầu bị kích hoạt mở, áp suất $p_{\\max} = 200000\\text{ Pa}$. Áp dụng phương trình $p V = n R T \\Rightarrow T = \\frac{p V}{n R} = \\frac{200000 \\cdot 0{,}020}{1 \\cdot 8{,}31} \\approx 481{,}35\\text{ K}$. Nhiệt độ Celsius: $t = 481{,}35 - 273 \\approx 208{,}35^{\\circ}\\text{C} \\approx 208^{\\circ}\\text{C}$."}]},{"blockId":"single_074750b7-46e5-4950-ba39-660a7f1f3b43_24","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"074750b7-46e5-4950-ba39-660a7f1f3b43","type":"short","level":"VD","chapterName":"Chương 3: Từ trường","points":0.25,"textHtml":"Một khung dây dẫn hình vuông phẳng cạnh $a = 20$ cm gồm $N = 50$ vòng dây đặt trong từ trường đều sao cho các đường sức từ vuông góc với mặt phẳng khung dây. Trong khoảng thời gian $\\Delta t = 0,40$ s, cảm ứng từ giảm đều từ $0,80$ T xuống $0,20$ T. Độ lớn suất điện động cảm ứng xuất hiện trong khung dây là $x$ V. Tìm $x$ (làm tròn kết quả đến chữ số hàng phần trăm).","rawText":"Một khung dây dẫn hình vuông phẳng cạnh $a = 20$ cm gồm $N = 50$ vòng dây đặt trong từ trường đều sao cho các đường sức từ vuông góc với mặt phẳng khung dây. Trong khoảng thời gian $\\Delta t = 0,40$ s, cảm ứng từ giảm đều từ $0,80$ T xuống $0,20$ T. Độ lớn suất điện động cảm ứng xuất hiện trong khung dây là $x$ V. Tìm $x$ (làm tròn kết quả đến chữ số hàng phần trăm).","ownImageUrl":"","optionsHtml":[],"optionsRaw":[],"correctIndex":0,"correctAnswer":"3.00","subQuestions":[],"solutionHtml":"Diện tích khung dây $S = a^2 = (0,20)^2 = 0,04 m^2$.<br>Độ biến thiên cảm ứng từ $\\Delta B = |0,20 - 0,80| = 0,60$ T.<br>Suất điện động cảm ứng $e_c = N \\frac{\\Delta \\Phi}{\\Delta t} = N \\cdot S \\cdot \\frac{\\Delta B}{\\Delta t} = 50 \\cdot 0,04 \\cdot \\frac{0,60}{0,40} = 3,00$ V.","rawSolution":"Diện tích khung dây $S = a^2 = (0,20)^2 = 0,04 m^2$.\nĐộ biến thiên cảm ứng từ $\\Delta B = |0,20 - 0,80| = 0,60$ T.\nSuất điện động cảm ứng $e_c = N \\frac{\\Delta \\Phi}{\\Delta t} = N \\cdot S \\cdot \\frac{\\Delta B}{\\Delta t} = 50 \\cdot 0,04 \\cdot \\frac{0,60}{0,40} = 3,00$ V."}]},{"blockId":"single_7ccf0fb9-e909-4201-965b-2e646554bdfd_25","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"7ccf0fb9-e909-4201-965b-2e646554bdfd","type":"short","level":"VD","chapterName":"Chương 4: Hạt nhân nguyên tử","points":0.25,"textHtml":"Tính thể tích máu của người bệnh đo được từ phương pháp pha loãng phóng xạ (theo lít, làm tròn đến chữ số hàng phần chục).","rawText":"Tính thể tích máu của người bệnh đo được từ phương pháp pha loãng phóng xạ (theo lít, làm tròn đến chữ số hàng phần chục).","ownImageUrl":"","optionsHtml":[],"optionsRaw":[],"correctIndex":0,"correctAnswer":"4.6","subQuestions":[],"solutionHtml":"Độ phóng xạ của liều sau $72$ h: $H = H_0 \\cdot 2^{-72/(27,7 \\cdot 24)} \\approx 4,635$ mCi. Mẫu $10$ ml có $0,01 mCi \\Rightarrow V = \\frac{4,635}{0,01} \\cdot 10 ml = 4635 ml \\approx 4,6 lít$.","rawSolution":"Độ phóng xạ của liều sau $72$ h: $H = H_0 \\cdot 2^{-72/(27,7 \\cdot 24)} \\approx 4,635$ mCi. Mẫu $10$ ml có $0,01 mCi \\Rightarrow V = \\frac{4,635}{0,01} \\cdot 10 ml = 4635 ml \\approx 4,6 lít$."}]},{"blockId":"single_50a9d84c-09fc-44d4-b89d-dce9e3e9065c_26","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"50a9d84c-09fc-44d4-b89d-dce9e3e9065c","type":"short","level":"VDC","chapterName":"Chương 1: Vật lí nhiệt","points":0.25,"textHtml":"Một lượng khí lí tưởng đun nóng, khi $T$ tăng thêm $100$ K thì $v_{rms}$ tăng từ $100$ m/s lên $150$ m/s. Phải tăng thêm nhiệt độ của chất khí bao nhiêu K để $v_{rms}$ tăng từ $150$ m/s đến $250$ m/s? (Viết kết quả đến phần nguyên)","rawText":"Một lượng khí lí tưởng đun nóng, khi $T$ tăng thêm $100$ K thì $v_{rms}$ tăng từ $100$ m/s lên $150$ m/s. Phải tăng thêm nhiệt độ của chất khí bao nhiêu K để $v_{rms}$ tăng từ $150$ m/s đến $250$ m/s? (Viết kết quả đến phần nguyên)","ownImageUrl":"","optionsHtml":[],"optionsRaw":[],"correctIndex":0,"correctAnswer":"320","subQuestions":[],"solutionHtml":"Tỉ lệ $v_{rms}^2 \\sim T$. Ta có: $\\frac{T + 100}{T} = \\left(\\frac{150}{100}\\right)^2 = 2.25 \\Rightarrow 1.25 T = 100 \\Rightarrow T_1 = 80$ K. Nhiệt độ lúc $v = 150$ m/s là $T_2 = 180$ K. Để $v_3 = 250 m/s \\Rightarrow T_3 = T_2 \\cdot \\left(\\frac{250}{150}\\right)^2 = 180 \\cdot \\frac{25}{9} = 500$ K. Cần tăng thêm $\\Delta T = 500 - 180 = 320$ K.","rawSolution":"Tỉ lệ $v_{rms}^2 \\sim T$. Ta có: $\\frac{T + 100}{T} = \\left(\\frac{150}{100}\\right)^2 = 2.25 \\Rightarrow 1.25 T = 100 \\Rightarrow T_1 = 80$ K. Nhiệt độ lúc $v = 150$ m/s là $T_2 = 180$ K. Để $v_3 = 250 m/s \\Rightarrow T_3 = T_2 \\cdot \\left(\\frac{250}{150}\\right)^2 = 180 \\cdot \\frac{25}{9} = 500$ K. Cần tăng thêm $\\Delta T = 500 - 180 = 320$ K."}]},{"blockId":"single_fe7fb87e-0854-4789-95a2-9a49f8d0334c_27","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"fe7fb87e-0854-4789-95a2-9a49f8d0334c","type":"short","level":"VDC","chapterName":"Chương 2: Khí lí tưởng","points":0.25,"textHtml":"Ống thủy tinh dài $L = 80$ cm nằm ngang, cột thủy ngân $h = 20$ cm ở giữa. Khi nghiêng góc $45^circ$, cột thủy ngân dịch $l = 4$ cm. Tính áp suất không khí trong ống khi nằm ngang (cmHg, làm tròn 1 chữ số thập phân).","rawText":"Ống thủy tinh dài $L = 80$ cm nằm ngang, cột thủy ngân $h = 20$ cm ở giữa. Khi nghiêng góc $45^circ$, cột thủy ngân dịch $l = 4$ cm. Tính áp suất không khí trong ống khi nằm ngang (cmHg, làm tròn 1 chữ số thập phân).","ownImageUrl":"","optionsHtml":[],"optionsRaw":[],"correctIndex":0,"correctAnswer":"37.5","subQuestions":[],"solutionHtml":"Khi nằm ngang: Mỗi bên dài $l_0 = 30$ cm, áp suất $p_0$. Khi nghiêng $45^circ$: Ngăn trên $l_1 = 34$ cm, $p_1 = p_0 \\frac{30}{34}$. Ngăn dưới $l_2 = 26$ cm, $p_2 = p_0 \\frac{30}{26}$. Cân bằng: $p_2 = p_1 + h \\sin 45^circ \\Rightarrow p_0 \\cdot 30 \\cdot (\\frac{1}{26} - \\frac{1}{34}) = 20 \\cdot \\frac{\\sqrt{2}}{2} \\Rightarrow p_0 \\approx 37.5$ cmHg.","rawSolution":"Khi nằm ngang: Mỗi bên dài $l_0 = 30$ cm, áp suất $p_0$. Khi nghiêng $45^circ$: Ngăn trên $l_1 = 34$ cm, $p_1 = p_0 \\frac{30}{34}$. Ngăn dưới $l_2 = 26$ cm, $p_2 = p_0 \\frac{30}{26}$. Cân bằng: $p_2 = p_1 + h \\sin 45^circ \\Rightarrow p_0 \\cdot 30 \\cdot (\\frac{1}{26} - \\frac{1}{34}) = 20 \\cdot \\frac{\\sqrt{2}}{2} \\Rightarrow p_0 \\approx 37.5$ cmHg."}]}]}</script>
+  <script>
+    (function() {
+      var dataEl = document.getElementById('edusync-runtime-data');
+      var EXAM = JSON.parse(dataEl.textContent || '{}');
+      var LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+      var TF_LABELS = ['a', 'b', 'c', 'd', 'e', 'f'];
+
+      function shuffle(arr) {
+        var copy = arr.slice();
+        for (var i = copy.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var tmp = copy[i]; copy[i] = copy[j]; copy[j] = tmp;
+        }
+        return copy;
+      }
+
+      var blocks = EXAM.shuffleQuestions ? shuffle(EXAM.blocks || []) : (EXAM.blocks || []);
+      var flatQuestions = [];
+      blocks.forEach(function(block) {
+        block.questions.forEach(function(q) {
+          if (q.type === 'mcq' && EXAM.shuffleOptions && Array.isArray(q.optionsHtml)) {
+            var tagged = q.optionsHtml.map(function(html, idx) {
+              return { html: html, raw: q.optionsRaw[idx], isCorrect: idx === q.correctIndex };
+            });
+            var mixed = shuffle(tagged);
+            q.optionsHtml = mixed.map(function(m) { return m.html; });
+            q.optionsRaw = mixed.map(function(m) { return m.raw; });
+            q.correctIndex = Math.max(0, mixed.findIndex(function(m) { return m.isCorrect; }));
+          }
+          q.displayNumber = flatQuestions.length + 1;
+          flatQuestions.push(q);
+        });
+      });
+
+      var userAnswers = {};
+      var submitted = false;
+      var durationLimit = (EXAM.durationMinutes || 0) > 0 ? EXAM.durationMinutes * 60 : 0;
+      var startTime = Date.now();
+      var timerHandle = null;
+
+      function fmtTime(sec) {
+        var s = Math.max(0, Math.floor(sec));
+        var m = Math.floor(s / 60);
+        var r = s % 60;
+        return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
+      }
+
+      function isQuestionAnswered(q) {
+        var ans = userAnswers[q.id];
+        if (q.type === 'mcq') return typeof ans === 'number';
+        if (q.type === 'short') return typeof ans === 'string' && ans.trim().length > 0;
+        if (q.type === 'group-tf') {
+          if (!ans || typeof ans !== 'object') return false;
+          return q.subQuestions.some(function(sq) { return ans[sq.id] === 'True' || ans[sq.id] === 'False'; });
+        }
+        return false;
+      }
+
+      function updateProgress() {
+        var done = flatQuestions.filter(isQuestionAnswered).length;
+        document.getElementById('progressLabel').textContent = done + '/' + flatQuestions.length;
+        document.getElementById('sidebarCount').textContent = 'Đã làm ' + done + '/' + flatQuestions.length;
+        flatQuestions.forEach(function(q) {
+          var pBtn = document.getElementById('pbtn_' + q.displayNumber);
+          if (!pBtn || submitted) return;
+          pBtn.className = 'p-btn mono' + (isQuestionAnswered(q) ? ' done' : '');
+        });
+      }
+
+      function buildQuestionEl(q) {
+        var card = document.createElement('article');
+        card.className = 'q-card';
+        card.id = 'qcard_' + q.displayNumber;
+
+        var header = document.createElement('div');
+        header.className = 'q-header';
+        var leftMeta = '<span class="q-num">Câu ' + q.displayNumber + '</span>';
+        var tags = [q.level ? ('Mức ' + q.level) : '', q.points + ' đ', q.chapterName || ''].filter(Boolean).join(' · ');
+        header.innerHTML = leftMeta + '<span id="qstatus_' + q.displayNumber + '" class="q-status">' + tags + '</span>';
+        card.appendChild(header);
+
+        var qTextEl = document.createElement('div');
+        qTextEl.className = 'q-text';
+        qTextEl.innerHTML = q.textHtml;
+        card.appendChild(qTextEl);
+
+        if (q.ownImageUrl) {
+          var fig = document.createElement('div');
+          fig.className = 'q-figure';
+          var img = document.createElement('img');
+          img.src = q.ownImageUrl;
+          img.alt = 'Hình minh họa câu ' + q.displayNumber;
+          fig.appendChild(img);
+          card.appendChild(fig);
+        }
+
+        if (q.type === 'mcq') {
+          var grid = document.createElement('div');
+          grid.className = 'options-grid';
+          q.optionsHtml.forEach(function(optHtml, optIdx) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'opt-btn';
+            btn.id = 'opt_' + q.id + '_' + optIdx;
+            btn.innerHTML = '<span class="opt-letter mono">' + (LETTERS[optIdx] || optIdx + 1) + '</span><span style="flex:1;">' + optHtml + '</span>';
+            btn.addEventListener('click', function() {
+              if (submitted) return;
+              userAnswers[q.id] = optIdx;
+              q.optionsHtml.forEach(function(_, i2) {
+                var el = document.getElementById('opt_' + q.id + '_' + i2);
+                if (el) el.classList.toggle('selected', i2 === optIdx);
+              });
+              updateProgress();
+            });
+            grid.appendChild(btn);
+          });
+          card.appendChild(grid);
+        } else if (q.type === 'group-tf') {
+          var list = document.createElement('div');
+          list.className = 'tf-list';
+          q.subQuestions.forEach(function(sq, sIdx) {
+            var row = document.createElement('div');
+            row.className = 'tf-row';
+            row.id = 'tfrow_' + sq.id;
+
+            var txt = document.createElement('div');
+            txt.className = 'tf-text';
+            txt.innerHTML = '<strong>' + (TF_LABELS[sIdx] || (sIdx + 1)) + ')</strong> ' + sq.textHtml;
+            row.appendChild(txt);
+
+            var actions = document.createElement('div');
+            actions.className = 'tf-actions';
+            ['True', 'False'].forEach(function(val) {
+              var b = document.createElement('button');
+              b.type = 'button';
+              b.className = 'tf-choice';
+              b.id = 'tfbtn_' + sq.id + '_' + val;
+              b.textContent = val === 'True' ? 'Đúng' : 'Sai';
+              b.addEventListener('click', function() {
+                if (submitted) return;
+                if (!userAnswers[q.id] || typeof userAnswers[q.id] !== 'object') userAnswers[q.id] = {};
+                userAnswers[q.id][sq.id] = val;
+                var bt = document.getElementById('tfbtn_' + sq.id + '_True');
+                var bf = document.getElementById('tfbtn_' + sq.id + '_False');
+                if (bt) bt.classList.toggle('active', val === 'True');
+                if (bf) bf.classList.toggle('active', val === 'False');
+                updateProgress();
+              });
+              actions.appendChild(b);
+            });
+            row.appendChild(actions);
+            list.appendChild(row);
+          });
+          card.appendChild(list);
+        } else {
+          var sBox = document.createElement('div');
+          sBox.className = 'short-box';
+          var inp = document.createElement('input');
+          inp.type = 'text';
+          inp.className = 'short-input';
+          inp.id = 'short_' + q.id;
+          inp.placeholder = 'Nhập đáp số (vd: 2.6 hoặc 36)';
+          inp.addEventListener('input', function() {
+            if (submitted) return;
+            userAnswers[q.id] = inp.value;
+            updateProgress();
+          });
+          var fb = document.createElement('span');
+          fb.id = 'shortfb_' + q.id;
+          fb.className = 'short-feedback';
+          sBox.appendChild(inp);
+          sBox.appendChild(fb);
+          card.appendChild(sBox);
+        }
+
+        if (q.solutionHtml) {
+          var sol = document.createElement('div');
+          sol.className = 'solution-box';
+          sol.id = 'sol_' + q.id;
+          sol.innerHTML = '<strong>Lời giải chi tiết:</strong><div style="margin-top:4px;">' + q.solutionHtml + '</div>';
+          card.appendChild(sol);
+        }
+
+        return card;
+      }
+
+      function renderExam() {
+        var root = document.getElementById('questionsRoot');
+        var pal = document.getElementById('paletteRoot');
+        root.innerHTML = '';
+        pal.innerHTML = '';
+
+        blocks.forEach(function(block) {
+          if (block.contextHtml || block.sharedImageUrl) {
+            var groupEl = document.createElement('section');
+            groupEl.className = 'context-group';
+
+            var head = document.createElement('div');
+            head.className = 'context-header';
+            var firstNum = block.questions[0].displayNumber;
+            var lastNum = block.questions[block.questions.length - 1].displayNumber;
+            var labelText = block.questions.length > 1
+              ? 'Dữ liệu dùng chung cho Câu ' + firstNum + ' – Câu ' + lastNum
+              : 'Dữ liệu đề bài (Câu ' + firstNum + ')';
+            var html = '<div class="context-label">' + labelText + '</div>';
+            if (block.contextHtml) {
+              html += '<div class="context-body">' + block.contextHtml + '</div>';
+            }
+            head.innerHTML = html;
+            if (block.sharedImageUrl) {
+              var fig = document.createElement('div');
+              fig.className = 'q-figure';
+              var img = document.createElement('img');
+              img.src = block.sharedImageUrl;
+              img.alt = labelText;
+              fig.appendChild(img);
+              head.appendChild(fig);
+            }
+            groupEl.appendChild(head);
+
+            var inner = document.createElement('div');
+            inner.className = 'context-questions';
+            block.questions.forEach(function(q) {
+              inner.appendChild(buildQuestionEl(q));
+            });
+            groupEl.appendChild(inner);
+            root.appendChild(groupEl);
+          } else {
+            block.questions.forEach(function(q) {
+              root.appendChild(buildQuestionEl(q));
+            });
+          }
+        });
+
+        flatQuestions.forEach(function(q) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'p-btn mono';
+          b.id = 'pbtn_' + q.displayNumber;
+          b.textContent = String(q.displayNumber);
+          b.addEventListener('click', function() {
+            var target = document.getElementById('qcard_' + q.displayNumber);
+            if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+          pal.appendChild(b);
+        });
+
+        updateProgress();
+        if (window.MathJax && window.MathJax.typesetPromise) {
+          window.MathJax.typesetPromise().catch(function() {});
+        }
+      }
+
+      function normalizeShort(val) {
+        return String(val || '').trim().replace(/,/g, '.').replace(/\s+/g, '').toLowerCase();
+      }
+
+      function isShortMatch(userVal, expectedVal) {
+        var u = normalizeShort(userVal);
+        var e = normalizeShort(expectedVal);
+        if (!u) return false;
+        if (u === e) return true;
+        var nu = parseFloat(u);
+        var ne = parseFloat(e);
+        if (!isNaN(nu) && !isNaN(ne) && String(nu) === u || !isNaN(nu) && !isNaN(ne)) {
+          if (/^-?\d+(?:\.\d+)?$/.test(u) && /^-?\d+(?:\.\d+)?$/.test(e)) {
+            return Math.abs(nu - ne) < 1e-6;
+          }
+        }
+        return false;
+      }
+
+      function gradeAndSubmit(force) {
+        if (submitted) return;
+        var answered = flatQuestions.filter(isQuestionAnswered).length;
+        if (!force && answered < flatQuestions.length) {
+          document.getElementById('confirmMsg').textContent =
+            'Bạn mới làm ' + answered + '/' + flatQuestions.length + ' câu. Bạn có chắc muốn nộp bài ngay?';
+          document.getElementById('confirmBar').classList.add('visible');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
+        document.getElementById('confirmBar').classList.remove('visible');
+        submitted = true;
+        if (timerHandle) clearInterval(timerHandle);
+
+        var totalScore = 0;
+        var maxScore = EXAM.maxScore || 10;
+        var correctQuestions = 0;
+        var answerDetails = [];
+
+        flatQuestions.forEach(function(q) {
+          var qCorrect = false;
+          var pBtn = document.getElementById('pbtn_' + q.displayNumber);
+          var stEl = document.getElementById('qstatus_' + q.displayNumber);
+          var solEl = document.getElementById('sol_' + q.id);
+          if (solEl) solEl.classList.add('visible');
+
+          if (q.type === 'mcq') {
+            var chosen = typeof userAnswers[q.id] === 'number' ? userAnswers[q.id] : -1;
+            qCorrect = chosen === q.correctIndex;
+            if (qCorrect) {
+              totalScore += q.points;
+              correctQuestions++;
+            }
+            q.optionsHtml.forEach(function(_, i) {
+              var ob = document.getElementById('opt_' + q.id + '_' + i);
+              if (!ob) return;
+              ob.disabled = true;
+              ob.classList.remove('selected');
+              if (i === q.correctIndex) ob.classList.add('correct');
+              else if (i === chosen) ob.classList.add('wrong');
+            });
+            if (stEl) {
+              stEl.textContent = qCorrect ? ('Đúng (+' + q.points + 'đ)') : 'Sai (0đ)';
+              stEl.className = 'q-status ' + (qCorrect ? 'ok' : 'bad');
+            }
+            answerDetails.push({
+              orderIndex: answerDetails.length,
+              questionText: 'Câu ' + q.displayNumber + ': ' + q.rawText,
+              options: q.optionsRaw,
+              selectedIndex: chosen,
+              correctIndex: q.correctIndex,
+              isCorrect: qCorrect,
+              explanation: q.rawSolution
+            });
+          } else if (q.type === 'group-tf') {
+            var tfMap = (userAnswers[q.id] && typeof userAnswers[q.id] === 'object') ? userAnswers[q.id] : {};
+            var rightSubs = 0;
+            q.subQuestions.forEach(function(sq, sIdx) {
+              var picked = tfMap[sq.id] || '';
+              var subOk = picked === sq.correctAnswer;
+              if (subOk) rightSubs++;
+              var row = document.getElementById('tfrow_' + sq.id);
+              if (row) row.classList.add(subOk ? 'ok' : 'bad');
+              ['True', 'False'].forEach(function(v) {
+                var btn = document.getElementById('tfbtn_' + sq.id + '_' + v);
+                if (!btn) return;
+                btn.disabled = true;
+                if (v === sq.correctAnswer) btn.classList.add('right-ans');
+              });
+              answerDetails.push({
+                orderIndex: answerDetails.length,
+                questionText: 'Câu ' + q.displayNumber + (TF_LABELS[sIdx] || '') + ': ' + sq.rawText,
+                options: ['Đúng', 'Sai'],
+                selectedIndex: picked === 'True' ? 0 : (picked === 'False' ? 1 : -1),
+                correctIndex: sq.correctAnswer === 'True' ? 0 : 1,
+                isCorrect: subOk,
+                explanation: sIdx === q.subQuestions.length - 1 ? q.rawSolution : ''
+              });
+            });
+            var earnedRatio = 0;
+            if (q.subQuestions.length === 4) {
+              earnedRatio = rightSubs === 1 ? 0.1 : rightSubs === 2 ? 0.25 : rightSubs === 3 ? 0.5 : rightSubs === 4 ? 1 : 0;
+            } else if (q.subQuestions.length > 0) {
+              earnedRatio = rightSubs / q.subQuestions.length;
+            }
+            var earned = Math.round(q.points * earnedRatio * 100) / 100;
+            totalScore += earned;
+            qCorrect = rightSubs === q.subQuestions.length;
+            if (qCorrect) correctQuestions++;
+            if (stEl) {
+              stEl.textContent = 'Đúng ' + rightSubs + '/' + q.subQuestions.length + ' ý (+' + earned + 'đ)';
+              stEl.className = 'q-status ' + (qCorrect ? 'ok' : 'bad');
+            }
+          } else {
+            var rawInput = document.getElementById('short_' + q.id);
+            var typed = rawInput ? rawInput.value.trim() : '';
+            if (rawInput) rawInput.disabled = true;
+            qCorrect = isShortMatch(typed, q.correctAnswer);
+            if (qCorrect) {
+              totalScore += q.points;
+              correctQuestions++;
+            }
+            var fbEl = document.getElementById('shortfb_' + q.id);
+            if (fbEl) {
+              fbEl.textContent = qCorrect
+                ? ('Chính xác (+' + q.points + 'đ)')
+                : ('Đáp án đúng: ' + q.correctAnswer);
+              fbEl.style.color = qCorrect ? 'var(--ok)' : 'var(--bad)';
+            }
+            if (stEl) {
+              stEl.textContent = qCorrect ? ('Đúng (+' + q.points + 'đ)') : 'Sai (0đ)';
+              stEl.className = 'q-status ' + (qCorrect ? 'ok' : 'bad');
+            }
+            answerDetails.push({
+              orderIndex: answerDetails.length,
+              questionText: 'Câu ' + q.displayNumber + ': ' + q.rawText,
+              options: ['Bài làm: ' + (typed || '(bỏ trống)'), 'Đáp án chuẩn: ' + q.correctAnswer],
+              selectedIndex: qCorrect ? 1 : 0,
+              correctIndex: 1,
+              isCorrect: qCorrect,
+              explanation: q.rawSolution
+            });
+          }
+
+          if (pBtn) {
+            pBtn.className = 'p-btn mono ' + (qCorrect ? 'ok' : 'bad');
+          }
+        });
+
+        totalScore = Math.round(totalScore * 100) / 100;
+        var pct = maxScore > 0 ? Math.round((totalScore / maxScore) * 1000) / 10 : 0;
+
+        document.getElementById('scoreText').textContent = totalScore + ' / ' + maxScore + ' điểm';
+        document.getElementById('correctText').textContent =
+          'Đúng hoàn toàn ' + correctQuestions + ' / ' + flatQuestions.length + ' câu (' + pct + '%)';
+        document.getElementById('resultScreen').classList.add('visible');
+        document.getElementById('topSubmitBtn').style.display = 'none';
+        document.getElementById('sideSubmitBtn').style.display = 'none';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+
+        if (window.MathJax && window.MathJax.typesetPromise) {
+          window.MathJax.typesetPromise().catch(function() {});
+        }
+
+        if (typeof window.EduSyncSubmitScore === 'function') {
+          window.EduSyncSubmitScore(totalScore, maxScore, correctQuestions, flatQuestions.length, answerDetails);
+        } else if (window.parent && window.parent !== window) {
+          window.parent.postMessage({
+            type: 'QUIZ_RESULT',
+            score: totalScore,
+            maxScore: maxScore,
+            correctCount: correctQuestions,
+            totalQuestions: flatQuestions.length,
+            answerDetails: answerDetails
+          }, '*');
+        }
+      }
+
+      document.getElementById('topSubmitBtn').addEventListener('click', function() { gradeAndSubmit(false); });
+      document.getElementById('sideSubmitBtn').addEventListener('click', function() { gradeAndSubmit(false); });
+      document.getElementById('confirmYesBtn').addEventListener('click', function() { gradeAndSubmit(true); });
+      document.getElementById('confirmCancelBtn').addEventListener('click', function() {
+        document.getElementById('confirmBar').classList.remove('visible');
+      });
+
+      function tickTimer() {
+        if (submitted) return;
+        var elapsed = Math.floor((Date.now() - startTime) / 1000);
+        var box = document.getElementById('timerBox');
+        if (durationLimit > 0) {
+          var rem = Math.max(0, durationLimit - elapsed);
+          box.textContent = fmtTime(rem);
+          box.classList.toggle('urgent', rem <= 60);
+          if (rem <= 0) gradeAndSubmit(true);
+        } else {
+          box.textContent = fmtTime(elapsed);
+        }
+      }
+
+      renderExam();
+      tickTimer();
+      timerHandle = setInterval(tickTimer, 1000);
+    })();
+  </script>
+</body>
+</html>
