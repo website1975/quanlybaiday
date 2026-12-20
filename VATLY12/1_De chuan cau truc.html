@@ -1,0 +1,1358 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Đề thi thử số 1</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true
+      },
+      options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre'] }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --accent-soft: #eff6ff;
+      --ok: #047857;
+      --ok-bg: #ecfdf5;
+      --ok-border: #6ee7b7;
+      --bad: #dc2626;
+      --bad-bg: #fef2f2;
+      --bad-border: #fca5a5;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace; font-variant-numeric: tabular-nums; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .exam-title { font-size: 16px; font-weight: 700; margin: 0; color: var(--text); }
+    .exam-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .topbar-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .timer-box {
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: #f1f5f9;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .timer-box.urgent {
+      background: var(--bad-bg);
+      color: var(--bad);
+      border: 1px solid var(--bad-border);
+    }
+    .btn {
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-secondary { background: #fff; border-color: #cbd5e1; color: #334155; }
+    .btn-secondary:hover { background: #f8fafc; }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 280px;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      .container { grid-template-columns: 1fr; }
+    }
+    .main-col { display: flex; flex-direction: column; gap: 18px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .result-card {
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-border);
+      border-radius: 12px;
+      padding: 20px;
+      display: none;
+    }
+    .result-card.visible { display: block; }
+    .result-score { font-size: 26px; font-weight: 700; color: var(--ok); margin: 4px 0; }
+    .result-sub { font-size: 13px; color: #065f46; }
+    .confirm-bar {
+      display: none;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 4px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: #92400e;
+    }
+    .confirm-bar.visible { display: flex; }
+    .context-group {
+      background: var(--surface);
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .context-header {
+      background: #f1f5f9;
+      border-bottom: 1px solid var(--border);
+      padding: 16px 20px;
+    }
+    .context-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    .context-body { font-size: 14px; color: #1e293b; }
+    .context-questions {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      background: #f8fafc;
+    }
+    .q-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      scroll-margin-top: 84px;
+    }
+    .q-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .q-num { font-size: 14px; font-weight: 700; color: var(--text); }
+    .q-status { font-weight: 600; }
+    .q-status.ok { color: var(--ok); }
+    .q-status.bad { color: var(--bad); }
+    .q-text { font-size: 15px; font-weight: 500; color: var(--text); margin-bottom: 14px; }
+    .q-figure {
+      margin: 12px 0;
+      text-align: center;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+    }
+    .q-figure img { max-width: 100%; max-height: 360px; height: auto; border-radius: 4px; }
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 640px) {
+      .options-grid { grid-template-columns: 1fr; }
+    }
+    .opt-btn {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      text-align: left;
+      padding: 11px 13px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      font-family: inherit;
+      font-size: 14px;
+      color: #1e293b;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: #94a3b8; background: #f8fafc; }
+    .opt-btn.selected { border-color: var(--accent); background: var(--accent-soft); color: #1e3a8a; font-weight: 500; }
+    .opt-btn.correct { border-color: var(--ok-border); background: var(--ok-bg); color: #064e3b; font-weight: 600; }
+    .opt-btn.wrong { border-color: var(--bad-border); background: var(--bad-bg); color: #7f1d1d; }
+    .opt-letter {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .opt-btn.selected .opt-letter { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .tf-list { display: flex; flex-direction: column; gap: 10px; }
+    .tf-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+    }
+    .tf-row.ok { border-color: var(--ok-border); background: var(--ok-bg); }
+    .tf-row.bad { border-color: var(--bad-border); background: var(--bad-bg); }
+    .tf-text { font-size: 14px; flex: 1; }
+    .tf-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .tf-choice {
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tf-choice.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .tf-choice.right-ans { border-color: var(--ok); color: var(--ok); }
+    .short-box { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .short-input {
+      width: 240px;
+      max-width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+    }
+    .short-input:focus { outline: 2px solid var(--accent); border-color: var(--accent); }
+    .short-feedback { font-size: 13px; font-weight: 600; }
+    .solution-box {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      font-size: 13px;
+      color: #334155;
+    }
+    .solution-box.visible { display: block; }
+    .sidebar {
+      position: sticky;
+      top: 76px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .palette-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+      margin: 12px 0 16px;
+    }
+    .p-btn {
+      height: 34px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      cursor: pointer;
+    }
+    .p-btn.done { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .p-btn.ok { background: var(--ok); color: #fff; border-color: var(--ok); }
+    .p-btn.bad { background: var(--bad); color: #fff; border-color: var(--bad); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <h1 class="exam-title">Đề thi thử số 1</h1>
+        <div class="exam-meta">Vật lý · Khối 12 · ltđh 2027 · 28 câu · Thang 10 điểm</div>
+      </div>
+      <div class="topbar-actions">
+        <span id="progressLabel" class="exam-meta mono">0/28</span>
+        <div id="timerBox" class="timer-box mono">00:00</div>
+        <button id="topSubmitBtn" type="button" class="btn btn-primary">Nộp bài</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <main class="main-col">
+      <div id="confirmBar" class="confirm-bar">
+        <span id="confirmMsg">Bạn vẫn còn câu chưa trả lời. Xác nhận nộp bài ngay?</span>
+        <div style="display:flex;gap:8px;">
+          <button id="confirmCancelBtn" type="button" class="btn btn-secondary">Làm tiếp</button>
+          <button id="confirmYesBtn" type="button" class="btn btn-primary">Xác nhận nộp</button>
+        </div>
+      </div>
+
+      <section id="resultScreen" class="result-card">
+        <div style="font-size:12px;font-weight:700;color:#047857;">KẾT QUẢ BÀI LÀM</div>
+        <div id="scoreText" class="result-score mono">0 / 10</div>
+        <div id="correctText" class="result-sub mono">0 / 28</div>
+        <div id="explanationsSection" class="result-sub" style="margin-top:6px;">
+          Xem lại từng câu và lời giải chi tiết ở bên dưới.
+        </div>
+      </section>
+
+      <div id="questionsRoot" class="main-col"></div>
+    </main>
+
+    <aside class="sidebar">
+      <div style="font-size:14px;font-weight:700;">Bảng câu hỏi</div>
+      <div id="sidebarCount" class="exam-meta mono">Đã làm 0/28</div>
+      <div id="paletteRoot" class="palette-grid"></div>
+      <button id="sideSubmitBtn" type="button" class="btn btn-primary" style="width:100%;">Nộp bài &amp; Chấm điểm</button>
+    </aside>
+  </div>
+
+  <script type="application/json" id="edusync-exam-json">{
+  "id": "ef5e1d57-64a0-4842-ac06-048a838580b5",
+  "title": "Đề thi thử số 1",
+  "subject": "Vật lý",
+  "grade": "12",
+  "type": "test",
+  "category": "ltđh 2027",
+  "durationMinutes": 50,
+  "shuffleQuestions": false,
+  "shuffleOptions": false,
+  "questionCount": 28,
+  "questions": [
+    {
+      "id": "e48a957a-e3ca-4ce1-81d1-b0186c69ce15",
+      "index": 1,
+      "type": "mcq",
+      "level": "B",
+      "text": "Theo mô hình cấu tạo hạt nhân nguyên tử, các hạt cấu tạo nên hầu hết các hạt nhân (trừ hạt nhân hydro nhẹ) bao gồm những hạt nào sau đây?",
+      "options": [
+        "Proton và neutron.",
+        "Electron và proton.",
+        "Electron và neutron.",
+        "Positron và proton."
+      ],
+      "correctAnswer": "Proton và neutron.",
+      "solution": "Hạt nhân nguyên tử được cấu tạo bởi các nucleon bao gồm proton và neutron.",
+      "points": 0.25,
+      "chapterName": "chương 4: vật lý hạt nhân"
+    },
+    {
+      "id": "463bdba9-075b-4a9f-8208-be17312ced6e",
+      "index": 2,
+      "type": "mcq",
+      "level": "B",
+      "text": "Mùi thơm từ chiếc bánh nướng nóng hổi lan tỏa trong không gian nhanh và xa hơn hẳn so với chiếc bánh đã nguội lạnh. Theo thuyết động học phân tử, hiện tượng này giải thích chủ yếu do ở nhiệt độ cao hơn, các phân tử hương liệu",
+      "options": [
+        "chuyển động hỗn loạn với tốc độ trung bình càng lớn.",
+        "tăng kích thước phân tử và nở to ra.",
+        "hút nhau với lực liên kết mạnh hơn.",
+        "tăng mật độ phân tử và co cụm lại gần nhau."
+      ],
+      "correctAnswer": "chuyển động hỗn loạn với tốc độ trung bình càng lớn.",
+      "solution": "Nhiệt độ càng cao thì tốc độ chuyển động hỗn loạn nhiệt của các phân tử càng lớn, khiến sự khuếch tán mùi hương diễn ra nhanh hơn.",
+      "points": 0.25,
+      "chapterName": "Chương 1: vật lý nhiệt"
+    },
+    {
+      "id": "8564eb8e-df2a-4645-9981-bf9b8ad325ce",
+      "index": 3,
+      "type": "mcq",
+      "level": "H",
+      "text": "Trong các nhà máy luyện kim, cuộn dây nam châm điện của máy hút thép phế liệu được cung cấp dòng điện để di chuyển vật liệu sắt thép nặng. Để tăng lực hút từ trường của nam châm điện nhằm nâng khối lượng sắt thép lớn hơn, người vận hành cần thực hiện thao tác nào?",
+      "options": [
+        "Tăng cường độ dòng điện chạy qua ống dây.",
+        "Giảm cường độ dòng điện chạy qua ống dây.",
+        "Đảo chiều dòng điện liên tục với tần số cao.",
+        "Ngắt nguồn điện và giữ nguyên vị trí."
+      ],
+      "correctAnswer": "Tăng cường độ dòng điện chạy qua ống dây.",
+      "solution": "Cảm ứng từ bên trong ống dây tỉ lệ thuận với cường độ dòng điện ($B = 4\\pi \\cdot 10^{-7} n I$). Tăng cường độ dòng điện làm tăng độ lớn cảm ứng từ và lực hút từ.",
+      "points": 0.25,
+      "chapterName": "chương 3: vật lý từ trường"
+    },
+    {
+      "id": "6ab2c7c6-711f-443d-b3ab-c8eacb040b97",
+      "index": 4,
+      "type": "mcq",
+      "level": "B",
+      "text": "Trong mô hình động học phân tử khí lí tưởng, người ta đưa ra giả thiết nào sau đây về lực tương tác giữa các phân tử khí?",
+      "options": [
+        "Các phân tử không tương tác với nhau trừ khi va chạm.",
+        "Các phân tử luôn hút nhau bằng lực hấp dẫn mạnh.",
+        "Các phân tử luôn đẩy nhau bằng lực tĩnh điện.",
+        "Các phân tử tương tác với nhau bằng lực đàn hồi ở khoảng cách xa."
+      ],
+      "correctAnswer": "Các phân tử không tương tác với nhau trừ khi va chạm.",
+      "solution": "Mô hình khí lí tưởng bỏ qua lực tương tác khoảng cách xa giữa các phân tử, chỉ coi chúng tương tác va chạm đàn hồi với nhau và với thành bình.",
+      "points": 0.25,
+      "chapterName": "chương 2: vật lý chất khí"
+    },
+    {
+      "id": "4a5d77e1-74b3-44ab-8ee4-a35061e88680",
+      "index": 5,
+      "type": "mcq",
+      "level": "B",
+      "text": "Theo thuyết động học phân tử, các phân tử cấu tạo nên chất ở thể rắn có đặc điểm chuyển động nhiệt nào sau đây?",
+      "options": [
+        "Dao động quanh các vị trí cân bằng cố định xác định.",
+        "Chuyển động hỗn loạn hoàn toàn không có vị trí cân bằng.",
+        "Dao động quanh các vị trí cân bằng liên tục dịch chuyển.",
+        "Đứng yên tuyệt đối không chuyển động."
+      ],
+      "correctAnswer": "Dao động quanh các vị trí cân bằng cố định xác định.",
+      "solution": "Ở thể rắn, lực liên kết giữa các phân tử rất mạnh, giữ cho các phân tử chỉ dao động quanh vị trí cân bằng cố định xác định.",
+      "points": 0.25,
+      "chapterName": "Chương 1: vật lý nhiệt"
+    },
+    {
+      "id": "bfad8a1a-3200-4a0c-a6c2-15e4427d773a",
+      "index": 6,
+      "type": "mcq",
+      "level": "B",
+      "text": "Đại lượng vật lý đặc trưng cho từ trường về phương diện tác dụng lực từ lên một dòng điện hay một điện tích chuyển động đặt trong nó là",
+      "options": [
+        "cảm ứng từ.",
+        "từ thông.",
+        "suất điện động cảm ứng.",
+        "cường độ dòng điện."
+      ],
+      "correctAnswer": "cảm ứng từ.",
+      "solution": "Cảm ứng từ $\\vec{B}$ là đại lượng đặc trưng cho từ trường về phương diện tác dụng lực từ.",
+      "points": 0.25,
+      "chapterName": "chương 3: vật lý từ trường"
+    },
+    {
+      "id": "eac2d856-fb5b-492f-9942-6aea045dc023",
+      "index": 7,
+      "type": "mcq",
+      "level": "H",
+      "text": "Trong một phản ứng hạt nhân tỏa năng lượng (như phản ứng kết hợp hạt nhân nhẹ), tổng khối lượng nghỉ của các hạt sản phẩm tạo thành $m_s$ so với tổng khối lượng nghỉ của các hạt trước phản ứng $m_t$ thỏa mãn điều kiện nào?",
+      "options": [
+        "$m_s < m_t$.",
+        "$m_s > m_t$.",
+        "$m_s = m_t$.",
+        "$m_s \\ge m_t$ tùy thuộc vào áp suất."
+      ],
+      "correctAnswer": "$m_s < m_t$.",
+      "solution": "Phản ứng tỏa năng lượng có $\\Delta E = (m_t - m_s)c^2 > 0 \\Rightarrow m_s < m_t$ (tổng khối lượng nghỉ sau phản ứng nhỏ hơn trước phản ứng).",
+      "points": 0.25,
+      "chapterName": "chương 4: vật lý hạt nhân"
+    },
+    {
+      "id": "0d97687d-e3bc-408b-9203-577dfb0fefc1",
+      "index": 8,
+      "type": "mcq",
+      "level": "H",
+      "text": "Vào mùa đông ở các khu vực xứ lạnh, khi tuyết tan, người dân cảm thấy thời tiết lạnh giá hơn nhiều so với lúc tuyết đang rơi. Nguyên nhân vật lý chính của hiện tượng này là do quá trình tan băng tuyết",
+      "options": [
+        "thu nhiệt lượng lớn từ môi trường không khí xung quanh làm nhiệt độ hạ thấp.",
+        "tỏa nhiệt lượng ra môi trường làm cản trở sự truyền nhiệt.",
+        "làm tăng áp suất khí quyển làm ngưng tụ hơi nước.",
+        "ngăn chặn quá trình bức xạ nhiệt từ mặt đất."
+      ],
+      "correctAnswer": "thu nhiệt lượng lớn từ môi trường không khí xung quanh làm nhiệt độ hạ thấp.",
+      "solution": "Quá trình nóng chảy (tan băng) là quá trình thu nhiệt ($Q = m \\lambda$). Băng thu nhiệt từ không khí xung quanh khiến nhiệt độ không khí giảm mạnh.",
+      "points": 0.25,
+      "chapterName": "Chương 1: vật lý nhiệt"
+    },
+    {
+      "id": "9e8a62b6-59b0-4765-8b3d-4f2f465564df",
+      "index": 9,
+      "type": "mcq",
+      "level": "B",
+      "text": "Trong thang nhiệt độ Celsius, nhiệt độ ứng với $0\\text{ K}$ (độ không tuyệt đối) trong thang nhiệt độ Kelvin là",
+      "options": [
+        "$-273^{\\circ}\\text{C}$.",
+        "$273^{\\circ}\\text{C}$.",
+        "$0^{\\circ}\\text{C}$.",
+        "$-100^{\\circ}\\text{C}$."
+      ],
+      "correctAnswer": "$-273^{\\circ}\\text{C}$.",
+      "solution": "$T(\\text{K}) = t(^{\\circ}\\text{C}) + 273 \\Rightarrow 0\\text{ K} = -273^{\\circ}\\text{C}$.",
+      "points": 0.25,
+      "chapterName": "Chương 1: vật lý nhiệt"
+    },
+    {
+      "id": "a2bfc32c-d128-4cbe-b07d-a77817760246",
+      "index": 10,
+      "type": "mcq",
+      "level": "VD",
+      "text": "Một chất phóng xạ có chu kỳ bán rã $T$. Gọi $N_0$ là số hạt nhân ban đầu tại $t = 0$. Sau khoảng thời gian $\\Delta t = 2T$, số hạt nhân đã bị phân rã bằng",
+      "options": [
+        "$0{,}750 N_0$.",
+        "$0{,}250 N_0$.",
+        "$0{,}500 N_0$.",
+        "$0{,}125 N_0$."
+      ],
+      "correctAnswer": "$0{,}750 N_0$.",
+      "solution": "Số hạt nhân còn lại $N = N_0 \\cdot 2^{-\\Delta t / T} = N_0 \\cdot 2^{-2} = 0{,}25 N_0$. Số hạt đã phân rã $\\Delta N = N_0 - N = 0{,}75 N_0$.",
+      "points": 0.25,
+      "chapterName": "chương 4: vật lý hạt nhân"
+    },
+    {
+      "id": "39c4b5ac-1017-4f1d-8f73-d9286670c2bc",
+      "index": 11,
+      "type": "mcq",
+      "level": "B",
+      "text": "Dụng cụ phát điện sạc tay khẩn cấp hoạt động bằng cách di chuyển một nam châm vĩnh cửu chạy qua chạy lại bên trong một cuộn dây đồng quấn kín. Hiện tượng vật lý trực tiếp làm xuất hiện dòng điện sạc là",
+      "options": [
+        "hiện tượng cảm ứng điện từ.",
+        "hiện tượng nhiễm điện do cọ xát.",
+        "hiện tượng khúc xạ ánh sáng.",
+        "hiện tượng cộng hưởng cơ học."
+      ],
+      "correctAnswer": "hiện tượng cảm ứng điện từ.",
+      "solution": "Sự chuyển động tương đối của nam châm làm biến thiên từ thông qua cuộn dây, gây ra hiện tượng cảm ứng điện từ sinh ra dòng điện.",
+      "points": 0.25,
+      "chapterName": "chương 3: vật lý từ trường"
+    },
+    {
+      "id": "ba045e1d-8236-49bb-a573-8a95e537945b",
+      "index": 12,
+      "type": "mcq",
+      "level": "H",
+      "text": "Trong thí nghiệm tán xạ hạt $\\alpha$ của Rutherford, khi chiếu chùm hạt $\\alpha$ qua lá vàng mỏng, ông nhận thấy một số rất ít hạt $\\alpha$ bị lệch góc lớn hoặc bật ngược trở lại. Kết quả này chứng minh điều gì về cấu trúc nguyên tử?",
+      "options": [
+        "Toàn bộ điện tích dương và hầu hết khối lượng nguyên tử tập trung ở một hạt nhân rất nhỏ tại tâm.",
+        "Nguyên tử là một khối cầu điện tích dương đồng nhất chứa các electron cắm vào.",
+        "Nguyên tử hoàn toàn rỗng và không có điện tích dương.",
+        "Khối lượng nguyên tử phân bố đều trong toàn bộ không gian nguyên tử."
+      ],
+      "correctAnswer": "Toàn bộ điện tích dương và hầu hết khối lượng nguyên tử tập trung ở một hạt nhân rất nhỏ tại tâm.",
+      "solution": "Các hạt $\\alpha$ bị nẩy ngược lại do gặp phải vùng điện tích dương tập trung mật độ cao và khối lượng rất lớn (hạt nhân) ở tâm.",
+      "points": 0.25,
+      "chapterName": "chương 4: vật lý hạt nhân"
+    },
+    {
+      "id": "bbdc40bb-5f2c-41ff-b6ea-bea638e7b630",
+      "index": 13,
+      "type": "mcq",
+      "level": "B",
+      "text": "Hình vẽ nào dưới đây biểu diễn đúng đồ thị đường đẳng áp (áp suất $p$ không đổi) của một lượng khí lí tưởng xác định trong hệ tọa độ $(p, V)$?",
+      "options": [
+        "Đường thẳng song song với trục $OV$.",
+        "Đường thẳng kéo dài đi qua gốc tọa độ $O$.",
+        "Đường hyperbol.",
+        "Đường thẳng dốc xuống đi qua các trục."
+      ],
+      "correctAnswer": "Đường thẳng song song với trục $OV$.",
+      "solution": "Trong hệ tọa độ $(p, V)$, quá trình đẳng áp có áp suất $p$ hằng số nên đồ thị là đường thẳng song song với trục $OV$.",
+      "points": 0.25,
+      "chapterName": "chương 2: vật lý chất khí"
+    },
+    {
+      "id": "d93e81f7-0d3c-4958-901c-66df465b7ea0",
+      "index": 14,
+      "type": "mcq",
+      "level": "B",
+      "text": "Trong hệ đơn vị chuẩn quốc tế SI, đơn vị đo của nhiệt nóng chảy riêng $\\lambda$ là",
+      "options": [
+        "$\\text{J/kg}$.",
+        "$\\text{J/kg}\\cdot\\text{K}$.",
+        "$\\text{J/K}$.",
+        "$\\text{J/g}^{\\circ}\\text{C}$."
+      ],
+      "correctAnswer": "$\\text{J/kg}$.",
+      "solution": "Nhiệt nóng chảy riêng $\\lambda = Q / m$, đơn vị trong SI là Joule trên kilogram (J/kg).",
+      "points": 0.25,
+      "chapterName": "Chương 1: vật lý nhiệt"
+    },
+    {
+      "id": "b73a6058-088c-4e6b-94a7-b9c1dfbb8106",
+      "index": 15,
+      "type": "mcq",
+      "level": "H",
+      "text": "Khi mở van một bình khí nén CO2 để xịt nhanh, luồng khí phun mạnh ra ngoài và van bình bị đóng băng lạnh đi rõ rệt. Giả thiết quá trình giãn nở diễn ra rất nhanh không kịp trao đổi nhiệt với môi trường ($Q = 0$). Nhiệt độ của khí giảm là do khối khí đã",
+      "options": [
+        "thực hiện công giãn nở lên môi trường bên ngoài.",
+        "nhận công nén từ không khí bên ngoài.",
+        "tỏa nhiệt lượng ra môi trường bên ngoài.",
+        "thu nhiệt lượng từ môi trường bên ngoài."
+      ],
+      "correctAnswer": "thực hiện công giãn nở lên môi trường bên ngoài.",
+      "solution": "Theo Nguyên lý I ($Q = \\Delta U - A \\Rightarrow \\Delta U = A$). Do khí giãn nở đẩy môi trường nên khí thực hiện công ($A < 0$), dẫn đến $\\Delta U < 0$ nên nhiệt độ giảm.",
+      "points": 0.25,
+      "chapterName": "chương 2: vật lý chất khí"
+    },
+    {
+      "id": "d81b2437-6dab-4827-ba4a-8d0ffd9825c9",
+      "index": 16,
+      "type": "mcq",
+      "level": "VD",
+      "text": "Một dây dẫn thẳng dài $l = 10\\text{ cm}$ có dòng điện $I = 4\\text{ A}$ chạy qua đặt trong từ trường đều có cảm ứng từ $B = 0{,}2\\text{ T}$. Biết vectơ cảm ứng từ hợp với dây dẫn một góc $30^{\\circ}$. Độ lớn lực từ tác dụng lên đoạn dây là",
+      "options": [
+        "$0{,}04\\text{ N}$.",
+        "$0{,}08\\text{ N}$.",
+        "$0{,}069\\text{ N}$.",
+        "$0{,}40\\text{ N}$."
+      ],
+      "correctAnswer": "$0{,}04\\text{ N}$.",
+      "solution": "Công thức lực từ: $F = B I l \\sin\\alpha = 0{,}2 \\cdot 4 \\cdot 0{,}1 \\cdot \\sin(30^{\\circ}) = 0{,}04\\text{ N}$.",
+      "points": 0.25,
+      "chapterName": "chương 3: vật lý từ trường"
+    },
+    {
+      "id": "65d9aa0a-e392-4c8c-a194-f60230dff85f",
+      "index": 17,
+      "type": "mcq",
+      "level": "B",
+      "text": "Trong kỹ thuật đúc kim loại tinh xảo, thỏi kim loại được đun nóng đến nhiệt độ xác định để hóa lỏng, sau đó rót vào khuôn để nguội và tạo hình vật rắn. Hai quá trình biến đổi thể liên tiếp xảy ra trong công đoạn này là",
+      "options": [
+        "nóng chảy và đông đặc.",
+        "đông đặc và hóa hơi.",
+        "nóng chảy và ngưng tụ.",
+        "thăng hoa và ngưng kết."
+      ],
+      "correctAnswer": "nóng chảy và đông đặc.",
+      "solution": "Nung nóng kim loại thành lỏng (nóng chảy), nguội đi tạo thành vật rắn (đông đặc).",
+      "points": 0.25,
+      "chapterName": "Chương 1: vật lý nhiệt"
+    },
+    {
+      "id": "c4a291e2-ba0e-47d0-9b63-b78110323dff",
+      "index": 18,
+      "type": "mcq",
+      "level": "H",
+      "text": "Trong thí nghiệm nghiên cứu biến thiên nội năng, một học sinh dùng tay kéo piston nhanh ra ngoài để làm giãn nở khối khí trong xi lanh kín, đồng thời hơ nhẹ đáy xi lanh trên ngọn lửa đèn cồn. Theo quy ước dấu của Nguyên lí I Nhiệt động lực học, khối khí đã",
+      "options": [
+        "$A < 0$ và $Q > 0$.",
+        "$A > 0$ và $Q < 0$.",
+        "$A > 0$ và $Q > 0$.",
+        "$A < 0$ và $Q < 0$."
+      ],
+      "correctAnswer": "$A < 0$ và $Q > 0$.",
+      "solution": "Khí giãn nở thực hiện công lên bên ngoài nên $A < 0$; khí nhận nhiệt lượng từ đèn cồn nên $Q > 0$.",
+      "points": 0.25,
+      "chapterName": "Chương 1: vật lý nhiệt"
+    },
+    {
+      "id": "f31d4a32-de06-4e03-b5fe-ced4c9191729",
+      "index": 19,
+      "type": "group-tf",
+      "level": "H",
+      "text": "Pin hạt nhân betavoltaic sử dụng năng lượng phân rã $\\beta^-$ của đồng vị phóng xạ Triti ($_1^3\\text{T}$) biến đổi thành đồng vị bền Heli (${}_2^3\\text{He}$) với chu kỳ bán rã $T = 12{,}3$ năm. Loại pin này có thể được sử dụng làm nguồn điện công suất nhỏ, lâu dài cho các cảm biến hoạt động ở những môi trường khó thay thế pin, chẳng hạn cảm biến dưới biển sâu.\"",
+      "subQuestions": [
+        {
+          "id": "a9c8d2b3-e731-45a7-86cd-7e46ba65a628",
+          "text": "Tia $\\beta^-$ có bản chất là dòng hạt electron, có khả năng đâm xuyên qua tờ giấy mỏng nhưng bị chặn bởi tấm nhôm dày vài milimét.",
+          "level": "B",
+          "correctAnswer": "True"
+        },
+        {
+          "id": "71bd46bf-78b5-47c6-a3a9-3dac8647e1de",
+          "text": "Phương trình phân rã hạt nhân là ${}_1^3\\text{T} \\rightarrow {}_2^3\\text{He} + {}_1^0\\text{e} + \\bar{\\nu}_e$.",
+          "level": "H",
+          "correctAnswer": "False"
+        },
+        {
+          "id": "cfedf722-0fbf-47d4-a864-1977bf88ba6f",
+          "text": "Sau 24,6 năm hoạt động, tỉ lệ số hạt nhân Triti còn lại trong pin bằng 25% so với ban đầu.",
+          "level": "VD",
+          "correctAnswer": "True"
+        },
+        {
+          "id": "c2d5c858-5fe6-4135-aa34-43d88e8c04c7",
+          "text": "Nếu thiết bị yêu cầu công suất pin tối thiểu không giảm quá 12,5% so với ban đầu (tức còn lại không dưới 87,5%) thì thời gian hoạt động tối đa của pin xấp xỉ 2,4 năm.",
+          "level": "VDC",
+          "correctAnswer": "True"
+        }
+      ],
+      "solution": "a) Đúng. Tia $\\beta^-$ đâm xuyên mạnh hơn tia $\\alpha$.\nb) Sai vì hạt $\\beta^-$ mang điện tích $-1$ là ${}_{-1}^0\\text{e}$.\nc) Đúng, $t = 2T \\Rightarrow N/N_0 = (1/2)^2 = 25\\%$.\nd) Đúng, $H/H_0 = 2^{-t/12{,}3} = 0{,}875 \\Rightarrow t = -12{,}3 \\cdot \\log_2(0{,}875) \\approx 2{,}37$ năm.",
+      "points": 1,
+      "imageUrl": "https://buelyuxsztnhrwinrldp.supabase.co/storage/v1/object/public/quiz-images/5d9ec4a5-3cb7-4f56-b735-8b420beb56d6.png",
+      "chapterName": "chương 4: vật lý hạt nhân"
+    },
+    {
+      "id": "b79df41c-892b-475c-94f4-1c7a3a6831c4",
+      "index": 20,
+      "type": "group-tf",
+      "level": "H",
+      "text": "Một nhóm học sinh làm thí nghiệm khảo sát tốc độ bay hơi của nước tinh khiết. Họ đun $200\\text{ g}$ nước ở $100^{\\circ}\\text{C}$ sau đó chứa trong hai cốc giống nhau A và B. Cốc A để trong môi trường không khí tĩnh, cốc B đặt trước quạt gió. Số liệu khối lượng nước còn lại thu được theo thời gian cho ở bảng bên.",
+      "subQuestions": [
+        {
+          "id": "0cfbcaed-9285-41a4-9061-d033f11b49bb",
+          "text": "Trong thí nghiệm này, nước đang thu nhiệt lượng để thực hiện quá trình hóa hơi.",
+          "level": "B",
+          "correctAnswer": "True"
+        },
+        {
+          "id": "8851ae1c-f1a9-4ec2-aa5f-b170c238a5ea",
+          "text": "Khối lượng nước ở cốc B giảm nhanh hơn cốc A chứng tỏ tốc độ bay hơi phụ thuộc vào tốc độ gió trên mặt thoáng.",
+          "level": "H",
+          "correctAnswer": "True"
+        },
+        {
+          "id": "6d222110-a768-485c-9978-196e279bab11",
+          "text": "Sự bay hơi của nước diễn ra ở cả trong lòng chất lỏng và trên mặt thoáng.",
+          "level": "H",
+          "correctAnswer": "False"
+        },
+        {
+          "id": "10257b2b-4a8c-4fbf-af4c-a9c0df0e8675",
+          "text": "Nhiệt độ của nước trong cả hai cốc duy trì không đổi ở $100^{\\circ}\\text{C}$ trong suốt thời gian hoá hơi.",
+          "level": "B",
+          "correctAnswer": "False"
+        }
+      ],
+      "solution": "a) Đúng, hóa hơi cần thu nhiệt.\nb) Đúng, tốc độ gió càng lớn thì sự bay hơi càng nhanh.\nc) Sai, sự bay hơi chỉ xảy ra ở mặt thoáng (sự sôi mới xảy ra cả ở lòng chất lỏng).\nd) Sai, trong quá trình hoá hơi của nước tinh khiết ở áp suất chuẩn, nhiệt độ khối chất lỏng luôn giảm",
+      "points": 1,
+      "imageUrl": "https://buelyuxsztnhrwinrldp.supabase.co/storage/v1/object/public/quiz-images/1984a06e-c612-4b1d-be51-981346298a2a.png",
+      "chapterName": "Chương 1: vật lý nhiệt"
+    },
+    {
+      "id": "9bbdace9-ffd1-4fb0-9a4d-13640243db27",
+      "index": 21,
+      "type": "group-tf",
+      "level": "H",
+      "text": "Một micro động tử có cấu tạo ngược với loa điện động: màng rung nối với cuộn dây dẫn nhỏ đặt trong khe hở từ của một nam châm vĩnh cửu có từ trường hướng xuyên tâm. Cuộn dây có $N = 200$ vòng, chiều dài cuộn dây $L = 1\\text{ cm}$.",
+      "subQuestions": [
+        {
+          "id": "36821712-a5f0-4b14-bfc2-1e40b441085c",
+          "text": "Khi sóng âm làm màng loa và cuộn dây dao động trong từ trường, suất điện động cảm ứng xuất hiện ở hai đầu cuộn dây.",
+          "level": "B",
+          "correctAnswer": "True"
+        },
+        {
+          "id": "986b7a84-038e-4b98-b1f2-9319a5d4d10e",
+          "text": "Nguyên tắc hoạt động chính của micro động tử dựa trên hiện tượng cảm ứng điện từ.",
+          "level": "B",
+          "correctAnswer": "True"
+        },
+        {
+          "id": "4c75d7f0-6a80-494b-9673-d576ef7760e6",
+          "text": "Nếu âm thanh phát ra có tần số càng cao thì cuộn dây dao động càng nhanh, tốc độ biến thiên từ thông càng lớn nên tín hiệu điện càng mạnh.",
+          "level": "H",
+          "correctAnswer": "True"
+        },
+        {
+          "id": "36783773-0966-49b7-bc68-884914a424e1",
+          "text": "Nếu dòng điện một chiều $I = 1\\text{ A}$ chạy qua cuộn dây, cảm ứng từ do cuộn dây sinh ra tại tâm có độ lớn khoảng $25{,}1\\text{ mT}$.",
+          "level": "VD",
+          "correctAnswer": "True"
+        }
+      ],
+      "solution": "a, b, c) Đúng theo nguyên lý micro động.\nd) $B = 4\\pi \\cdot 10^{-7} \\cdot \\frac{N}{L} I = 4\\pi \\cdot 10^{-7} \\cdot \\frac{200}{0{,}01} \\cdot 1 = 25{,}13 \\cdot 10^{-3}\\text{ T} = 25{,}1\\text{ mT}$ (Đúng).",
+      "points": 1,
+      "imageUrl": "https://buelyuxsztnhrwinrldp.supabase.co/storage/v1/object/public/quiz-images/d5e600fe-4beb-4656-a33b-408f7ef6a6cf.png",
+      "chapterName": "chương 3: vật lý từ trường"
+    },
+    {
+      "id": "6976f67e-07b9-491e-8836-0b5b6acd54c0",
+      "index": 22,
+      "type": "group-tf",
+      "level": "H",
+      "text": "Trong chẩn đoán y khoa, máy chụp cắt lớp vi tính (CT) sử dụng chùm tia X quay quanh cơ thể bệnh nhân để dựng hình ảnh lát cắt chi tiết.",
+      "subQuestions": [
+        {
+          "id": "920e2518-28ac-4f14-b708-ae44c1b19ca7",
+          "text": "Tia X là sóng điện từ có bước sóng ngắn hơn bước sóng của tia tử ngoại.",
+          "level": "B",
+          "correctAnswer": "True"
+        },
+        {
+          "id": "49724779-abe0-45fb-99f8-51e33f41b075",
+          "text": "Tia X có khả năng xuyên qua mô mềm tốt hơn xương vì mật độ electron trong mô mềm thấp hơn.",
+          "level": "H",
+          "correctAnswer": "True"
+        },
+        {
+          "id": "7097f4de-cbbe-43b7-922d-cd383ee3a06e",
+          "text": "Chùm tia X mang điện tích âm nên dễ bị lệch hướng trong từ trường của máy chụp.",
+          "level": "B",
+          "correctAnswer": "False"
+        },
+        {
+          "id": "10e1a6af-865b-4bc5-86ef-4a812b6cd522",
+          "text": "Tia X có tác dụng ion hóa tế bào mạnh nên khi chụp CT cần tuân thủ nghiêm ngặt liều lượng chiếu xạ an toàn.",
+          "level": "H",
+          "correctAnswer": "True"
+        }
+      ],
+      "solution": "a, b, d) Đúng.\nc) Sai, tia X là sóng điện từ, không mang điện tích nên không bị lệch trong điện trường và từ trường.",
+      "points": 1,
+      "imageUrl": "https://buelyuxsztnhrwinrldp.supabase.co/storage/v1/object/public/quiz-images/5d9fc135-d3a9-4a40-87a1-5f24bec9ba98.png",
+      "chapterName": "chương 4: vật lý hạt nhân"
+    },
+    {
+      "id": "69e2fe24-5ee5-4969-ba5d-96f879df0fb8",
+      "index": 23,
+      "type": "short",
+      "level": "VD",
+      "context": "Một cuộn dây phẳng gồm nhiều vòng dây có tổng diện tích các vòng $S = 0{,}5\\text{ m}^2$ đặt trong từ trường đều có các đường sức từ vuông góc với mặt phẳng cuộn dây. Ban đầu cảm ứng từ có độ lớn $B_1 = 2 \\cdot 10^{-5}\\text{ T}$. Người ta tăng đều từ trường đến giá trị $B_2 = 8 \\cdot 10^{-5}\\text{ T}$ trong thời gian $0{,}05\\text{ s}$.",
+      "text": "Độ biến thiên cảm ứng từ $\\Delta B$ có giá trị bằng $x \\cdot 10^{-5}\\text{ T}$. Tìm $x$.",
+      "correctAnswer": "6",
+      "solution": "$\\Delta B = B_2 - B_1 = 8 \\cdot 10^{-5} - 2 \\cdot 10^{-5} = 6 \\cdot 10^{-5}\\text{ T} \\Rightarrow x = 6$.",
+      "points": 0.25,
+      "chapterName": "chương 3: vật lý từ trường"
+    },
+    {
+      "id": "01d2e73e-70f6-42e5-acb4-f7091968f071",
+      "index": 24,
+      "type": "short",
+      "level": "VD",
+      "context": "Một cuộn dây phẳng gồm nhiều vòng dây có tổng diện tích các vòng $S = 0{,}5\\text{ m}^2$ đặt trong từ trường đều có các đường sức từ vuông góc với mặt phẳng cuộn dây. Ban đầu cảm ứng từ có độ lớn $B_1 = 2 \\cdot 10^{-5}\\text{ T}$. Người ta tăng đều từ trường đến giá trị $B_2 = 8 \\cdot 10^{-5}\\text{ T}$ trong thời gian $0{,}05\\text{ s}$.",
+      "text": "Biết suất điện động cảm ứng xuất hiện trong cuộn dây trong khoảng thời gian biến thiên từ trường trên có độ lớn $e_{cu} = 1{,}2 \\cdot 10^{-2}\\text{ V}$. Hỏi cuộn dây có bao nhiêu vòng?",
+      "correctAnswer": "20",
+      "solution": "$e_{cu} = N \\frac{\\Delta \\Phi}{\\Delta t} = N S \\frac{\\Delta B}{\\Delta t} \\Rightarrow 1{,}2 \\cdot 10^{-2} = N \\cdot 0{,}5 \\cdot \\frac{6 \\cdot 10^{-5}}{0{,}05} \\Rightarrow N = 20$ vòng.",
+      "points": 0.25,
+      "chapterName": "chương 3: vật lý từ trường"
+    },
+    {
+      "id": "2ab909a0-4ac2-43b5-b99c-338caeace713",
+      "index": 25,
+      "type": "short",
+      "level": "VD",
+      "context": "Một xilanh đặt nằm ngang chứa một lượng khí lí tưởng ở nhiệt độ $27^{\\circ}\\text{C}$, được đậy bằng piston nhẹ diện tích tiết diện $20\\text{ cm}^2$. Piston nối với một vật $M$ khối lượng $4\\text{ kg}$ đặt trên sàn ngang qua lò xo nhẹ có độ cứng $k = 80\\text{ N/m}$. Hệ số ma sát nghỉ giữa $M$ và sàn là $\\mu = 0{,}25$. Áp suất khí quyển là $p_0 = 10^5\\text{ Pa}$. Lấy $g = 10\\text{ m/s}^2$.",
+      "text": "Khi đun nóng khí từ từ, áp suất của khí trong xilanh ngay khi vật $M$ bắt đầu bị đẩy trượt là bao nhiêu $\\text{kPa}$?",
+      "correctAnswer": "105",
+      "solution": "Lực ma sát nghỉ cực đại $F_{ms} = \\mu M g = 0{,}25 \\cdot 4 \\cdot 10 = 10\\text{ N}$.\nKhi $M$ bắt đầu trượt, lực do khí tác dụng lên piston cân bằng lực khí quyển và lực lò xo truyền tới: $(p - p_0) S = F_{ms} \\Rightarrow (p - 10^5) \\cdot 20 \\cdot 10^{-4} = 10 \\Rightarrow p - 10^5 = 5000 \\Rightarrow p = 105000\\text{ Pa} = 105\\text{ kPa}$.",
+      "points": 0.25,
+      "chapterName": "chương 2: vật lý chất khí"
+    },
+    {
+      "id": "35f1d23f-66c8-4a28-85a9-accf6af003e0",
+      "index": 26,
+      "type": "short",
+      "level": "VDC",
+      "context": "Một xilanh đặt nằm ngang chứa một lượng khí lí tưởng ở nhiệt độ $27^{\\circ}\\text{C}$, được đậy bằng piston nhẹ diện tích tiết diện $20\\text{ cm}^2$. Piston nối với một vật $M$ khối lượng $4\\text{ kg}$ đặt trên sàn ngang qua lò xo nhẹ có độ cứng $k = 80\\text{ N/m}$. Hệ số ma sát nghỉ giữa $M$ và sàn là $\\mu = 0{,}25$. Áp suất khí quyển là $p_0 = 10^5\\text{ Pa}$. Lấy $g = 10\\text{ m/s}^2$.",
+      "text": "Biết chiều dài ban đầu của cột khí trong xilanh là $30\\text{ cm}$. Nhiệt độ của khối khí ngay thời điểm vật $M$ bắt đầu dịch chuyển bằng bao nhiêu Kelvin? (Làm tròn đến số nguyên)",
+      "correctAnswer": "315",
+      "solution": "Trước khi $M$ trượt, piston không dịch chuyển nên thể tích khí không đổi ($V_1 = V_2$).\nÁp dụng định luật Charles (đẳng tích): $\\frac{p_1}{T_1} = \\frac{p_2}{T_2} \\Rightarrow \\frac{100}{300} = \\frac{105}{T_2} \\Rightarrow T_2 = 315\\text{ K}$.",
+      "points": 0.25,
+      "chapterName": "chương 2: vật lý chất khí"
+    },
+    {
+      "id": "93881403-b6cc-4c08-97d9-772571e66f56",
+      "index": 27,
+      "type": "short",
+      "level": "VD",
+      "text": "Trong y học hạt nhân, chất phóng xạ Dược chất đồng vị Doper (${}^{18}\\text{F}$) có chu kỳ bán rã 110 phút được tiêm cho bệnh nhân. Độ phóng xạ ban đầu khi ra khỏi lò gia tốc là $H_0 = 400\\text{ MBq}$. Hỏi sau $3{,}667$ giờ ($220$ phút) vận chuyển, độ phóng xạ còn lại của liều thuốc là bao nhiêu MBq?",
+      "correctAnswer": "100",
+      "solution": "Thời gian $t = 220$ phút $= 2T$.\nĐộ phóng xạ còn lại: $H = H_0 \\cdot 2^{-t/T} = 400 \\cdot 2^{-2} = 100\\text{ MBq}$.",
+      "points": 0.25,
+      "chapterName": "chương 4: vật lý hạt nhân"
+    },
+    {
+      "id": "0ea773b4-29eb-4238-b273-f21da45b77b5",
+      "index": 28,
+      "type": "short",
+      "level": "VD",
+      "text": "Cần thời gian cách ly tối thiểu bao nhiêu phút kể từ lúc tiêm để độ phóng xạ ${}^{18}\\text{F}$ trong cơ thể bệnh nhân giảm xuống chỉ còn $6{,}25\\%$ so với lúc tiêm?",
+      "correctAnswer": "440",
+      "solution": "$H / H_0 = 6{,}25\\% = 1/16 = 2^{-4} \\Rightarrow t = 4T = 4 \\cdot 110 = 440$ phút.",
+      "points": 0.25,
+      "chapterName": "chương 4: vật lý hạt nhân"
+    }
+  ]
+}</script>
+  <script id="edusync-runtime-data" type="application/json">{"examId":"ef5e1d57-64a0-4842-ac06-048a838580b5","title":"Đề thi thử số 1","subject":"Vật lý","grade":"12","category":"ltđh 2027","durationMinutes":50,"maxScore":10,"shuffleQuestions":false,"shuffleOptions":false,"blocks":[{"blockId":"single_e48a957a-e3ca-4ce1-81d1-b0186c69ce15_0","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"e48a957a-e3ca-4ce1-81d1-b0186c69ce15","type":"mcq","level":"B","chapterName":"chương 4: vật lý hạt nhân","points":0.25,"textHtml":"Theo mô hình cấu tạo hạt nhân nguyên tử, các hạt cấu tạo nên hầu hết các hạt nhân (trừ hạt nhân hydro nhẹ) bao gồm những hạt nào sau đây?","rawText":"Theo mô hình cấu tạo hạt nhân nguyên tử, các hạt cấu tạo nên hầu hết các hạt nhân (trừ hạt nhân hydro nhẹ) bao gồm những hạt nào sau đây?","ownImageUrl":"","optionsHtml":["Proton và neutron.","Electron và proton.","Electron và neutron.","Positron và proton."],"optionsRaw":["Proton và neutron.","Electron và proton.","Electron và neutron.","Positron và proton."],"correctIndex":0,"correctAnswer":"Proton và neutron.","subQuestions":[],"solutionHtml":"Hạt nhân nguyên tử được cấu tạo bởi các nucleon bao gồm proton và neutron.","rawSolution":"Hạt nhân nguyên tử được cấu tạo bởi các nucleon bao gồm proton và neutron."}]},{"blockId":"single_463bdba9-075b-4a9f-8208-be17312ced6e_1","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"463bdba9-075b-4a9f-8208-be17312ced6e","type":"mcq","level":"B","chapterName":"Chương 1: vật lý nhiệt","points":0.25,"textHtml":"Mùi thơm từ chiếc bánh nướng nóng hổi lan tỏa trong không gian nhanh và xa hơn hẳn so với chiếc bánh đã nguội lạnh. Theo thuyết động học phân tử, hiện tượng này giải thích chủ yếu do ở nhiệt độ cao hơn, các phân tử hương liệu","rawText":"Mùi thơm từ chiếc bánh nướng nóng hổi lan tỏa trong không gian nhanh và xa hơn hẳn so với chiếc bánh đã nguội lạnh. Theo thuyết động học phân tử, hiện tượng này giải thích chủ yếu do ở nhiệt độ cao hơn, các phân tử hương liệu","ownImageUrl":"","optionsHtml":["chuyển động hỗn loạn với tốc độ trung bình càng lớn.","tăng kích thước phân tử và nở to ra.","hút nhau với lực liên kết mạnh hơn.","tăng mật độ phân tử và co cụm lại gần nhau."],"optionsRaw":["chuyển động hỗn loạn với tốc độ trung bình càng lớn.","tăng kích thước phân tử và nở to ra.","hút nhau với lực liên kết mạnh hơn.","tăng mật độ phân tử và co cụm lại gần nhau."],"correctIndex":0,"correctAnswer":"chuyển động hỗn loạn với tốc độ trung bình càng lớn.","subQuestions":[],"solutionHtml":"Nhiệt độ càng cao thì tốc độ chuyển động hỗn loạn nhiệt của các phân tử càng lớn, khiến sự khuếch tán mùi hương diễn ra nhanh hơn.","rawSolution":"Nhiệt độ càng cao thì tốc độ chuyển động hỗn loạn nhiệt của các phân tử càng lớn, khiến sự khuếch tán mùi hương diễn ra nhanh hơn."}]},{"blockId":"single_8564eb8e-df2a-4645-9981-bf9b8ad325ce_2","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"8564eb8e-df2a-4645-9981-bf9b8ad325ce","type":"mcq","level":"H","chapterName":"chương 3: vật lý từ trường","points":0.25,"textHtml":"Trong các nhà máy luyện kim, cuộn dây nam châm điện của máy hút thép phế liệu được cung cấp dòng điện để di chuyển vật liệu sắt thép nặng. Để tăng lực hút từ trường của nam châm điện nhằm nâng khối lượng sắt thép lớn hơn, người vận hành cần thực hiện thao tác nào?","rawText":"Trong các nhà máy luyện kim, cuộn dây nam châm điện của máy hút thép phế liệu được cung cấp dòng điện để di chuyển vật liệu sắt thép nặng. Để tăng lực hút từ trường của nam châm điện nhằm nâng khối lượng sắt thép lớn hơn, người vận hành cần thực hiện thao tác nào?","ownImageUrl":"","optionsHtml":["Tăng cường độ dòng điện chạy qua ống dây.","Giảm cường độ dòng điện chạy qua ống dây.","Đảo chiều dòng điện liên tục với tần số cao.","Ngắt nguồn điện và giữ nguyên vị trí."],"optionsRaw":["Tăng cường độ dòng điện chạy qua ống dây.","Giảm cường độ dòng điện chạy qua ống dây.","Đảo chiều dòng điện liên tục với tần số cao.","Ngắt nguồn điện và giữ nguyên vị trí."],"correctIndex":0,"correctAnswer":"Tăng cường độ dòng điện chạy qua ống dây.","subQuestions":[],"solutionHtml":"Cảm ứng từ bên trong ống dây tỉ lệ thuận với cường độ dòng điện ($B = 4\\pi \\cdot 10^{-7} n I$). Tăng cường độ dòng điện làm tăng độ lớn cảm ứng từ và lực hút từ.","rawSolution":"Cảm ứng từ bên trong ống dây tỉ lệ thuận với cường độ dòng điện ($B = 4\\pi \\cdot 10^{-7} n I$). Tăng cường độ dòng điện làm tăng độ lớn cảm ứng từ và lực hút từ."}]},{"blockId":"single_6ab2c7c6-711f-443d-b3ab-c8eacb040b97_3","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"6ab2c7c6-711f-443d-b3ab-c8eacb040b97","type":"mcq","level":"B","chapterName":"chương 2: vật lý chất khí","points":0.25,"textHtml":"Trong mô hình động học phân tử khí lí tưởng, người ta đưa ra giả thiết nào sau đây về lực tương tác giữa các phân tử khí?","rawText":"Trong mô hình động học phân tử khí lí tưởng, người ta đưa ra giả thiết nào sau đây về lực tương tác giữa các phân tử khí?","ownImageUrl":"","optionsHtml":["Các phân tử không tương tác với nhau trừ khi va chạm.","Các phân tử luôn hút nhau bằng lực hấp dẫn mạnh.","Các phân tử luôn đẩy nhau bằng lực tĩnh điện.","Các phân tử tương tác với nhau bằng lực đàn hồi ở khoảng cách xa."],"optionsRaw":["Các phân tử không tương tác với nhau trừ khi va chạm.","Các phân tử luôn hút nhau bằng lực hấp dẫn mạnh.","Các phân tử luôn đẩy nhau bằng lực tĩnh điện.","Các phân tử tương tác với nhau bằng lực đàn hồi ở khoảng cách xa."],"correctIndex":0,"correctAnswer":"Các phân tử không tương tác với nhau trừ khi va chạm.","subQuestions":[],"solutionHtml":"Mô hình khí lí tưởng bỏ qua lực tương tác khoảng cách xa giữa các phân tử, chỉ coi chúng tương tác va chạm đàn hồi với nhau và với thành bình.","rawSolution":"Mô hình khí lí tưởng bỏ qua lực tương tác khoảng cách xa giữa các phân tử, chỉ coi chúng tương tác va chạm đàn hồi với nhau và với thành bình."}]},{"blockId":"single_4a5d77e1-74b3-44ab-8ee4-a35061e88680_4","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"4a5d77e1-74b3-44ab-8ee4-a35061e88680","type":"mcq","level":"B","chapterName":"Chương 1: vật lý nhiệt","points":0.25,"textHtml":"Theo thuyết động học phân tử, các phân tử cấu tạo nên chất ở thể rắn có đặc điểm chuyển động nhiệt nào sau đây?","rawText":"Theo thuyết động học phân tử, các phân tử cấu tạo nên chất ở thể rắn có đặc điểm chuyển động nhiệt nào sau đây?","ownImageUrl":"","optionsHtml":["Dao động quanh các vị trí cân bằng cố định xác định.","Chuyển động hỗn loạn hoàn toàn không có vị trí cân bằng.","Dao động quanh các vị trí cân bằng liên tục dịch chuyển.","Đứng yên tuyệt đối không chuyển động."],"optionsRaw":["Dao động quanh các vị trí cân bằng cố định xác định.","Chuyển động hỗn loạn hoàn toàn không có vị trí cân bằng.","Dao động quanh các vị trí cân bằng liên tục dịch chuyển.","Đứng yên tuyệt đối không chuyển động."],"correctIndex":0,"correctAnswer":"Dao động quanh các vị trí cân bằng cố định xác định.","subQuestions":[],"solutionHtml":"Ở thể rắn, lực liên kết giữa các phân tử rất mạnh, giữ cho các phân tử chỉ dao động quanh vị trí cân bằng cố định xác định.","rawSolution":"Ở thể rắn, lực liên kết giữa các phân tử rất mạnh, giữ cho các phân tử chỉ dao động quanh vị trí cân bằng cố định xác định."}]},{"blockId":"single_bfad8a1a-3200-4a0c-a6c2-15e4427d773a_5","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"bfad8a1a-3200-4a0c-a6c2-15e4427d773a","type":"mcq","level":"B","chapterName":"chương 3: vật lý từ trường","points":0.25,"textHtml":"Đại lượng vật lý đặc trưng cho từ trường về phương diện tác dụng lực từ lên một dòng điện hay một điện tích chuyển động đặt trong nó là","rawText":"Đại lượng vật lý đặc trưng cho từ trường về phương diện tác dụng lực từ lên một dòng điện hay một điện tích chuyển động đặt trong nó là","ownImageUrl":"","optionsHtml":["cảm ứng từ.","từ thông.","suất điện động cảm ứng.","cường độ dòng điện."],"optionsRaw":["cảm ứng từ.","từ thông.","suất điện động cảm ứng.","cường độ dòng điện."],"correctIndex":0,"correctAnswer":"cảm ứng từ.","subQuestions":[],"solutionHtml":"Cảm ứng từ $\\vec{B}$ là đại lượng đặc trưng cho từ trường về phương diện tác dụng lực từ.","rawSolution":"Cảm ứng từ $\\vec{B}$ là đại lượng đặc trưng cho từ trường về phương diện tác dụng lực từ."}]},{"blockId":"single_eac2d856-fb5b-492f-9942-6aea045dc023_6","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"eac2d856-fb5b-492f-9942-6aea045dc023","type":"mcq","level":"H","chapterName":"chương 4: vật lý hạt nhân","points":0.25,"textHtml":"Trong một phản ứng hạt nhân tỏa năng lượng (như phản ứng kết hợp hạt nhân nhẹ), tổng khối lượng nghỉ của các hạt sản phẩm tạo thành $m_s$ so với tổng khối lượng nghỉ của các hạt trước phản ứng $m_t$ thỏa mãn điều kiện nào?","rawText":"Trong một phản ứng hạt nhân tỏa năng lượng (như phản ứng kết hợp hạt nhân nhẹ), tổng khối lượng nghỉ của các hạt sản phẩm tạo thành $m_s$ so với tổng khối lượng nghỉ của các hạt trước phản ứng $m_t$ thỏa mãn điều kiện nào?","ownImageUrl":"","optionsHtml":["$m_s &lt; m_t$.","$m_s &gt; m_t$.","$m_s = m_t$.","$m_s \\ge m_t$ tùy thuộc vào áp suất."],"optionsRaw":["$m_s < m_t$.","$m_s > m_t$.","$m_s = m_t$.","$m_s \\ge m_t$ tùy thuộc vào áp suất."],"correctIndex":0,"correctAnswer":"$m_s < m_t$.","subQuestions":[],"solutionHtml":"Phản ứng tỏa năng lượng có $\\Delta E = (m_t - m_s)c^2 &gt; 0 \\Rightarrow m_s &lt; m_t$ (tổng khối lượng nghỉ sau phản ứng nhỏ hơn trước phản ứng).","rawSolution":"Phản ứng tỏa năng lượng có $\\Delta E = (m_t - m_s)c^2 > 0 \\Rightarrow m_s < m_t$ (tổng khối lượng nghỉ sau phản ứng nhỏ hơn trước phản ứng)."}]},{"blockId":"single_0d97687d-e3bc-408b-9203-577dfb0fefc1_7","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"0d97687d-e3bc-408b-9203-577dfb0fefc1","type":"mcq","level":"H","chapterName":"Chương 1: vật lý nhiệt","points":0.25,"textHtml":"Vào mùa đông ở các khu vực xứ lạnh, khi tuyết tan, người dân cảm thấy thời tiết lạnh giá hơn nhiều so với lúc tuyết đang rơi. Nguyên nhân vật lý chính của hiện tượng này là do quá trình tan băng tuyết","rawText":"Vào mùa đông ở các khu vực xứ lạnh, khi tuyết tan, người dân cảm thấy thời tiết lạnh giá hơn nhiều so với lúc tuyết đang rơi. Nguyên nhân vật lý chính của hiện tượng này là do quá trình tan băng tuyết","ownImageUrl":"","optionsHtml":["thu nhiệt lượng lớn từ môi trường không khí xung quanh làm nhiệt độ hạ thấp.","tỏa nhiệt lượng ra môi trường làm cản trở sự truyền nhiệt.","làm tăng áp suất khí quyển làm ngưng tụ hơi nước.","ngăn chặn quá trình bức xạ nhiệt từ mặt đất."],"optionsRaw":["thu nhiệt lượng lớn từ môi trường không khí xung quanh làm nhiệt độ hạ thấp.","tỏa nhiệt lượng ra môi trường làm cản trở sự truyền nhiệt.","làm tăng áp suất khí quyển làm ngưng tụ hơi nước.","ngăn chặn quá trình bức xạ nhiệt từ mặt đất."],"correctIndex":0,"correctAnswer":"thu nhiệt lượng lớn từ môi trường không khí xung quanh làm nhiệt độ hạ thấp.","subQuestions":[],"solutionHtml":"Quá trình nóng chảy (tan băng) là quá trình thu nhiệt ($Q = m \\lambda$). Băng thu nhiệt từ không khí xung quanh khiến nhiệt độ không khí giảm mạnh.","rawSolution":"Quá trình nóng chảy (tan băng) là quá trình thu nhiệt ($Q = m \\lambda$). Băng thu nhiệt từ không khí xung quanh khiến nhiệt độ không khí giảm mạnh."}]},{"blockId":"single_9e8a62b6-59b0-4765-8b3d-4f2f465564df_8","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"9e8a62b6-59b0-4765-8b3d-4f2f465564df","type":"mcq","level":"B","chapterName":"Chương 1: vật lý nhiệt","points":0.25,"textHtml":"Trong thang nhiệt độ Celsius, nhiệt độ ứng với $0\\text{ K}$ (độ không tuyệt đối) trong thang nhiệt độ Kelvin là","rawText":"Trong thang nhiệt độ Celsius, nhiệt độ ứng với $0\\text{ K}$ (độ không tuyệt đối) trong thang nhiệt độ Kelvin là","ownImageUrl":"","optionsHtml":["$-273^{\\circ}\\text{C}$.","$273^{\\circ}\\text{C}$.","$0^{\\circ}\\text{C}$.","$-100^{\\circ}\\text{C}$."],"optionsRaw":["$-273^{\\circ}\\text{C}$.","$273^{\\circ}\\text{C}$.","$0^{\\circ}\\text{C}$.","$-100^{\\circ}\\text{C}$."],"correctIndex":0,"correctAnswer":"$-273^{\\circ}\\text{C}$.","subQuestions":[],"solutionHtml":"$T(\\text{K}) = t(^{\\circ}\\text{C}) + 273 \\Rightarrow 0\\text{ K} = -273^{\\circ}\\text{C}$.","rawSolution":"$T(\\text{K}) = t(^{\\circ}\\text{C}) + 273 \\Rightarrow 0\\text{ K} = -273^{\\circ}\\text{C}$."}]},{"blockId":"single_a2bfc32c-d128-4cbe-b07d-a77817760246_9","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"a2bfc32c-d128-4cbe-b07d-a77817760246","type":"mcq","level":"VD","chapterName":"chương 4: vật lý hạt nhân","points":0.25,"textHtml":"Một chất phóng xạ có chu kỳ bán rã $T$. Gọi $N_0$ là số hạt nhân ban đầu tại $t = 0$. Sau khoảng thời gian $\\Delta t = 2T$, số hạt nhân đã bị phân rã bằng","rawText":"Một chất phóng xạ có chu kỳ bán rã $T$. Gọi $N_0$ là số hạt nhân ban đầu tại $t = 0$. Sau khoảng thời gian $\\Delta t = 2T$, số hạt nhân đã bị phân rã bằng","ownImageUrl":"","optionsHtml":["$0{,}750 N_0$.","$0{,}250 N_0$.","$0{,}500 N_0$.","$0{,}125 N_0$."],"optionsRaw":["$0{,}750 N_0$.","$0{,}250 N_0$.","$0{,}500 N_0$.","$0{,}125 N_0$."],"correctIndex":0,"correctAnswer":"$0{,}750 N_0$.","subQuestions":[],"solutionHtml":"Số hạt nhân còn lại $N = N_0 \\cdot 2^{-\\Delta t / T} = N_0 \\cdot 2^{-2} = 0{,}25 N_0$. Số hạt đã phân rã $\\Delta N = N_0 - N = 0{,}75 N_0$.","rawSolution":"Số hạt nhân còn lại $N = N_0 \\cdot 2^{-\\Delta t / T} = N_0 \\cdot 2^{-2} = 0{,}25 N_0$. Số hạt đã phân rã $\\Delta N = N_0 - N = 0{,}75 N_0$."}]},{"blockId":"single_39c4b5ac-1017-4f1d-8f73-d9286670c2bc_10","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"39c4b5ac-1017-4f1d-8f73-d9286670c2bc","type":"mcq","level":"B","chapterName":"chương 3: vật lý từ trường","points":0.25,"textHtml":"Dụng cụ phát điện sạc tay khẩn cấp hoạt động bằng cách di chuyển một nam châm vĩnh cửu chạy qua chạy lại bên trong một cuộn dây đồng quấn kín. Hiện tượng vật lý trực tiếp làm xuất hiện dòng điện sạc là","rawText":"Dụng cụ phát điện sạc tay khẩn cấp hoạt động bằng cách di chuyển một nam châm vĩnh cửu chạy qua chạy lại bên trong một cuộn dây đồng quấn kín. Hiện tượng vật lý trực tiếp làm xuất hiện dòng điện sạc là","ownImageUrl":"","optionsHtml":["hiện tượng cảm ứng điện từ.","hiện tượng nhiễm điện do cọ xát.","hiện tượng khúc xạ ánh sáng.","hiện tượng cộng hưởng cơ học."],"optionsRaw":["hiện tượng cảm ứng điện từ.","hiện tượng nhiễm điện do cọ xát.","hiện tượng khúc xạ ánh sáng.","hiện tượng cộng hưởng cơ học."],"correctIndex":0,"correctAnswer":"hiện tượng cảm ứng điện từ.","subQuestions":[],"solutionHtml":"Sự chuyển động tương đối của nam châm làm biến thiên từ thông qua cuộn dây, gây ra hiện tượng cảm ứng điện từ sinh ra dòng điện.","rawSolution":"Sự chuyển động tương đối của nam châm làm biến thiên từ thông qua cuộn dây, gây ra hiện tượng cảm ứng điện từ sinh ra dòng điện."}]},{"blockId":"single_ba045e1d-8236-49bb-a573-8a95e537945b_11","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"ba045e1d-8236-49bb-a573-8a95e537945b","type":"mcq","level":"H","chapterName":"chương 4: vật lý hạt nhân","points":0.25,"textHtml":"Trong thí nghiệm tán xạ hạt $\\alpha$ của Rutherford, khi chiếu chùm hạt $\\alpha$ qua lá vàng mỏng, ông nhận thấy một số rất ít hạt $\\alpha$ bị lệch góc lớn hoặc bật ngược trở lại. Kết quả này chứng minh điều gì về cấu trúc nguyên tử?","rawText":"Trong thí nghiệm tán xạ hạt $\\alpha$ của Rutherford, khi chiếu chùm hạt $\\alpha$ qua lá vàng mỏng, ông nhận thấy một số rất ít hạt $\\alpha$ bị lệch góc lớn hoặc bật ngược trở lại. Kết quả này chứng minh điều gì về cấu trúc nguyên tử?","ownImageUrl":"","optionsHtml":["Toàn bộ điện tích dương và hầu hết khối lượng nguyên tử tập trung ở một hạt nhân rất nhỏ tại tâm.","Nguyên tử là một khối cầu điện tích dương đồng nhất chứa các electron cắm vào.","Nguyên tử hoàn toàn rỗng và không có điện tích dương.","Khối lượng nguyên tử phân bố đều trong toàn bộ không gian nguyên tử."],"optionsRaw":["Toàn bộ điện tích dương và hầu hết khối lượng nguyên tử tập trung ở một hạt nhân rất nhỏ tại tâm.","Nguyên tử là một khối cầu điện tích dương đồng nhất chứa các electron cắm vào.","Nguyên tử hoàn toàn rỗng và không có điện tích dương.","Khối lượng nguyên tử phân bố đều trong toàn bộ không gian nguyên tử."],"correctIndex":0,"correctAnswer":"Toàn bộ điện tích dương và hầu hết khối lượng nguyên tử tập trung ở một hạt nhân rất nhỏ tại tâm.","subQuestions":[],"solutionHtml":"Các hạt $\\alpha$ bị nẩy ngược lại do gặp phải vùng điện tích dương tập trung mật độ cao và khối lượng rất lớn (hạt nhân) ở tâm.","rawSolution":"Các hạt $\\alpha$ bị nẩy ngược lại do gặp phải vùng điện tích dương tập trung mật độ cao và khối lượng rất lớn (hạt nhân) ở tâm."}]},{"blockId":"single_bbdc40bb-5f2c-41ff-b6ea-bea638e7b630_12","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"bbdc40bb-5f2c-41ff-b6ea-bea638e7b630","type":"mcq","level":"B","chapterName":"chương 2: vật lý chất khí","points":0.25,"textHtml":"Hình vẽ nào dưới đây biểu diễn đúng đồ thị đường đẳng áp (áp suất $p$ không đổi) của một lượng khí lí tưởng xác định trong hệ tọa độ $(p, V)$?","rawText":"Hình vẽ nào dưới đây biểu diễn đúng đồ thị đường đẳng áp (áp suất $p$ không đổi) của một lượng khí lí tưởng xác định trong hệ tọa độ $(p, V)$?","ownImageUrl":"","optionsHtml":["Đường thẳng song song với trục $OV$.","Đường thẳng kéo dài đi qua gốc tọa độ $O$.","Đường hyperbol.","Đường thẳng dốc xuống đi qua các trục."],"optionsRaw":["Đường thẳng song song với trục $OV$.","Đường thẳng kéo dài đi qua gốc tọa độ $O$.","Đường hyperbol.","Đường thẳng dốc xuống đi qua các trục."],"correctIndex":0,"correctAnswer":"Đường thẳng song song với trục $OV$.","subQuestions":[],"solutionHtml":"Trong hệ tọa độ $(p, V)$, quá trình đẳng áp có áp suất $p$ hằng số nên đồ thị là đường thẳng song song với trục $OV$.","rawSolution":"Trong hệ tọa độ $(p, V)$, quá trình đẳng áp có áp suất $p$ hằng số nên đồ thị là đường thẳng song song với trục $OV$."}]},{"blockId":"single_d93e81f7-0d3c-4958-901c-66df465b7ea0_13","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"d93e81f7-0d3c-4958-901c-66df465b7ea0","type":"mcq","level":"B","chapterName":"Chương 1: vật lý nhiệt","points":0.25,"textHtml":"Trong hệ đơn vị chuẩn quốc tế SI, đơn vị đo của nhiệt nóng chảy riêng $\\lambda$ là","rawText":"Trong hệ đơn vị chuẩn quốc tế SI, đơn vị đo của nhiệt nóng chảy riêng $\\lambda$ là","ownImageUrl":"","optionsHtml":["$\\text{J/kg}$.","$\\text{J/kg}\\cdot\\text{K}$.","$\\text{J/K}$.","$\\text{J/g}^{\\circ}\\text{C}$."],"optionsRaw":["$\\text{J/kg}$.","$\\text{J/kg}\\cdot\\text{K}$.","$\\text{J/K}$.","$\\text{J/g}^{\\circ}\\text{C}$."],"correctIndex":0,"correctAnswer":"$\\text{J/kg}$.","subQuestions":[],"solutionHtml":"Nhiệt nóng chảy riêng $\\lambda = Q / m$, đơn vị trong SI là Joule trên kilogram (J/kg).","rawSolution":"Nhiệt nóng chảy riêng $\\lambda = Q / m$, đơn vị trong SI là Joule trên kilogram (J/kg)."}]},{"blockId":"single_b73a6058-088c-4e6b-94a7-b9c1dfbb8106_14","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"b73a6058-088c-4e6b-94a7-b9c1dfbb8106","type":"mcq","level":"H","chapterName":"chương 2: vật lý chất khí","points":0.25,"textHtml":"Khi mở van một bình khí nén CO2 để xịt nhanh, luồng khí phun mạnh ra ngoài và van bình bị đóng băng lạnh đi rõ rệt. Giả thiết quá trình giãn nở diễn ra rất nhanh không kịp trao đổi nhiệt với môi trường ($Q = 0$). Nhiệt độ của khí giảm là do khối khí đã","rawText":"Khi mở van một bình khí nén CO2 để xịt nhanh, luồng khí phun mạnh ra ngoài và van bình bị đóng băng lạnh đi rõ rệt. Giả thiết quá trình giãn nở diễn ra rất nhanh không kịp trao đổi nhiệt với môi trường ($Q = 0$). Nhiệt độ của khí giảm là do khối khí đã","ownImageUrl":"","optionsHtml":["thực hiện công giãn nở lên môi trường bên ngoài.","nhận công nén từ không khí bên ngoài.","tỏa nhiệt lượng ra môi trường bên ngoài.","thu nhiệt lượng từ môi trường bên ngoài."],"optionsRaw":["thực hiện công giãn nở lên môi trường bên ngoài.","nhận công nén từ không khí bên ngoài.","tỏa nhiệt lượng ra môi trường bên ngoài.","thu nhiệt lượng từ môi trường bên ngoài."],"correctIndex":0,"correctAnswer":"thực hiện công giãn nở lên môi trường bên ngoài.","subQuestions":[],"solutionHtml":"Theo Nguyên lý I ($Q = \\Delta U - A \\Rightarrow \\Delta U = A$). Do khí giãn nở đẩy môi trường nên khí thực hiện công ($A &lt; 0$), dẫn đến $\\Delta U &lt; 0$ nên nhiệt độ giảm.","rawSolution":"Theo Nguyên lý I ($Q = \\Delta U - A \\Rightarrow \\Delta U = A$). Do khí giãn nở đẩy môi trường nên khí thực hiện công ($A < 0$), dẫn đến $\\Delta U < 0$ nên nhiệt độ giảm."}]},{"blockId":"single_d81b2437-6dab-4827-ba4a-8d0ffd9825c9_15","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"d81b2437-6dab-4827-ba4a-8d0ffd9825c9","type":"mcq","level":"VD","chapterName":"chương 3: vật lý từ trường","points":0.25,"textHtml":"Một dây dẫn thẳng dài $l = 10\\text{ cm}$ có dòng điện $I = 4\\text{ A}$ chạy qua đặt trong từ trường đều có cảm ứng từ $B = 0{,}2\\text{ T}$. Biết vectơ cảm ứng từ hợp với dây dẫn một góc $30^{\\circ}$. Độ lớn lực từ tác dụng lên đoạn dây là","rawText":"Một dây dẫn thẳng dài $l = 10\\text{ cm}$ có dòng điện $I = 4\\text{ A}$ chạy qua đặt trong từ trường đều có cảm ứng từ $B = 0{,}2\\text{ T}$. Biết vectơ cảm ứng từ hợp với dây dẫn một góc $30^{\\circ}$. Độ lớn lực từ tác dụng lên đoạn dây là","ownImageUrl":"","optionsHtml":["$0{,}04\\text{ N}$.","$0{,}08\\text{ N}$.","$0{,}069\\text{ N}$.","$0{,}40\\text{ N}$."],"optionsRaw":["$0{,}04\\text{ N}$.","$0{,}08\\text{ N}$.","$0{,}069\\text{ N}$.","$0{,}40\\text{ N}$."],"correctIndex":0,"correctAnswer":"$0{,}04\\text{ N}$.","subQuestions":[],"solutionHtml":"Công thức lực từ: $F = B I l \\sin\\alpha = 0{,}2 \\cdot 4 \\cdot 0{,}1 \\cdot \\sin(30^{\\circ}) = 0{,}04\\text{ N}$.","rawSolution":"Công thức lực từ: $F = B I l \\sin\\alpha = 0{,}2 \\cdot 4 \\cdot 0{,}1 \\cdot \\sin(30^{\\circ}) = 0{,}04\\text{ N}$."}]},{"blockId":"single_65d9aa0a-e392-4c8c-a194-f60230dff85f_16","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"65d9aa0a-e392-4c8c-a194-f60230dff85f","type":"mcq","level":"B","chapterName":"Chương 1: vật lý nhiệt","points":0.25,"textHtml":"Trong kỹ thuật đúc kim loại tinh xảo, thỏi kim loại được đun nóng đến nhiệt độ xác định để hóa lỏng, sau đó rót vào khuôn để nguội và tạo hình vật rắn. Hai quá trình biến đổi thể liên tiếp xảy ra trong công đoạn này là","rawText":"Trong kỹ thuật đúc kim loại tinh xảo, thỏi kim loại được đun nóng đến nhiệt độ xác định để hóa lỏng, sau đó rót vào khuôn để nguội và tạo hình vật rắn. Hai quá trình biến đổi thể liên tiếp xảy ra trong công đoạn này là","ownImageUrl":"","optionsHtml":["nóng chảy và đông đặc.","đông đặc và hóa hơi.","nóng chảy và ngưng tụ.","thăng hoa và ngưng kết."],"optionsRaw":["nóng chảy và đông đặc.","đông đặc và hóa hơi.","nóng chảy và ngưng tụ.","thăng hoa và ngưng kết."],"correctIndex":0,"correctAnswer":"nóng chảy và đông đặc.","subQuestions":[],"solutionHtml":"Nung nóng kim loại thành lỏng (nóng chảy), nguội đi tạo thành vật rắn (đông đặc).","rawSolution":"Nung nóng kim loại thành lỏng (nóng chảy), nguội đi tạo thành vật rắn (đông đặc)."}]},{"blockId":"single_c4a291e2-ba0e-47d0-9b63-b78110323dff_17","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"c4a291e2-ba0e-47d0-9b63-b78110323dff","type":"mcq","level":"H","chapterName":"Chương 1: vật lý nhiệt","points":0.25,"textHtml":"Trong thí nghiệm nghiên cứu biến thiên nội năng, một học sinh dùng tay kéo piston nhanh ra ngoài để làm giãn nở khối khí trong xi lanh kín, đồng thời hơ nhẹ đáy xi lanh trên ngọn lửa đèn cồn. Theo quy ước dấu của Nguyên lí I Nhiệt động lực học, khối khí đã","rawText":"Trong thí nghiệm nghiên cứu biến thiên nội năng, một học sinh dùng tay kéo piston nhanh ra ngoài để làm giãn nở khối khí trong xi lanh kín, đồng thời hơ nhẹ đáy xi lanh trên ngọn lửa đèn cồn. Theo quy ước dấu của Nguyên lí I Nhiệt động lực học, khối khí đã","ownImageUrl":"","optionsHtml":["$A &lt; 0$ và $Q &gt; 0$.","$A &gt; 0$ và $Q &lt; 0$.","$A &gt; 0$ và $Q &gt; 0$.","$A &lt; 0$ và $Q &lt; 0$."],"optionsRaw":["$A < 0$ và $Q > 0$.","$A > 0$ và $Q < 0$.","$A > 0$ và $Q > 0$.","$A < 0$ và $Q < 0$."],"correctIndex":0,"correctAnswer":"$A < 0$ và $Q > 0$.","subQuestions":[],"solutionHtml":"Khí giãn nở thực hiện công lên bên ngoài nên $A &lt; 0$; khí nhận nhiệt lượng từ đèn cồn nên $Q &gt; 0$.","rawSolution":"Khí giãn nở thực hiện công lên bên ngoài nên $A < 0$; khí nhận nhiệt lượng từ đèn cồn nên $Q > 0$."}]},{"blockId":"single_f31d4a32-de06-4e03-b5fe-ced4c9191729_18","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"f31d4a32-de06-4e03-b5fe-ced4c9191729","type":"group-tf","level":"H","chapterName":"chương 4: vật lý hạt nhân","points":1,"textHtml":"Pin hạt nhân betavoltaic sử dụng năng lượng phân rã $\\beta^-$ của đồng vị phóng xạ Triti ($_1^3\\text{T}$) biến đổi thành đồng vị bền Heli (${}_2^3\\text{He}$) với chu kỳ bán rã $T = 12{,}3$ năm. Loại pin này có thể được sử dụng làm nguồn điện công suất nhỏ, lâu dài cho các cảm biến hoạt động ở những môi trường khó thay thế pin, chẳng hạn cảm biến dưới biển sâu.&quot;","rawText":"Pin hạt nhân betavoltaic sử dụng năng lượng phân rã $\\beta^-$ của đồng vị phóng xạ Triti ($_1^3\\text{T}$) biến đổi thành đồng vị bền Heli (${}_2^3\\text{He}$) với chu kỳ bán rã $T = 12{,}3$ năm. Loại pin này có thể được sử dụng làm nguồn điện công suất nhỏ, lâu dài cho các cảm biến hoạt động ở những môi trường khó thay thế pin, chẳng hạn cảm biến dưới biển sâu.\"","ownImageUrl":"https://buelyuxsztnhrwinrldp.supabase.co/storage/v1/object/public/quiz-images/5d9ec4a5-3cb7-4f56-b735-8b420beb56d6.png","optionsHtml":[],"optionsRaw":[],"correctIndex":0,"correctAnswer":"","subQuestions":[{"id":"a9c8d2b3-e731-45a7-86cd-7e46ba65a628","level":"B","textHtml":"Tia $\\beta^-$ có bản chất là dòng hạt electron, có khả năng đâm xuyên qua tờ giấy mỏng nhưng bị chặn bởi tấm nhôm dày vài milimét.","rawText":"Tia $\\beta^-$ có bản chất là dòng hạt electron, có khả năng đâm xuyên qua tờ giấy mỏng nhưng bị chặn bởi tấm nhôm dày vài milimét.","correctAnswer":"True"},{"id":"71bd46bf-78b5-47c6-a3a9-3dac8647e1de","level":"H","textHtml":"Phương trình phân rã hạt nhân là ${}_1^3\\text{T} \\rightarrow {}_2^3\\text{He} + {}_1^0\\text{e} + \\bar{\\nu}_e$.","rawText":"Phương trình phân rã hạt nhân là ${}_1^3\\text{T} \\rightarrow {}_2^3\\text{He} + {}_1^0\\text{e} + \\bar{\\nu}_e$.","correctAnswer":"False"},{"id":"cfedf722-0fbf-47d4-a864-1977bf88ba6f","level":"VD","textHtml":"Sau 24,6 năm hoạt động, tỉ lệ số hạt nhân Triti còn lại trong pin bằng 25% so với ban đầu.","rawText":"Sau 24,6 năm hoạt động, tỉ lệ số hạt nhân Triti còn lại trong pin bằng 25% so với ban đầu.","correctAnswer":"True"},{"id":"c2d5c858-5fe6-4135-aa34-43d88e8c04c7","level":"VDC","textHtml":"Nếu thiết bị yêu cầu công suất pin tối thiểu không giảm quá 12,5% so với ban đầu (tức còn lại không dưới 87,5%) thì thời gian hoạt động tối đa của pin xấp xỉ 2,4 năm.","rawText":"Nếu thiết bị yêu cầu công suất pin tối thiểu không giảm quá 12,5% so với ban đầu (tức còn lại không dưới 87,5%) thì thời gian hoạt động tối đa của pin xấp xỉ 2,4 năm.","correctAnswer":"True"}],"solutionHtml":"a) Đúng. Tia $\\beta^-$ đâm xuyên mạnh hơn tia $\\alpha$.<br>b) Sai vì hạt $\\beta^-$ mang điện tích $-1$ là ${}_{-1}^0\\text{e}$.<br>c) Đúng, $t = 2T \\Rightarrow N/N_0 = (1/2)^2 = 25\\%$.<br>d) Đúng, $H/H_0 = 2^{-t/12{,}3} = 0{,}875 \\Rightarrow t = -12{,}3 \\cdot \\log_2(0{,}875) \\approx 2{,}37$ năm.","rawSolution":"a) Đúng. Tia $\\beta^-$ đâm xuyên mạnh hơn tia $\\alpha$.\nb) Sai vì hạt $\\beta^-$ mang điện tích $-1$ là ${}_{-1}^0\\text{e}$.\nc) Đúng, $t = 2T \\Rightarrow N/N_0 = (1/2)^2 = 25\\%$.\nd) Đúng, $H/H_0 = 2^{-t/12{,}3} = 0{,}875 \\Rightarrow t = -12{,}3 \\cdot \\log_2(0{,}875) \\approx 2{,}37$ năm."}]},{"blockId":"single_b79df41c-892b-475c-94f4-1c7a3a6831c4_19","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"b79df41c-892b-475c-94f4-1c7a3a6831c4","type":"group-tf","level":"H","chapterName":"Chương 1: vật lý nhiệt","points":1,"textHtml":"Một nhóm học sinh làm thí nghiệm khảo sát tốc độ bay hơi của nước tinh khiết. Họ đun $200\\text{ g}$ nước ở $100^{\\circ}\\text{C}$ sau đó chứa trong hai cốc giống nhau A và B. Cốc A để trong môi trường không khí tĩnh, cốc B đặt trước quạt gió. Số liệu khối lượng nước còn lại thu được theo thời gian cho ở bảng bên.","rawText":"Một nhóm học sinh làm thí nghiệm khảo sát tốc độ bay hơi của nước tinh khiết. Họ đun $200\\text{ g}$ nước ở $100^{\\circ}\\text{C}$ sau đó chứa trong hai cốc giống nhau A và B. Cốc A để trong môi trường không khí tĩnh, cốc B đặt trước quạt gió. Số liệu khối lượng nước còn lại thu được theo thời gian cho ở bảng bên.","ownImageUrl":"https://buelyuxsztnhrwinrldp.supabase.co/storage/v1/object/public/quiz-images/1984a06e-c612-4b1d-be51-981346298a2a.png","optionsHtml":[],"optionsRaw":[],"correctIndex":0,"correctAnswer":"","subQuestions":[{"id":"0cfbcaed-9285-41a4-9061-d033f11b49bb","level":"B","textHtml":"Trong thí nghiệm này, nước đang thu nhiệt lượng để thực hiện quá trình hóa hơi.","rawText":"Trong thí nghiệm này, nước đang thu nhiệt lượng để thực hiện quá trình hóa hơi.","correctAnswer":"True"},{"id":"8851ae1c-f1a9-4ec2-aa5f-b170c238a5ea","level":"H","textHtml":"Khối lượng nước ở cốc B giảm nhanh hơn cốc A chứng tỏ tốc độ bay hơi phụ thuộc vào tốc độ gió trên mặt thoáng.","rawText":"Khối lượng nước ở cốc B giảm nhanh hơn cốc A chứng tỏ tốc độ bay hơi phụ thuộc vào tốc độ gió trên mặt thoáng.","correctAnswer":"True"},{"id":"6d222110-a768-485c-9978-196e279bab11","level":"H","textHtml":"Sự bay hơi của nước diễn ra ở cả trong lòng chất lỏng và trên mặt thoáng.","rawText":"Sự bay hơi của nước diễn ra ở cả trong lòng chất lỏng và trên mặt thoáng.","correctAnswer":"False"},{"id":"10257b2b-4a8c-4fbf-af4c-a9c0df0e8675","level":"B","textHtml":"Nhiệt độ của nước trong cả hai cốc duy trì không đổi ở $100^{\\circ}\\text{C}$ trong suốt thời gian hoá hơi.","rawText":"Nhiệt độ của nước trong cả hai cốc duy trì không đổi ở $100^{\\circ}\\text{C}$ trong suốt thời gian hoá hơi.","correctAnswer":"False"}],"solutionHtml":"a) Đúng, hóa hơi cần thu nhiệt.<br>b) Đúng, tốc độ gió càng lớn thì sự bay hơi càng nhanh.<br>c) Sai, sự bay hơi chỉ xảy ra ở mặt thoáng (sự sôi mới xảy ra cả ở lòng chất lỏng).<br>d) Sai, trong quá trình hoá hơi của nước tinh khiết ở áp suất chuẩn, nhiệt độ khối chất lỏng luôn giảm","rawSolution":"a) Đúng, hóa hơi cần thu nhiệt.\nb) Đúng, tốc độ gió càng lớn thì sự bay hơi càng nhanh.\nc) Sai, sự bay hơi chỉ xảy ra ở mặt thoáng (sự sôi mới xảy ra cả ở lòng chất lỏng).\nd) Sai, trong quá trình hoá hơi của nước tinh khiết ở áp suất chuẩn, nhiệt độ khối chất lỏng luôn giảm"}]},{"blockId":"single_9bbdace9-ffd1-4fb0-9a4d-13640243db27_20","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"9bbdace9-ffd1-4fb0-9a4d-13640243db27","type":"group-tf","level":"H","chapterName":"chương 3: vật lý từ trường","points":1,"textHtml":"Một micro động tử có cấu tạo ngược với loa điện động: màng rung nối với cuộn dây dẫn nhỏ đặt trong khe hở từ của một nam châm vĩnh cửu có từ trường hướng xuyên tâm. Cuộn dây có $N = 200$ vòng, chiều dài cuộn dây $L = 1\\text{ cm}$.","rawText":"Một micro động tử có cấu tạo ngược với loa điện động: màng rung nối với cuộn dây dẫn nhỏ đặt trong khe hở từ của một nam châm vĩnh cửu có từ trường hướng xuyên tâm. Cuộn dây có $N = 200$ vòng, chiều dài cuộn dây $L = 1\\text{ cm}$.","ownImageUrl":"https://buelyuxsztnhrwinrldp.supabase.co/storage/v1/object/public/quiz-images/d5e600fe-4beb-4656-a33b-408f7ef6a6cf.png","optionsHtml":[],"optionsRaw":[],"correctIndex":0,"correctAnswer":"","subQuestions":[{"id":"36821712-a5f0-4b14-bfc2-1e40b441085c","level":"B","textHtml":"Khi sóng âm làm màng loa và cuộn dây dao động trong từ trường, suất điện động cảm ứng xuất hiện ở hai đầu cuộn dây.","rawText":"Khi sóng âm làm màng loa và cuộn dây dao động trong từ trường, suất điện động cảm ứng xuất hiện ở hai đầu cuộn dây.","correctAnswer":"True"},{"id":"986b7a84-038e-4b98-b1f2-9319a5d4d10e","level":"B","textHtml":"Nguyên tắc hoạt động chính của micro động tử dựa trên hiện tượng cảm ứng điện từ.","rawText":"Nguyên tắc hoạt động chính của micro động tử dựa trên hiện tượng cảm ứng điện từ.","correctAnswer":"True"},{"id":"4c75d7f0-6a80-494b-9673-d576ef7760e6","level":"H","textHtml":"Nếu âm thanh phát ra có tần số càng cao thì cuộn dây dao động càng nhanh, tốc độ biến thiên từ thông càng lớn nên tín hiệu điện càng mạnh.","rawText":"Nếu âm thanh phát ra có tần số càng cao thì cuộn dây dao động càng nhanh, tốc độ biến thiên từ thông càng lớn nên tín hiệu điện càng mạnh.","correctAnswer":"True"},{"id":"36783773-0966-49b7-bc68-884914a424e1","level":"VD","textHtml":"Nếu dòng điện một chiều $I = 1\\text{ A}$ chạy qua cuộn dây, cảm ứng từ do cuộn dây sinh ra tại tâm có độ lớn khoảng $25{,}1\\text{ mT}$.","rawText":"Nếu dòng điện một chiều $I = 1\\text{ A}$ chạy qua cuộn dây, cảm ứng từ do cuộn dây sinh ra tại tâm có độ lớn khoảng $25{,}1\\text{ mT}$.","correctAnswer":"True"}],"solutionHtml":"a, b, c) Đúng theo nguyên lý micro động.<br>d) $B = 4\\pi \\cdot 10^{-7} \\cdot \\frac{N}{L} I = 4\\pi \\cdot 10^{-7} \\cdot \\frac{200}{0{,}01} \\cdot 1 = 25{,}13 \\cdot 10^{-3}\\text{ T} = 25{,}1\\text{ mT}$ (Đúng).","rawSolution":"a, b, c) Đúng theo nguyên lý micro động.\nd) $B = 4\\pi \\cdot 10^{-7} \\cdot \\frac{N}{L} I = 4\\pi \\cdot 10^{-7} \\cdot \\frac{200}{0{,}01} \\cdot 1 = 25{,}13 \\cdot 10^{-3}\\text{ T} = 25{,}1\\text{ mT}$ (Đúng)."}]},{"blockId":"single_6976f67e-07b9-491e-8836-0b5b6acd54c0_21","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"6976f67e-07b9-491e-8836-0b5b6acd54c0","type":"group-tf","level":"H","chapterName":"chương 4: vật lý hạt nhân","points":1,"textHtml":"Trong chẩn đoán y khoa, máy chụp cắt lớp vi tính (CT) sử dụng chùm tia X quay quanh cơ thể bệnh nhân để dựng hình ảnh lát cắt chi tiết.","rawText":"Trong chẩn đoán y khoa, máy chụp cắt lớp vi tính (CT) sử dụng chùm tia X quay quanh cơ thể bệnh nhân để dựng hình ảnh lát cắt chi tiết.","ownImageUrl":"https://buelyuxsztnhrwinrldp.supabase.co/storage/v1/object/public/quiz-images/5d9fc135-d3a9-4a40-87a1-5f24bec9ba98.png","optionsHtml":[],"optionsRaw":[],"correctIndex":0,"correctAnswer":"","subQuestions":[{"id":"920e2518-28ac-4f14-b708-ae44c1b19ca7","level":"B","textHtml":"Tia X là sóng điện từ có bước sóng ngắn hơn bước sóng của tia tử ngoại.","rawText":"Tia X là sóng điện từ có bước sóng ngắn hơn bước sóng của tia tử ngoại.","correctAnswer":"True"},{"id":"49724779-abe0-45fb-99f8-51e33f41b075","level":"H","textHtml":"Tia X có khả năng xuyên qua mô mềm tốt hơn xương vì mật độ electron trong mô mềm thấp hơn.","rawText":"Tia X có khả năng xuyên qua mô mềm tốt hơn xương vì mật độ electron trong mô mềm thấp hơn.","correctAnswer":"True"},{"id":"7097f4de-cbbe-43b7-922d-cd383ee3a06e","level":"B","textHtml":"Chùm tia X mang điện tích âm nên dễ bị lệch hướng trong từ trường của máy chụp.","rawText":"Chùm tia X mang điện tích âm nên dễ bị lệch hướng trong từ trường của máy chụp.","correctAnswer":"False"},{"id":"10e1a6af-865b-4bc5-86ef-4a812b6cd522","level":"H","textHtml":"Tia X có tác dụng ion hóa tế bào mạnh nên khi chụp CT cần tuân thủ nghiêm ngặt liều lượng chiếu xạ an toàn.","rawText":"Tia X có tác dụng ion hóa tế bào mạnh nên khi chụp CT cần tuân thủ nghiêm ngặt liều lượng chiếu xạ an toàn.","correctAnswer":"True"}],"solutionHtml":"a, b, d) Đúng.<br>c) Sai, tia X là sóng điện từ, không mang điện tích nên không bị lệch trong điện trường và từ trường.","rawSolution":"a, b, d) Đúng.\nc) Sai, tia X là sóng điện từ, không mang điện tích nên không bị lệch trong điện trường và từ trường."}]},{"blockId":"group_69e2fe24-5ee5-4969-ba5d-96f879df0fb8_22","isSharedGroup":true,"contextHtml":"Một cuộn dây phẳng gồm nhiều vòng dây có tổng diện tích các vòng $S = 0{,}5\\text{ m}^2$ đặt trong từ trường đều có các đường sức từ vuông góc với mặt phẳng cuộn dây. Ban đầu cảm ứng từ có độ lớn $B_1 = 2 \\cdot 10^{-5}\\text{ T}$. Người ta tăng đều từ trường đến giá trị $B_2 = 8 \\cdot 10^{-5}\\text{ T}$ trong thời gian $0{,}05\\text{ s}$.","sharedImageUrl":"","questions":[{"id":"69e2fe24-5ee5-4969-ba5d-96f879df0fb8","type":"short","level":"VD","chapterName":"chương 3: vật lý từ trường","points":0.25,"textHtml":"Độ biến thiên cảm ứng từ $\\Delta B$ có giá trị bằng $x \\cdot 10^{-5}\\text{ T}$. Tìm $x$.","rawText":"Độ biến thiên cảm ứng từ $\\Delta B$ có giá trị bằng $x \\cdot 10^{-5}\\text{ T}$. Tìm $x$.","ownImageUrl":"","optionsHtml":[],"optionsRaw":[],"correctIndex":0,"correctAnswer":"6","subQuestions":[],"solutionHtml":"$\\Delta B = B_2 - B_1 = 8 \\cdot 10^{-5} - 2 \\cdot 10^{-5} = 6 \\cdot 10^{-5}\\text{ T} \\Rightarrow x = 6$.","rawSolution":"$\\Delta B = B_2 - B_1 = 8 \\cdot 10^{-5} - 2 \\cdot 10^{-5} = 6 \\cdot 10^{-5}\\text{ T} \\Rightarrow x = 6$."},{"id":"01d2e73e-70f6-42e5-acb4-f7091968f071","type":"short","level":"VD","chapterName":"chương 3: vật lý từ trường","points":0.25,"textHtml":"Biết suất điện động cảm ứng xuất hiện trong cuộn dây trong khoảng thời gian biến thiên từ trường trên có độ lớn $e_{cu} = 1{,}2 \\cdot 10^{-2}\\text{ V}$. Hỏi cuộn dây có bao nhiêu vòng?","rawText":"Biết suất điện động cảm ứng xuất hiện trong cuộn dây trong khoảng thời gian biến thiên từ trường trên có độ lớn $e_{cu} = 1{,}2 \\cdot 10^{-2}\\text{ V}$. Hỏi cuộn dây có bao nhiêu vòng?","ownImageUrl":"","optionsHtml":[],"optionsRaw":[],"correctIndex":0,"correctAnswer":"20","subQuestions":[],"solutionHtml":"$e_{cu} = N \\frac{\\Delta \\Phi}{\\Delta t} = N S \\frac{\\Delta B}{\\Delta t} \\Rightarrow 1{,}2 \\cdot 10^{-2} = N \\cdot 0{,}5 \\cdot \\frac{6 \\cdot 10^{-5}}{0{,}05} \\Rightarrow N = 20$ vòng.","rawSolution":"$e_{cu} = N \\frac{\\Delta \\Phi}{\\Delta t} = N S \\frac{\\Delta B}{\\Delta t} \\Rightarrow 1{,}2 \\cdot 10^{-2} = N \\cdot 0{,}5 \\cdot \\frac{6 \\cdot 10^{-5}}{0{,}05} \\Rightarrow N = 20$ vòng."}]},{"blockId":"group_2ab909a0-4ac2-43b5-b99c-338caeace713_24","isSharedGroup":true,"contextHtml":"Một xilanh đặt nằm ngang chứa một lượng khí lí tưởng ở nhiệt độ $27^{\\circ}\\text{C}$, được đậy bằng piston nhẹ diện tích tiết diện $20\\text{ cm}^2$. Piston nối với một vật $M$ khối lượng $4\\text{ kg}$ đặt trên sàn ngang qua lò xo nhẹ có độ cứng $k = 80\\text{ N/m}$. Hệ số ma sát nghỉ giữa $M$ và sàn là $\\mu = 0{,}25$. Áp suất khí quyển là $p_0 = 10^5\\text{ Pa}$. Lấy $g = 10\\text{ m/s}^2$.","sharedImageUrl":"","questions":[{"id":"2ab909a0-4ac2-43b5-b99c-338caeace713","type":"short","level":"VD","chapterName":"chương 2: vật lý chất khí","points":0.25,"textHtml":"Khi đun nóng khí từ từ, áp suất của khí trong xilanh ngay khi vật $M$ bắt đầu bị đẩy trượt là bao nhiêu $\\text{kPa}$?","rawText":"Khi đun nóng khí từ từ, áp suất của khí trong xilanh ngay khi vật $M$ bắt đầu bị đẩy trượt là bao nhiêu $\\text{kPa}$?","ownImageUrl":"","optionsHtml":[],"optionsRaw":[],"correctIndex":0,"correctAnswer":"105","subQuestions":[],"solutionHtml":"Lực ma sát nghỉ cực đại $F_{ms} = \\mu M g = 0{,}25 \\cdot 4 \\cdot 10 = 10\\text{ N}$.<br>Khi $M$ bắt đầu trượt, lực do khí tác dụng lên piston cân bằng lực khí quyển và lực lò xo truyền tới: $(p - p_0) S = F_{ms} \\Rightarrow (p - 10^5) \\cdot 20 \\cdot 10^{-4} = 10 \\Rightarrow p - 10^5 = 5000 \\Rightarrow p = 105000\\text{ Pa} = 105\\text{ kPa}$.","rawSolution":"Lực ma sát nghỉ cực đại $F_{ms} = \\mu M g = 0{,}25 \\cdot 4 \\cdot 10 = 10\\text{ N}$.\nKhi $M$ bắt đầu trượt, lực do khí tác dụng lên piston cân bằng lực khí quyển và lực lò xo truyền tới: $(p - p_0) S = F_{ms} \\Rightarrow (p - 10^5) \\cdot 20 \\cdot 10^{-4} = 10 \\Rightarrow p - 10^5 = 5000 \\Rightarrow p = 105000\\text{ Pa} = 105\\text{ kPa}$."},{"id":"35f1d23f-66c8-4a28-85a9-accf6af003e0","type":"short","level":"VDC","chapterName":"chương 2: vật lý chất khí","points":0.25,"textHtml":"Biết chiều dài ban đầu của cột khí trong xilanh là $30\\text{ cm}$. Nhiệt độ của khối khí ngay thời điểm vật $M$ bắt đầu dịch chuyển bằng bao nhiêu Kelvin? (Làm tròn đến số nguyên)","rawText":"Biết chiều dài ban đầu của cột khí trong xilanh là $30\\text{ cm}$. Nhiệt độ của khối khí ngay thời điểm vật $M$ bắt đầu dịch chuyển bằng bao nhiêu Kelvin? (Làm tròn đến số nguyên)","ownImageUrl":"","optionsHtml":[],"optionsRaw":[],"correctIndex":0,"correctAnswer":"315","subQuestions":[],"solutionHtml":"Trước khi $M$ trượt, piston không dịch chuyển nên thể tích khí không đổi ($V_1 = V_2$).<br>Áp dụng định luật Charles (đẳng tích): $\\frac{p_1}{T_1} = \\frac{p_2}{T_2} \\Rightarrow \\frac{100}{300} = \\frac{105}{T_2} \\Rightarrow T_2 = 315\\text{ K}$.","rawSolution":"Trước khi $M$ trượt, piston không dịch chuyển nên thể tích khí không đổi ($V_1 = V_2$).\nÁp dụng định luật Charles (đẳng tích): $\\frac{p_1}{T_1} = \\frac{p_2}{T_2} \\Rightarrow \\frac{100}{300} = \\frac{105}{T_2} \\Rightarrow T_2 = 315\\text{ K}$."}]},{"blockId":"single_93881403-b6cc-4c08-97d9-772571e66f56_26","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"93881403-b6cc-4c08-97d9-772571e66f56","type":"short","level":"VD","chapterName":"chương 4: vật lý hạt nhân","points":0.25,"textHtml":"Trong y học hạt nhân, chất phóng xạ Dược chất đồng vị Doper (${}^{18}\\text{F}$) có chu kỳ bán rã 110 phút được tiêm cho bệnh nhân. Độ phóng xạ ban đầu khi ra khỏi lò gia tốc là $H_0 = 400\\text{ MBq}$. Hỏi sau $3{,}667$ giờ ($220$ phút) vận chuyển, độ phóng xạ còn lại của liều thuốc là bao nhiêu MBq?","rawText":"Trong y học hạt nhân, chất phóng xạ Dược chất đồng vị Doper (${}^{18}\\text{F}$) có chu kỳ bán rã 110 phút được tiêm cho bệnh nhân. Độ phóng xạ ban đầu khi ra khỏi lò gia tốc là $H_0 = 400\\text{ MBq}$. Hỏi sau $3{,}667$ giờ ($220$ phút) vận chuyển, độ phóng xạ còn lại của liều thuốc là bao nhiêu MBq?","ownImageUrl":"","optionsHtml":[],"optionsRaw":[],"correctIndex":0,"correctAnswer":"100","subQuestions":[],"solutionHtml":"Thời gian $t = 220$ phút $= 2T$.<br>Độ phóng xạ còn lại: $H = H_0 \\cdot 2^{-t/T} = 400 \\cdot 2^{-2} = 100\\text{ MBq}$.","rawSolution":"Thời gian $t = 220$ phút $= 2T$.\nĐộ phóng xạ còn lại: $H = H_0 \\cdot 2^{-t/T} = 400 \\cdot 2^{-2} = 100\\text{ MBq}$."}]},{"blockId":"single_0ea773b4-29eb-4238-b273-f21da45b77b5_27","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"0ea773b4-29eb-4238-b273-f21da45b77b5","type":"short","level":"VD","chapterName":"chương 4: vật lý hạt nhân","points":0.25,"textHtml":"Cần thời gian cách ly tối thiểu bao nhiêu phút kể từ lúc tiêm để độ phóng xạ ${}^{18}\\text{F}$ trong cơ thể bệnh nhân giảm xuống chỉ còn $6{,}25\\%$ so với lúc tiêm?","rawText":"Cần thời gian cách ly tối thiểu bao nhiêu phút kể từ lúc tiêm để độ phóng xạ ${}^{18}\\text{F}$ trong cơ thể bệnh nhân giảm xuống chỉ còn $6{,}25\\%$ so với lúc tiêm?","ownImageUrl":"","optionsHtml":[],"optionsRaw":[],"correctIndex":0,"correctAnswer":"440","subQuestions":[],"solutionHtml":"$H / H_0 = 6{,}25\\% = 1/16 = 2^{-4} \\Rightarrow t = 4T = 4 \\cdot 110 = 440$ phút.","rawSolution":"$H / H_0 = 6{,}25\\% = 1/16 = 2^{-4} \\Rightarrow t = 4T = 4 \\cdot 110 = 440$ phút."}]}]}</script>
+  <script>
+    (function() {
+      var dataEl = document.getElementById('edusync-runtime-data');
+      var EXAM = JSON.parse(dataEl.textContent || '{}');
+      var LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+      var TF_LABELS = ['a', 'b', 'c', 'd', 'e', 'f'];
+
+      function shuffle(arr) {
+        var copy = arr.slice();
+        for (var i = copy.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var tmp = copy[i]; copy[i] = copy[j]; copy[j] = tmp;
+        }
+        return copy;
+      }
+
+      var blocks = EXAM.shuffleQuestions ? shuffle(EXAM.blocks || []) : (EXAM.blocks || []);
+      var flatQuestions = [];
+      blocks.forEach(function(block) {
+        block.questions.forEach(function(q) {
+          if (q.type === 'mcq' && EXAM.shuffleOptions && Array.isArray(q.optionsHtml)) {
+            var tagged = q.optionsHtml.map(function(html, idx) {
+              return { html: html, raw: q.optionsRaw[idx], isCorrect: idx === q.correctIndex };
+            });
+            var mixed = shuffle(tagged);
+            q.optionsHtml = mixed.map(function(m) { return m.html; });
+            q.optionsRaw = mixed.map(function(m) { return m.raw; });
+            q.correctIndex = Math.max(0, mixed.findIndex(function(m) { return m.isCorrect; }));
+          }
+          q.displayNumber = flatQuestions.length + 1;
+          flatQuestions.push(q);
+        });
+      });
+
+      var userAnswers = {};
+      var submitted = false;
+      var durationLimit = (EXAM.durationMinutes || 0) > 0 ? EXAM.durationMinutes * 60 : 0;
+      var startTime = Date.now();
+      var timerHandle = null;
+
+      function fmtTime(sec) {
+        var s = Math.max(0, Math.floor(sec));
+        var m = Math.floor(s / 60);
+        var r = s % 60;
+        return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
+      }
+
+      function isQuestionAnswered(q) {
+        var ans = userAnswers[q.id];
+        if (q.type === 'mcq') return typeof ans === 'number';
+        if (q.type === 'short') return typeof ans === 'string' && ans.trim().length > 0;
+        if (q.type === 'group-tf') {
+          if (!ans || typeof ans !== 'object') return false;
+          return q.subQuestions.some(function(sq) { return ans[sq.id] === 'True' || ans[sq.id] === 'False'; });
+        }
+        return false;
+      }
+
+      function updateProgress() {
+        var done = flatQuestions.filter(isQuestionAnswered).length;
+        document.getElementById('progressLabel').textContent = done + '/' + flatQuestions.length;
+        document.getElementById('sidebarCount').textContent = 'Đã làm ' + done + '/' + flatQuestions.length;
+        flatQuestions.forEach(function(q) {
+          var pBtn = document.getElementById('pbtn_' + q.displayNumber);
+          if (!pBtn || submitted) return;
+          pBtn.className = 'p-btn mono' + (isQuestionAnswered(q) ? ' done' : '');
+        });
+      }
+
+      function buildQuestionEl(q) {
+        var card = document.createElement('article');
+        card.className = 'q-card';
+        card.id = 'qcard_' + q.displayNumber;
+
+        var header = document.createElement('div');
+        header.className = 'q-header';
+        var leftMeta = '<span class="q-num">Câu ' + q.displayNumber + '</span>';
+        var tags = [q.level ? ('Mức ' + q.level) : '', q.points + ' đ', q.chapterName || ''].filter(Boolean).join(' · ');
+        header.innerHTML = leftMeta + '<span id="qstatus_' + q.displayNumber + '" class="q-status">' + tags + '</span>';
+        card.appendChild(header);
+
+        var qTextEl = document.createElement('div');
+        qTextEl.className = 'q-text';
+        qTextEl.innerHTML = q.textHtml;
+        card.appendChild(qTextEl);
+
+        if (q.ownImageUrl) {
+          var fig = document.createElement('div');
+          fig.className = 'q-figure';
+          var img = document.createElement('img');
+          img.src = q.ownImageUrl;
+          img.alt = 'Hình minh họa câu ' + q.displayNumber;
+          fig.appendChild(img);
+          card.appendChild(fig);
+        }
+
+        if (q.type === 'mcq') {
+          var grid = document.createElement('div');
+          grid.className = 'options-grid';
+          q.optionsHtml.forEach(function(optHtml, optIdx) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'opt-btn';
+            btn.id = 'opt_' + q.id + '_' + optIdx;
+            btn.innerHTML = '<span class="opt-letter mono">' + (LETTERS[optIdx] || optIdx + 1) + '</span><span style="flex:1;">' + optHtml + '</span>';
+            btn.addEventListener('click', function() {
+              if (submitted) return;
+              userAnswers[q.id] = optIdx;
+              q.optionsHtml.forEach(function(_, i2) {
+                var el = document.getElementById('opt_' + q.id + '_' + i2);
+                if (el) el.classList.toggle('selected', i2 === optIdx);
+              });
+              updateProgress();
+            });
+            grid.appendChild(btn);
+          });
+          card.appendChild(grid);
+        } else if (q.type === 'group-tf') {
+          var list = document.createElement('div');
+          list.className = 'tf-list';
+          q.subQuestions.forEach(function(sq, sIdx) {
+            var row = document.createElement('div');
+            row.className = 'tf-row';
+            row.id = 'tfrow_' + sq.id;
+
+            var txt = document.createElement('div');
+            txt.className = 'tf-text';
+            txt.innerHTML = '<strong>' + (TF_LABELS[sIdx] || (sIdx + 1)) + ')</strong> ' + sq.textHtml;
+            row.appendChild(txt);
+
+            var actions = document.createElement('div');
+            actions.className = 'tf-actions';
+            ['True', 'False'].forEach(function(val) {
+              var b = document.createElement('button');
+              b.type = 'button';
+              b.className = 'tf-choice';
+              b.id = 'tfbtn_' + sq.id + '_' + val;
+              b.textContent = val === 'True' ? 'Đúng' : 'Sai';
+              b.addEventListener('click', function() {
+                if (submitted) return;
+                if (!userAnswers[q.id] || typeof userAnswers[q.id] !== 'object') userAnswers[q.id] = {};
+                userAnswers[q.id][sq.id] = val;
+                var bt = document.getElementById('tfbtn_' + sq.id + '_True');
+                var bf = document.getElementById('tfbtn_' + sq.id + '_False');
+                if (bt) bt.classList.toggle('active', val === 'True');
+                if (bf) bf.classList.toggle('active', val === 'False');
+                updateProgress();
+              });
+              actions.appendChild(b);
+            });
+            row.appendChild(actions);
+            list.appendChild(row);
+          });
+          card.appendChild(list);
+        } else {
+          var sBox = document.createElement('div');
+          sBox.className = 'short-box';
+          var inp = document.createElement('input');
+          inp.type = 'text';
+          inp.className = 'short-input';
+          inp.id = 'short_' + q.id;
+          inp.placeholder = 'Nhập đáp số (vd: 2.6 hoặc 36)';
+          inp.addEventListener('input', function() {
+            if (submitted) return;
+            userAnswers[q.id] = inp.value;
+            updateProgress();
+          });
+          var fb = document.createElement('span');
+          fb.id = 'shortfb_' + q.id;
+          fb.className = 'short-feedback';
+          sBox.appendChild(inp);
+          sBox.appendChild(fb);
+          card.appendChild(sBox);
+        }
+
+        if (q.solutionHtml) {
+          var sol = document.createElement('div');
+          sol.className = 'solution-box';
+          sol.id = 'sol_' + q.id;
+          sol.innerHTML = '<strong>Lời giải chi tiết:</strong><div style="margin-top:4px;">' + q.solutionHtml + '</div>';
+          card.appendChild(sol);
+        }
+
+        return card;
+      }
+
+      function renderExam() {
+        var root = document.getElementById('questionsRoot');
+        var pal = document.getElementById('paletteRoot');
+        root.innerHTML = '';
+        pal.innerHTML = '';
+
+        blocks.forEach(function(block) {
+          if (block.contextHtml || block.sharedImageUrl) {
+            var groupEl = document.createElement('section');
+            groupEl.className = 'context-group';
+
+            var head = document.createElement('div');
+            head.className = 'context-header';
+            var firstNum = block.questions[0].displayNumber;
+            var lastNum = block.questions[block.questions.length - 1].displayNumber;
+            var labelText = block.questions.length > 1
+              ? 'Dữ liệu dùng chung cho Câu ' + firstNum + ' – Câu ' + lastNum
+              : 'Dữ liệu đề bài (Câu ' + firstNum + ')';
+            var html = '<div class="context-label">' + labelText + '</div>';
+            if (block.contextHtml) {
+              html += '<div class="context-body">' + block.contextHtml + '</div>';
+            }
+            head.innerHTML = html;
+            if (block.sharedImageUrl) {
+              var fig = document.createElement('div');
+              fig.className = 'q-figure';
+              var img = document.createElement('img');
+              img.src = block.sharedImageUrl;
+              img.alt = labelText;
+              fig.appendChild(img);
+              head.appendChild(fig);
+            }
+            groupEl.appendChild(head);
+
+            var inner = document.createElement('div');
+            inner.className = 'context-questions';
+            block.questions.forEach(function(q) {
+              inner.appendChild(buildQuestionEl(q));
+            });
+            groupEl.appendChild(inner);
+            root.appendChild(groupEl);
+          } else {
+            block.questions.forEach(function(q) {
+              root.appendChild(buildQuestionEl(q));
+            });
+          }
+        });
+
+        flatQuestions.forEach(function(q) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'p-btn mono';
+          b.id = 'pbtn_' + q.displayNumber;
+          b.textContent = String(q.displayNumber);
+          b.addEventListener('click', function() {
+            var target = document.getElementById('qcard_' + q.displayNumber);
+            if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+          pal.appendChild(b);
+        });
+
+        updateProgress();
+        if (window.MathJax && window.MathJax.typesetPromise) {
+          window.MathJax.typesetPromise().catch(function() {});
+        }
+      }
+
+      function normalizeShort(val) {
+        return String(val || '').trim().replace(/,/g, '.').replace(/\s+/g, '').toLowerCase();
+      }
+
+      function isShortMatch(userVal, expectedVal) {
+        var u = normalizeShort(userVal);
+        var e = normalizeShort(expectedVal);
+        if (!u) return false;
+        if (u === e) return true;
+        var nu = parseFloat(u);
+        var ne = parseFloat(e);
+        if (!isNaN(nu) && !isNaN(ne) && String(nu) === u || !isNaN(nu) && !isNaN(ne)) {
+          if (/^-?\d+(?:\.\d+)?$/.test(u) && /^-?\d+(?:\.\d+)?$/.test(e)) {
+            return Math.abs(nu - ne) < 1e-6;
+          }
+        }
+        return false;
+      }
+
+      function gradeAndSubmit(force) {
+        if (submitted) return;
+        var answered = flatQuestions.filter(isQuestionAnswered).length;
+        if (!force && answered < flatQuestions.length) {
+          document.getElementById('confirmMsg').textContent =
+            'Bạn mới làm ' + answered + '/' + flatQuestions.length + ' câu. Bạn có chắc muốn nộp bài ngay?';
+          document.getElementById('confirmBar').classList.add('visible');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
+        document.getElementById('confirmBar').classList.remove('visible');
+        submitted = true;
+        if (timerHandle) clearInterval(timerHandle);
+
+        var totalScore = 0;
+        var maxScore = EXAM.maxScore || 10;
+        var correctQuestions = 0;
+        var answerDetails = [];
+
+        flatQuestions.forEach(function(q) {
+          var qCorrect = false;
+          var pBtn = document.getElementById('pbtn_' + q.displayNumber);
+          var stEl = document.getElementById('qstatus_' + q.displayNumber);
+          var solEl = document.getElementById('sol_' + q.id);
+          if (solEl) solEl.classList.add('visible');
+
+          if (q.type === 'mcq') {
+            var chosen = typeof userAnswers[q.id] === 'number' ? userAnswers[q.id] : -1;
+            qCorrect = chosen === q.correctIndex;
+            if (qCorrect) {
+              totalScore += q.points;
+              correctQuestions++;
+            }
+            q.optionsHtml.forEach(function(_, i) {
+              var ob = document.getElementById('opt_' + q.id + '_' + i);
+              if (!ob) return;
+              ob.disabled = true;
+              ob.classList.remove('selected');
+              if (i === q.correctIndex) ob.classList.add('correct');
+              else if (i === chosen) ob.classList.add('wrong');
+            });
+            if (stEl) {
+              stEl.textContent = qCorrect ? ('Đúng (+' + q.points + 'đ)') : 'Sai (0đ)';
+              stEl.className = 'q-status ' + (qCorrect ? 'ok' : 'bad');
+            }
+            answerDetails.push({
+              orderIndex: answerDetails.length,
+              questionText: 'Câu ' + q.displayNumber + ': ' + q.rawText,
+              options: q.optionsRaw,
+              selectedIndex: chosen,
+              correctIndex: q.correctIndex,
+              isCorrect: qCorrect,
+              explanation: q.rawSolution
+            });
+          } else if (q.type === 'group-tf') {
+            var tfMap = (userAnswers[q.id] && typeof userAnswers[q.id] === 'object') ? userAnswers[q.id] : {};
+            var rightSubs = 0;
+            q.subQuestions.forEach(function(sq, sIdx) {
+              var picked = tfMap[sq.id] || '';
+              var subOk = picked === sq.correctAnswer;
+              if (subOk) rightSubs++;
+              var row = document.getElementById('tfrow_' + sq.id);
+              if (row) row.classList.add(subOk ? 'ok' : 'bad');
+              ['True', 'False'].forEach(function(v) {
+                var btn = document.getElementById('tfbtn_' + sq.id + '_' + v);
+                if (!btn) return;
+                btn.disabled = true;
+                if (v === sq.correctAnswer) btn.classList.add('right-ans');
+              });
+              answerDetails.push({
+                orderIndex: answerDetails.length,
+                questionText: 'Câu ' + q.displayNumber + (TF_LABELS[sIdx] || '') + ': ' + sq.rawText,
+                options: ['Đúng', 'Sai'],
+                selectedIndex: picked === 'True' ? 0 : (picked === 'False' ? 1 : -1),
+                correctIndex: sq.correctAnswer === 'True' ? 0 : 1,
+                isCorrect: subOk,
+                explanation: sIdx === q.subQuestions.length - 1 ? q.rawSolution : ''
+              });
+            });
+            var earnedRatio = 0;
+            if (q.subQuestions.length === 4) {
+              earnedRatio = rightSubs === 1 ? 0.1 : rightSubs === 2 ? 0.25 : rightSubs === 3 ? 0.5 : rightSubs === 4 ? 1 : 0;
+            } else if (q.subQuestions.length > 0) {
+              earnedRatio = rightSubs / q.subQuestions.length;
+            }
+            var earned = Math.round(q.points * earnedRatio * 100) / 100;
+            totalScore += earned;
+            qCorrect = rightSubs === q.subQuestions.length;
+            if (qCorrect) correctQuestions++;
+            if (stEl) {
+              stEl.textContent = 'Đúng ' + rightSubs + '/' + q.subQuestions.length + ' ý (+' + earned + 'đ)';
+              stEl.className = 'q-status ' + (qCorrect ? 'ok' : 'bad');
+            }
+          } else {
+            var rawInput = document.getElementById('short_' + q.id);
+            var typed = rawInput ? rawInput.value.trim() : '';
+            if (rawInput) rawInput.disabled = true;
+            qCorrect = isShortMatch(typed, q.correctAnswer);
+            if (qCorrect) {
+              totalScore += q.points;
+              correctQuestions++;
+            }
+            var fbEl = document.getElementById('shortfb_' + q.id);
+            if (fbEl) {
+              fbEl.textContent = qCorrect
+                ? ('Chính xác (+' + q.points + 'đ)')
+                : ('Đáp án đúng: ' + q.correctAnswer);
+              fbEl.style.color = qCorrect ? 'var(--ok)' : 'var(--bad)';
+            }
+            if (stEl) {
+              stEl.textContent = qCorrect ? ('Đúng (+' + q.points + 'đ)') : 'Sai (0đ)';
+              stEl.className = 'q-status ' + (qCorrect ? 'ok' : 'bad');
+            }
+            answerDetails.push({
+              orderIndex: answerDetails.length,
+              questionText: 'Câu ' + q.displayNumber + ': ' + q.rawText,
+              options: ['Bài làm: ' + (typed || '(bỏ trống)'), 'Đáp án chuẩn: ' + q.correctAnswer],
+              selectedIndex: qCorrect ? 1 : 0,
+              correctIndex: 1,
+              isCorrect: qCorrect,
+              explanation: q.rawSolution
+            });
+          }
+
+          if (pBtn) {
+            pBtn.className = 'p-btn mono ' + (qCorrect ? 'ok' : 'bad');
+          }
+        });
+
+        totalScore = Math.round(totalScore * 100) / 100;
+        var pct = maxScore > 0 ? Math.round((totalScore / maxScore) * 1000) / 10 : 0;
+
+        document.getElementById('scoreText').textContent = totalScore + ' / ' + maxScore + ' điểm';
+        document.getElementById('correctText').textContent =
+          'Đúng hoàn toàn ' + correctQuestions + ' / ' + flatQuestions.length + ' câu (' + pct + '%)';
+        document.getElementById('resultScreen').classList.add('visible');
+        document.getElementById('topSubmitBtn').style.display = 'none';
+        document.getElementById('sideSubmitBtn').style.display = 'none';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+
+        if (window.MathJax && window.MathJax.typesetPromise) {
+          window.MathJax.typesetPromise().catch(function() {});
+        }
+
+        if (typeof window.EduSyncSubmitScore === 'function') {
+          window.EduSyncSubmitScore(totalScore, maxScore, correctQuestions, flatQuestions.length, answerDetails);
+        } else if (window.parent && window.parent !== window) {
+          window.parent.postMessage({
+            type: 'QUIZ_RESULT',
+            score: totalScore,
+            maxScore: maxScore,
+            correctCount: correctQuestions,
+            totalQuestions: flatQuestions.length,
+            answerDetails: answerDetails
+          }, '*');
+        }
+      }
+
+      document.getElementById('topSubmitBtn').addEventListener('click', function() { gradeAndSubmit(false); });
+      document.getElementById('sideSubmitBtn').addEventListener('click', function() { gradeAndSubmit(false); });
+      document.getElementById('confirmYesBtn').addEventListener('click', function() { gradeAndSubmit(true); });
+      document.getElementById('confirmCancelBtn').addEventListener('click', function() {
+        document.getElementById('confirmBar').classList.remove('visible');
+      });
+
+      function tickTimer() {
+        if (submitted) return;
+        var elapsed = Math.floor((Date.now() - startTime) / 1000);
+        var box = document.getElementById('timerBox');
+        if (durationLimit > 0) {
+          var rem = Math.max(0, durationLimit - elapsed);
+          box.textContent = fmtTime(rem);
+          box.classList.toggle('urgent', rem <= 60);
+          if (rem <= 0) gradeAndSubmit(true);
+        } else {
+          box.textContent = fmtTime(elapsed);
+        }
+      }
+
+      renderExam();
+      tickTimer();
+      timerHandle = setInterval(tickTimer, 1000);
+    })();
+  </script>
+</body>
+</html>
