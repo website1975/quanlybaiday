@@ -1,0 +1,1267 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ĐỀ HK1 THEO CẤU TRÚC MA TRẬN</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true
+      },
+      options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre'] }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --accent-soft: #eff6ff;
+      --ok: #047857;
+      --ok-bg: #ecfdf5;
+      --ok-border: #6ee7b7;
+      --bad: #dc2626;
+      --bad-bg: #fef2f2;
+      --bad-border: #fca5a5;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace; font-variant-numeric: tabular-nums; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .exam-title { font-size: 16px; font-weight: 700; margin: 0; color: var(--text); }
+    .exam-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .topbar-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .timer-box {
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: #f1f5f9;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .timer-box.urgent {
+      background: var(--bad-bg);
+      color: var(--bad);
+      border: 1px solid var(--bad-border);
+    }
+    .btn {
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-secondary { background: #fff; border-color: #cbd5e1; color: #334155; }
+    .btn-secondary:hover { background: #f8fafc; }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 280px;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      .container { grid-template-columns: 1fr; }
+    }
+    .main-col { display: flex; flex-direction: column; gap: 18px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .result-card {
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-border);
+      border-radius: 12px;
+      padding: 20px;
+      display: none;
+    }
+    .result-card.visible { display: block; }
+    .result-score { font-size: 26px; font-weight: 700; color: var(--ok); margin: 4px 0; }
+    .result-sub { font-size: 13px; color: #065f46; }
+    .confirm-bar {
+      display: none;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 4px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: #92400e;
+    }
+    .confirm-bar.visible { display: flex; }
+    .context-group {
+      background: var(--surface);
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .context-header {
+      background: #f1f5f9;
+      border-bottom: 1px solid var(--border);
+      padding: 16px 20px;
+    }
+    .context-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    .context-body { font-size: 14px; color: #1e293b; }
+    .context-questions {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      background: #f8fafc;
+    }
+    .q-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      scroll-margin-top: 84px;
+    }
+    .q-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .q-num { font-size: 14px; font-weight: 700; color: var(--text); }
+    .q-status { font-weight: 600; }
+    .q-status.ok { color: var(--ok); }
+    .q-status.bad { color: var(--bad); }
+    .q-text { font-size: 15px; font-weight: 500; color: var(--text); margin-bottom: 14px; }
+    .q-figure {
+      margin: 12px 0;
+      text-align: center;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+    }
+    .q-figure img { max-width: 100%; max-height: 360px; height: auto; border-radius: 4px; }
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 640px) {
+      .options-grid { grid-template-columns: 1fr; }
+    }
+    .opt-btn {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      text-align: left;
+      padding: 11px 13px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      font-family: inherit;
+      font-size: 14px;
+      color: #1e293b;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: #94a3b8; background: #f8fafc; }
+    .opt-btn.selected { border-color: var(--accent); background: var(--accent-soft); color: #1e3a8a; font-weight: 500; }
+    .opt-btn.correct { border-color: var(--ok-border); background: var(--ok-bg); color: #064e3b; font-weight: 600; }
+    .opt-btn.wrong { border-color: var(--bad-border); background: var(--bad-bg); color: #7f1d1d; }
+    .opt-letter {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .opt-btn.selected .opt-letter { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .tf-list { display: flex; flex-direction: column; gap: 10px; }
+    .tf-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+    }
+    .tf-row.ok { border-color: var(--ok-border); background: var(--ok-bg); }
+    .tf-row.bad { border-color: var(--bad-border); background: var(--bad-bg); }
+    .tf-text { font-size: 14px; flex: 1; }
+    .tf-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .tf-choice {
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tf-choice.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .tf-choice.right-ans { border-color: var(--ok); color: var(--ok); }
+    .short-box { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .short-input {
+      width: 240px;
+      max-width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+    }
+    .short-input:focus { outline: 2px solid var(--accent); border-color: var(--accent); }
+    .short-feedback { font-size: 13px; font-weight: 600; }
+    .solution-box {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      font-size: 13px;
+      color: #334155;
+    }
+    .solution-box.visible { display: block; }
+    .sidebar {
+      position: sticky;
+      top: 76px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .palette-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+      margin: 12px 0 16px;
+    }
+    .p-btn {
+      height: 34px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      cursor: pointer;
+    }
+    .p-btn.done { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .p-btn.ok { background: var(--ok); color: #fff; border-color: var(--ok); }
+    .p-btn.bad { background: var(--bad); color: #fff; border-color: var(--bad); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <h1 class="exam-title">ĐỀ HK1 THEO CẤU TRÚC MA TRẬN</h1>
+        <div class="exam-meta">Vật lí · Khối 10 · 25 câu · Thang 9.5 điểm</div>
+      </div>
+      <div class="topbar-actions">
+        <span id="progressLabel" class="exam-meta mono">0/25</span>
+        <div id="timerBox" class="timer-box mono">00:00</div>
+        <button id="topSubmitBtn" type="button" class="btn btn-primary">Nộp bài</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <main class="main-col">
+      <div id="confirmBar" class="confirm-bar">
+        <span id="confirmMsg">Bạn vẫn còn câu chưa trả lời. Xác nhận nộp bài ngay?</span>
+        <div style="display:flex;gap:8px;">
+          <button id="confirmCancelBtn" type="button" class="btn btn-secondary">Làm tiếp</button>
+          <button id="confirmYesBtn" type="button" class="btn btn-primary">Xác nhận nộp</button>
+        </div>
+      </div>
+
+      <section id="resultScreen" class="result-card">
+        <div style="font-size:12px;font-weight:700;color:#047857;">KẾT QUẢ BÀI LÀM</div>
+        <div id="scoreText" class="result-score mono">0 / 9.5</div>
+        <div id="correctText" class="result-sub mono">0 / 25</div>
+        <div id="explanationsSection" class="result-sub" style="margin-top:6px;">
+          Xem lại từng câu và lời giải chi tiết ở bên dưới.
+        </div>
+      </section>
+
+      <div id="questionsRoot" class="main-col"></div>
+    </main>
+
+    <aside class="sidebar">
+      <div style="font-size:14px;font-weight:700;">Bảng câu hỏi</div>
+      <div id="sidebarCount" class="exam-meta mono">Đã làm 0/25</div>
+      <div id="paletteRoot" class="palette-grid"></div>
+      <button id="sideSubmitBtn" type="button" class="btn btn-primary" style="width:100%;">Nộp bài &amp; Chấm điểm</button>
+    </aside>
+  </div>
+
+  <script type="application/json" id="edusync-exam-json">{
+  "id": "exam-2r9asejda",
+  "title": "ĐỀ HK1 THEO CẤU TRÚC MA TRẬN",
+  "subject": "Vật lí",
+  "grade": "10",
+  "type": "test",
+  "category": "",
+  "durationMinutes": 45,
+  "shuffleQuestions": false,
+  "shuffleOptions": false,
+  "questionCount": 25,
+  "questions": [
+    {
+      "id": "q1",
+      "index": 1,
+      "type": "mcq",
+      "level": "know",
+      "text": "Theo định luật $1$ của Newton, một vật đang đứng yên sẽ tiếp tục đứng yên, một vật đang chuyển động sẽ tiếp tục chuyển động thẳng đều trừ khi",
+      "options": [
+        "có một lực khác $0$ tác dụng lên nó.",
+        "hợp lực của các lực tác dụng lên nó bằng $0$.",
+        "có một hợp lực khác $0$ tác dụng lên nó.",
+        "vật đó chịu tác dụng của các lực cân bằng."
+      ],
+      "correctAnswer": "có một hợp lực khác $0$ tác dụng lên nó.",
+      "solution": "Định luật $1$ Newton phát biểu: Nếu một vật không chịu tác dụng của lực nào hoặc chịu tác dụng của các lực có hợp lực bằng không, thì vật đang đứng yên sẽ tiếp tục đứng yên, đang chuyển động sẽ tiếp tục chuyển động thẳng đều.",
+      "points": 0.25
+    },
+    {
+      "id": "q2",
+      "index": 2,
+      "type": "mcq",
+      "level": "know",
+      "text": "Lực ma sát trượt xuất hiện ở mặt tiếp xúc khi một vật trượt trên bề mặt của vật khác có đặc điểm nào sau đây?",
+      "options": [
+        "Ngược hướng với vận tốc của vật.",
+        "Cùng hướng với vận tốc của vật.",
+        "Cùng hướng với lực đẩy tác dụng vào vật.",
+        "Có độ lớn tỉ lệ thuận với diện tích mặt tiếp xúc."
+      ],
+      "correctAnswer": "Ngược hướng với vận tốc của vật.",
+      "solution": "Lực ma sát trượt luôn ngược hướng với hướng chuyển động (hướng của vận tốc) của vật.",
+      "points": 0.25
+    },
+    {
+      "id": "q3",
+      "index": 3,
+      "type": "mcq",
+      "level": "know",
+      "text": "Trong các cách viết công thức của định luật $3$ Newton sau đây, cách viết nào đúng?",
+      "options": [
+        "$\\vec{F}_{AB} = \\vec{F}_{BA}$",
+        "$\\vec{F}_{AB} = -\\vec{F}_{BA}$",
+        "$F_{AB} = -F_{BA}$",
+        "$\\vec{F}_{AB} = F_{BA}$"
+      ],
+      "correctAnswer": "$\\vec{F}_{AB} = -\\vec{F}_{BA}$",
+      "solution": "Theo định luật $3$ Newton, hai lực tương tác giữa hai vật là hai lực trực đối: $\\vec{F}_{AB} = -\\vec{F}_{BA}$.",
+      "points": 0.25
+    },
+    {
+      "id": "q4",
+      "index": 4,
+      "type": "mcq",
+      "level": "know",
+      "text": "Phát biểu nào sau đây về trọng lực là ĐÚNG?",
+      "options": [
+        "Trọng lực tỉ lệ nghịch với khối lượng của vật.",
+        "Điểm đặt của trọng lực là trọng tâm của vật.",
+        "Trọng lực có phương nằm ngang.",
+        "Trọng lực không phụ thuộc vào vị trí địa lí."
+      ],
+      "correctAnswer": "Điểm đặt của trọng lực là trọng tâm của vật.",
+      "solution": "Trọng lực có điểm đặt tại trọng tâm của vật, phương thẳng đứng và chiều hướng về phía tâm Trái Đất.",
+      "points": 0.25
+    },
+    {
+      "id": "q5",
+      "index": 5,
+      "type": "mcq",
+      "level": "know",
+      "text": "Đơn vị của lực trong hệ SI là:",
+      "options": [
+        "$kg\\cdot m/s$",
+        "$kg\\cdot m/s^2$",
+        "$kg\\cdot m^2/s$",
+        "$Newton/m$"
+      ],
+      "correctAnswer": "$kg\\cdot m/s^2$",
+      "solution": "Theo công thức $F=m\\cdot a$, đơn vị của lực là $1 N = 1 kg\\cdot 1 m/s^2$.",
+      "points": 0.25
+    },
+    {
+      "id": "q6",
+      "index": 6,
+      "type": "mcq",
+      "level": "know",
+      "text": "Phép phân tích lực là phép:",
+      "options": [
+        "Thay thế một lực bằng một lực khác có tác dụng giống hệt.",
+        "Thay thế hai lực bằng một lực duy nhất.",
+        "Thay thế một lực bằng hai hay nhiều lực có tác dụng giống hệt lực đó.",
+        "Loại bỏ các lực không cần thiết khi tính toán."
+      ],
+      "correctAnswer": "Thay thế một lực bằng hai hay nhiều lực có tác dụng giống hệt lực đó.",
+      "solution": "Phân tích lực là thay thế một lực bằng hai hay nhiều lực thành phần sao cho tác dụng của chúng giống hệt lực ban đầu.",
+      "points": 0.25
+    },
+    {
+      "id": "q7",
+      "index": 7,
+      "type": "mcq",
+      "level": "understand",
+      "text": "Nếu một vật đang chuyển động mà tất cả các lực tác dụng lên nó bỗng nhiên ngừng tác dụng thì:",
+      "options": [
+        "Vật dừng lại ngay lập tức.",
+        "Vật chuyển động chậm dần rồi dừng lại.",
+        "Vật lập tức chuyển đổi sang chuyển động thẳng đều.",
+        "Vật chuyển động với gia tốc không đổi."
+      ],
+      "correctAnswer": "Vật lập tức chuyển đổi sang chuyển động thẳng đều.",
+      "solution": "Dựa trên định luật $1$ Newton, do vật có quán tính nên nó sẽ duy trì trạng thái chuyển động thẳng đều.",
+      "points": 0.25
+    },
+    {
+      "id": "q8",
+      "index": 8,
+      "type": "mcq",
+      "level": "understand",
+      "text": "Một vật có khối lượng $2 kg$ chịu tác dụng của một lực $F$ thì thu được gia tốc $1,5 m/s^2$. Nếu tác dụng vào vật khối lượng $3 kg$ cùng một lực $F$ như trên thì gia tốc của vật là:",
+      "options": [
+        "$1,0 m/s^2$",
+        "$2,25 m/s^2$",
+        "$0,75 m/s^2$",
+        "$3,0 m/s^2$"
+      ],
+      "correctAnswer": "$1,0 m/s^2$",
+      "solution": "$F = m_1 a_1 = m_2 a_2 \\Rightarrow 2 \\cdot 1,5 = 3 \\cdot a_2 \\Rightarrow a_2 = 1 m/s^2$.",
+      "points": 0.25
+    },
+    {
+      "id": "q9",
+      "index": 9,
+      "type": "mcq",
+      "level": "understand",
+      "text": "Tại sao các vận động viên điền kinh khi về đích không thể dừng lại ngay lập tức?",
+      "options": [
+        "Vì chịu tác dụng của lực ma sát.",
+        "Vì cơ thể họ có quán tính.",
+        "Vì chịu tác dụng của trọng lực.",
+        "Vì họ bị mất thăng bằng."
+      ],
+      "correctAnswer": "Vì cơ thể họ có quán tính.",
+      "solution": "Quán tính là tính chất của mọi vật có xu hướng bảo toàn vận tốc. Do đó, vận động viên không thể dừng ngay mà phải chạy thêm một đoạn.",
+      "points": 0.25
+    },
+    {
+      "id": "q10",
+      "index": 10,
+      "type": "mcq",
+      "level": "understand",
+      "text": "Khi một người nhảy từ trên thuyền xuống nước, thuyền sẽ bị đẩy lùi về phía sau. Hiện tượng này được giải thích bởi:",
+      "options": [
+        "Định luật $1$ Newton.",
+        "Định luật $2$ Newton.",
+        "Định luật $3$ Newton.",
+        "Sự xuất hiện của lực ma sát."
+      ],
+      "correctAnswer": "Định luật $3$ Newton.",
+      "solution": "Khi người đạp vào thuyền một lực (hướng về phía sau để nhảy lên), thuyền sẽ tác dụng lại người một lực (hướng về phía trước). Theo định luật $3$, thuyền nhận lực đẩy về phía sau nên lùi lại.",
+      "points": 0.25
+    },
+    {
+      "id": "q11",
+      "index": 11,
+      "type": "mcq",
+      "level": "understand",
+      "text": "Lực cản của môi trường (không khí, nước) tác dụng lên vật đang chuyển động phụ thuộc vào yếu tố nào sau đây?",
+      "options": [
+        "Chỉ phụ thuộc vào khối lượng vật.",
+        "Chỉ phụ thuộc vào hình dạng vật.",
+        "Phụ thuộc vào tốc độ và hình dạng của vật.",
+        "Không phụ thuộc vào môi trường."
+      ],
+      "correctAnswer": "Phụ thuộc vào tốc độ và hình dạng của vật.",
+      "solution": "Lực cản phụ thuộc vào tốc độ của vật (tỉ lệ thuận), diện tích mặt cản và hình dạng khí động học.",
+      "points": 0.25
+    },
+    {
+      "id": "q12",
+      "index": 12,
+      "type": "mcq",
+      "level": "understand",
+      "text": "Một vật đứng yên trên mặt bàn nằm ngang. Cặp lực nào sau đây là cặp lực trực đối (theo định luật $3$ Newton)?",
+      "options": [
+        "Trọng lực và áp lực của vật lên bàn.",
+        "Phản lực của bàn và trọng lực của vật.",
+        "Áp lực của vật lên bàn và phản lực của bàn lên vật.",
+        "Trọng lực và lực ma sát nghỉ."
+      ],
+      "correctAnswer": "Áp lực của vật lên bàn và phản lực của bàn lên vật.",
+      "solution": "Áp lực và phản lực là hai lực xuất hiện đồng thời, cùng độ lớn, ngược chiều và đặt vào hai vật khác nhau (vật và bàn).",
+      "points": 0.25
+    },
+    {
+      "id": "q13",
+      "index": 13,
+      "type": "mcq",
+      "level": "understand",
+      "text": "Hai lực có độ lớn $F_1 = 6 N$ và $F_2 = 8 N$ cùng tác dụng vào một vật. Độ lớn của hợp lực $\\vec{F} = \\vec{F}_1 + \\vec{F}_2$ KHÔNG THỂ nhận giá trị nào sau đây?",
+      "options": [
+        "$2 N$",
+        "$14 N$",
+        "$10 N$",
+        "$15 N$"
+      ],
+      "correctAnswer": "$15 N$",
+      "solution": "Độ lớn hợp lực thỏa mãn: $|F_1 - F_2| \\le F \\le F_1 + F_2 \\Rightarrow 2 N \\le F \\le 14 N$. Vậy $15 N$ là không thể.",
+      "points": 0.25
+    },
+    {
+      "id": "q14",
+      "index": 14,
+      "type": "mcq",
+      "level": "apply",
+      "text": "Một vật khối lượng $500 g$ chuyển động trên đường thẳng nằm ngang dưới tác dụng của lực đẩy $F = 2 N$. Hệ số ma sát giữa vật và mặt đường là $0,2$. Lấy $g = 10 m/s^2$. Gia tốc của vật là:",
+      "options": [
+        "$2 m/s^2$",
+        "$4 m/s^2$",
+        "$0,4 m/s^2$",
+        "$2,5 m/s^2$"
+      ],
+      "correctAnswer": "$2 m/s^2$",
+      "solution": "$F_{ms} = \\mu mg = 0,2 \\cdot 0,5 \\cdot 10 = 1 N$. Áp dụng định luật $2$: $a = \\frac{F - F_{ms}}{m} = \\frac{2 - 1}{0,5} = 2 m/s^2$.",
+      "points": 0.25
+    },
+    {
+      "id": "q15",
+      "index": 15,
+      "type": "mcq",
+      "level": "apply",
+      "text": "Để xe ô tô có thể chuyển động ổn định ở tốc độ cao trên đường cao tốc mà ít bị trượt, người ta thường thiết kế mặt đường nghiêng ở các khúc cua. Lực nào đóng vai trò chính giữ cho xe không bị trượt ra khỏi quỹ đạo cua?",
+      "options": [
+        "Thành phần nằm ngang của phản lực từ mặt đường.",
+        "Chỉ có lực ma sát nghỉ giữa bánh xe và mặt đường.",
+        "Trọng lực của xe.",
+        "Lực đẩy của động cơ."
+      ],
+      "correctAnswer": "Thành phần nằm ngang của phản lực từ mặt đường.",
+      "solution": "Trên mặt đường nghiêng, hợp lực của trọng lực và phản lực có thành phần nằm ngang hướng vào tâm cua, hỗ trợ lực ma sát để giữ xe.",
+      "points": 0.25
+    },
+    {
+      "id": "q16",
+      "index": 16,
+      "type": "mcq",
+      "level": "apply",
+      "text": "Một quả cầu thép rơi trong một ống trụ chứa đầy dầu máy. Sau một thời gian, quả cầu chuyển động thẳng đều với tốc độ $v$. Tại thời điểm này, mối liên hệ giữa trọng lực $P$, lực đẩy Archimedes $F_A$ và lực cản $F_c$ là:",
+      "options": [
+        "$P = F_c - F_A$",
+        "$P = F_A + F_c$",
+        "$F_c = P + F_A$",
+        "$F_A = P + F_c$"
+      ],
+      "correctAnswer": "$P = F_A + F_c$",
+      "solution": "Khi chuyển động thẳng đều, hợp lực bằng $0$. Quả cầu chịu trọng lực hướng xuống, lực đẩy Archimedes và lực cản hướng lên. Vậy $P = F_A + F_c$.",
+      "points": 0.25
+    },
+    {
+      "id": "q17",
+      "index": 17,
+      "type": "mcq",
+      "level": "apply",
+      "text": "Hai lực $\\vec{F}_1$ và $\\vec{F}_2$ vuông góc với nhau, có độ lớn lần lượt là $30 N$ và $40 N$. Hợp lực của chúng có độ lớn là:",
+      "options": [
+        "$10 N$",
+        "$70 N$",
+        "$50 N$",
+        "$250 N$"
+      ],
+      "correctAnswer": "$50 N$",
+      "solution": "$F = \\sqrt{F_1^2 + F_2^2} = \\sqrt{30^2 + 40^2} = 50 N$.",
+      "points": 0.25
+    },
+    {
+      "id": "q18",
+      "index": 18,
+      "type": "mcq",
+      "level": "apply",
+      "text": "Một lực không đổi tác dụng vào một vật khối lượng $m$ làm vận tốc của nó biến thiên từ $2 m/s$ đến $8 m/s$ trong khoảng thời gian $3 s$. Độ lớn của lực này là bao nhiêu nếu $m = 2 kg$?",
+      "options": [
+        "$4 N$",
+        "$2 N$",
+        "$6 N$",
+        "$12 N$"
+      ],
+      "correctAnswer": "$4 N$",
+      "solution": "$a = \\frac{v - v_0}{t} = \\frac{8 - 2}{3} = 2 m/s^2$. Lực $F = m\\cdot a = 2 \\cdot 2 = 4 N$.",
+      "points": 0.25
+    },
+    {
+      "id": "q19",
+      "index": 19,
+      "type": "group-tf",
+      "level": "understand",
+      "text": "Một vật được ném ngang từ độ cao $h$ với vận tốc ban đầu $v_0$. Bỏ qua lực cản không khí, lấy gia tốc rơi tự do là $g$. Xét tính đúng/sai của các phát biểu sau:",
+      "subQuestions": [
+        {
+          "id": "6ca66c0a-6b3b-4dda-bab2-d9359ba78b3e",
+          "text": "Ý a)",
+          "level": "B",
+          "correctAnswer": "True"
+        },
+        {
+          "id": "c35600fd-f33e-4ec9-8190-63c652f34bf3",
+          "text": "Ý b)",
+          "level": "H",
+          "correctAnswer": "False"
+        },
+        {
+          "id": "60e0650e-b7bd-4136-a93d-380b843be57e",
+          "text": "Ý c)",
+          "level": "H",
+          "correctAnswer": "True"
+        },
+        {
+          "id": "e887a627-257b-4ccf-b339-a08ce362b442",
+          "text": "Ý d)",
+          "level": "VD",
+          "correctAnswer": "False"
+        }
+      ],
+      "solution": "a) Sai, quỹ đạo là một nhánh parabol. b) Đúng, $t = \\sqrt{2h/g}$. c) Sai, $v = \\sqrt{v_0^2 + (gt)^2}$ phụ thuộc cả $v_0$ và $h$. d) Đúng, trong rơi tự do/ném ngang bỏ qua lực cản, khối lượng không ảnh hưởng đến thời gian và tầm xa.",
+      "points": 1
+    },
+    {
+      "id": "q20",
+      "index": 20,
+      "type": "group-tf",
+      "level": "understand",
+      "text": "Xét một vật có khối lượng $m$ trượt trên mặt sàn nằm ngang có hệ số ma sát trượt $\\mu$. Lực đẩy tác dụng lên vật theo phương ngang là $F$.",
+      "subQuestions": [
+        {
+          "id": "97ba7463-f25c-48bc-805b-40b32497c148",
+          "text": "Ý a)",
+          "level": "B",
+          "correctAnswer": "True"
+        },
+        {
+          "id": "d3b6ff34-bc89-4c3f-90c1-eef23adcde46",
+          "text": "Ý b)",
+          "level": "H",
+          "correctAnswer": "False"
+        },
+        {
+          "id": "c0b936a7-4454-4cd5-a96e-4ffbc28a8fd7",
+          "text": "Ý c)",
+          "level": "H",
+          "correctAnswer": "True"
+        },
+        {
+          "id": "f564d10c-74fe-44b6-8bcd-1370a2c34a57",
+          "text": "Ý d)",
+          "level": "VD",
+          "correctAnswer": "False"
+        }
+      ],
+      "solution": "a) Đúng. b) Sai, ma sát không phụ thuộc diện tích tiếp xúc. c) Sai, ma sát nghỉ cực đại mới bằng $\\mu \\cdot N$. d) Đúng, theo định luật $1$ Newton, hợp lực bằng $0$.",
+      "points": 1
+    },
+    {
+      "id": "q21",
+      "index": 21,
+      "type": "group-tf",
+      "level": "apply",
+      "text": "Xét chuyển động của một vật và các định luật Newton:",
+      "subQuestions": [
+        {
+          "id": "5ed2af64-a09a-48c1-9194-43391cbb246c",
+          "text": "Ý a)",
+          "level": "B",
+          "correctAnswer": "True"
+        },
+        {
+          "id": "69f8d9f9-4067-4052-80bc-4d2b629dea7b",
+          "text": "Ý b)",
+          "level": "H",
+          "correctAnswer": "False"
+        },
+        {
+          "id": "67ae494c-c0a7-4be1-84ca-5be0dfcf95b3",
+          "text": "Ý c)",
+          "level": "H",
+          "correctAnswer": "True"
+        },
+        {
+          "id": "f9e8335d-9e59-4103-a390-28ce11d2c362",
+          "text": "Ý d)",
+          "level": "VD",
+          "correctAnswer": "False"
+        }
+      ],
+      "solution": "a) Đúng, khối lượng đặc trưng cho quán tính. b) Đúng. c) Sai, lực và phản lực đặt vào hai vật khác nhau nên không thể cân bằng. d) Đúng, $a = F/m$ không đổi.",
+      "points": 1
+    },
+    {
+      "id": "q22",
+      "index": 22,
+      "type": "short",
+      "level": "apply",
+      "text": "Một vật khối lượng $4 kg$ đang đứng yên trên mặt sàn nằm ngang. Tác dụng vào vật một lực $F = 20 N$ theo phương hợp với phương ngang một góc $\\alpha = 30^\\circ$ hướng lên trên. Hệ số ma sát trượt giữa vật và sàn là $\\mu = 0,2$. Lấy $g = 10 m/s^2$. Tính gia tốc của vật theo đơn vị $m/s^2$. (Làm tròn đến $2$ chữ số thập phân)",
+      "correctAnswer": "2,83",
+      "solution": "Phân tích lực: $N = mg - F\\cdot \\sin(30^\\circ) = 4 \\cdot 10 - 20 \\cdot 0,5 = 30 N$. Lực ma sát: $F_{ms} = \\mu \\cdot N = 0,2 \\cdot 30 = 6 N$. Phương trình động lực học: $F\\cdot \\cos(30^\\circ) - F_{ms} = m\\cdot a \\Rightarrow 20 \\cdot \\frac{\\sqrt{3}}{2} - 6 = 4 \\cdot a \\Rightarrow a \\approx 2,83 m/s^2$.",
+      "points": 0.5
+    },
+    {
+      "id": "q23",
+      "index": 23,
+      "type": "short",
+      "level": "apply",
+      "text": "Một vật trượt không vận tốc đầu từ đỉnh một mặt phẳng nghiêng dài $10 m$, cao $5 m$. Hệ số ma sát giữa vật và mặt phẳng nghiêng là $0,1$. Lấy $g = 10 m/s^2$. Tính vận tốc của vật khi đến chân mặt phẳng nghiêng theo đơn vị $m/s$. (Làm tròn đến $1$ chữ số thập phân)",
+      "correctAnswer": "9,1",
+      "solution": "Góc nghiêng $\\sin(\\alpha) = 5/10 = 0,5 \\Rightarrow \\alpha = 30^\\circ, \\cos(\\alpha) = \\frac{\\sqrt{3}}{2}$. Gia tốc: $a = g(\\sin(\\alpha) - \\mu \\cos(\\alpha)) = 10(0,5 - 0,1 \\cdot 0,866) \\approx 4,134 m/s^2$. Vận tốc tại chân dốc: $v^2 - v_0^2 = 2as \\Rightarrow v = \\sqrt{2 \\cdot 4,134 \\cdot 10} \\approx 9,1 m/s$.",
+      "points": 0.5
+    },
+    {
+      "id": "q24",
+      "index": 24,
+      "type": "short",
+      "level": "apply",
+      "text": "Một ô tô khối lượng $1,5$ tấn đang chuyển động với vận tốc $72 km/h$ thì hãm phanh chuyển động chậm dần đều. Biết lực hãm phanh là $4500 N$. Tính quãng đường ô tô đi được từ lúc hãm phanh cho đến khi dừng hẳn theo đơn vị mét ($m$).",
+      "correctAnswer": "66,67",
+      "solution": "$m = 1500 kg, v_0 = 20 m/s, v = 0$. Gia tốc $a = \\frac{-F_{ham}}{m} = \\frac{-4500}{1500} = -3 m/s^2$. Quãng đường $s = \\frac{v^2 - v_0^2}{2a} = \\frac{0^2 - 20^2}{2 \\cdot (-3)} \\approx 66,67 m$.",
+      "points": 0.5
+    },
+    {
+      "id": "q25",
+      "index": 25,
+      "type": "short",
+      "level": "apply",
+      "text": "Một vận động viên nhảy dù có tổng khối lượng (người và dù) là $80 kg$ đang rơi thẳng đứng. Khi tốc độ của người đó đạt đến một giá trị không đổi (tốc độ giới hạn), lực cản của không khí tác dụng lên dù có độ lớn bằng bao nhiêu Newton ($N$)? Lấy $g = 9,8 m/s^2$.",
+      "correctAnswer": "784",
+      "solution": "Khi tốc độ không đổi (chuyển động thẳng đều), hợp lực tác dụng lên hệ người và dù bằng $0$. Do đó, lực cản $F_c$ cân bằng với trọng lực $P$. $F_c = P = m\\cdot g = 80 \\cdot 9,8 = 784 N$.",
+      "points": 0.5
+    }
+  ]
+}</script>
+  <script id="edusync-runtime-data" type="application/json">{"examId":"exam-2r9asejda","title":"ĐỀ HK1 THEO CẤU TRÚC MA TRẬN","subject":"Vật lí","grade":"10","category":"","durationMinutes":45,"maxScore":9.5,"shuffleQuestions":false,"shuffleOptions":false,"blocks":[{"blockId":"single_q1_0","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"q1","type":"mcq","level":"know","chapterName":"","points":0.25,"textHtml":"Theo định luật $1$ của Newton, một vật đang đứng yên sẽ tiếp tục đứng yên, một vật đang chuyển động sẽ tiếp tục chuyển động thẳng đều trừ khi","rawText":"Theo định luật $1$ của Newton, một vật đang đứng yên sẽ tiếp tục đứng yên, một vật đang chuyển động sẽ tiếp tục chuyển động thẳng đều trừ khi","ownImageUrl":"","optionsHtml":["có một lực khác $0$ tác dụng lên nó.","hợp lực của các lực tác dụng lên nó bằng $0$.","có một hợp lực khác $0$ tác dụng lên nó.","vật đó chịu tác dụng của các lực cân bằng."],"optionsRaw":["có một lực khác $0$ tác dụng lên nó.","hợp lực của các lực tác dụng lên nó bằng $0$.","có một hợp lực khác $0$ tác dụng lên nó.","vật đó chịu tác dụng của các lực cân bằng."],"correctIndex":2,"correctAnswer":"có một hợp lực khác $0$ tác dụng lên nó.","subQuestions":[],"solutionHtml":"Định luật $1$ Newton phát biểu: Nếu một vật không chịu tác dụng của lực nào hoặc chịu tác dụng của các lực có hợp lực bằng không, thì vật đang đứng yên sẽ tiếp tục đứng yên, đang chuyển động sẽ tiếp tục chuyển động thẳng đều.","rawSolution":"Định luật $1$ Newton phát biểu: Nếu một vật không chịu tác dụng của lực nào hoặc chịu tác dụng của các lực có hợp lực bằng không, thì vật đang đứng yên sẽ tiếp tục đứng yên, đang chuyển động sẽ tiếp tục chuyển động thẳng đều."}]},{"blockId":"single_q2_1","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"q2","type":"mcq","level":"know","chapterName":"","points":0.25,"textHtml":"Lực ma sát trượt xuất hiện ở mặt tiếp xúc khi một vật trượt trên bề mặt của vật khác có đặc điểm nào sau đây?","rawText":"Lực ma sát trượt xuất hiện ở mặt tiếp xúc khi một vật trượt trên bề mặt của vật khác có đặc điểm nào sau đây?","ownImageUrl":"","optionsHtml":["Ngược hướng với vận tốc của vật.","Cùng hướng với vận tốc của vật.","Cùng hướng với lực đẩy tác dụng vào vật.","Có độ lớn tỉ lệ thuận với diện tích mặt tiếp xúc."],"optionsRaw":["Ngược hướng với vận tốc của vật.","Cùng hướng với vận tốc của vật.","Cùng hướng với lực đẩy tác dụng vào vật.","Có độ lớn tỉ lệ thuận với diện tích mặt tiếp xúc."],"correctIndex":0,"correctAnswer":"Ngược hướng với vận tốc của vật.","subQuestions":[],"solutionHtml":"Lực ma sát trượt luôn ngược hướng với hướng chuyển động (hướng của vận tốc) của vật.","rawSolution":"Lực ma sát trượt luôn ngược hướng với hướng chuyển động (hướng của vận tốc) của vật."}]},{"blockId":"single_q3_2","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"q3","type":"mcq","level":"know","chapterName":"","points":0.25,"textHtml":"Trong các cách viết công thức của định luật $3$ Newton sau đây, cách viết nào đúng?","rawText":"Trong các cách viết công thức của định luật $3$ Newton sau đây, cách viết nào đúng?","ownImageUrl":"","optionsHtml":["$\\vec{F}_{AB} = \\vec{F}_{BA}$","$\\vec{F}_{AB} = -\\vec{F}_{BA}$","$F_{AB} = -F_{BA}$","$\\vec{F}_{AB} = F_{BA}$"],"optionsRaw":["$\\vec{F}_{AB} = \\vec{F}_{BA}$","$\\vec{F}_{AB} = -\\vec{F}_{BA}$","$F_{AB} = -F_{BA}$","$\\vec{F}_{AB} = F_{BA}$"],"correctIndex":1,"correctAnswer":"$\\vec{F}_{AB} = -\\vec{F}_{BA}$","subQuestions":[],"solutionHtml":"Theo định luật $3$ Newton, hai lực tương tác giữa hai vật là hai lực trực đối: $\\vec{F}_{AB} = -\\vec{F}_{BA}$.","rawSolution":"Theo định luật $3$ Newton, hai lực tương tác giữa hai vật là hai lực trực đối: $\\vec{F}_{AB} = -\\vec{F}_{BA}$."}]},{"blockId":"single_q4_3","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"q4","type":"mcq","level":"know","chapterName":"","points":0.25,"textHtml":"Phát biểu nào sau đây về trọng lực là ĐÚNG?","rawText":"Phát biểu nào sau đây về trọng lực là ĐÚNG?","ownImageUrl":"","optionsHtml":["Trọng lực tỉ lệ nghịch với khối lượng của vật.","Điểm đặt của trọng lực là trọng tâm của vật.","Trọng lực có phương nằm ngang.","Trọng lực không phụ thuộc vào vị trí địa lí."],"optionsRaw":["Trọng lực tỉ lệ nghịch với khối lượng của vật.","Điểm đặt của trọng lực là trọng tâm của vật.","Trọng lực có phương nằm ngang.","Trọng lực không phụ thuộc vào vị trí địa lí."],"correctIndex":1,"correctAnswer":"Điểm đặt của trọng lực là trọng tâm của vật.","subQuestions":[],"solutionHtml":"Trọng lực có điểm đặt tại trọng tâm của vật, phương thẳng đứng và chiều hướng về phía tâm Trái Đất.","rawSolution":"Trọng lực có điểm đặt tại trọng tâm của vật, phương thẳng đứng và chiều hướng về phía tâm Trái Đất."}]},{"blockId":"single_q5_4","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"q5","type":"mcq","level":"know","chapterName":"","points":0.25,"textHtml":"Đơn vị của lực trong hệ SI là:","rawText":"Đơn vị của lực trong hệ SI là:","ownImageUrl":"","optionsHtml":["$kg\\cdot m/s$","$kg\\cdot m/s^2$","$kg\\cdot m^2/s$","$Newton/m$"],"optionsRaw":["$kg\\cdot m/s$","$kg\\cdot m/s^2$","$kg\\cdot m^2/s$","$Newton/m$"],"correctIndex":1,"correctAnswer":"$kg\\cdot m/s^2$","subQuestions":[],"solutionHtml":"Theo công thức $F=m\\cdot a$, đơn vị của lực là $1 N = 1 kg\\cdot 1 m/s^2$.","rawSolution":"Theo công thức $F=m\\cdot a$, đơn vị của lực là $1 N = 1 kg\\cdot 1 m/s^2$."}]},{"blockId":"single_q6_5","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"q6","type":"mcq","level":"know","chapterName":"","points":0.25,"textHtml":"Phép phân tích lực là phép:","rawText":"Phép phân tích lực là phép:","ownImageUrl":"","optionsHtml":["Thay thế một lực bằng một lực khác có tác dụng giống hệt.","Thay thế hai lực bằng một lực duy nhất.","Thay thế một lực bằng hai hay nhiều lực có tác dụng giống hệt lực đó.","Loại bỏ các lực không cần thiết khi tính toán."],"optionsRaw":["Thay thế một lực bằng một lực khác có tác dụng giống hệt.","Thay thế hai lực bằng một lực duy nhất.","Thay thế một lực bằng hai hay nhiều lực có tác dụng giống hệt lực đó.","Loại bỏ các lực không cần thiết khi tính toán."],"correctIndex":2,"correctAnswer":"Thay thế một lực bằng hai hay nhiều lực có tác dụng giống hệt lực đó.","subQuestions":[],"solutionHtml":"Phân tích lực là thay thế một lực bằng hai hay nhiều lực thành phần sao cho tác dụng của chúng giống hệt lực ban đầu.","rawSolution":"Phân tích lực là thay thế một lực bằng hai hay nhiều lực thành phần sao cho tác dụng của chúng giống hệt lực ban đầu."}]},{"blockId":"single_q7_6","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"q7","type":"mcq","level":"understand","chapterName":"","points":0.25,"textHtml":"Nếu một vật đang chuyển động mà tất cả các lực tác dụng lên nó bỗng nhiên ngừng tác dụng thì:","rawText":"Nếu một vật đang chuyển động mà tất cả các lực tác dụng lên nó bỗng nhiên ngừng tác dụng thì:","ownImageUrl":"","optionsHtml":["Vật dừng lại ngay lập tức.","Vật chuyển động chậm dần rồi dừng lại.","Vật lập tức chuyển đổi sang chuyển động thẳng đều.","Vật chuyển động với gia tốc không đổi."],"optionsRaw":["Vật dừng lại ngay lập tức.","Vật chuyển động chậm dần rồi dừng lại.","Vật lập tức chuyển đổi sang chuyển động thẳng đều.","Vật chuyển động với gia tốc không đổi."],"correctIndex":2,"correctAnswer":"Vật lập tức chuyển đổi sang chuyển động thẳng đều.","subQuestions":[],"solutionHtml":"Dựa trên định luật $1$ Newton, do vật có quán tính nên nó sẽ duy trì trạng thái chuyển động thẳng đều.","rawSolution":"Dựa trên định luật $1$ Newton, do vật có quán tính nên nó sẽ duy trì trạng thái chuyển động thẳng đều."}]},{"blockId":"single_q8_7","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"q8","type":"mcq","level":"understand","chapterName":"","points":0.25,"textHtml":"Một vật có khối lượng $2 kg$ chịu tác dụng của một lực $F$ thì thu được gia tốc $1,5 m/s^2$. Nếu tác dụng vào vật khối lượng $3 kg$ cùng một lực $F$ như trên thì gia tốc của vật là:","rawText":"Một vật có khối lượng $2 kg$ chịu tác dụng của một lực $F$ thì thu được gia tốc $1,5 m/s^2$. Nếu tác dụng vào vật khối lượng $3 kg$ cùng một lực $F$ như trên thì gia tốc của vật là:","ownImageUrl":"","optionsHtml":["$1,0 m/s^2$","$2,25 m/s^2$","$0,75 m/s^2$","$3,0 m/s^2$"],"optionsRaw":["$1,0 m/s^2$","$2,25 m/s^2$","$0,75 m/s^2$","$3,0 m/s^2$"],"correctIndex":0,"correctAnswer":"$1,0 m/s^2$","subQuestions":[],"solutionHtml":"$F = m_1 a_1 = m_2 a_2 \\Rightarrow 2 \\cdot 1,5 = 3 \\cdot a_2 \\Rightarrow a_2 = 1 m/s^2$.","rawSolution":"$F = m_1 a_1 = m_2 a_2 \\Rightarrow 2 \\cdot 1,5 = 3 \\cdot a_2 \\Rightarrow a_2 = 1 m/s^2$."}]},{"blockId":"single_q9_8","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"q9","type":"mcq","level":"understand","chapterName":"","points":0.25,"textHtml":"Tại sao các vận động viên điền kinh khi về đích không thể dừng lại ngay lập tức?","rawText":"Tại sao các vận động viên điền kinh khi về đích không thể dừng lại ngay lập tức?","ownImageUrl":"","optionsHtml":["Vì chịu tác dụng của lực ma sát.","Vì cơ thể họ có quán tính.","Vì chịu tác dụng của trọng lực.","Vì họ bị mất thăng bằng."],"optionsRaw":["Vì chịu tác dụng của lực ma sát.","Vì cơ thể họ có quán tính.","Vì chịu tác dụng của trọng lực.","Vì họ bị mất thăng bằng."],"correctIndex":1,"correctAnswer":"Vì cơ thể họ có quán tính.","subQuestions":[],"solutionHtml":"Quán tính là tính chất của mọi vật có xu hướng bảo toàn vận tốc. Do đó, vận động viên không thể dừng ngay mà phải chạy thêm một đoạn.","rawSolution":"Quán tính là tính chất của mọi vật có xu hướng bảo toàn vận tốc. Do đó, vận động viên không thể dừng ngay mà phải chạy thêm một đoạn."}]},{"blockId":"single_q10_9","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"q10","type":"mcq","level":"understand","chapterName":"","points":0.25,"textHtml":"Khi một người nhảy từ trên thuyền xuống nước, thuyền sẽ bị đẩy lùi về phía sau. Hiện tượng này được giải thích bởi:","rawText":"Khi một người nhảy từ trên thuyền xuống nước, thuyền sẽ bị đẩy lùi về phía sau. Hiện tượng này được giải thích bởi:","ownImageUrl":"","optionsHtml":["Định luật $1$ Newton.","Định luật $2$ Newton.","Định luật $3$ Newton.","Sự xuất hiện của lực ma sát."],"optionsRaw":["Định luật $1$ Newton.","Định luật $2$ Newton.","Định luật $3$ Newton.","Sự xuất hiện của lực ma sát."],"correctIndex":2,"correctAnswer":"Định luật $3$ Newton.","subQuestions":[],"solutionHtml":"Khi người đạp vào thuyền một lực (hướng về phía sau để nhảy lên), thuyền sẽ tác dụng lại người một lực (hướng về phía trước). Theo định luật $3$, thuyền nhận lực đẩy về phía sau nên lùi lại.","rawSolution":"Khi người đạp vào thuyền một lực (hướng về phía sau để nhảy lên), thuyền sẽ tác dụng lại người một lực (hướng về phía trước). Theo định luật $3$, thuyền nhận lực đẩy về phía sau nên lùi lại."}]},{"blockId":"single_q11_10","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"q11","type":"mcq","level":"understand","chapterName":"","points":0.25,"textHtml":"Lực cản của môi trường (không khí, nước) tác dụng lên vật đang chuyển động phụ thuộc vào yếu tố nào sau đây?","rawText":"Lực cản của môi trường (không khí, nước) tác dụng lên vật đang chuyển động phụ thuộc vào yếu tố nào sau đây?","ownImageUrl":"","optionsHtml":["Chỉ phụ thuộc vào khối lượng vật.","Chỉ phụ thuộc vào hình dạng vật.","Phụ thuộc vào tốc độ và hình dạng của vật.","Không phụ thuộc vào môi trường."],"optionsRaw":["Chỉ phụ thuộc vào khối lượng vật.","Chỉ phụ thuộc vào hình dạng vật.","Phụ thuộc vào tốc độ và hình dạng của vật.","Không phụ thuộc vào môi trường."],"correctIndex":2,"correctAnswer":"Phụ thuộc vào tốc độ và hình dạng của vật.","subQuestions":[],"solutionHtml":"Lực cản phụ thuộc vào tốc độ của vật (tỉ lệ thuận), diện tích mặt cản và hình dạng khí động học.","rawSolution":"Lực cản phụ thuộc vào tốc độ của vật (tỉ lệ thuận), diện tích mặt cản và hình dạng khí động học."}]},{"blockId":"single_q12_11","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"q12","type":"mcq","level":"understand","chapterName":"","points":0.25,"textHtml":"Một vật đứng yên trên mặt bàn nằm ngang. Cặp lực nào sau đây là cặp lực trực đối (theo định luật $3$ Newton)?","rawText":"Một vật đứng yên trên mặt bàn nằm ngang. Cặp lực nào sau đây là cặp lực trực đối (theo định luật $3$ Newton)?","ownImageUrl":"","optionsHtml":["Trọng lực và áp lực của vật lên bàn.","Phản lực của bàn và trọng lực của vật.","Áp lực của vật lên bàn và phản lực của bàn lên vật.","Trọng lực và lực ma sát nghỉ."],"optionsRaw":["Trọng lực và áp lực của vật lên bàn.","Phản lực của bàn và trọng lực của vật.","Áp lực của vật lên bàn và phản lực của bàn lên vật.","Trọng lực và lực ma sát nghỉ."],"correctIndex":2,"correctAnswer":"Áp lực của vật lên bàn và phản lực của bàn lên vật.","subQuestions":[],"solutionHtml":"Áp lực và phản lực là hai lực xuất hiện đồng thời, cùng độ lớn, ngược chiều và đặt vào hai vật khác nhau (vật và bàn).","rawSolution":"Áp lực và phản lực là hai lực xuất hiện đồng thời, cùng độ lớn, ngược chiều và đặt vào hai vật khác nhau (vật và bàn)."}]},{"blockId":"single_q13_12","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"q13","type":"mcq","level":"understand","chapterName":"","points":0.25,"textHtml":"Hai lực có độ lớn $F_1 = 6 N$ và $F_2 = 8 N$ cùng tác dụng vào một vật. Độ lớn của hợp lực $\\vec{F} = \\vec{F}_1 + \\vec{F}_2$ KHÔNG THỂ nhận giá trị nào sau đây?","rawText":"Hai lực có độ lớn $F_1 = 6 N$ và $F_2 = 8 N$ cùng tác dụng vào một vật. Độ lớn của hợp lực $\\vec{F} = \\vec{F}_1 + \\vec{F}_2$ KHÔNG THỂ nhận giá trị nào sau đây?","ownImageUrl":"","optionsHtml":["$2 N$","$14 N$","$10 N$","$15 N$"],"optionsRaw":["$2 N$","$14 N$","$10 N$","$15 N$"],"correctIndex":3,"correctAnswer":"$15 N$","subQuestions":[],"solutionHtml":"Độ lớn hợp lực thỏa mãn: $|F_1 - F_2| \\le F \\le F_1 + F_2 \\Rightarrow 2 N \\le F \\le 14 N$. Vậy $15 N$ là không thể.","rawSolution":"Độ lớn hợp lực thỏa mãn: $|F_1 - F_2| \\le F \\le F_1 + F_2 \\Rightarrow 2 N \\le F \\le 14 N$. Vậy $15 N$ là không thể."}]},{"blockId":"single_q14_13","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"q14","type":"mcq","level":"apply","chapterName":"","points":0.25,"textHtml":"Một vật khối lượng $500 g$ chuyển động trên đường thẳng nằm ngang dưới tác dụng của lực đẩy $F = 2 N$. Hệ số ma sát giữa vật và mặt đường là $0,2$. Lấy $g = 10 m/s^2$. Gia tốc của vật là:","rawText":"Một vật khối lượng $500 g$ chuyển động trên đường thẳng nằm ngang dưới tác dụng của lực đẩy $F = 2 N$. Hệ số ma sát giữa vật và mặt đường là $0,2$. Lấy $g = 10 m/s^2$. Gia tốc của vật là:","ownImageUrl":"","optionsHtml":["$2 m/s^2$","$4 m/s^2$","$0,4 m/s^2$","$2,5 m/s^2$"],"optionsRaw":["$2 m/s^2$","$4 m/s^2$","$0,4 m/s^2$","$2,5 m/s^2$"],"correctIndex":0,"correctAnswer":"$2 m/s^2$","subQuestions":[],"solutionHtml":"$F_{ms} = \\mu mg = 0,2 \\cdot 0,5 \\cdot 10 = 1 N$. Áp dụng định luật $2$: $a = \\frac{F - F_{ms}}{m} = \\frac{2 - 1}{0,5} = 2 m/s^2$.","rawSolution":"$F_{ms} = \\mu mg = 0,2 \\cdot 0,5 \\cdot 10 = 1 N$. Áp dụng định luật $2$: $a = \\frac{F - F_{ms}}{m} = \\frac{2 - 1}{0,5} = 2 m/s^2$."}]},{"blockId":"single_q15_14","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"q15","type":"mcq","level":"apply","chapterName":"","points":0.25,"textHtml":"Để xe ô tô có thể chuyển động ổn định ở tốc độ cao trên đường cao tốc mà ít bị trượt, người ta thường thiết kế mặt đường nghiêng ở các khúc cua. Lực nào đóng vai trò chính giữ cho xe không bị trượt ra khỏi quỹ đạo cua?","rawText":"Để xe ô tô có thể chuyển động ổn định ở tốc độ cao trên đường cao tốc mà ít bị trượt, người ta thường thiết kế mặt đường nghiêng ở các khúc cua. Lực nào đóng vai trò chính giữ cho xe không bị trượt ra khỏi quỹ đạo cua?","ownImageUrl":"","optionsHtml":["Thành phần nằm ngang của phản lực từ mặt đường.","Chỉ có lực ma sát nghỉ giữa bánh xe và mặt đường.","Trọng lực của xe.","Lực đẩy của động cơ."],"optionsRaw":["Thành phần nằm ngang của phản lực từ mặt đường.","Chỉ có lực ma sát nghỉ giữa bánh xe và mặt đường.","Trọng lực của xe.","Lực đẩy của động cơ."],"correctIndex":0,"correctAnswer":"Thành phần nằm ngang của phản lực từ mặt đường.","subQuestions":[],"solutionHtml":"Trên mặt đường nghiêng, hợp lực của trọng lực và phản lực có thành phần nằm ngang hướng vào tâm cua, hỗ trợ lực ma sát để giữ xe.","rawSolution":"Trên mặt đường nghiêng, hợp lực của trọng lực và phản lực có thành phần nằm ngang hướng vào tâm cua, hỗ trợ lực ma sát để giữ xe."}]},{"blockId":"single_q16_15","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"q16","type":"mcq","level":"apply","chapterName":"","points":0.25,"textHtml":"Một quả cầu thép rơi trong một ống trụ chứa đầy dầu máy. Sau một thời gian, quả cầu chuyển động thẳng đều với tốc độ $v$. Tại thời điểm này, mối liên hệ giữa trọng lực $P$, lực đẩy Archimedes $F_A$ và lực cản $F_c$ là:","rawText":"Một quả cầu thép rơi trong một ống trụ chứa đầy dầu máy. Sau một thời gian, quả cầu chuyển động thẳng đều với tốc độ $v$. Tại thời điểm này, mối liên hệ giữa trọng lực $P$, lực đẩy Archimedes $F_A$ và lực cản $F_c$ là:","ownImageUrl":"","optionsHtml":["$P = F_c - F_A$","$P = F_A + F_c$","$F_c = P + F_A$","$F_A = P + F_c$"],"optionsRaw":["$P = F_c - F_A$","$P = F_A + F_c$","$F_c = P + F_A$","$F_A = P + F_c$"],"correctIndex":1,"correctAnswer":"$P = F_A + F_c$","subQuestions":[],"solutionHtml":"Khi chuyển động thẳng đều, hợp lực bằng $0$. Quả cầu chịu trọng lực hướng xuống, lực đẩy Archimedes và lực cản hướng lên. Vậy $P = F_A + F_c$.","rawSolution":"Khi chuyển động thẳng đều, hợp lực bằng $0$. Quả cầu chịu trọng lực hướng xuống, lực đẩy Archimedes và lực cản hướng lên. Vậy $P = F_A + F_c$."}]},{"blockId":"single_q17_16","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"q17","type":"mcq","level":"apply","chapterName":"","points":0.25,"textHtml":"Hai lực $\\vec{F}_1$ và $\\vec{F}_2$ vuông góc với nhau, có độ lớn lần lượt là $30 N$ và $40 N$. Hợp lực của chúng có độ lớn là:","rawText":"Hai lực $\\vec{F}_1$ và $\\vec{F}_2$ vuông góc với nhau, có độ lớn lần lượt là $30 N$ và $40 N$. Hợp lực của chúng có độ lớn là:","ownImageUrl":"","optionsHtml":["$10 N$","$70 N$","$50 N$","$250 N$"],"optionsRaw":["$10 N$","$70 N$","$50 N$","$250 N$"],"correctIndex":2,"correctAnswer":"$50 N$","subQuestions":[],"solutionHtml":"$F = \\sqrt{F_1^2 + F_2^2} = \\sqrt{30^2 + 40^2} = 50 N$.","rawSolution":"$F = \\sqrt{F_1^2 + F_2^2} = \\sqrt{30^2 + 40^2} = 50 N$."}]},{"blockId":"single_q18_17","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"q18","type":"mcq","level":"apply","chapterName":"","points":0.25,"textHtml":"Một lực không đổi tác dụng vào một vật khối lượng $m$ làm vận tốc của nó biến thiên từ $2 m/s$ đến $8 m/s$ trong khoảng thời gian $3 s$. Độ lớn của lực này là bao nhiêu nếu $m = 2 kg$?","rawText":"Một lực không đổi tác dụng vào một vật khối lượng $m$ làm vận tốc của nó biến thiên từ $2 m/s$ đến $8 m/s$ trong khoảng thời gian $3 s$. Độ lớn của lực này là bao nhiêu nếu $m = 2 kg$?","ownImageUrl":"","optionsHtml":["$4 N$","$2 N$","$6 N$","$12 N$"],"optionsRaw":["$4 N$","$2 N$","$6 N$","$12 N$"],"correctIndex":0,"correctAnswer":"$4 N$","subQuestions":[],"solutionHtml":"$a = \\frac{v - v_0}{t} = \\frac{8 - 2}{3} = 2 m/s^2$. Lực $F = m\\cdot a = 2 \\cdot 2 = 4 N$.","rawSolution":"$a = \\frac{v - v_0}{t} = \\frac{8 - 2}{3} = 2 m/s^2$. Lực $F = m\\cdot a = 2 \\cdot 2 = 4 N$."}]},{"blockId":"single_q19_18","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"q19","type":"group-tf","level":"understand","chapterName":"","points":1,"textHtml":"Một vật được ném ngang từ độ cao $h$ với vận tốc ban đầu $v_0$. Bỏ qua lực cản không khí, lấy gia tốc rơi tự do là $g$. Xét tính đúng/sai của các phát biểu sau:","rawText":"Một vật được ném ngang từ độ cao $h$ với vận tốc ban đầu $v_0$. Bỏ qua lực cản không khí, lấy gia tốc rơi tự do là $g$. Xét tính đúng/sai của các phát biểu sau:","ownImageUrl":"","optionsHtml":[],"optionsRaw":[],"correctIndex":0,"correctAnswer":"","subQuestions":[{"id":"6ca66c0a-6b3b-4dda-bab2-d9359ba78b3e","level":"B","textHtml":"Ý a)","rawText":"Ý a)","correctAnswer":"True"},{"id":"c35600fd-f33e-4ec9-8190-63c652f34bf3","level":"H","textHtml":"Ý b)","rawText":"Ý b)","correctAnswer":"False"},{"id":"60e0650e-b7bd-4136-a93d-380b843be57e","level":"H","textHtml":"Ý c)","rawText":"Ý c)","correctAnswer":"True"},{"id":"e887a627-257b-4ccf-b339-a08ce362b442","level":"VD","textHtml":"Ý d)","rawText":"Ý d)","correctAnswer":"False"}],"solutionHtml":"a) Sai, quỹ đạo là một nhánh parabol. b) Đúng, $t = \\sqrt{2h/g}$. c) Sai, $v = \\sqrt{v_0^2 + (gt)^2}$ phụ thuộc cả $v_0$ và $h$. d) Đúng, trong rơi tự do/ném ngang bỏ qua lực cản, khối lượng không ảnh hưởng đến thời gian và tầm xa.","rawSolution":"a) Sai, quỹ đạo là một nhánh parabol. b) Đúng, $t = \\sqrt{2h/g}$. c) Sai, $v = \\sqrt{v_0^2 + (gt)^2}$ phụ thuộc cả $v_0$ và $h$. d) Đúng, trong rơi tự do/ném ngang bỏ qua lực cản, khối lượng không ảnh hưởng đến thời gian và tầm xa."}]},{"blockId":"single_q20_19","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"q20","type":"group-tf","level":"understand","chapterName":"","points":1,"textHtml":"Xét một vật có khối lượng $m$ trượt trên mặt sàn nằm ngang có hệ số ma sát trượt $\\mu$. Lực đẩy tác dụng lên vật theo phương ngang là $F$.","rawText":"Xét một vật có khối lượng $m$ trượt trên mặt sàn nằm ngang có hệ số ma sát trượt $\\mu$. Lực đẩy tác dụng lên vật theo phương ngang là $F$.","ownImageUrl":"","optionsHtml":[],"optionsRaw":[],"correctIndex":0,"correctAnswer":"","subQuestions":[{"id":"97ba7463-f25c-48bc-805b-40b32497c148","level":"B","textHtml":"Ý a)","rawText":"Ý a)","correctAnswer":"True"},{"id":"d3b6ff34-bc89-4c3f-90c1-eef23adcde46","level":"H","textHtml":"Ý b)","rawText":"Ý b)","correctAnswer":"False"},{"id":"c0b936a7-4454-4cd5-a96e-4ffbc28a8fd7","level":"H","textHtml":"Ý c)","rawText":"Ý c)","correctAnswer":"True"},{"id":"f564d10c-74fe-44b6-8bcd-1370a2c34a57","level":"VD","textHtml":"Ý d)","rawText":"Ý d)","correctAnswer":"False"}],"solutionHtml":"a) Đúng. b) Sai, ma sát không phụ thuộc diện tích tiếp xúc. c) Sai, ma sát nghỉ cực đại mới bằng $\\mu \\cdot N$. d) Đúng, theo định luật $1$ Newton, hợp lực bằng $0$.","rawSolution":"a) Đúng. b) Sai, ma sát không phụ thuộc diện tích tiếp xúc. c) Sai, ma sát nghỉ cực đại mới bằng $\\mu \\cdot N$. d) Đúng, theo định luật $1$ Newton, hợp lực bằng $0$."}]},{"blockId":"single_q21_20","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"q21","type":"group-tf","level":"apply","chapterName":"","points":1,"textHtml":"Xét chuyển động của một vật và các định luật Newton:","rawText":"Xét chuyển động của một vật và các định luật Newton:","ownImageUrl":"","optionsHtml":[],"optionsRaw":[],"correctIndex":0,"correctAnswer":"","subQuestions":[{"id":"5ed2af64-a09a-48c1-9194-43391cbb246c","level":"B","textHtml":"Ý a)","rawText":"Ý a)","correctAnswer":"True"},{"id":"69f8d9f9-4067-4052-80bc-4d2b629dea7b","level":"H","textHtml":"Ý b)","rawText":"Ý b)","correctAnswer":"False"},{"id":"67ae494c-c0a7-4be1-84ca-5be0dfcf95b3","level":"H","textHtml":"Ý c)","rawText":"Ý c)","correctAnswer":"True"},{"id":"f9e8335d-9e59-4103-a390-28ce11d2c362","level":"VD","textHtml":"Ý d)","rawText":"Ý d)","correctAnswer":"False"}],"solutionHtml":"a) Đúng, khối lượng đặc trưng cho quán tính. b) Đúng. c) Sai, lực và phản lực đặt vào hai vật khác nhau nên không thể cân bằng. d) Đúng, $a = F/m$ không đổi.","rawSolution":"a) Đúng, khối lượng đặc trưng cho quán tính. b) Đúng. c) Sai, lực và phản lực đặt vào hai vật khác nhau nên không thể cân bằng. d) Đúng, $a = F/m$ không đổi."}]},{"blockId":"single_q22_21","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"q22","type":"short","level":"apply","chapterName":"","points":0.5,"textHtml":"Một vật khối lượng $4 kg$ đang đứng yên trên mặt sàn nằm ngang. Tác dụng vào vật một lực $F = 20 N$ theo phương hợp với phương ngang một góc $\\alpha = 30^\\circ$ hướng lên trên. Hệ số ma sát trượt giữa vật và sàn là $\\mu = 0,2$. Lấy $g = 10 m/s^2$. Tính gia tốc của vật theo đơn vị $m/s^2$. (Làm tròn đến $2$ chữ số thập phân)","rawText":"Một vật khối lượng $4 kg$ đang đứng yên trên mặt sàn nằm ngang. Tác dụng vào vật một lực $F = 20 N$ theo phương hợp với phương ngang một góc $\\alpha = 30^\\circ$ hướng lên trên. Hệ số ma sát trượt giữa vật và sàn là $\\mu = 0,2$. Lấy $g = 10 m/s^2$. Tính gia tốc của vật theo đơn vị $m/s^2$. (Làm tròn đến $2$ chữ số thập phân)","ownImageUrl":"","optionsHtml":[],"optionsRaw":[],"correctIndex":0,"correctAnswer":"2,83","subQuestions":[],"solutionHtml":"Phân tích lực: $N = mg - F\\cdot \\sin(30^\\circ) = 4 \\cdot 10 - 20 \\cdot 0,5 = 30 N$. Lực ma sát: $F_{ms} = \\mu \\cdot N = 0,2 \\cdot 30 = 6 N$. Phương trình động lực học: $F\\cdot \\cos(30^\\circ) - F_{ms} = m\\cdot a \\Rightarrow 20 \\cdot \\frac{\\sqrt{3}}{2} - 6 = 4 \\cdot a \\Rightarrow a \\approx 2,83 m/s^2$.","rawSolution":"Phân tích lực: $N = mg - F\\cdot \\sin(30^\\circ) = 4 \\cdot 10 - 20 \\cdot 0,5 = 30 N$. Lực ma sát: $F_{ms} = \\mu \\cdot N = 0,2 \\cdot 30 = 6 N$. Phương trình động lực học: $F\\cdot \\cos(30^\\circ) - F_{ms} = m\\cdot a \\Rightarrow 20 \\cdot \\frac{\\sqrt{3}}{2} - 6 = 4 \\cdot a \\Rightarrow a \\approx 2,83 m/s^2$."}]},{"blockId":"single_q23_22","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"q23","type":"short","level":"apply","chapterName":"","points":0.5,"textHtml":"Một vật trượt không vận tốc đầu từ đỉnh một mặt phẳng nghiêng dài $10 m$, cao $5 m$. Hệ số ma sát giữa vật và mặt phẳng nghiêng là $0,1$. Lấy $g = 10 m/s^2$. Tính vận tốc của vật khi đến chân mặt phẳng nghiêng theo đơn vị $m/s$. (Làm tròn đến $1$ chữ số thập phân)","rawText":"Một vật trượt không vận tốc đầu từ đỉnh một mặt phẳng nghiêng dài $10 m$, cao $5 m$. Hệ số ma sát giữa vật và mặt phẳng nghiêng là $0,1$. Lấy $g = 10 m/s^2$. Tính vận tốc của vật khi đến chân mặt phẳng nghiêng theo đơn vị $m/s$. (Làm tròn đến $1$ chữ số thập phân)","ownImageUrl":"","optionsHtml":[],"optionsRaw":[],"correctIndex":0,"correctAnswer":"9,1","subQuestions":[],"solutionHtml":"Góc nghiêng $\\sin(\\alpha) = 5/10 = 0,5 \\Rightarrow \\alpha = 30^\\circ, \\cos(\\alpha) = \\frac{\\sqrt{3}}{2}$. Gia tốc: $a = g(\\sin(\\alpha) - \\mu \\cos(\\alpha)) = 10(0,5 - 0,1 \\cdot 0,866) \\approx 4,134 m/s^2$. Vận tốc tại chân dốc: $v^2 - v_0^2 = 2as \\Rightarrow v = \\sqrt{2 \\cdot 4,134 \\cdot 10} \\approx 9,1 m/s$.","rawSolution":"Góc nghiêng $\\sin(\\alpha) = 5/10 = 0,5 \\Rightarrow \\alpha = 30^\\circ, \\cos(\\alpha) = \\frac{\\sqrt{3}}{2}$. Gia tốc: $a = g(\\sin(\\alpha) - \\mu \\cos(\\alpha)) = 10(0,5 - 0,1 \\cdot 0,866) \\approx 4,134 m/s^2$. Vận tốc tại chân dốc: $v^2 - v_0^2 = 2as \\Rightarrow v = \\sqrt{2 \\cdot 4,134 \\cdot 10} \\approx 9,1 m/s$."}]},{"blockId":"single_q24_23","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"q24","type":"short","level":"apply","chapterName":"","points":0.5,"textHtml":"Một ô tô khối lượng $1,5$ tấn đang chuyển động với vận tốc $72 km/h$ thì hãm phanh chuyển động chậm dần đều. Biết lực hãm phanh là $4500 N$. Tính quãng đường ô tô đi được từ lúc hãm phanh cho đến khi dừng hẳn theo đơn vị mét ($m$).","rawText":"Một ô tô khối lượng $1,5$ tấn đang chuyển động với vận tốc $72 km/h$ thì hãm phanh chuyển động chậm dần đều. Biết lực hãm phanh là $4500 N$. Tính quãng đường ô tô đi được từ lúc hãm phanh cho đến khi dừng hẳn theo đơn vị mét ($m$).","ownImageUrl":"","optionsHtml":[],"optionsRaw":[],"correctIndex":0,"correctAnswer":"66,67","subQuestions":[],"solutionHtml":"$m = 1500 kg, v_0 = 20 m/s, v = 0$. Gia tốc $a = \\frac{-F_{ham}}{m} = \\frac{-4500}{1500} = -3 m/s^2$. Quãng đường $s = \\frac{v^2 - v_0^2}{2a} = \\frac{0^2 - 20^2}{2 \\cdot (-3)} \\approx 66,67 m$.","rawSolution":"$m = 1500 kg, v_0 = 20 m/s, v = 0$. Gia tốc $a = \\frac{-F_{ham}}{m} = \\frac{-4500}{1500} = -3 m/s^2$. Quãng đường $s = \\frac{v^2 - v_0^2}{2a} = \\frac{0^2 - 20^2}{2 \\cdot (-3)} \\approx 66,67 m$."}]},{"blockId":"single_q25_24","isSharedGroup":false,"contextHtml":"","sharedImageUrl":"","questions":[{"id":"q25","type":"short","level":"apply","chapterName":"","points":0.5,"textHtml":"Một vận động viên nhảy dù có tổng khối lượng (người và dù) là $80 kg$ đang rơi thẳng đứng. Khi tốc độ của người đó đạt đến một giá trị không đổi (tốc độ giới hạn), lực cản của không khí tác dụng lên dù có độ lớn bằng bao nhiêu Newton ($N$)? Lấy $g = 9,8 m/s^2$.","rawText":"Một vận động viên nhảy dù có tổng khối lượng (người và dù) là $80 kg$ đang rơi thẳng đứng. Khi tốc độ của người đó đạt đến một giá trị không đổi (tốc độ giới hạn), lực cản của không khí tác dụng lên dù có độ lớn bằng bao nhiêu Newton ($N$)? Lấy $g = 9,8 m/s^2$.","ownImageUrl":"","optionsHtml":[],"optionsRaw":[],"correctIndex":0,"correctAnswer":"784","subQuestions":[],"solutionHtml":"Khi tốc độ không đổi (chuyển động thẳng đều), hợp lực tác dụng lên hệ người và dù bằng $0$. Do đó, lực cản $F_c$ cân bằng với trọng lực $P$. $F_c = P = m\\cdot g = 80 \\cdot 9,8 = 784 N$.","rawSolution":"Khi tốc độ không đổi (chuyển động thẳng đều), hợp lực tác dụng lên hệ người và dù bằng $0$. Do đó, lực cản $F_c$ cân bằng với trọng lực $P$. $F_c = P = m\\cdot g = 80 \\cdot 9,8 = 784 N$."}]}]}</script>
+  <script>
+    (function() {
+      var dataEl = document.getElementById('edusync-runtime-data');
+      var EXAM = JSON.parse(dataEl.textContent || '{}');
+      var LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+      var TF_LABELS = ['a', 'b', 'c', 'd', 'e', 'f'];
+
+      function shuffle(arr) {
+        var copy = arr.slice();
+        for (var i = copy.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var tmp = copy[i]; copy[i] = copy[j]; copy[j] = tmp;
+        }
+        return copy;
+      }
+
+      var blocks = EXAM.shuffleQuestions ? shuffle(EXAM.blocks || []) : (EXAM.blocks || []);
+      var flatQuestions = [];
+      blocks.forEach(function(block) {
+        block.questions.forEach(function(q) {
+          if (q.type === 'mcq' && EXAM.shuffleOptions && Array.isArray(q.optionsHtml)) {
+            var tagged = q.optionsHtml.map(function(html, idx) {
+              return { html: html, raw: q.optionsRaw[idx], isCorrect: idx === q.correctIndex };
+            });
+            var mixed = shuffle(tagged);
+            q.optionsHtml = mixed.map(function(m) { return m.html; });
+            q.optionsRaw = mixed.map(function(m) { return m.raw; });
+            q.correctIndex = Math.max(0, mixed.findIndex(function(m) { return m.isCorrect; }));
+          }
+          q.displayNumber = flatQuestions.length + 1;
+          flatQuestions.push(q);
+        });
+      });
+
+      var userAnswers = {};
+      var submitted = false;
+      var durationLimit = (EXAM.durationMinutes || 0) > 0 ? EXAM.durationMinutes * 60 : 0;
+      var startTime = Date.now();
+      var timerHandle = null;
+
+      function fmtTime(sec) {
+        var s = Math.max(0, Math.floor(sec));
+        var m = Math.floor(s / 60);
+        var r = s % 60;
+        return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
+      }
+
+      function isQuestionAnswered(q) {
+        var ans = userAnswers[q.id];
+        if (q.type === 'mcq') return typeof ans === 'number';
+        if (q.type === 'short') return typeof ans === 'string' && ans.trim().length > 0;
+        if (q.type === 'group-tf') {
+          if (!ans || typeof ans !== 'object') return false;
+          return q.subQuestions.some(function(sq) { return ans[sq.id] === 'True' || ans[sq.id] === 'False'; });
+        }
+        return false;
+      }
+
+      function updateProgress() {
+        var done = flatQuestions.filter(isQuestionAnswered).length;
+        document.getElementById('progressLabel').textContent = done + '/' + flatQuestions.length;
+        document.getElementById('sidebarCount').textContent = 'Đã làm ' + done + '/' + flatQuestions.length;
+        flatQuestions.forEach(function(q) {
+          var pBtn = document.getElementById('pbtn_' + q.displayNumber);
+          if (!pBtn || submitted) return;
+          pBtn.className = 'p-btn mono' + (isQuestionAnswered(q) ? ' done' : '');
+        });
+      }
+
+      function buildQuestionEl(q) {
+        var card = document.createElement('article');
+        card.className = 'q-card';
+        card.id = 'qcard_' + q.displayNumber;
+
+        var header = document.createElement('div');
+        header.className = 'q-header';
+        var leftMeta = '<span class="q-num">Câu ' + q.displayNumber + '</span>';
+        var tags = [q.level ? ('Mức ' + q.level) : '', q.points + ' đ', q.chapterName || ''].filter(Boolean).join(' · ');
+        header.innerHTML = leftMeta + '<span id="qstatus_' + q.displayNumber + '" class="q-status">' + tags + '</span>';
+        card.appendChild(header);
+
+        var qTextEl = document.createElement('div');
+        qTextEl.className = 'q-text';
+        qTextEl.innerHTML = q.textHtml;
+        card.appendChild(qTextEl);
+
+        if (q.ownImageUrl) {
+          var fig = document.createElement('div');
+          fig.className = 'q-figure';
+          var img = document.createElement('img');
+          img.src = q.ownImageUrl;
+          img.alt = 'Hình minh họa câu ' + q.displayNumber;
+          fig.appendChild(img);
+          card.appendChild(fig);
+        }
+
+        if (q.type === 'mcq') {
+          var grid = document.createElement('div');
+          grid.className = 'options-grid';
+          q.optionsHtml.forEach(function(optHtml, optIdx) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'opt-btn';
+            btn.id = 'opt_' + q.id + '_' + optIdx;
+            btn.innerHTML = '<span class="opt-letter mono">' + (LETTERS[optIdx] || optIdx + 1) + '</span><span style="flex:1;">' + optHtml + '</span>';
+            btn.addEventListener('click', function() {
+              if (submitted) return;
+              userAnswers[q.id] = optIdx;
+              q.optionsHtml.forEach(function(_, i2) {
+                var el = document.getElementById('opt_' + q.id + '_' + i2);
+                if (el) el.classList.toggle('selected', i2 === optIdx);
+              });
+              updateProgress();
+            });
+            grid.appendChild(btn);
+          });
+          card.appendChild(grid);
+        } else if (q.type === 'group-tf') {
+          var list = document.createElement('div');
+          list.className = 'tf-list';
+          q.subQuestions.forEach(function(sq, sIdx) {
+            var row = document.createElement('div');
+            row.className = 'tf-row';
+            row.id = 'tfrow_' + sq.id;
+
+            var txt = document.createElement('div');
+            txt.className = 'tf-text';
+            txt.innerHTML = '<strong>' + (TF_LABELS[sIdx] || (sIdx + 1)) + ')</strong> ' + sq.textHtml;
+            row.appendChild(txt);
+
+            var actions = document.createElement('div');
+            actions.className = 'tf-actions';
+            ['True', 'False'].forEach(function(val) {
+              var b = document.createElement('button');
+              b.type = 'button';
+              b.className = 'tf-choice';
+              b.id = 'tfbtn_' + sq.id + '_' + val;
+              b.textContent = val === 'True' ? 'Đúng' : 'Sai';
+              b.addEventListener('click', function() {
+                if (submitted) return;
+                if (!userAnswers[q.id] || typeof userAnswers[q.id] !== 'object') userAnswers[q.id] = {};
+                userAnswers[q.id][sq.id] = val;
+                var bt = document.getElementById('tfbtn_' + sq.id + '_True');
+                var bf = document.getElementById('tfbtn_' + sq.id + '_False');
+                if (bt) bt.classList.toggle('active', val === 'True');
+                if (bf) bf.classList.toggle('active', val === 'False');
+                updateProgress();
+              });
+              actions.appendChild(b);
+            });
+            row.appendChild(actions);
+            list.appendChild(row);
+          });
+          card.appendChild(list);
+        } else {
+          var sBox = document.createElement('div');
+          sBox.className = 'short-box';
+          var inp = document.createElement('input');
+          inp.type = 'text';
+          inp.className = 'short-input';
+          inp.id = 'short_' + q.id;
+          inp.placeholder = 'Nhập đáp số (vd: 2.6 hoặc 36)';
+          inp.addEventListener('input', function() {
+            if (submitted) return;
+            userAnswers[q.id] = inp.value;
+            updateProgress();
+          });
+          var fb = document.createElement('span');
+          fb.id = 'shortfb_' + q.id;
+          fb.className = 'short-feedback';
+          sBox.appendChild(inp);
+          sBox.appendChild(fb);
+          card.appendChild(sBox);
+        }
+
+        if (q.solutionHtml) {
+          var sol = document.createElement('div');
+          sol.className = 'solution-box';
+          sol.id = 'sol_' + q.id;
+          sol.innerHTML = '<strong>Lời giải chi tiết:</strong><div style="margin-top:4px;">' + q.solutionHtml + '</div>';
+          card.appendChild(sol);
+        }
+
+        return card;
+      }
+
+      function renderExam() {
+        var root = document.getElementById('questionsRoot');
+        var pal = document.getElementById('paletteRoot');
+        root.innerHTML = '';
+        pal.innerHTML = '';
+
+        blocks.forEach(function(block) {
+          if (block.contextHtml || block.sharedImageUrl) {
+            var groupEl = document.createElement('section');
+            groupEl.className = 'context-group';
+
+            var head = document.createElement('div');
+            head.className = 'context-header';
+            var firstNum = block.questions[0].displayNumber;
+            var lastNum = block.questions[block.questions.length - 1].displayNumber;
+            var labelText = block.questions.length > 1
+              ? 'Dữ liệu dùng chung cho Câu ' + firstNum + ' – Câu ' + lastNum
+              : 'Dữ liệu đề bài (Câu ' + firstNum + ')';
+            var html = '<div class="context-label">' + labelText + '</div>';
+            if (block.contextHtml) {
+              html += '<div class="context-body">' + block.contextHtml + '</div>';
+            }
+            head.innerHTML = html;
+            if (block.sharedImageUrl) {
+              var fig = document.createElement('div');
+              fig.className = 'q-figure';
+              var img = document.createElement('img');
+              img.src = block.sharedImageUrl;
+              img.alt = labelText;
+              fig.appendChild(img);
+              head.appendChild(fig);
+            }
+            groupEl.appendChild(head);
+
+            var inner = document.createElement('div');
+            inner.className = 'context-questions';
+            block.questions.forEach(function(q) {
+              inner.appendChild(buildQuestionEl(q));
+            });
+            groupEl.appendChild(inner);
+            root.appendChild(groupEl);
+          } else {
+            block.questions.forEach(function(q) {
+              root.appendChild(buildQuestionEl(q));
+            });
+          }
+        });
+
+        flatQuestions.forEach(function(q) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'p-btn mono';
+          b.id = 'pbtn_' + q.displayNumber;
+          b.textContent = String(q.displayNumber);
+          b.addEventListener('click', function() {
+            var target = document.getElementById('qcard_' + q.displayNumber);
+            if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+          pal.appendChild(b);
+        });
+
+        updateProgress();
+        if (window.MathJax && window.MathJax.typesetPromise) {
+          window.MathJax.typesetPromise().catch(function() {});
+        }
+      }
+
+      function normalizeShort(val) {
+        return String(val || '').trim().replace(/,/g, '.').replace(/\s+/g, '').toLowerCase();
+      }
+
+      function isShortMatch(userVal, expectedVal) {
+        var u = normalizeShort(userVal);
+        var e = normalizeShort(expectedVal);
+        if (!u) return false;
+        if (u === e) return true;
+        var nu = parseFloat(u);
+        var ne = parseFloat(e);
+        if (!isNaN(nu) && !isNaN(ne) && String(nu) === u || !isNaN(nu) && !isNaN(ne)) {
+          if (/^-?\d+(?:\.\d+)?$/.test(u) && /^-?\d+(?:\.\d+)?$/.test(e)) {
+            return Math.abs(nu - ne) < 1e-6;
+          }
+        }
+        return false;
+      }
+
+      function gradeAndSubmit(force) {
+        if (submitted) return;
+        var answered = flatQuestions.filter(isQuestionAnswered).length;
+        if (!force && answered < flatQuestions.length) {
+          document.getElementById('confirmMsg').textContent =
+            'Bạn mới làm ' + answered + '/' + flatQuestions.length + ' câu. Bạn có chắc muốn nộp bài ngay?';
+          document.getElementById('confirmBar').classList.add('visible');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
+        document.getElementById('confirmBar').classList.remove('visible');
+        submitted = true;
+        if (timerHandle) clearInterval(timerHandle);
+
+        var totalScore = 0;
+        var maxScore = EXAM.maxScore || 10;
+        var correctQuestions = 0;
+        var answerDetails = [];
+
+        flatQuestions.forEach(function(q) {
+          var qCorrect = false;
+          var pBtn = document.getElementById('pbtn_' + q.displayNumber);
+          var stEl = document.getElementById('qstatus_' + q.displayNumber);
+          var solEl = document.getElementById('sol_' + q.id);
+          if (solEl) solEl.classList.add('visible');
+
+          if (q.type === 'mcq') {
+            var chosen = typeof userAnswers[q.id] === 'number' ? userAnswers[q.id] : -1;
+            qCorrect = chosen === q.correctIndex;
+            if (qCorrect) {
+              totalScore += q.points;
+              correctQuestions++;
+            }
+            q.optionsHtml.forEach(function(_, i) {
+              var ob = document.getElementById('opt_' + q.id + '_' + i);
+              if (!ob) return;
+              ob.disabled = true;
+              ob.classList.remove('selected');
+              if (i === q.correctIndex) ob.classList.add('correct');
+              else if (i === chosen) ob.classList.add('wrong');
+            });
+            if (stEl) {
+              stEl.textContent = qCorrect ? ('Đúng (+' + q.points + 'đ)') : 'Sai (0đ)';
+              stEl.className = 'q-status ' + (qCorrect ? 'ok' : 'bad');
+            }
+            answerDetails.push({
+              orderIndex: answerDetails.length,
+              questionText: 'Câu ' + q.displayNumber + ': ' + q.rawText,
+              options: q.optionsRaw,
+              selectedIndex: chosen,
+              correctIndex: q.correctIndex,
+              isCorrect: qCorrect,
+              explanation: q.rawSolution
+            });
+          } else if (q.type === 'group-tf') {
+            var tfMap = (userAnswers[q.id] && typeof userAnswers[q.id] === 'object') ? userAnswers[q.id] : {};
+            var rightSubs = 0;
+            q.subQuestions.forEach(function(sq, sIdx) {
+              var picked = tfMap[sq.id] || '';
+              var subOk = picked === sq.correctAnswer;
+              if (subOk) rightSubs++;
+              var row = document.getElementById('tfrow_' + sq.id);
+              if (row) row.classList.add(subOk ? 'ok' : 'bad');
+              ['True', 'False'].forEach(function(v) {
+                var btn = document.getElementById('tfbtn_' + sq.id + '_' + v);
+                if (!btn) return;
+                btn.disabled = true;
+                if (v === sq.correctAnswer) btn.classList.add('right-ans');
+              });
+              answerDetails.push({
+                orderIndex: answerDetails.length,
+                questionText: 'Câu ' + q.displayNumber + (TF_LABELS[sIdx] || '') + ': ' + sq.rawText,
+                options: ['Đúng', 'Sai'],
+                selectedIndex: picked === 'True' ? 0 : (picked === 'False' ? 1 : -1),
+                correctIndex: sq.correctAnswer === 'True' ? 0 : 1,
+                isCorrect: subOk,
+                explanation: sIdx === q.subQuestions.length - 1 ? q.rawSolution : ''
+              });
+            });
+            var earnedRatio = 0;
+            if (q.subQuestions.length === 4) {
+              earnedRatio = rightSubs === 1 ? 0.1 : rightSubs === 2 ? 0.25 : rightSubs === 3 ? 0.5 : rightSubs === 4 ? 1 : 0;
+            } else if (q.subQuestions.length > 0) {
+              earnedRatio = rightSubs / q.subQuestions.length;
+            }
+            var earned = Math.round(q.points * earnedRatio * 100) / 100;
+            totalScore += earned;
+            qCorrect = rightSubs === q.subQuestions.length;
+            if (qCorrect) correctQuestions++;
+            if (stEl) {
+              stEl.textContent = 'Đúng ' + rightSubs + '/' + q.subQuestions.length + ' ý (+' + earned + 'đ)';
+              stEl.className = 'q-status ' + (qCorrect ? 'ok' : 'bad');
+            }
+          } else {
+            var rawInput = document.getElementById('short_' + q.id);
+            var typed = rawInput ? rawInput.value.trim() : '';
+            if (rawInput) rawInput.disabled = true;
+            qCorrect = isShortMatch(typed, q.correctAnswer);
+            if (qCorrect) {
+              totalScore += q.points;
+              correctQuestions++;
+            }
+            var fbEl = document.getElementById('shortfb_' + q.id);
+            if (fbEl) {
+              fbEl.textContent = qCorrect
+                ? ('Chính xác (+' + q.points + 'đ)')
+                : ('Đáp án đúng: ' + q.correctAnswer);
+              fbEl.style.color = qCorrect ? 'var(--ok)' : 'var(--bad)';
+            }
+            if (stEl) {
+              stEl.textContent = qCorrect ? ('Đúng (+' + q.points + 'đ)') : 'Sai (0đ)';
+              stEl.className = 'q-status ' + (qCorrect ? 'ok' : 'bad');
+            }
+            answerDetails.push({
+              orderIndex: answerDetails.length,
+              questionText: 'Câu ' + q.displayNumber + ': ' + q.rawText,
+              options: ['Bài làm: ' + (typed || '(bỏ trống)'), 'Đáp án chuẩn: ' + q.correctAnswer],
+              selectedIndex: qCorrect ? 1 : 0,
+              correctIndex: 1,
+              isCorrect: qCorrect,
+              explanation: q.rawSolution
+            });
+          }
+
+          if (pBtn) {
+            pBtn.className = 'p-btn mono ' + (qCorrect ? 'ok' : 'bad');
+          }
+        });
+
+        totalScore = Math.round(totalScore * 100) / 100;
+        var pct = maxScore > 0 ? Math.round((totalScore / maxScore) * 1000) / 10 : 0;
+
+        document.getElementById('scoreText').textContent = totalScore + ' / ' + maxScore + ' điểm';
+        document.getElementById('correctText').textContent =
+          'Đúng hoàn toàn ' + correctQuestions + ' / ' + flatQuestions.length + ' câu (' + pct + '%)';
+        document.getElementById('resultScreen').classList.add('visible');
+        document.getElementById('topSubmitBtn').style.display = 'none';
+        document.getElementById('sideSubmitBtn').style.display = 'none';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+
+        if (window.MathJax && window.MathJax.typesetPromise) {
+          window.MathJax.typesetPromise().catch(function() {});
+        }
+
+        if (typeof window.EduSyncSubmitScore === 'function') {
+          window.EduSyncSubmitScore(totalScore, maxScore, correctQuestions, flatQuestions.length, answerDetails);
+        } else if (window.parent && window.parent !== window) {
+          window.parent.postMessage({
+            type: 'QUIZ_RESULT',
+            score: totalScore,
+            maxScore: maxScore,
+            correctCount: correctQuestions,
+            totalQuestions: flatQuestions.length,
+            answerDetails: answerDetails
+          }, '*');
+        }
+      }
+
+      document.getElementById('topSubmitBtn').addEventListener('click', function() { gradeAndSubmit(false); });
+      document.getElementById('sideSubmitBtn').addEventListener('click', function() { gradeAndSubmit(false); });
+      document.getElementById('confirmYesBtn').addEventListener('click', function() { gradeAndSubmit(true); });
+      document.getElementById('confirmCancelBtn').addEventListener('click', function() {
+        document.getElementById('confirmBar').classList.remove('visible');
+      });
+
+      function tickTimer() {
+        if (submitted) return;
+        var elapsed = Math.floor((Date.now() - startTime) / 1000);
+        var box = document.getElementById('timerBox');
+        if (durationLimit > 0) {
+          var rem = Math.max(0, durationLimit - elapsed);
+          box.textContent = fmtTime(rem);
+          box.classList.toggle('urgent', rem <= 60);
+          if (rem <= 0) gradeAndSubmit(true);
+        } else {
+          box.textContent = fmtTime(elapsed);
+        }
+      }
+
+      renderExam();
+      tickTimer();
+      timerHandle = setInterval(tickTimer, 1000);
+    })();
+  </script>
+</body>
+</html>
